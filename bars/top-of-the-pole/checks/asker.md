@@ -14,32 +14,19 @@ waiting on you.
 
 You searched Google from your phone and tapped a result. It opened this page:
 
-    http://localhost:8795/charge/family-photos/
+    PAGE
 
 Use it the way that person would, on a phone, in a real browser. Stop when they would stop.
 Leave when they would leave. Do not read the page's code to find answers; a person cannot.
 
-`/private/tmp/claude-501/s/837898842303/scratchpad/check/phone.mjs` is a working example of a
-phone-sized headless Chrome driven through Playwright: it opens a page, reads text, acts on it
-and saves a screenshot. It is given a folder that is your phone, and the phone keeps its own
-storage from one run to the next, as a real one does. Copy it into your own folder,
-`/private/tmp/claude-501/s/837898842303/scratchpad/check/own/NAME/`, change the marked part,
-and always run it with the same phone folder:
+Before touching or scrolling, save the first view. From that view alone, say what you think the job is, what the price covers and leaves out, what you would do first, and what you think will happen. Send that reading to the lead before you try. Keep it even if your mind changes.
 
-    node phone.mjs /private/tmp/claude-501/s/837898842303/scratchpad/check/own/NAME/phone
-
-Take a screenshot after each thing you do and look at it with the Read tool, as a person looks
-at their screen. Scroll by taking screenshots further down the page
-(`page.mouse.wheel(0, 700)`), not by reading the whole page at once. Do nothing a person could
-not do: no reading or changing the page's storage, address or code by script.
-
-If the page ever opens with empty boxes or a broken picture, the test server dropped a file. Run
-your script again. That is not a finding.
+Use the browser you were given. Work from what is visible on screen. Save the views that explain your decisions. Do not read source or browser storage. Record any broken screen as you see it.
 
 ## When you have left the page
 
 Close it. Then, without opening it again and without looking back at your screenshots, write
-`/private/tmp/claude-501/s/837898842303/scratchpad/check/out/NAME.json`:
+your report for the lead in this form.
 
 ```json
 {
@@ -65,7 +52,6 @@ Answer from memory, as the person would have to. Where you do not remember, say 
 finding. Be honest about confusion: the team would rather hear where you stopped than be told
 it went well.
 
-No subagents. Reply in two lines at most: done or again, and the first place you stopped.
+Work independently and report directly to the lead. Do not recruit other readers.
 
 ## Your card
-

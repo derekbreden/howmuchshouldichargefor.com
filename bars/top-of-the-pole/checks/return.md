@@ -10,7 +10,7 @@ WHO
 
 Yesterday you used a page on your phone to work out a price. This is the address of the page:
 
-    http://localhost:8795/charge/family-photos/
+    PAGE
 
 And this is your phone, the same one you used yesterday:
 
@@ -27,20 +27,10 @@ CHANGE
 Open the page again on that phone and re-price the job with the change. Use the page the way
 that person would. Do not read the page's code; a person cannot.
 
-`/private/tmp/claude-501/s/837898842303/scratchpad/check/phone.mjs` is a working example of a
-phone-sized headless Chrome driven through Playwright. It is given a folder that is the phone,
-and the phone keeps its own storage from one run to the next, as a real one does. Copy it into
-your own folder, `/private/tmp/claude-501/s/837898842303/scratchpad/check/own/NAME/`, change
-the marked part, and always run it with the phone folder above. Take a screenshot after each
-thing you do and look at it with the Read tool. Scroll by taking screenshots further down the
-page (`page.mouse.wheel(0, 700)`). Do nothing a person could not do: no reading or changing the
-page's storage, address or code by script.
-
-If the page ever opens with empty boxes or a broken picture, the test server dropped a file. Run
-your script again. That is not a finding.
+Use the browser you were given. Work from what is visible on screen. Save the views that explain your decisions. Do not read source or browser storage. Record any broken screen as you see it.
 
 Then close the page and write, from memory,
-`/private/tmp/claude-501/s/837898842303/scratchpad/check/out2/NAME.json`:
+your report for the lead in this form.
 
 ```json
 {
@@ -57,5 +47,4 @@ Then close the page and write, from memory,
 }
 ```
 
-No subagents. Reply in two lines at most: whether your numbers were there, and the first place
-you stopped.
+Work independently and report directly to the lead. Do not recruit other readers.

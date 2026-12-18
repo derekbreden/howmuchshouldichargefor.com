@@ -12,8 +12,8 @@ project except the files named here.
 
 ## Read first, in full
 
-1. The standard: `/Users/derekbredensteiner/Developer/browser-tools/bars/top-of-the-pole/README.md`
-2. The situations: `/Users/derekbredensteiner/Developer/browser-tools/bars/top-of-the-pole/cases.md`
+1. The standard: `../README.md`
+2. The situations: `../cases.md`
 
 ## For each tool in your list
 
@@ -29,17 +29,12 @@ project except the files named here.
    work out for themselves.
 
 One row cannot be operated: **Google's own answer**. Judge it from the record in
-`/Users/derekbredensteiner/Developer/browser-tools/research/charge/evidence/google-own-answer.md`,
+`../../../research/charge/evidence/google-own-answer.md`,
 which describes what Google's AI answer did on 25 real result pages.
 
 ## How to open and operate a page
 
-`/private/tmp/claude-501/s/837898842303/scratchpad/check/phone.mjs` is a working example: it
-drives headless Google Chrome through Playwright at 390 by 844, fills fields, reads text and
-saves a screenshot. Copy it into your own folder and change it. Run scripts with `node`. Read a
-saved screenshot with the Read tool to look at it. Full-page screenshots
-(`page.screenshot({path, fullPage: true})`) show how far down a tool sits. Keep your scripts and
-screenshots in `/private/tmp/claude-501/s/837898842303/scratchpad/check/NAME/`.
+Use the browser you were given. Work from what is visible on screen. Save the views that explain your decisions. Do not read source or browser storage. Record any broken screen as you see it.
 
 ## Rules on other people's sites
 
@@ -62,7 +57,7 @@ Answer plainly. The team would rather hear that a sentence is vague than have yo
 
 ## Write
 
-`/private/tmp/claude-501/s/837898842303/scratchpad/check/out/NAME.json`:
+your report for the lead in this form.
 
 ```json
 {
@@ -93,5 +88,4 @@ Answer plainly. The team would rather hear that a sentence is vague than have yo
 `could_act_today` is `yes`, `partly` or `no`. Every way named in the standard appears under
 every tool.
 
-No subagents. Reply in three lines at most: how many tools you judged, the way that was met
-least often, and the one sentence in the standard you would most want rewritten.
+Work independently and report directly to the lead. Do not recruit other readers.

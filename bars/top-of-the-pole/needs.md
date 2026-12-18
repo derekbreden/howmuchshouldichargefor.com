@@ -41,7 +41,7 @@ File names refer to [research/charge/evidence](../../research/charge/evidence). 
 
 ## 1. It starts from the job as they hold it
 
-The person can describe their job on the spot, in its own unit and at whatever point they are in it. The tool takes the job in that shape and works from there in either direction: forward from the job to a price, or back from a number they already hold, typed in as a number.
+The person recognizes their situation in the picture, understands what it means and can predict what will happen when they touch it. They can describe their job on the spot, in its own unit and at whatever point they are in it. The tool takes the job in that shape and works from there in either direction: forward from the job to a price, or back from a number they already hold, typed in as a number.
 
 **1.1** They name the job in its own unit and count (three kids overnight, a dozen, a gram of filament, braid size and length, a four page website) and need the answer in that same shape, priced the way their trade sells it.
 
