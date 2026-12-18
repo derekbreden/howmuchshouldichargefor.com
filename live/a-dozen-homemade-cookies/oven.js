@@ -160,7 +160,6 @@ const BakeryArt = (() => {
     return pan;
   }
 
-  // Keep the pieces large enough to tap. Beyond four boxes, show the last open box on the stack.
   function draw(canvas, r, kind) {
     const c = canvas.getContext('2d');
     const onTray = canvas.id === 'boxed';
@@ -170,24 +169,28 @@ const BakeryArt = (() => {
     canvas.height = height * 2;
     c.scale(2, 2);
     const rnd = rand(101);
-    const shown = onTray ? (r.boxes > 4 ? 1 : r.boxes) : 1;
+    const shown = onTray && r.boxes <= 9 ? r.boxes : 1;
+    const across = Math.ceil(Math.sqrt(shown));
+    const down = Math.ceil(shown / across);
     const small = shown > 1;
     const n = onTray ? 12 : r.extra;
     const cols = onTray ? 4 : Math.ceil(Math.sqrt(n));
     const rows = onTray ? 3 : Math.ceil(n / cols);
     if (!n) return;
-    const step = onTray ? (small ? 70 : 149) : Math.min((width - 18) / cols, (height - 16) / rows);
+    const step = onTray ? (small ? 140 / across : 149) : Math.min((width - 18) / cols, (height - 16) / rows);
     for (let box = 0; box < shown; box++) {
-      const first = onTray ? (r.boxes > 4 ? r.boxes - 1 : box) * 12 : 0;
+      const first = onTray ? (r.boxes - shown + box) * 12 : 0;
       const count = onTray ? Math.min(n, r.count - first) : n;
-      const centerX = small && !(box === 2 && shown === 3) ? width * (box % 2 ? 0.745 : 0.255) : width / 2;
-      const centerY = shown > 2 ? height * (box >= 2 ? 0.738 : 0.262) : height / 2;
+      const row = Math.floor(box / across);
+      const inRow = Math.min(across, shown - row * across);
+      const centerX = width / 2 + ((box % across) - (inRow - 1) / 2) * step * 4.46;
+      const centerY = height / 2 + (row - (down - 1) / 2) * step * 3.35;
       if (small) {
         c.fillStyle = '#fffbef';
         c.strokeStyle = '#bd8a66';
         c.lineWidth = 3;
         c.beginPath();
-        c.roundRect(centerX - 149, centerY - 110, 298, 220, 8);
+        c.roundRect(centerX - step * 2.12, centerY - step * 1.57, step * 4.24, step * 3.14, 8);
         c.fill();
         c.stroke();
       }

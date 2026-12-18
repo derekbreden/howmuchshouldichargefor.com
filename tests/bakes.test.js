@@ -45,8 +45,9 @@ test('A brownie stand covers all the wrappers even if only eight sell', () => {
   assert.equal(some.unsold, 4)
   assert.equal(some.expenses, all.expenses)
   assert.equal(some.seconds, all.seconds)
-  assert.equal(some.ask, 325)
-  assert.equal(some.revenue, 2600)
+  assert.equal(some.suggested, 325)
+  assert.equal(some.ask, all.ask)
+  assert.equal(some.revenue, 1800)
 })
 test('Selling a whole pan uses a box and no individual wrapping time', () => {
   const b = cut({ ...tray, sale: false, sell: 2 })
@@ -55,12 +56,25 @@ test('Selling a whole pan uses a box and no individual wrapping time', () => {
   assert.deepEqual(marks(9, 1), [])
 })
 test('A $2 price calls for smaller cuts, and the new count pays for each added wrapper', () => {
-  const s = { ...tray, own: true }
+  const s = { ...tray, each: 2, own: true, sell: 8 }
   assert.ok(cut(s).left < cut(s).wages)
   const option = recut(s)
-  assert.deepEqual([option.across, option.down, option.sell], [5, 3, 13])
-  const t = cut({ ...s, ...option })
+  assert.deepEqual([option.across, option.down, option.needed], [5, 3, 13])
+  const preview = cut({ ...s, ...option })
+  assert.deepEqual([option.sell, preview.revenue, preview.left], [8, 1600, 175])
+  const t = cut({ ...s, ...option, sell: option.needed })
   assert.ok(t.left >= t.wages)
   assert.ok(t.left - t.ask < t.wages)
   assert.equal(recut({ ...s, each: 0 }), undefined)
+})
+
+test('The sign price stays put as expected sales change. A second price would cover those sales', () => {
+  const s = { ...tray, across: 6, down: 6, sell: 9 }
+  const nine = cut(s)
+  assert.equal(nine.ask, cut({ ...s, sell: 36 }).ask)
+  assert.deepEqual([nine.ask, nine.revenue, nine.left, nine.suggested], [100, 900, -840, 375])
+  const table = cut({ ...s, own: true, each: 2, fees: 4, selling: 15 })
+  assert.deepEqual([table.expenses, table.seconds, table.revenue], [2140, 3780, 1800])
+  const whole = cut({ ...s, sale: false, own: true, each: 2, fees: 4, selling: 15 })
+  assert.deepEqual([whole.ask, whole.expenses, whole.seconds], [2300, 1325, 1800])
 })

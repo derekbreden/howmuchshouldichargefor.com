@@ -18,16 +18,16 @@ const Mowing = (() => {
     interval: 1, weeks: 26, skips: 0, regularExtra: 25, firstExtra: 0,
     efficiency: 70, obstacles: 0, trim: true, trimFeet: '', trimSpeed: 35,
     blow: true, clearMin: 4, bag: false, bagMin: 10, bags: 3, bagCost: 1,
-    reserve: 0, actual: '', spent: '', offer: '', accept: false
+    reserve: 0, actual: '', spent: '', paid: '', offer: '', offerFor: 'each', accept: false
   };
   const ranges = {
-    frontArea:[0,acre*50], backArea:[0,acre*50], pace:[1,5], frontW:[0,1000], frontD:[0,1000],
-    backW:[0,1000], backD:[0,1000], weeks:[1,52], skips:[0,51],
+    frontArea:[0,acre*50], backArea:[0,acre*50], pace:[1,5], frontW:[0,10000], frontD:[0,10000],
+    backW:[0,10000], backD:[0,10000], weeks:[1,52], skips:[0,51],
     regularExtra:[0,200], firstExtra:[0,300], width:[6,180], speed:[0.1,20], efficiency:[5,100],
     running:[0,1000], obstacles:[0,600], trimFeet:[0,100000], trimSpeed:[1,500],
     clearMin:[0,600], bagMin:[0,600], bags:[0,1000], bagCost:[0,100],
     travel:[0,600], setup:[0,600], overhead:[0,9999], target:[1,2000], minimum:[0,9999],
-    reserve:[0,100], actual:[1,10080], spent:[0,99999], offer:[0,99999]
+    reserve:[0,100], actual:[1,10080], spent:[0,99999], paid:[0,99999], offer:[0,99999]
   };
   const cents = n => Math.round((n+Number.EPSILON)*100)/100;
   const clamp = (key, value) => {
@@ -47,11 +47,13 @@ const Mowing = (() => {
     const trim = s.trim ? Math.ceil(trimFeet/s.trimSpeed) : 0;
     const blow = s.blow ? s.clearMin : 0, bag = s.bag ? s.bagMin : 0;
     const fixed = trim + blow + bag + s.travel + s.setup + s.obstacles;
-    const repeats = interval === 2 ? s.regularExtra : 0;
-    const visits = interval ? Math.ceil(s.weeks/interval) : 1;
+    const repeats = interval > 1 ? cents((interval-1)*s.regularExtra) : 0;
+    const visits = interval ? Math.ceil(s.weeks*7/Math.round(interval*7)) : 1;
     const skips = Math.min(s.skips,visits-1);
     const cuts = visits - skips;
-    const hasOffer = s.offer !== '';
+    const paid = done && s.paid !== '';
+    const hasOffer = !done && s.offer !== '';
+    const each = s.offerFor === 'each' && cuts>1;
     function visit(extra, first) {
       const mow = Math.ceil(area/perMinute * (1+extra/100));
       const time = done && s.actual !== '' ? s.actual : fixed + mow;
@@ -61,7 +63,7 @@ const Mowing = (() => {
       const labor = cents(time*s.target/60);
       const needed = cents(labor + expenses);
       const recommended = Math.ceil(Math.max(needed,s.minimum));
-      const price = hasOffer && s.accept && first ? s.offer : recommended;
+      const price = paid ? s.paid : hasOffer && s.accept && (first || each) ? s.offer : recommended;
       const net = cents(price-expenses);
       const kept = cents(net - cents(Math.max(net,0)*s.reserve/100));
       return {extra, mow, time, running, materials, expenses, labor, needed, recommended, price,
@@ -72,18 +74,20 @@ const Mowing = (() => {
     const later = cuts-1;
     const sum = key => cents(first[key]+regular[key]*later);
     const season = {cuts, skips, visits, time:sum('time'), billed:sum('price'), kept:sum('kept'), expenses:sum('expenses'), net:sum('net')};
-    const offer = hasOffer ? {
-      difference:cents(s.offer-first.recommended),
-      net:cents(s.offer-first.expenses),
-      hourly:cents((s.offer-first.expenses)*60/first.time),
-      minutes: Math.max(0,Math.floor((s.offer-first.expenses)*60/s.target))
-    } : null;
-    return {area, front, back, perMinute, trimFeet, trim, blow, bag, fixed, first, regular, season, offer, interval, done};
+    const compare = visit => ({
+      difference:cents(s.offer-visit.recommended),
+      net:cents(s.offer-visit.expenses),
+      hourly:cents((s.offer-visit.expenses)*60/visit.time),
+      minutes: Math.max(0,Math.floor((s.offer-visit.expenses)*60/s.target))
+    });
+    const offer = hasOffer ? {...compare(first), later:each?compare(regular):null} : null;
+    return {area, front, back, perMinute, trimFeet, trim, blow, bag, fixed, first, regular, season, offer, interval, done, paid};
   }
   const money = n => n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:Number.isInteger(n)?0:2});
-  const cadence = {0:'one visit',1:'weekly',2:'every two weeks'};
+  const cadence = {0:'one visit',1:'weekly',[10/7]:'every ten days',2:'every two weeks'};
   function withinBudget(s,p) {
-    if (p.done || !p.offer || s.accept || s.offer >= p.first.recommended || s.offer < s.minimum) return null;
+    if (p.done || !p.offer || s.accept || s.offer < s.minimum) return null;
+    if (p.offer.difference>=0 && (!p.offer.later || p.offer.later.difference>=0)) return null;
     const patches = [
       [{bag:false},'Leave clippings on the grass'],
       [{trim:false},'Skip edge trimming'],
@@ -97,32 +101,32 @@ const Mowing = (() => {
     }
     const fits=patches.map(([patch,label])=>{
       const alt=estimate({...s,...patch});
-      return {patch,label,area:alt.area,price:alt.first.recommended};
-    }).filter(option=>option.price<=s.offer);
-    return fits.sort((a,b)=>b.area-a.area || b.price-a.price)[0] || null;
+      return {patch,label,area:alt.area,price:alt.first.recommended,regular:alt.regular.recommended};
+    }).filter(option=>option.price<=s.offer && (!p.offer.later || option.regular<=s.offer));
+    return fits.sort((a,b)=>b.area-a.area || b.price-a.price || b.regular-a.regular)[0] || null;
   }
   function reply(s,p) {
     const {done,interval,first,regular,season} = p;
     const lawn = p.front && p.back ? 'front and back lawns' : p.front ? 'front lawn only' : 'back lawn only';
     const included = [], excluded = [];
     (s.trim?included:excluded).push('edge trimming');
-    (s.blow?included:excluded).push('clearing hard surfaces');
+    (s.blow?included:excluded).push('clearing clippings from paving');
     if (s.bag) included.push('bagging clippings for your curbside pickup');
     const list = new Intl.ListFormat('en-US');
     const scope = (included.length ? ' That includes '+list.format(included)+'.':'')+
-      (excluded.length ? ' You’d handle '+list.format(excluded)+'.':'')+
-      (s.bag?'':' Clippings stay on the lawn.');
+      (excluded.length ? (done?' This excludes ':' You’d handle ')+list.format(excluded)+'.':'')+
+      (s.bag?'':done?' I left the clippings on the lawn.':' Clippings stay on the lawn.');
     const hello = s.profile === 'neighbor' ? 'Hi! ' : '';
     const price = money(first.price);
     const recurring = interval && season.cuts > 1;
-    const equipment = s.theirs ? ' You supply the equipment and fuel.' : '';
-    if (done && s.accept && p.offer) return hello + 'Thanks! I received ' + price + ' for mowing the ' + lawn + '.';
-    if (done) return hello + 'For mowing the ' + lawn + ', I’d put this visit at ' + price + '.' + scope + ' Does that work for you?';
+    const equipment = s.theirs ? (done?' You supplied the equipment and fuel.':' You supply the equipment and fuel.') : '';
+    if (p.paid) return hello + 'Thanks! I received ' + price + ' for mowing the ' + lawn + '.' + scope + equipment;
+    if (done) return hello + 'For mowing the ' + lawn + ', I’d put this visit at ' + price + '.' + scope + equipment + ' Does that work for you?';
     const regularPrice = recurring && first.price !== regular.price ?
       price + ' for the first cut, then ' + money(regular.price) + ' ' + cadence[interval] :
-      price + (recurring ? ' per cut on a ' + (interval===1?'weekly':'two-week')+' schedule' : ' for one visit');
-    const offer = s.accept && p.offer ? 'That works for the first visit. ' :
-      p.offer && s.offer < first.price ? 'Thanks for the offer. For that much work, here’s what I can do. ' : '';
+      price + (recurring ? ' per cut, ' + cadence[interval] : ' for one visit');
+    const offer = s.accept && p.offer ? (p.offer.later?'That works for each cut. ':'That works for the first visit. ') :
+      p.offer && (p.offer.difference<0 || p.offer.later?.difference<0) ? 'Thanks for the offer. Here’s what I can do. ' : '';
     const rain = recurring ? ' If we skip a cut, there’s no charge. I’ll check with you before any extra work.' : '';
     return hello + offer + 'To mow the ' + lawn + ', I’d charge ' + regularPrice + '.' + scope + equipment + rain + ' Shall we pick a day?';
   }

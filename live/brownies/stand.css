@@ -44,7 +44,6 @@ a {
 button,
 select,
 summary,
-.try,
 input[type='range'],
 input[type='checkbox'] {
   cursor: pointer;
@@ -67,7 +66,7 @@ footer {
   padding: 26px 0;
 }
 h1,
-h2,
+#edit,
 h3 {
   font: 400 clamp(42px, 7vw, 72px) / 1 var(--big);
   margin: 0;
@@ -215,9 +214,10 @@ input[type='range'] {
 .tabs button:focus-visible {
   outline-offset: -5px;
 }
-h2 {
-  font-size: clamp(53px, 6vw, 85px);
-  margin: 25px 0 15px;
+#edit {
+  display: block;
+  padding: 0;
+  margin: 0;
   color: var(--berry);
   overflow-wrap: anywhere;
 }
@@ -250,16 +250,74 @@ small {
   color: var(--berry);
   font-weight: 620;
 }
-.try {
-  min-height: 42px;
+#outcome:not([hidden]) {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 6px;
+  justify-content: space-between;
+  padding: 5px 9px;
+  background: var(--paper);
+  border-radius: 6px;
+  margin: 0 0 8px;
+  font-size: 14px;
 }
-.try input {
-  width: 22px;
-  height: 22px;
-  margin: 0;
+#outcome strong {
+  flex: 1;
+  color: var(--ink);
+}
+#outcome #suggest {
+  max-width: 58%;
+  text-align: right;
+  padding: 6px 0;
+}
+#panRead {
+  margin: 4px 0 8px;
+  font-size: 14px;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#subtotal {
+  font-size: 16px;
+}
+#edit:focus:not(:focus-visible) {
+  outline: none;
+}
+#edit {
+  text-align: left;
+  font-size: clamp(43px, 5vw, 68px);
+}
+.pencil {
+  font: 650 15px system-ui;
+  text-decoration: underline;
+  letter-spacing: 0;
+}
+#testing:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#testing label {
+  flex: 1;
+  font-weight: 600;
+}
+#mode {
+  font-weight: 600;
+  font-size: 14px;
+}
+.priceLine {
+  margin: 14px 0 12px;
+}
+#suggest,
+#finish {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--berry);
+  text-align: left;
+  padding: 10px 0;
+}
+#guide {
+  font-weight: 550;
 }
 #jump,
 .dark {
@@ -416,8 +474,8 @@ footer {
     padding: 8px 0;
     font-size: 15px;
   }
-  .ticket h2 {
-    margin: 17px 0 10px;
+  .ticket #edit {
+    margin: 0;
     font-size: 56px;
   }
   #cake {
@@ -485,4 +543,16 @@ footer {
   .cutting #cutView {
     margin: 24px auto;
   }
+}
+
+#outcome.short #suggest {
+  color: white;
+  background: var(--berry);
+  padding: 8px;
+  border-radius: 5px;
+  text-align: center;
+  text-decoration: none;
+}
+.ticket #edit.low {
+  font-size: 39px;
 }

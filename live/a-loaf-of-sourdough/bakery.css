@@ -55,7 +55,7 @@ a {
 button:disabled {
   cursor: default;
 }
-button:disabled:not(.bread) {
+button:disabled {
   opacity: 0.28;
 }
 button:focus-visible,
@@ -78,7 +78,7 @@ footer {
 h1,
 h2,
 strong,
-.bread b,
+.tabs b,
 .total {
   font-family: var(--serif);
   font-weight: 570;
@@ -96,8 +96,7 @@ em {
   font-style: normal;
   font-weight: 650;
 }
-#reset,
-#pair {
+#reset {
   text-decoration: underline;
   text-underline-offset: 3px;
   min-height: 36px;
@@ -105,7 +104,7 @@ em {
 .shop,
 .below {
   display: grid;
-  grid-template-columns: 1.22fr 1fr;
+  grid-template-columns: 1.1fr 1fr;
 }
 .shop {
   border: 1.5px solid var(--ink);
@@ -123,48 +122,116 @@ em {
   flex-direction: column;
   justify-content: center;
 }
-.tabs {
-  display: flex;
-  background: #fff9ecad;
-  position: relative;
-  border: 1px solid;
-  border-radius: 50px;
-  padding: 4px;
-  width: 100%;
-  max-width: 358px;
-  margin: 0 auto;
-}
-.tabs button {
-  padding: 11px 2px;
-  font-size: 14px;
-  font-weight: 650;
-  flex: 1;
-  text-align: center;
-  border-radius: 30px;
-}
-.tabs button[aria-pressed='true'] {
-  background: var(--ink);
+
+.oven {
+  padding: 0 12px;
+  background: var(--rust);
   color: var(--paper);
+  border: 2px solid #5d2d23;
+  border-radius: 28px 28px 12px 12px;
+  box-shadow:
+    0 4px #592332,
+    inset 0 2px #d77140;
+  margin-bottom: 24px;
 }
-#shared {
-  padding: 12px 0 0;
-  color: var(--gold);
+.dial,
+#mixCost {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  gap: 6px;
 }
-#apply {
+.dial {
+  padding: 10px 6px;
+}
+.dial strong {
+  font-size: 23px;
+}
+.dial input,
+#mixCost input {
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--ink);
+  border-radius: 8px;
+  border: 1px solid #68311d;
+  width: 44px;
+  text-align: center;
+  padding: 5px 2px;
+  background: var(--paper);
+}
+#mixCost {
+  margin-top: 12px;
+}
+#mixCost input {
+  width: 68px;
+}
+#mixCost span {
+  font-size: 12px;
+  text-align: right;
+  max-width: 122px;
+}
+#rack {
+  background: radial-gradient(ellipse at bottom, #d47630, #582732 67%, #291d32);
+  border: 5px solid #3d1e24;
+  box-shadow:
+    inset 0 4px 12px #1408149e,
+    0 1px #f2935f;
+  border-radius: 16px;
+  min-height: 115px;
+  padding: 12px 6px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.load {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.load b {
+  font-size: 13px;
+  font-weight: 650;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  align-items: center;
+  margin: 0 5px;
+  border-bottom: 3px solid #f9c999;
+  box-shadow:
+    0 3px 0 #290e23,
+    0 5px 0 #c4794b;
+}
+.shelf svg,
+.shelf i {
+  width: 100%;
+  max-height: 180px;
+  aspect-ratio: 234/184;
+  display: block;
+}
+.shelf i {
+  width: 88%;
+  justify-self: center;
+  border: 2px dashed #ffdaab99;
+  border-radius: 58% 58% 45% 45%;
+}
+#next {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 7px 0;
+}
+.preview {
+  color: #772e1a;
+  font-size: 15px;
+  font-weight: 640;
+  padding: 8px 0;
   text-decoration: underline;
   text-underline-offset: 4px;
-  padding: 10px 0;
 }
-.kicker {
-  text-transform: uppercase;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.105em;
-}
-.menu .kicker {
-  text-align: center;
-  margin: 26px 0 6px;
-  color: #76442d;
+.preview:not(:disabled):hover {
+  color: var(--ink);
 }
 .loaves {
   display: grid;
@@ -174,39 +241,6 @@ em {
 }
 .loaves > div {
   min-width: 0;
-}
-.bread {
-  width: 100%;
-  position: relative;
-  margin-bottom: 13px;
-  display: block;
-}
-.bread b {
-  background: var(--paper);
-  border: 1.6px solid;
-  box-shadow: 2px 3px var(--ink);
-  padding: 4px 13px;
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%) rotate(-4deg);
-  font-size: clamp(26px, 3.5vw, 38px);
-}
-.bread svg {
-  display: block;
-  width: 100%;
-  transition: transform 0.23s;
-}
-.bread:active svg {
-  transform: translateY(5px) scale(0.96);
-}
-@media (hover: hover) {
-  .bread:hover svg {
-    transform: translateY(-6px);
-  }
-  .step button:not(:disabled):hover {
-    background: var(--paper);
-  }
 }
 .loaves strong,
 select {
@@ -248,48 +282,6 @@ input::-webkit-inner-spin-button,
 input::-webkit-outer-spin-button {
   -webkit-appearance: none;
 }
-.oven {
-  border-top: 1px dashed #9c704d;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin-top: 24px;
-  padding-top: 20px;
-}
-#rack {
-  display: flex;
-  gap: 4px;
-  background: var(--ink);
-  padding: 14px 7px 6px;
-  border-radius: 50px 50px 4px 4px;
-  max-width: 103px;
-  flex-shrink: 0;
-  min-width: 68px;
-  justify-content: center;
-  border-bottom: 5px double var(--paper);
-}
-#rack i {
-  width: 23px;
-  height: 16px;
-  border-radius: 100% 100% 50% 50%;
-  border: 1px dashed var(--paper);
-}
-#rack .full {
-  background: repeating-linear-gradient(115deg, var(--gold) 0 5px, #ba531b 5px 7px);
-  border: 1px solid var(--gold);
-}
-#next,
-#pair {
-  display: block;
-  text-align: left;
-}
-#next {
-  font-size: 21px;
-}
-#pair {
-  font-size: 14px;
-  color: #7e2e19;
-}
 .bill {
   background: var(--ink);
   color: var(--paper);
@@ -298,11 +290,88 @@ input::-webkit-outer-spin-button {
   justify-content: center;
   overflow-wrap: anywhere;
 }
+
+.tabs {
+  display: flex;
+  gap: 6px;
+}
+.tabs button {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 560;
+  padding: 7px 2px;
+  border: 1px solid #fff8e865;
+  border-radius: 9px;
+}
+.tabs button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.tabs button:hover {
+  border-color: var(--gold);
+}
+.tabs b {
+  display: block;
+  font-size: 24px;
+  margin-top: 4px;
+}
+#trials .fields {
+  padding: 14px 0 0;
+}
+#trials input {
+  padding: 7px;
+}
+.receipt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 20px 0;
+}
+#items {
+  white-space: pre-line;
+  font-size: 15px;
+  margin-top: 3px;
+}
+.kicker {
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 700;
+}
 .total {
-  font-size: clamp(62px, 8vw, 98px);
+  font-size: clamp(50px, 5vw, 68px);
   color: var(--gold);
-  margin: 8px 0 20px;
-  font-weight: 480;
+  max-width: 100%;
+}
+#compare,
+#shared,
+#gift {
+  font-size: 15px;
+  margin: 10px 0 0;
+}
+#compare {
+  border-top: 1px solid #fff4;
+  padding-top: 10px;
+}
+#shared {
+  color: var(--gold);
+}
+#gift {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#gift input {
+  height: 21px;
+  width: 21px;
+  flex-shrink: 0;
+  accent-color: var(--gold);
+}
+[hidden] {
+  display: none !important;
 }
 #lines > div {
   display: flex;
@@ -312,20 +381,8 @@ input::-webkit-outer-spin-button {
   border-top: 1px solid #fff4;
 }
 #pay {
-  margin: 9px 0 16px;
+  margin: 9px 0 0;
   color: var(--gold);
-}
-.switch {
-  display: flex;
-  gap: 10px;
-  min-height: 40px;
-  align-items: center;
-}
-.switch input {
-  width: 22px;
-  height: 22px;
-  accent-color: var(--gold);
-  margin: 0;
 }
 .action {
   display: block;
@@ -421,39 +478,57 @@ footer {
   h1 {
     max-width: 270px;
   }
-  .menu .kicker {
-    margin: 16px 0 0;
-    font-size: 10px;
+
+  header {
+    padding: 12px 16px;
+  }
+  .menu,
+  .bill {
+    padding: 14px;
+  }
+  .tabs button {
+    font-size: 13px;
+  }
+  .tabs b {
+    font-size: 22px;
+  }
+  .receipt {
+    padding: 12px 0;
   }
   .oven {
-    margin-top: 16px;
-    padding-top: 13px;
-    gap: 12px;
+    padding: 0 8px;
+    margin-bottom: 14px;
+  }
+  .dial {
+    padding: 6px 4px;
+  }
+  .dial strong {
+    font-size: 19px;
+  }
+  .shelf svg,
+  .shelf i {
+    max-height: 124px;
   }
   #next {
-    font-size: 18px;
-  }
-  #pair {
     font-size: 13px;
-    min-height: 29px;
-  }
-  .bread {
-    margin-bottom: 6px;
-  }
-  .bread svg {
-    max-height: 157px;
-  }
-  .total {
-    margin: 0 0 12px;
+    padding: 5px 0;
   }
   .step {
     margin-top: 0;
   }
-  .tabs button {
-    padding: 8px 0;
-  }
   .loaves {
     gap: 6px;
+  }
+  .preview {
+    font-size: 14px;
+    padding-bottom: 4px;
+  }
+  #lines > div {
+    padding: 5px 0;
+    font-size: 15px;
+  }
+  #mixCost {
+    margin-top: 6px;
   }
   .below {
     gap: 32px;
@@ -461,23 +536,17 @@ footer {
   h2 {
     font-size: 30px;
   }
-  .bill .kicker {
-    color: #ffebc6;
-  }
 }
 @media (max-width: 369px) {
-  select {
-    font-size: 13px;
+  select,
+  .dial,
+  .preview {
+    font-size: 12px;
   }
-  .tabs button {
-    font-size: 13px;
+  .dial strong {
+    font-size: 16px;
   }
   .step button {
     height: 40px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
   }
 }

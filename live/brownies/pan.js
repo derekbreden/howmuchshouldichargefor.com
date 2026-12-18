@@ -4,8 +4,11 @@ const tray = {
   down: 3,
   sale: true,
   sell: 12,
-  each: 2,
-  pan: 28,
+  each: 2.25,
+  pan: 23,
+  panOwn: false,
+  fees: 0,
+  selling: 0,
   own: false,
   ingredients: 11,
   oven: 1,
@@ -24,13 +27,16 @@ function cut(s) {
   const sold = sale ? Math.min(s.sell, units) : units
   const base = Math.round(s.ingredients * 100) + Math.round(s.oven * 100)
   const packaging = sale ? Math.round(s.wrap * 100) * units : Math.round(s.box * 100)
-  const expenses = base + packaging
-  const seconds = 60 * s.prep + (sale ? s.pack * units : 0)
+  const table = sale ? Math.round(s.fees * 100) : 0
+  const expenses = base + packaging + table
+  const seconds = 60 * s.prep + (sale ? s.pack * units + 60 * s.selling : 0)
   const wages = Math.round((seconds * s.rate) / 36)
   const goal = expenses + wages
   const step = sale ? 25 : 100
   const suggested = Math.ceil(goal / (sale ? sold : 1) / step) * step
-  const ask = s.own ? Math.round((sale ? s.each : s.pan) * 100) : suggested
+  const sellout = sale ? Math.ceil(goal / units / step) * step : suggested
+  const manual = sale ? s.own : s.panOwn
+  const ask = manual ? Math.round((sale ? s.each : s.pan) * 100) : sellout
   const revenue = ask * (sale ? sold : 1)
   const left = revenue - expenses
   const hourly = seconds ? Math.round((left * 3600) / seconds) : null
@@ -46,6 +52,9 @@ function cut(s) {
     seconds,
     wages,
     goal,
+    table,
+    manual,
+    sellout,
     suggested,
     ask,
     revenue,
@@ -61,7 +70,7 @@ function marks(dim, n) {
 }
 function recut(s) {
   const b = cut(s)
-  if (!s.sale || !s.own || b.paid <= b.units) return
+  if (!s.sale || !s.own || !b.ask || b.paid <= b.units) return
   const options = []
   for (let x = 1; x <= 10; x++)
     for (let y = 1; y <= 8; y++) {
@@ -73,9 +82,9 @@ function recut(s) {
         Math.max(width / height, height / width) > 1.55
       )
         continue
-      const alternative = { across: x, down: y, sell: x * y }
+      const alternative = { across: x, down: y, sell: b.sold }
       const c = cut({ ...s, ...alternative })
-      if (c.paid <= c.units) options.push({ ...alternative, sell: c.paid, width, height })
+      if (c.paid <= c.units) options.push({ ...alternative, needed: c.paid, width, height })
     }
   return options.sort((a, b) => a.down * a.across - b.down * b.across || b.width - a.width)[0]
 }

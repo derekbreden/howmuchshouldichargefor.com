@@ -13,7 +13,7 @@
   let changed = false;
   let edited = '';
   const settings = ['front','back','trim','blow','bag','theirs'];
-  const choices = {stage:['bid','done'],interval:[0,1,2],unit:['steps','feet','area','acres'],profile:Object.keys(profiles),machine:Object.keys(machines)};
+  const choices = {stage:['bid','done'],offerFor:['first','each'],interval:[0,1,10/7,2],unit:['steps','feet','area','acres'],profile:Object.keys(profiles),machine:Object.keys(machines)};
   const fields = Object.keys(ranges);
   function restore() {
     try {
@@ -22,9 +22,17 @@
       for (const key of fields) if (key in stored) state[key] = clamp(key,stored[key]);
       for (const key of [...settings,'accept']) if (typeof stored[key] === 'boolean') state[key] = stored[key];
       for (const [key, list] of Object.entries(choices)) if (list.includes(stored[key])) state[key] = stored[key];
+      if (!('paid' in stored)) {
+        if (state.stage==='done') {
+          state.paid=state.offer;
+          state.offer='';
+          state.accept=false;
+        }
+        state.offerFor='first';
+      }
       if (!(state.front && state.frontArea || state.back && state.backArea)) state={...defaults};
       else {
-        if (typeof stored.edited === 'string') edited = stored.edited;
+        if (typeof stored.edited === 'string' && ('paid' in stored || state.stage==='bid')) edited = stored.edited;
         changed = true;
       }
     } catch { text('storage','Storage is unavailable. Keep this tab open to keep the quote.'); }
@@ -83,29 +91,48 @@
   }
   function updatePins(p) {
     const s=state;
+    const fraction = s.frontArea / (s.frontArea + s.backArea || 1);
+    const shift = Math.round(145 * (.4 - fraction));
+    if (shift !== lastShape) {
+      lastShape = shift;
+      stripe = drawLot($('lot'),shift);
+    }
     for (const key of ['front','back']) {
       const pin=$(key);
       const active = !!p[key];
       stripe(key,s[key+'Area'],s.width);
       pin.setAttribute('aria-pressed', active);
-      const mins = p.area ? Math.round(p.first.mow*p.front/p.area) : 0;
-      const share = key==='front' ? mins : p.first.mow-mins;
-      pin.querySelector('span').textContent = active ? (share ? share+'m' : '<1m') : '';
-      pin.setAttribute('aria-label',(key==='front'?'Front lawn':'Back lawn')+', '+number(s[key+'Area'])+' square feet'+(active?', '+(share||'under one')+' mowing minutes':''));
+      pin.querySelector('span').textContent = active ? number(s[key+'Area'])+' ft²' : '';
+      pin.setAttribute('aria-label',(key==='front'?'Front lawn':'Back lawn')+', '+number(s[key+'Area'])+' square feet');
       document.querySelector('[data-zone="'+key+'"]').classList.toggle('off',!active);
       $(key+'Mower').style.display = active ? '' : 'none';
     }
+    $('lot').classList.toggle('trimmed',s.trim);
+    $('curbBags').style.display=s.bag?'':'none';
+    $('pavingClippings').style.display=!s.blow && s.front?'':'none';
     const acres=+(p.area/acre).toFixed(3);
     const showAcres=p.area>=acre || s.unit==='acres' && acres>0;
     text('totalArea',showAcres ? acres+' acre'+(acres===1?'':'s')+' of grass' : number(p.area)+' ft² of grass');
     if (!$('testArea').value) $('testArea').placeholder=p.area;
     for (const group of ['area','extra','profile','unit','stage','interval','machine']) {
       let value=group==='area' ? p.area : group==='extra'?s.firstExtra:s[group];
+      if (group==='interval') value=Math.round(value*7);
       if (group==='machine' && Object.keys(machines[s.machine]).some(k=>s[k]!==machines[s.machine][k])) value=null;
       for (const el of all('[data-'+group+']')) el.setAttribute('aria-pressed',String(value)===el.dataset[group]);
     }
-    text('profileNote',s.width+'″ mower · '+money(s.target)+'/hr ↓');
-    $('profileNote').title='Edit equipment, pay and travel';
+    for (const el of all('[data-profile]')) {
+      const trip=el.dataset.profile===s.profile?s.travel:profiles[el.dataset.profile].travel;
+      el.querySelector('small').textContent=trip+' min round trip';
+    }
+    for (const el of all('[data-budget]')) {
+      el.setAttribute('aria-pressed',['target','minimum','overhead'].every(k=>s[k]===profiles[el.dataset.budget][k]));
+    }
+    for (const el of all('[data-offer-for]')) el.setAttribute('aria-pressed',el.dataset.offerFor===s.offerFor);
+    for (const el of all('[data-extra]')) el.querySelector('small').textContent=minutes(estimate({...s,firstExtra:+el.dataset.extra}).first.mow);
+    text('growthLabel',p.done && nonempty('actual')?'Estimated mowing time':p.done?'Mowing time':'First cut · mowing time');
+    text('profileNote',money(s.target)+'/hr · '+money(s.minimum)+' minimum ↓');
+    text('mowerNote',(s.theirs?'Their ':'')+s.width+'″ mower ↓');
+    text('destination',s.bag?'Clippings bagged at the curb.':'Clippings stay on the lawn.');
     text('state',changed?'Your yard':'US example');
     sizing();
   }
@@ -118,11 +145,14 @@
     text('trimNote',nonempty('trimFeet')?'Your edge length applies to all selected grass together. Clear it to estimate a square perimeter.':'Estimate uses a square perimeter of '+number(p.trimFeet)+' feet. Enter the actual length for fences, beds and sidewalks.');
     $('clearLabel').hidden=!s.blow;
     $('bagSettings').hidden=!s.bag;
-    for (const k of ['trim','blow','bag']) {
-      const alt = estimate({...s,[k]:!s[k]}).first.recommended;
-      const gap = s[k]?f.recommended-alt:alt-f.recommended;
-      text(k+'Delta',(s[k]?'':'Add ')+priceDifference(gap));
-    }
+    const tasks={trim:'Trim edges',blow:'Clear paving',bag:'Bag to curb'};
+    $('scopeCosts').innerHTML=receipt(Object.entries(tasks).map(([k,label])=>{
+      const alt=estimate({...s,[k]:!s[k]});
+      const delta=visit=>priceDifference(Math.abs(p[visit].recommended-alt[visit].recommended));
+      return [(s[k]?'✓ ':'Add ')+label, actual?'':minutes((s[k]?p:alt)[k])+' · '+delta('first')+(p.season.cuts>1?' / '+delta('regular'):'')];
+    }));
+    text('scopeHint',actual?'Your total time covers all work. Change what you did on the lawn above.':
+      'Each amount shows what one task adds to the suggested '+(p.season.cuts>1?'first / repeat prices':'price')+', including your minimum.');
     text('paceNote','At '+number(p.perMinute)+' ft²/min, the '+number(p.area)+' ft² lawn takes about '+minutes(f.mow)+' to mow'+(s.firstExtra?' including '+s.firstExtra+'% extra for this cut.':'.'));
     $('work').innerHTML=receipt([
       !actual&&['Mow + obstacles',minutes(f.mow+s.obstacles)],
@@ -135,8 +165,8 @@
       spent&&['Your expenses',money(f.expenses)],
       ['Cost + pay goal',money(f.needed)],
       f.recommended>f.needed&&[s.minimum>f.needed?'Minimum & rounding':'Round up',priceDifference(f.recommended-f.needed)],
-      ['Suggested first cut',money(f.recommended),true],
-      f.price!==f.recommended&&['Your chosen price',money(f.price),true]
+      [p.paid?'Pay goal with costs & minimum':'Suggested first cut',money(f.recommended),true],
+      (p.paid||f.price!==f.recommended)&&[p.paid?'Payment received':'Your chosen price',money(f.price),true]
     ]);
     text('why', (actual?'Actual total time replaces all estimated minutes. ':'')+
       (spent?'Your expenses replace the estimated costs. ':s.theirs?'No equipment costs charged to you. ':actual?'Fuel and wear use the actual minutes less estimated travel and setup. ':'Fuel and wear cover mowing, trimming and clearing time. ')+
@@ -151,58 +181,67 @@
     const s=state, f=p.first, r=p.regular, o=p.offer, span=p.season;
     $('worked').hidden=!p.done;
     $('frequency').hidden=p.done;
-    text('boardName',p.done?'Visit check':'Your quote');
-    for (const button of all('[data-interval]')) {
-      const interval = Number(button.dataset.interval);
-      const alt = estimate({...s,interval});
-      button.querySelector('strong').textContent=money(interval ? alt.regular.price : f.price);
-    }
+    const repeat=span.cuts>1, actual=p.done&&nonempty('actual');
+    const estimated=p.done&&(!actual||!nonempty('spent'));
+    text('boardName',p.paid?'Receipt':p.done?'Visit check':'Your quote');
     text('ask',money(f.price));
-    text('followPrice',money(f.price)+' · '+minutes(f.time)+' ↑');
-    $('ask').className = $('ask').textContent.length>7?'long':$('ask').textContent.length>4?'medium':'';
-    const repeat = span.cuts>1;
-    const different=repeat&&r.price!==f.price;
-    text('per',p.done?(s.accept?'Price received':'Visit estimate'):different?'First cut':repeat?'Each cut':'One cut');
-    text('then',different?'Then '+money(r.price)+' '+Mowing.cadence[p.interval]:repeat?span.cuts+' visits · '+money(span.billed):'For this yard');
-    text('take',money(f.hourly)+'/hr after costs');
+    text('laterPrice',money(r.price));
+    $('next').hidden=!repeat;
+    for (const id of ['ask','laterPrice']) $(id).className=$(id).textContent.length>7?'long':$(id).textContent.length>4?'medium':'';
+    text('followPrice',money(f.price)+(repeat?' → '+money(r.price):p.paid?' paid':' · '+minutes(f.time))+' ↑');
+    text('per',p.paid?'Payment received':p.done?'Suggested price':repeat?'First cut':'One cut');
+    text('then',p.interval===2?'Then every 2 weeks':p.interval===1?'Then weekly':'Then every 10 days');
+    text('smallQuote', $('per').textContent+' '+money(f.price)+(repeat?' · '+$('then').textContent+' '+money(r.price):'')+' ↓');
+    text('take',(estimated?'Est. ':'')+money(f.hourly)+'/hr after costs');
     $('take').href='#costs';
-    text('duration',minutes(f.time)+' total');
-    const actual=p.done&&nonempty('actual');
-    const groups=actual?[[f.time,'Total incl. trip']]:[[f.mow,'Mow'],[p.trim+p.blow+p.bag+s.obstacles,'Extras'],[s.travel+s.setup,'Trip & setup']];
-    all('.split span').forEach((bar,i)=>{
-      bar.hidden=!groups[i]?.[0];
-      bar.style.flex=groups[i]?.[0]||0;
-    });
-    $('key').innerHTML=groups.map(([m,label])=>'<span>'+label+' '+number(m)+'m</span>').join('');
-    text('offerLabel',p.done?'What they paid':'Check a first-cut offer');
-    $('offerResult').hidden=!o;
-    if (o) {
-      const reason = o.net<0?'It leaves '+money(-o.net)+' of your expenses unpaid.':
-        o.hourly<s.target?'At your pay goal, this buys '+minutes(o.minutes)+' with the same costs.':
-        s.offer<s.minimum?'This covers your time but falls below your visit minimum.':'That meets your pay goal and minimum.';
-      text('verdict', money(s.offer)+' pays '+money(o.hourly)+'/hr after costs. '+reason+' Suggested '+money(f.recommended)+'.');
-      text('accept',s.accept?'Use the suggested price':p.done?'Use actual payment':'Use offer for first cut');
+    text('duration',minutes(f.time)+(repeat?' first cut':actual?' actual':' total'));
+    const groups=actual?[[f.time,'Total incl. trip']]:[
+      [f.mow,'Mow'],[p.trim,'Trim'],[p.blow,'Clear paving'],[p.bag,'Bag'],[s.obstacles,'Obstacles'],[s.travel,'Trip'],[s.setup,'Setup']
+    ];
+    const parts=groups.filter(([m])=>m);
+    document.querySelector('.split').innerHTML=parts.map(([m])=>'<span style="flex:'+m+'"></span>').join('');
+    $('key').innerHTML=parts.map(([m,label])=>'<span>'+label+' '+number(m)+' min</span>').join('');
+    text('regularInfo',repeat?'Later cuts · '+minutes(r.time)+' total · '+money(r.hourly)+'/hr after costs'+
+      (r.mow!==f.mow?' · '+minutes(r.mow)+' mowing':''):p.interval?'No repeat visits in the selected season.':'');
+    $('proposed').hidden=p.done;
+    $('forCuts').hidden=!repeat;
+    text('offerLabel',repeat?'Their offer ($ per visit)':'Check an offer');
+    $('offerResult').hidden=!o&&!p.paid;
+    $('accept').hidden=$('fit').hidden=true;
+    if (p.paid) {
+      text('verdict',money(f.price)+' received − '+money(f.expenses)+(nonempty('spent')?' spent':' estimated costs')+
+        ' = '+money(f.net)+' before tax. '+(f.price<f.recommended?money(f.recommended-f.price)+' below your target.':'You met your target.'));
+    } else if (o) {
+      const check=(name,comparison)=>name+' · '+money(comparison.hourly)+'/hr after costs. '+
+        (comparison.net<0?money(-comparison.net)+' of costs unpaid.':
+        s.offer<s.minimum?'Below your '+money(s.minimum)+' minimum.':
+        comparison.difference<0?money(-comparison.difference)+' short of the suggested price.':'Covers pay and costs.');
+      text('verdict',check('First cut',o)+(o.later?'\n'+check('Later cuts',o.later):''));
+      $('accept').hidden=false;
+      text('accept',s.accept?'Restore suggested prices':'Use '+money(s.offer)+(o.later?' every cut':repeat?' for first cut only':' for this cut'));
       $('accept').setAttribute('aria-pressed',s.accept);
       const alternative=Mowing.withinBudget(s,p);
       $('fit').hidden=!alternative;
       if (alternative) {
-        text('fit',alternative.label+' for '+money(alternative.price)+' →');
+        text('fit',alternative.label+' · '+money(alternative.price)+(repeat?' first, then '+money(alternative.regular):'')+' →');
         $('fit').onclick=()=>change(alternative.patch);
       }
     }
-    text('teaser', p.done?s.accept?'The message confirms receipt of payment.':'Check the time and costs above before sending. Keep any price you already agreed.':
-      repeat ? (span.expenses?'After '+money(span.expenses)+' in costs, you earn ':'You earn ')+money(span.net)+' across '+span.cuts+' visits before tax.':
+    text('teaser',p.done?p.paid?'Receipt only. No payment request.':'Keep any price already agreed. Enter a payment above for a receipt.':
+      repeat ? span.cuts+' visits in '+s.weeks+' weeks · '+money(span.net)+' after costs, before tax. No charge for skipped cuts.':
       'After '+money(f.expenses)+' in costs, you earn '+money(f.net)+' before tax.');
-    all('[data-copy]').forEach(el=>el.textContent=p.done?'Copy message':'Copy quote');
-    text('messageTitle',p.done?s.accept?'Confirm payment':'Agree on payment':'Your quote');
+    const type=p.paid?'receipt':p.done?'request':'quote';
+    text('read','Review '+type+' ↓');
+    all('[data-copy]').forEach(el=>el.textContent='Copy '+type);
+    text('messageTitle',p.paid?'Payment receipt':p.done?'Agree on payment':'Your quote');
   }
   function season(p) {
     const a=p.season, recurring=p.interval>0;
     $('calendar').hidden=$('tally').hidden=!recurring;
     $('skips').max=a.visits-1;
     text('runTitle',recurring?'Over the season':'What you keep');
-    $('tally').innerHTML=recurring?Array.from({length:state.weeks},(_,i)=>'<i class="'+(i%p.interval?'betweenCuts':i/p.interval>=a.cuts?'skip':'')+'"></i>').join(''):'';
-    text('seasonDetail',recurring?state.weeks+' weeks · '+a.visits+' planned, '+a.skips+' skipped without charge. Each mark is one week. Skips are shown at the end.':'Select a repeating schedule to compare seasonal earnings.');
+    $('tally').innerHTML=recurring?Array.from({length:a.visits},(_,i)=>'<i class="'+(i>=a.cuts?'skip':'')+'"></i>').join(''):'';
+    text('seasonDetail',recurring?state.weeks+' weeks · '+a.visits+' planned, '+a.skips+' skipped without charge. Each mark is one visit. Skips are shown at the end.':p.done?'One completed visit.':'Select a repeating schedule to compare seasonal earnings.');
     $('results').innerHTML=receipt([
       [a.cuts+' '+(a.cuts===1?'visit':'visits')+' · '+minutes(a.time), money(a.billed)],
       ['Costs',money(a.expenses)],
@@ -215,7 +254,7 @@
     text('leave','Set aside a share of positive earnings per visit for taxes or savings. No tax rate is assumed.');
   }
   function render() {
-    state.skips=state.interval ? Math.min(state.skips,Math.ceil(state.weeks/state.interval)-1) : state.skips;
+    state.skips=state.interval ? Math.min(state.skips,Math.ceil(state.weeks*7/Math.round(state.interval*7))-1) : state.skips;
     const p=estimate(state);
     sync();
     updatePins(p);
@@ -229,24 +268,27 @@
   function change(updates) {
     changed=true;
     const draft=reply(state,estimate(state));
+    const resetAcceptance=Object.keys(updates).some(k=>state[k]!==updates[k] && ![
+      'accept','actual','spent','paid','reserve','unit','frontW','frontD','backW','backD','pace'
+    ].includes(k));
     state={...state,...updates};
+    if (resetAcceptance) state.accept=false;
     if (draft!==reply(state,estimate(state))) edited='';
     text('yardNotice','');
     text('calibration','');
     render(); save();
   }
-  function setBoth(total) {
+  function setBoth(total,unit=state.unit) {
     const frontArea=state.back?Math.round(total*.4):total;
-    change({...(state.front?{frontArea}:{}),...(state.back?{backArea:state.front?total-frontArea:total}:{})});
+    change({unit,...(state.front?{frontArea}:{}),...(state.back?{backArea:state.front?total-frontArea:total}:{})});
   }
   function toggle(zone) {
     const other=zone==='front'?'back':'front';
     if(state[zone] && !state[other]) {
       text('yardNotice','Keep at least one lawn selected. Add the other lawn first.');
-      document.querySelector('.instruction').textContent='Add the other lawn before removing this one.';
       return;
     }
-    document.querySelector('.instruction').textContent='Tap a lawn to add or remove it.';
+    text('yardNotice','');
     change({[zone]:!state[zone]});
   }
   for (const key of fields) {
@@ -273,17 +315,44 @@
   for (const key of settings.slice(2)) $(key).onchange=e=>change({[key]:e.target.checked});
   all('[data-profile]').forEach(el=>el.onclick=()=>{
     const profile=el.dataset.profile, choice=profiles[profile];
-    if (profile!==state.profile) change({profile,...choice,...machines[choice.machine]});
+    if (profile!==state.profile) change({profile,travel:choice.travel});
+  });
+  all('[data-budget]').forEach(el=>el.onclick=()=>{
+    const {target,minimum,overhead}=profiles[el.dataset.budget];
+    change({target,minimum,overhead});
   });
   all('[data-machine]').forEach(el=>el.onclick=()=>{
     const machine=el.dataset.machine;
     change({machine,...machines[machine]});
   });
-  all('[data-stage]').forEach(el=>el.onclick=()=>change({stage:el.dataset.stage,accept:false}));
-  all('[data-interval]').forEach(el=>el.onclick=()=>change({interval:+el.dataset.interval}));
-  all('[data-area]').forEach(el=>el.onclick=()=>setBoth(+el.dataset.area));
+  all('[data-stage]').forEach(el=>el.onclick=()=>{
+    if (state.stage!==el.dataset.stage) change({stage:el.dataset.stage,offer:'',accept:false});
+  });
+  all('[data-offer-for]').forEach(el=>el.onclick=()=>change({offerFor:el.dataset.offerFor}));
+  all('[data-interval]').forEach(el=>el.onclick=()=>change({interval:+el.dataset.interval/7}));
+  all('[data-area]').forEach(el=>el.onclick=()=>setBoth(+el.dataset.area,+el.dataset.area>=acre/4?'acres':'area'));
   all('[data-extra]').forEach(el=>el.onclick=()=>change({firstExtra:+el.dataset.extra}));
-  all('[data-unit]').forEach(el=>el.onclick=()=>change({unit:el.dataset.unit}));
+  all('[data-unit]').forEach(el=>el.onclick=()=>{
+    const unit=el.dataset.unit;
+    if (unit===state.unit) return;
+    const updates={unit};
+    if (['steps','feet'].includes(unit)) {
+      const scale=unit==='steps'?state.pace:1;
+      for (const zone of ['front','back']) {
+        const w=zone+'W', d=zone+'D';
+        if (['steps','feet'].includes(state.unit)) {
+          const ratio=(state.unit==='steps'?state.pace:1)/scale;
+          updates[w]=clamp(w,state[w]*ratio);
+          updates[d]=clamp(d,state[d]*ratio);
+        } else {
+          const area=state[zone+'Area']/scale**2;
+          updates[w]=clamp(w,Math.sqrt(area));
+          updates[d]=clamp(d,area/updates[w]);
+        }
+      }
+    }
+    change(updates);
+  });
   function toggleSize() {
     $('sizing').hidden=!$('sizing').hidden;
     $('measure').setAttribute('aria-expanded',!$('sizing').hidden);
@@ -314,7 +383,7 @@
     state={...defaults}; changed=false; edited='';
     $('testArea').value=$('testTime').value='';
     text('calibration','');
-    document.querySelector('.instruction').textContent='Tap a lawn to add or remove it.';
+    text('yardNotice','');
     if (!$('sizing').hidden) toggleSize();
     render();save();
   };
@@ -329,8 +398,11 @@
       $('reply').querySelector('.copyStatus').textContent='Message selected. Choose Copy on your device.';
     }
   });
-  const stripe=drawLot($('lot'));
-  all('[data-tap]').forEach(el=>el.addEventListener('click',()=>toggle(el.dataset.tap)));
+  let stripe, lastShape;
+  $('lot').onclick=e=>{
+    const zone=e.target.closest('[data-tap]');
+    if (zone) toggle(zone.dataset.tap);
+  };
   restore();
   render();
   const follow=()=>{ $('follow').hidden=$('score').getBoundingClientRect().bottom>0; };

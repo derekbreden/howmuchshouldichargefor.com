@@ -21,17 +21,20 @@
 <noscript>For example, you might ask $20 for one hour including the walk, leaving leaves in piles. Enable JavaScript to fit the job to your yard and make a price card.</noscript>
 <section class="spread" aria-label="Price a yard">
  <div class="compare">
-   <button id="scene" aria-controls="depth" aria-label="Change the amount of leaves">
-     <span id="picture" aria-hidden="true"></span>
-     <span class="sign" aria-hidden="true"><strong id="ask"></strong><span id="duration"></span></span>
-     <span class="hint" aria-hidden="true" id="hint"></span>
-   </button>
-   <div class="choices" id="yard" role="group" aria-label="Which yard?">
-    <button data-index="0">Small front<strong></strong><small></small></button>
-    <button data-index="1">Full front<strong></strong><small></small></button>
+   <div class="foot"><strong>Tap the grass to pick your job</strong><button class="link" id="reset">Reset</button></div>
+   <div id="scene" role="group" aria-label="Choose at least one section, facing the house">
+     <div id="picture" aria-hidden="true"></div>
+     <button><span>Front left</span></button>
+     <button><span>Front right</span></button>
+     <button><span>Back</span></button>
+   </div>
+   <div class="sign" aria-live="polite"><strong id="ask"></strong><div><b id="scope"></b><span id="duration"></span><span id="alternative"></span></div></div>
+   <div class="foot"><span id="status">US example</span><button class="link" id="list">Door-to-door list</button></div>
+   <div class="choices" id="yard" role="group" aria-label="Quote a complete job">
+    <button data-index="0">Front left<strong></strong><small></small></button>
+    <button data-index="1">Whole front<strong></strong><small></small></button>
     <button data-index="2">Front + back<strong></strong><small></small></button>
    </div>
-   <div class="foot"><span id="status">Editable US example</span><button class="link" id="reset">Reset</button></div>
  </div>
  <div class="configure">
   <div class="setting">
@@ -46,14 +49,21 @@
     <h2 id="finishTitle">Where do they go?</h2>
     <div class="choices" id="finish" role="group" aria-labelledby="finishTitle">
      <button data-index="0">In piles<small></small></button>
-     <button data-index="1">In bags<small></small></button>
+     <button data-index="1">Bags on lawn<small></small></button>
      <button data-index="2">Bags to curb<small></small></button>
     </div>
-    <label class="check" id="bringing" hidden><input type="checkbox" id="own"> <span id="ownLabel"></span></label>
+    <p id="bagHint" class="note"></p>
+    <div id="bringing" hidden>
+      <label class="pair">Bags included <input type="number" id="count" inputmode="numeric" min="1" max="999"></label>
+      <div class="choices" id="provider" role="group" aria-label="Who brings the bags?">
+        <button>They supply bags</button><button>I bring bags</button>
+      </div>
+      <button class="link" id="auto"></button>
+    </div>
   </div>
   <p id="result" aria-live="polite" aria-atomic="true"></p>
   <div class="actions">
-    <button class="mainAction cardButton">Show price card</button>
+    <button class="mainAction cardButton">Show my quote</button>
     <a href="#message">My reply ↓</a>
   </div>
   <nav><a href="#offerBox">Check a price</a><a href="#pace">Adjust time &amp; pay</a></nav>
@@ -67,26 +77,28 @@
      <select id="person"><option value="0">a neighbor</option><option value="1">a friend or relative</option><option value="2">a customer</option></select>
    </label>
    <div class="choices" id="mode" role="group" aria-label="Choose a reply" hidden>
-    <button data-index="0">My price</button>
+    <button data-index="0">Full quote</button>
     <button data-index="1">Their price</button>
     <button data-index="2">Time limit</button>
+    <button data-index="3">Both options</button>
    </div>
    <p id="reply" aria-live="polite"></p>
-   <div class="actions"><button class="mainAction" id="copy">Copy reply</button><button class="link cardButton">Price card ↗</button></div>
+   <div class="actions"><button class="mainAction" id="copy">Copy reply</button><button class="link cardButton">Show my quote</button></div>
    <p id="tip" class="note"></p>
  </section>
  <section id="offerBox">
   <h2>Would you take it?</h2>
-  <label class="pair">Try a price for this yard <span>$<input id="offer" type="number" inputmode="decimal" step="0.01" min="0" max="9999" placeholder="15"></span></label>
+  <label class="pair">Try a price for this yard <span>$<input id="offer" type="number" inputmode="decimal" step="0.01" min="0" max="9999" placeholder="—"></span></label>
   <div id="offerRead" aria-live="polite"></div>
   <p id="simulator" class="note"></p>
   <div class="actions">
-    <button id="counter" class="mainAction" hidden>Offer a time limit</button>
+    <button id="both" class="mainAction" hidden>Offer both options</button>
+    <button id="counter" class="link" hidden>Offer a time limit</button>
     <button id="take" class="link" hidden>Use their price</button>
   </div>
   <div id="baseOffer" hidden>
     <p id="goal" class="note"></p>
-    <button id="retune" class="link">Update my price card</button>
+    <button id="retune" class="link">Apply to all yards</button>
   </div>
  </section>
 
@@ -107,7 +119,7 @@
     <summary>Bag count, cost &amp; carrying time</summary>
     <p>For the same full front lawn with one layer.</p>
     <div class="fields">
-     <label>Number of bags<input type="number" id="bags" inputmode="numeric" min="1" max="100"></label>
+     <label>Bags per full front<input type="number" id="bags" inputmode="numeric" min="1" max="100"></label>
      <label>Cost per bag, $<input type="number" id="cost" inputmode="decimal" min="0" step="0.01" max="50"></label>
      <label>Fill &amp; tie, min/bag<input type="number" id="fill" inputmode="numeric" min="1" max="60"></label>
      <label>To curb, min/bag<input type="number" id="carry" inputmode="numeric" min="0" max="60"></label>
@@ -117,7 +129,7 @@
   <details>
     <summary>Why start at $20?</summary>
     <p><a href="https://www.reddit.com/comments/1x9bbro" target="_blank" rel="noopener noreferrer">One 15-year-old</a> wondered if $15 to $25 per yard was fair. The example takes the middle, $20, for an hour. That’s $1 for three minutes. We don’t have local rates or a measured speed. Ask what someone nearby paid for the same work and try it above.</p>
-    <p>For that hour, we allowed 10 minutes to get there, get ready and walk back, leaving 50 minutes of raking. A small front takes 60% of the raking, a front and back twice as much. Scattered leaves take 60% of the time and half the bags. Thick leaves take 1.8 times the time and twice the bags.</p>
+    <p>For that hour, we allowed 10 minutes to get there, get ready and walk back, leaving 50 minutes of raking. Facing the house, the grass left of the walk is about 60% of the front, the right 40%. The back adds another full lawn. Use the left patch as a guide for a smaller job. Scattered leaves take 60% of the time and half the bags. Thick leaves take 1.8 times the time and twice the bags.</p>
     <p>We pictured filling four bags, one for each corner of a front lawn. We allowed five minutes each to fill and tie, three more to carry each to the curb and walk back. A $3 example pack of five works out to 60¢ each. All are practice numbers for a solo job with a rake you already have.</p>
   </details>
  </section>
@@ -135,7 +147,7 @@
   <h3>One yard first</h3>
   <p>Try a single lawn before promising a whole block. If you’re unsure how long a big job will take, agree on a time limit for the first visit.</p>
   <p>Use the same prices on every doorstep. A bigger lawn or more work changes the price. How much you think the neighbor can pay doesn’t.</p>
-  <div class="actions"><button class="mainAction cardButton">Show price card</button><a href="#scene">Pick a yard ↑</a></div>
+  <div class="actions"><button class="mainAction cardButton">Show my quote</button><a href="#scene">Pick a yard ↑</a></div>
  </section>
 </div>
 <footer id="privacy">Saved in this browser only. Reset clears your changes.</footer>
@@ -147,7 +159,7 @@
    <p id="posterScope"></p>
    <div id="prices"></div>
    <p id="posterTerms"></p>
-   <strong>Let’s walk the yard and agree on the price first.</strong>
+   <strong id="closing">Let’s walk the yard and agree on the price first.</strong>
  </div>
  <div class="actions"><button class="mainAction" id="save">Save image</button><button class="link" id="print">Print</button><button class="link" id="close">Close</button></div>
  <div id="saved" role="status"></div>

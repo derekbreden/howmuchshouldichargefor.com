@@ -1,6 +1,5 @@
 const byId = (id) => document.getElementById(id)
-byId('roundArt').innerHTML = crust(false)
-byId('flavorArt').innerHTML = crust(true)
+byId('art').innerHTML = crust(false) + crust(true)
 function fields(id, labels) {
   byId(id).innerHTML = labels
     .map(
@@ -16,8 +15,6 @@ fields('dough', [
   ['bagPrice', 'Bag price ($)', 999, 0, 0.01],
   ['supplies', 'Basics & wrap / loaf ($)', 100, 0, 0.01],
   ['oven', 'Energy / load ($)', 100, 0, 0.01],
-  ['capacity', 'Loaves per oven load', 48, 1],
-  ['additions', 'Mix-ins / loaf ($)', 100, 0, 0.01],
 ])
 fields('work', [
   ['rate', 'My hourly goal ($)', 500, 0, 0.01],
@@ -27,113 +24,145 @@ fields('work', [
   ['load', 'Handle oven (min/load)', 90],
   ['fold', 'Mix-in time (min/loaf)', 90],
 ])
-const money = (c) => (c < 0 ? '−' : '') + '$' + (Math.abs(c) / 100).toFixed(c % 100 ? 2 : 0)
-const count = (n) => (n === 1 ? '1 loaf' : `${n} loaves`)
-worksheet('sourdough-v1', recipe, (s, update, el) => {
-  if (!s.plain && !s.special) {
-    return update({ [document.activeElement?.dataset.field === 'special' ? 'special' : 'plain']: 1 })
-  }
-  const b = bake(s)
-  for (const [id, favor] of [
-    ['standard', false],
-    ['friends', true],
+function drawOven(s, groups) {
+  const oven = byId('rack')
+  oven.setAttribute(
+    'aria-label',
+    groups
+      .map((g) => `${g.times} × ${g.plain} plain, ${g.special} ${s.flavor}, ${g.empty} spaces`)
+      .join('. '),
+  )
+  oven.innerHTML = groups
+    .map((g) => {
+      const slot = (kind) => `<svg viewBox="0 0 234 184"><use href="#bread-${kind}"/></svg>`
+      return `<div class="load">
+      ${g.times > 1 ? `<b>× ${g.times} loads</b>` : ''}
+      <div class="shelf" style="--cols:${Math.min(8, s.capacity)}">
+      ${slot('round').repeat(g.plain)}${slot('mix').repeat(g.special)}${'<i></i>'.repeat(g.empty)}
+      </div>
+    </div>`
+    })
+    .join('')
+}
+const outcome = (b) =>
+  b.left < 0
+    ? `${money(-b.left)} out of pocket`
+    : b.hourly === null
+      ? 'no active time entered'
+      : `${money(b.hourly)}/hr before tax`
+let lastOrder
+worksheet('sourdough-v1', { ...recipe, useMine: false }, (s, update, el) => {
+  const r = quote(s)
+  const { order: b, paid, costs, own, space, shared, full } = r
+  const txt = (id, v) => (el(id).textContent = v)
+  for (const [id, favor, useMine] of [
+    ['standard', false, false],
+    ['friends', true, false],
+    ['mine', false, true],
   ]) {
-    el(id).setAttribute('aria-pressed', s.favor === favor)
-    el(id).onclick = () => update({ favor, test: false })
+    el(id).setAttribute('aria-pressed', s.useMine === useMine && (useMine || s.favor === favor))
+    el(id).onclick = () => update({ favor, useMine })
   }
+  txt('pricePaid', money(paid.total))
+  txt('priceCosts', money(costs.total))
+  txt('priceOwn', money(own.total))
+  el('trials').hidden = !s.useMine
+  el('mixCost').hidden = !s.special
   for (const [type, key, loaf] of [
     ['Plain', 'plain', 'plainLoaf'],
     ['Flavor', 'special', 'flavorLoaf'],
   ]) {
-    const inc = () => update({ [key]: s[key] + 1 })
-    el('add' + type).onclick = el(loaf).onclick = inc
+    const next = { [key]: s[key] + 1 }
+    el('add' + type).onclick = el(loaf).onclick = () => update(next)
     el('add' + type).disabled = el(loaf).disabled = s[key] >= 96
     el('less' + type).onclick = () => update({ [key]: s[key] - 1 })
-    el('less' + type).disabled = !s[key] || b.loaves === 1
+    el('less' + type).disabled = !s[key]
+    const after = quote({ ...s, ...next }).order
+    txt(loaf, s[key] >= 96 ? '96 loaf limit' : `+1 → ${money(after.total)} total`)
+    el('add' + type).setAttribute('aria-describedby', loaf)
   }
-  const txt = (id, v) => (el(id).textContent = v)
-  txt('plainPrice', money(b.p))
-  txt('flavorPrice', money(b.q))
-  const more = s.plain < 96 ? 'plain' : 'special'
-  const both = bake({ ...s, accepted: false, [more]: s[more] + 1 })
-  const seats = s.capacity - ((b.loaves - 1) % s.capacity)
-  el('rack').innerHTML = Array.from(
-    { length: Math.min(6, s.capacity) },
-    (_, i) => `<i class="${i < s.capacity - seats + 1 ? 'full' : ''}"></i>`,
-  ).join('')
+  drawOven(s, racks(s))
+  const example = !s.useMine && Object.keys(recipe).every((k) => s[k] === recipe[k])
+  txt('loads', `${example ? 'Example · ' : ''}${b.loads} load${b.loads === 1 ? '' : 's'}`)
   txt(
     'next',
-    seats === 1 ? 'The next loaf starts another oven load.' : `Room for ${seats - 1} more in this load.`,
+    !b.loaves
+      ? 'Add a loaf below'
+      : space
+        ? `Room for ${space} more in this load`
+        : 'One more starts a new load',
   )
-  const pp = more === 'plain' ? both.p : both.q
+  txt('howmany', `${count(b.loaves)} · ${s.useMine ? 'My prices' : s.favor ? 'Just costs' : 'Costs + time'}`)
   txt(
-    'pair',
-    `Add one ${more === 'plain' ? 'plain' : 'with mix-ins'} → ${money(both.total)} total (${money(pp)} each${s.special && more === 'plain' ? ' plain' : ''})`,
-  )
-  el('pair').hidden = s[more] === 96
-  el('pair').onclick = () => update({ [more]: s[more] + 1 })
-  txt(
-    'howmany',
-    `${s.accepted ? 'My prices' : s.favor ? 'Cover costs' : 'Pickup price'} · ${count(b.loaves)}`,
+    'items',
+    [
+      s.plain && `${s.plain} plain × ${money(b.p)}`,
+      s.special && `${s.special} ${s.flavor.toLowerCase()} × ${money(b.q)}`,
+    ]
+      .filter(Boolean)
+      .join('\n'),
   )
   txt('total', money(b.total))
   const row = (name, cost) => `<div><span>${name}</span><b>${money(cost)}</b></div>`
   el('lines').innerHTML =
-    row('Dough, wrap & oven', b.base) +
-    (s.special ? row('Mix-ins', b.expenses - b.base) : '') +
+    row(s.special ? 'Dough, mix-ins, wrap & oven' : 'Dough, wrap & oven', b.expenses) +
     row(`Left for ${b.hands} min of work`, b.left)
-  const result =
-    b.left < 0
-      ? `${money(-b.left)} short on supplies alone.`
-      : b.hourly === null
-        ? 'No active minutes entered.'
-        : `${money(b.hourly)}/hr before tax.`
+  const gap = b.left - b.wages
   txt(
     'pay',
-    `${result} ${s.favor && !s.accepted ? `You’re giving your time.` : `At ${money(Math.round(s.rate * 100))}/hr, your time is worth ${money(b.wages)}.`}`,
+    !b.loaves
+      ? 'Choose plain or a flavor to start.'
+      : `${outcome(b)}. Your time at ${money(cents(s.rate))}/hr is worth ${money(b.wages)}${gap < 0 ? ' (' + money(-gap) + ' short)' : ''}.`,
   )
-  el('trials').hidden = !s.test
-  const threshold = s.favor ? 'expenses' : 'your goal after costs'
-  const trial = bake({ ...s, accepted: true })
-  const suggested = bake({ ...s, accepted: false })
+  el('compare').hidden = !s.useMine || !b.loaves
   txt(
     'compare',
-    `${money(trial.total)} for this order${trial.hourly === null ? '' : ` pays ${money(trial.hourly)}/hr`}. ${trial.gap === 0 ? 'You cover' : money(Math.abs(trial.gap)) + (trial.gap < 0 ? ' below' : ' over')} ${threshold}. Suggested ${money(b.plain)} plain, ${money(b.loaded)} with mix-ins.`,
+    full
+      ? `If you sell ${space} more ${s.plain ? 'plain' : s.flavor.toLowerCase()} at ${money(s.plain ? b.p : b.q)} each, ${count(full.loaves)} would bring in ${money(full.total)}. After ${money(full.expenses)} in costs, ${money(full.left)} for ${full.hands} min (${outcome(full)}).`
+      : 'This order fills every oven space.',
   )
+  const short = b.gap < 0
+  el('shared').hidden = !short
   txt(
-    'apply',
-    s.accepted ? `Use suggested ${money(suggested.total)}` : `Use ${money(trial.total)} in my reply`,
+    'shared',
+    shared
+      ? `To meet your goal at ${money(b.total)}, wait for ${shared.orders - 1} more matching order${shared.orders === 2 ? '' : 's'} (${shared.orders} total).` +
+          (shared.loaves === full?.loaves
+            ? ''
+            : ` Together, ${count(shared.loaves)} leave ${money(shared.left)} for ${shared.hands} min (${outcome(shared)}).`)
+      : `No group of up to 48 matching orders meets your goal. Counter at ${money(paid.total)} for this order.`,
   )
-  el('apply').onclick = () => update({ accepted: !s.accepted })
-  txt('go', `Review ${money(b.total)} pickup note ↓`)
-  const shared = sharedBake(s)
-  el('shared').hidden = !shared
-  if (shared)
+  const signature = JSON.stringify({ ...s, pickup: '' })
+  const absorb = el('absorb')
+  if (signature !== lastOrder) absorb.checked = false
+  lastOrder = signature
+  el('gift').hidden = !short
+  txt(
+    'giftText',
+    `Offer ${money(b.total)} anyway and ${b.left < 0 ? 'give my time plus ' + money(-b.left) + ' in costs' : 'take ' + money(-b.gap) + ' less pay'}`,
+  )
+  const reply = () => {
+    const hold = short && !absorb.checked
+    const counter = hold && !shared
+    el('reply').value = pickupNote(s, r, absorb.checked)
+    el('shared').hidden = !hold
     txt(
-      'shared',
-      `This price works with ${shared.orders} confirmed orders like this in one bake. That’s ${count(shared.loaves)}, ${shared.hands} active minutes and ${money(shared.left)} left after costs. Your note quotes one order.`,
+      'go',
+      `Review ${money(counter ? paid.total : b.total)} ${counter ? 'counter' : hold ? 'conditional offer' : 'pickup note'} ↓`,
     )
+    txt('copy', el('copy').dataset.label)
+  }
+  absorb.onchange = reply
+  reply()
+  el('go').hidden = el('note').hidden = !b.loaves
   txt('cash', `${money(b.expenses)} in costs · edit recipe`)
   txt('time', `${b.hands} active minutes · edit time & pay`)
   txt(
     'ingredients',
-    `${money(b.flour)} flour per loaf including starter, plus ${money(Math.round(s.supplies * 100))} for basics and wrap. The oven costs ${money(b.loads * Math.round(s.oven * 100))} for ${b.loads} load${b.loads !== 1 ? 's' : ''}. Round the bake and each mix-in charge up to ${s.favor ? 'quarters' : 'whole dollars'}, then split the bake evenly, rounding up to cents.`,
+    `${money(b.flour)} flour per loaf including starter, plus ${money(cents(s.supplies))} for basics and wrap. The oven costs ${money(b.loads * cents(s.oven))} for ${b.loads} load${b.loads !== 1 ? 's' : ''}. Mix-ins add ${money(s.special * cents(s.additions))}. Suggested prices round the bake and each mix-in charge up to quarters for costs or whole dollars with time, then split the base evenly, rounding up to the next quarter per loaf.`,
   )
   txt(
     'clock',
-    `${b.bowls * s.setup} min to mix and clean, ${b.loaves * s.shape} to shape and bag, ${b.loads * s.load} at the oven and ${s.special * s.fold} for mix-ins. Only active minutes count.`,
+    `${b.bowls * s.setup} min to mix and clean, ${b.loaves * s.shape} to shape and bag, ${b.loads * s.load} at the oven and ${s.special * s.fold} for mix-ins. At ${money(cents(s.rate))}/hr, your active time is worth ${money(b.wages)}.`,
   )
-  const items = [s.plain && `${s.plain} plain`, s.special && `${s.special} ${s.flavor.toLowerCase()}`]
-    .filter(Boolean)
-    .join(' and ')
-  const order =
-    b.loaves === 1
-      ? `a sourdough loaf (${s.plain ? 'plain' : s.flavor.toLowerCase()})`
-      : `${count(b.loaves)} of sourdough (${items})`
-  const condition =
-    s.accepted && shared
-      ? ` if I can fill ${shared.orders} similar orders for the same bake. I’ll let you know when the bake is full`
-      : ''
-  el('reply').value =
-    `I can bake ${order} for ${money(b.total)} total${condition}.${s.favor && !s.accepted ? ' Just covering costs is plenty!' : ''}${s.pickup.trim() ? ` Does pickup ${s.pickup.trim()} work for you?` : ' What time works for pickup?'}`
 })

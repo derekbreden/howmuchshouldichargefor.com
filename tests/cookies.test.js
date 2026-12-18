@@ -10,6 +10,9 @@ const {
   secondOrder,
   fits,
   prepList,
+  terms,
+  resolveAgreement,
+  repack,
 } = require('../live/a-dozen-homemade-cookies/batch.js');
 
 function order(overrides) {
@@ -71,6 +74,63 @@ test('Two buyers share one bake and cleanup. Only the delivered order pays for t
   assert.equal(order({ count: 36, split: true }).ask, order({ count: 36 }).ask);
 });
 
+test('The second pickup is only a preview until the seller confirms the exact order', () => {
+  const s = structuredClone(starter);
+  const preview = order({ ...s, split: true });
+  const second = secondOrder(s, preview);
+  assert.equal(preview.total, 1800);
+  assert.equal(second.count, 6);
+  assert.equal(second.total, 1000);
+  assert.equal(second.packaging, 100);
+  assert.match(reply(s, order(s)), /12 homemade chocolate chip cookies for \$24 total/);
+  assert.match(prepList(s, order(s)), /6 spare cookies/);
+
+  const oldSave = { ...s, split: true };
+  resolveAgreement(oldSave);
+  assert.equal(order(oldSave).total, 2400);
+  const agreed = { ...s, split: true, agreement: terms(s) };
+  const reopened = JSON.parse(JSON.stringify(agreed));
+  resolveAgreement(reopened);
+  assert.equal(order(reopened).total, 1800);
+  assert.match(prepList(reopened, order(reopened)), /Second order · 6 cookies in 1 box · \$10/);
+  assert.doesNotMatch(reply(reopened, order(reopened)), /\$10/);
+  for (const change of [
+    { count: 30 },
+    { yield: 24 },
+    { kind: 'sugar' },
+    { rows: s.rows.map(([name, ...values]) => [name + ' A', ...values]) },
+    { box: 1.01 },
+    { wage: 21 },
+    { pack: 4 },
+    { trip: true },
+    { keep: 0.5 },
+  ]) {
+    const updated = { ...agreed, ...change };
+    resolveAgreement(updated);
+    assert.equal(updated.split, false);
+    assert.equal(updated.agreement, undefined);
+    assert.equal(order(updated).total, order(change).total);
+    assert.doesNotMatch(prepList(updated, order(updated)), /Second order/);
+  }
+});
+
+test('Packing actions preserve per-dozen or gift pricing and release a fixed offer or pickup', () => {
+  const dozen = { ...starter, count: 36, choice: 'offer', basis: 'dozen', offer: 18 };
+  assert.equal(order(dozen).total, 5400);
+  const next = repack(dozen, 37);
+  assert.equal(order(next).total, 5550);
+  const full = repack(next, order(next).made);
+  assert.equal(order(full).total, 8100);
+  assert.match(reply(full, order(full)), /54 homemade chocolate chip cookies for \$81 total/);
+  assert.equal(order(repack({ ...dozen, basis: 'order' }, 37)).total, 6500);
+  assert.equal(order(repack({ ...dozen, choice: 'gift' }, 37)).total, 1975);
+  const confirmed = { ...starter, split: true, agreement: terms(starter) };
+  assert.equal(order(repack(confirmed, 25)).total, 4600);
+  assert.equal(order(confirmed).total, 1800);
+  assert.equal(order(repack(repack(confirmed, 13), 12)).total, 2400);
+  assert.match(reply(starter, order(), { alternative: true }), /all 18 for \$28 total in 2 boxes/);
+});
+
 test('The buyer’s budget can rule out the order, cap it at three dozen or set the quote', () => {
   const s = { ...starter, count: 48, offer: 49 };
   assert.equal(fits(s), 36);
@@ -110,4 +170,14 @@ test('Each quote balances across tiny, partial and many-batch orders', () => {
       assert.equal(a.batches, b.batches);
     }
   }
+});
+
+test('A separate pickup invitation never promises the order prematurely or shares the first buyer’s terms', () => {
+  const {pickupReply} = require('../live/a-dozen-homemade-cookies/batch.js');
+  const s = {...starter, count:25, trip:true};
+  const other=secondOrder(s, price({...s,split:true}));
+  const text=pickupReply(s,other);
+  assert.match(text,/pick up 11 homemade chocolate chip cookies for \$15 total/);
+  assert.doesNotMatch(text,/delivery|\$46|25 homemade/);
+  assert.match(pickupReply({...s,split:true},other),/got you down/);
 });

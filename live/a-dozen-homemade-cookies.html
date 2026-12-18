@@ -35,14 +35,7 @@
           <option value="iced">Iced sugar</option>
         </select>
       </label>
-      <div class="pick">
-        <div class="stepper">
-          <button id="minus" aria-label="Remove one cookie">−</button>
-          <input id="count" type="number" min="1" max="1200" inputmode="numeric" value="12" aria-label="Cookies in the order">
-          <button id="plus" aria-label="Add one cookie">+</button>
-        </div>
-        <button draggable="true" id="dozen">+ dozen</button>
-      </div>
+      <label class="pick">Order <input id="count" type="number" min="1" max="1200" inputmode="numeric" value="12" aria-label="Cookies in the order"> <span id="unit">cookies</span></label>
     </div>
     <div class="cloth">
       <div class="order-side">
@@ -56,26 +49,42 @@
         <svg viewBox="0 0 75 58" fill="none" aria-hidden="true"><path d="M7 5Q54 2 57 50M40 35L58 51L69 30" stroke="currentColor" stroke-linecap="round" stroke-width="4"/></svg>
         <button draggable="true" id="sheet" class="container" aria-label="Add one spare cookie to the order">
           <canvas id="extras" aria-hidden="true"></canvas>
-          <span id="empty" hidden>All packed!</span>
+          <span id="empty" hidden>No spares</span>
         </button>
-        <button id="include"></button>
+        <span id="sold" hidden></span>
       </div>
+    </div>
+    <p id="unsplit" hidden>New quantity? Check with the second buyer again. These prices assume one buyer.</p>
+    <div class="actions">
+      <button id="minus">− 1<strong></strong></button>
+      <button id="plus">+ 1<strong></strong></button>
+      <button draggable="true" id="dozen">+ dozen<strong></strong></button>
+      <button id="include">Pack all<strong></strong></button>
     </div>
     <div class="batch row">
       <label>My batch makes <input type="number" min="1" max="240" value="18" id="yield" inputmode="numeric"></label>
       <strong id="made"></strong>
     </div>
+    <p id="filled" hidden></p>
+    <div class="row current">
+      <div><strong id="actual"></strong><p id="coverage"></p></div>
+      <a href="#send">See reply ↓</a>
+    </div>
     <div id="decision">
-      <div class="row"><b id="spareTitle"></b><span class="small" id="perLabel">Per dozen</span></div>
-      <div id="splitChoices">
-        <button id="alone" aria-pressed="true">No other buyer <strong></strong></button>
-        <button id="share" aria-pressed="false">Extras sold <strong></strong></button>
+      <h2 id="spareTitle"></h2>
+      <div id="packages">
+        <div><span id="buyer"></span><strong id="first"></strong></div>
+        <div><span>Second buyer</span><strong id="second"></strong></div>
       </div>
       <p id="explain"></p>
+      <details id="pickupOffer">
+        <summary id="secondTitle">Ask the second buyer</summary>
+        <p id="otherReply"></p>
+        <button id="otherCopy" class="primary">Copy pickup message</button>
+        <p id="otherStatus" role="status"></p>
+      </details>
+      <label class="check"><input id="share" type="checkbox"><span id="agreement"></span></label>
     </div>
-    <div id="filled" hidden></div>
-    <p class="hint">Tap a spare to pack one. Tap the box to take one out. Drag in a dozen to add a box.</p>
-    <button id="more"></button>
   </section>
   <aside>
     <div class="ticket">
@@ -185,6 +194,7 @@
       <a id="custom" href="#offerPanel">Check a different price ↑</a>
       <label class="row"><span id="handoff">Pickup details</span> <input type="text" id="note" maxlength="160" placeholder="e.g. Saturday at 10"></label>
       <label class="check" id="option"><input type="checkbox" id="alt"> Offer the extras too</label>
+      <p id="confirmed" hidden></p>
       <p class="letter" id="reply"></p>
       <div class="row">
         <button class="primary" id="copy">Copy reply</button>

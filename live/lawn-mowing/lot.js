@@ -1,8 +1,19 @@
 'use strict';
 
-function drawLot(svg) {
+function drawLot(svg, shift) {
   // Ground coordinates follow the two fence lines. Z is height above the lawn.
-  const project = (u,v,z=0) => [341+u*1.04-v*.97, 13+u*.47+v*.48-z];
+  // Slide the house and its paths together. Stretch only the grass on either side.
+  const project = (u,v,z=0) => {
+    const move = shift * Math.max(0,Math.min(v/105,1,(330-v)/111));
+    return [341+u*1.04-(v+move)*.97, 13+u*.47+(v+move)*.48-z];
+  };
+  const arrows = svg.nextElementSibling;
+  const points = [project(193,277),project(260,127)].map(([x,y])=>[x+9,y+7]);
+  arrows.firstElementChild.setAttribute('d','M142 327H170L'+points[0].join(' ')+'M576 33H542L'+points[1].join(' '));
+  points.forEach(([x,y],i)=>{
+    arrows.children[i+1].setAttribute('cx', x);
+    arrows.children[i+1].setAttribute('cy', y);
+  });
   const pts = points => points.map(p=>project(...p).map(n=>n.toFixed(1)).join(',')).join(' ');
   const poly = (points,c,more='') => '<polygon points="'+pts(points)+'" fill="'+c+'" '+more+'/>';
   const path = (points,c,w=1) => '<polyline points="'+pts(points)+'" stroke="'+c+'" stroke-width="'+w+'" fill="none"/>';
@@ -96,10 +107,13 @@ function drawLot(svg) {
     fence+
     ['back','front'].map((key,i)=>{
       const start=i?187:3, d=i?143:184;
-      return '<g class="zone" data-zone="'+key+'">'+
+      return '<g class="zone" data-zone="'+key+'" data-tap="'+key+'">'+
         plane(3,start,337,d,0,'#b4d95a')+
         '<g class="stripes"><g id="'+key+'Stripes"></g>'+
-        plane(2,start,2,d,0,'#497c38')+plane(337,start,3,d,0,'#5d983f')+
+        '<g class="trimLine">'+
+        path(i?[[93,326],[335,326],[335,189]]:[[335,186],[335,6],[6,6],[6,107]],'#417739',5)+
+        path(i?[[93,324],[333,324],[333,189]]:[[333,186],[333,8],[8,8],[8,107]],'#eef583',2)+
+        '</g>'+
         repeat(220,()=>group(5+dice()*330,start+dice()*d,0,'<path d="M-1 0l-1 -2M1 0l1 -1" stroke="#4a872d66" stroke-width="1"/>'))+
         '</g></g>';
     }).join('')+
@@ -123,6 +137,15 @@ function drawLot(svg) {
     bush(104,322,.6,true)+
     repeat(8,i=>bush(324,188+i*16,.8,i%3===0))+
     tree(312,287,.99)+
+    '<g id="pavingClippings">'+
+    repeat(85,()=>group(dice()*330+5,331+dice()*12,0,'<path d="M-3 1l5 -2m-1 3l3 -2" stroke="#708c31" stroke-width="2"/>'))+
+    '</g><g id="curbBags">'+
+    group(26,335,0,
+      '<ellipse rx="12" ry="5" fill="#354a4260"/>'+
+      '<path d="M-8 0q-4 -8 6 -18l-3 -5h9l-3 5q10 9 7 18q-7 5 -16 0Z" fill="#233e38"/>'+
+      '<path d="M-4 -2Q-7 -8 -1 -16" stroke="#608073" stroke-width="3" fill="none"/>'+
+      '<path d="M-3 -18h6" stroke="#ffb654" stroke-width="2"/>',1.5)+
+    '</g>'+
     poly([[3,3],[340,3],[340,187],[174,187],[174,110],[34,110],[34,187],[3,187]],'transparent','data-tap="back"')+
     poly([[96,187],[340,187],[340,329],[96,329]],'transparent','data-tap="front"');
   return (key,area,width)=>{

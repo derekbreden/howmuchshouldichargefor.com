@@ -1,11 +1,26 @@
 'use strict';
 
 (() => {
-  const { recipes, starter, money, portion, price, fits, reply, secondOrder, prepList } = CookieBatch;
+  const {
+    recipes,
+    starter,
+    money,
+    portion,
+    price,
+    fits,
+    reply,
+    secondOrder,
+    pickupReply,
+    prepList,
+    terms,
+    resolveAgreement,
+    repack,
+  } = CookieBatch;
   const $ = (id) => document.getElementById(id);
   const show = (id, value) => ($(id).textContent = value);
   const visible = (id, yes) => ($(id).hidden = !yes);
   const plural = (n, unit) => n + ' ' + unit + (n === 1 ? '' : 's');
+  const quote = (r) => r.count + ' for ' + money(r.total);
   const perDozen = (r) => money(Math.round((r.total * 12) / r.count));
   const rate = (value) => (value === null ? 'no timed work' : money(value) + '/hr');
   const time = (t) => (t < 60 ? t + ' min' : Math.floor(t / 60) + 'h ' + Number((t % 60).toFixed(2)) + 'm');
@@ -128,7 +143,7 @@
           ? 'Expenses only. No pay for your time.'
           : money(r.left) + ' for you · ' + rate(r.pay) + ' before tax',
     );
-    show('quick', r.count + ' cookies · ' + money(r.total));
+    show('quick', plural(r.count, 'cookie') + ' · ' + money(r.total));
   }
 
   function displayBatch(r) {
@@ -139,75 +154,74 @@
       previous = signature;
     }
     const labels =
-      r.boxes > 4 ? 'Last of ' + r.boxes + ' boxes' : r.boxes === 1 ? '1 box' : r.boxes + ' boxes';
-    show('boxLabel', labels + ' · ' + r.count + ' packed');
-    show('extraLabel', r.extra ? r.extra + (s.split ? ' sold' : ' spare') : 'Perfect fit');
-    $('sheet').disabled = !r.extra;
+      r.boxes > 9 ? 'Last of ' + r.boxes + ' boxes' : r.boxes === 1 ? '1 box' : r.boxes + ' boxes';
+    show('unit', s.count === 1 ? 'cookie' : 'cookies');
+    show('boxLabel', labels + ' · ' + quote(r));
+    show('extraLabel', r.extra ? r.extra + (s.split ? ' sold' : ' spare') : 'All packed');
+    visible('sold', s.split);
+    visible('unsplit', s.split);
+    if (s.split) show('sold', quote(secondOrder(s, r)));
     visible('empty', !r.extra);
     visible('extras', !!r.extra);
-    $('minus').disabled = $('box').disabled = s.count <= 1;
-    $('plus').disabled = s.count >= 1200;
-    $('dozen').disabled = s.count > 1188;
-    visible('more', s.count <= 1188 && !s.split && s.choice === 'ask');
-    const larger = price(s, s.count + 12);
-    const b = larger.batches - r.batches;
-    show(
-      'more',
-      'Another dozen · ' +
-        (b ? b + ' more ' + (b === 1 ? 'batch' : 'batches') : 'same bake') +
-        ' · +' +
-        money(larger.ask - r.ask) +
-        ' →',
-    );
-    show('made', r.batches + (r.batches === 1 ? ' batch' : ' batches') + ' → ' + r.made + ' cookies');
-    visible('decision', !!r.extra);
-    visible('filled', !r.extra);
-    const full = price({ ...s, choice: 'ask', split: false }, r.made);
-    const solo = price({ ...s, choice: 'ask', split: false });
-    const shared = price({ ...s, choice: 'ask', split: true });
-    if (r.extra) {
-      show('include', 'Pack all ' + r.made);
-      $('sheet').disabled = s.split || s.count >= 1200;
-      $('include').disabled = s.split || r.made > 1200;
-      show('spareTitle', 'Who’s taking the other ' + r.extra + '?');
-      show('perLabel', s.choice === 'ask' ? 'Per dozen' : 'Target / doz.');
-      $('alone').setAttribute('aria-pressed', !s.split);
-      $('share').setAttribute('aria-pressed', s.split);
-      $('alone').querySelector('strong').textContent = perDozen(solo);
-      $('share').querySelector('strong').textContent = perDozen(shared);
-      const second = secondOrder(s, shared).ask;
-      show(
-        'explain',
-        s.split
-          ? 'The suggested split is ' +
-              money(shared.ask) +
-              ' for these ' +
-              s.count +
-              ' and ' +
-              money(second) +
-              ' for the other ' +
-              r.extra +
-              ' at pickup. Baking and cleanup are shared by count. Boxes and finishing go to each order.'
-          : 'The ' +
-              money(solo.ask) +
-              ' target covers the whole bake. ' +
-              (r.made <= 1200
-                ? 'Offer all ' + r.made + ' for ' + money(full.ask) + ' without baking another batch.'
-                : 'The rest are yours.'),
-      );
-    } else {
-      $('include').disabled = s.count > 1188;
-      show('include', '+ dozen');
-      const next = price(s, s.count + 1);
-      show(
-        'filled',
-        s.count < 1200
-          ? 'Every cookie has a buyer. Even one more starts a new batch and brings the quote to ' +
-              money(next.ask) +
-              '.'
-          : 'Every cookie has a buyer.',
-      );
+    show('made', r.batches + (r.batches === 1 ? ' batch' : ' batches') + ' → ' + plural(r.made, 'cookie'));
+    const action = (id, count, icon) => {
+      const button = $(id);
+      const enabled = count > 0 && count <= 1200 && count !== s.count;
+      button.disabled = !enabled;
+      const next = enabled ? price(repack(s, count)) : null;
+      button.querySelector('strong').textContent = enabled ? quote(next) : '—';
+      if (icon) {
+        $(icon).disabled = !enabled || (icon === 'sheet' && (!r.extra || s.split));
+        $(icon).setAttribute(
+          'aria-label',
+          (icon === 'sheet' ? 'Add one' : 'Remove one') + ($(icon).disabled ? '' : ' · ' + quote(next)),
+        );
+      }
+      return next;
+    };
+    action('minus', s.count - 1, 'box');
+    const next = action('plus', s.count + 1, 'sheet');
+    action('dozen', s.count + 12);
+    action('include', r.made);
+    visible('include', !!r.extra && !s.split && r.made <= 1200);
+    visible('filled', !r.extra && next);
+    if (!r.extra && next) {
+      show('filled', 'One more starts a new batch. ' + quote(next) + ' total.');
     }
+    show(
+      'actual',
+      (s.choice === 'gift' ? 'At cost' : s.choice === 'offer' ? 'Your price' : 'Quote') + ' · ' + quote(r),
+    );
+    const solo = price({ ...s, split: false });
+    show(
+      'coverage',
+      s.split
+        ? 'Without the second buyer, ' + quote(solo) + '.'
+        : (s.choice === 'ask' ? 'Covers the whole bake' : 'Whole bake target ' + money(r.ask)) +
+            (r.extra ? ' · ' + r.extra + ' left over' : ' · all packed'),
+    );
+    visible('decision', !!r.extra);
+    if (!r.extra) return;
+    const shared = price({ ...s, split: true });
+    const second = secondOrder(s, shared);
+    show('spareTitle', s.split ? 'Second pickup confirmed' : 'If someone buys the other ' + r.extra + '…');
+    show('buyer', s.trip ? 'First buyer · delivery' : 'First buyer');
+    show('first', quote(shared));
+    show('second', quote(second));
+    show('secondTitle', s.split ? 'Confirm the second pickup' : 'Ask the second buyer');
+    show('otherReply', pickupReply(s, second));
+    show('otherStatus', '');
+    show(
+      'explain',
+      (s.choice === 'offer' ? 'Your chosen price stays in place. ' : '') +
+        'Baking and cleanup are shared by count. The second price includes ' +
+        money(second.packaging) +
+        ' for ' +
+        (second.boxes === 1 ? 'its own box' : second.boxes + ' boxes') +
+        (s.pack ? ' and ' + time(s.pack * second.boxes) + ' to pack.' : '.'),
+    );
+    $('share').checked = s.split;
+    show('agreement', 'A second buyer agreed to pick up ' + quote(second) + '.');
   }
 
   function budget(r) {
@@ -264,21 +278,24 @@
     );
     show('shopping', prepList(s, r));
     show('bakeCount', r.made + ' cookies');
-    show('hours', time(r.minutes));
+    const second = s.split ? secondOrder(s, r) : null;
+    const minutes = r.minutes + (second?.minutes ?? 0);
+    show('hours', time(Number(minutes.toFixed(2))));
     visible('journey', s.trip);
-    const week = (r.left - r.saved) * s.orders;
+    const saved = r.saved + (second?.saved ?? 0);
+    const week = (r.left + (second?.left ?? 0) - saved) * s.orders;
     show('weekly', money(week));
     show(
       'projection',
-      time(Number((r.minutes * s.orders).toFixed(2))) +
+      time(Number((minutes * s.orders).toFixed(2))) +
         ' each week. After expenses and ' +
-        money(r.saved * s.orders) +
+        money(saved * s.orders) +
         ' set aside weekly, that leaves ' +
         money(week * s.weeks) +
         ' over ' +
         s.weeks +
         ' weeks before tax. This assumes separate bakes.' +
-        (s.split ? ' Each also needs the second buyer.' : ''),
+        (s.split ? ' Each includes both buyers and both payments.' : ''),
     );
   }
 
@@ -305,13 +322,16 @@
         alternative: $('alt').checked && !$('option').hidden,
       }),
     );
+    visible('confirmed', s.split);
+    if (s.split)
+      show('confirmed', 'This reply assumes a separate pickup of ' + quote(secondOrder(s, r)) + '.');
     show('print', $('stage').value === 'quote' ? 'Print quote' : 'Print total');
     show('copyStatus', '');
   }
 
   function update(persist = true) {
     if (s.offer === null && s.choice === 'offer') s.choice = 'ask';
-    if (s.count % s.yield === 0) s.split = false;
+    resolveAgreement(s);
     for (const id of ids) {
       const field = control(id);
       if (field === document.activeElement && field.type === 'number') continue;
@@ -339,9 +359,7 @@
   }
 
   function pack(n) {
-    if (n !== s.count) s.split = false;
-    s.count = Math.max(1, Math.min(1200, n));
-    if (s.choice === 'offer' && s.basis === 'order') s.choice = 'ask';
+    s = repack(s, n);
     update();
   }
   for (const id of ids) {
@@ -361,7 +379,6 @@
         ingredients();
       }
       if (id === 'trip') $('note').value = '';
-      if (id === 'yield') s.split = false;
       s[id] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? number(el) : el.value;
       update();
     };
@@ -375,8 +392,8 @@
   };
   $('minus').onclick = $('box').onclick = () => pack(s.count - 1);
   $('plus').onclick = $('sheet').onclick = () => pack(s.count + 1);
-  $('more').onclick = $('dozen').onclick = () => pack(s.count + 12);
-  $('include').onclick = () => pack(s.count + (price(s).extra || 12));
+  $('dozen').onclick = () => pack(s.count + 12);
+  $('include').onclick = () => pack(price(s).made);
   for (const [id, amount] of [
     ['sheet', 1],
     ['dozen', 12],
@@ -406,12 +423,12 @@
       pack(s.count + amount);
     }
   };
-  $('alone').onclick = () => {
-    s.split = false;
-    update();
-  };
-  $('share').onclick = () => {
-    s.split = true;
+  $('share').onchange = () => {
+    s.split = $('share').checked;
+    if (s.split) {
+      s.agreement = terms(s);
+      s.alt = false;
+    }
     update();
   };
   document.querySelectorAll('[data-price]').forEach(
@@ -436,19 +453,21 @@
   document
     .querySelectorAll('[data-open]')
     .forEach((link) => (link.onclick = () => ($(link.dataset.open).open = true)));
-  $('copy').onclick = async () => {
+  const clipboard = (id, status) => async () => {
     try {
-      await navigator.clipboard.writeText($('reply').textContent);
-      show('copyStatus', 'Copied. Ready to paste.');
+      await navigator.clipboard.writeText($(id).textContent);
+      show(status, 'Copied. Ready to paste.');
     } catch {
       const range = document.createRange();
-      range.selectNodeContents($('reply'));
+      range.selectNodeContents($(id));
       const sel = getSelection();
       sel.removeAllRanges();
       sel.addRange(range);
-      show('copyStatus', 'Reply selected. Use Copy on your device.');
+      show(status, 'Reply selected. Use Copy on your device.');
     }
   };
+  $('copy').onclick = clipboard('reply', 'copyStatus');
+  $('otherCopy').onclick = clipboard('otherReply', 'otherStatus');
   $('print').onclick = () => window.print();
   $('printList').onclick = () => {
     document.body.classList.add('prep');

@@ -11,7 +11,7 @@
 | [Brownies](https://howmuchshouldichargefor.com/brownies) | Set a $2 price. Try the smaller cut, then print the cutting guide and a sign for the table. |
 | [Raking leaves as a kid](https://howmuchshouldichargefor.com/raking-leaves-as-a-kid) | Take a $15 offer for a yard with a thick layer of leaves. Agree on a time limit or offer a smaller job. Save the neighborhood price card. |
 | [Lawn mowing](https://howmuchshouldichargefor.com/lawn-mowing) | Price an overgrown first cut with regular visits every two weeks. Skip a week and check the season total. |
-| [Shoveling snow](https://howmuchshouldichargefor.com/shoveling-snow) | A neighbor offers $30. Take the front path off the job or quote a second clearing if it keeps snowing. |
+| [Shoveling snow](https://howmuchshouldichargefor.com/shoveling-snow) | Trace a path to one lane, clear the pile at the street and check the price of a return if it snows again. |
 
 ![Four working quotes side by side](research/launch/four.jpg)
 
@@ -25,6 +25,8 @@
 Run `python3 preview/pricing.py` to compare [the kitchen and yard tools](http://127.0.0.1:8080/six) or [the first four tools](http://127.0.0.1:8080/review). Each calculator also opens independently at its short path. Only `live/` is served on the pricing site. Customer details and quotes stay in the browser unless you share them.
 
 ## Research
+
+[What the first readers saw](research/launch/reading.md) covers the six kitchen and yard jobs, the buyer’s reading of the offer and the changes people tried on returning.
 
 [Download the interactive report](https://raw.githubusercontent.com/derekbreden/howmuchshouldichargefor.com/main/research/atlas/index.html) and open the saved HTML in a browser. It works offline. Choose **Launch plan** to try the early design studies.
 

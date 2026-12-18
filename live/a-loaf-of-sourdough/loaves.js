@@ -4,7 +4,7 @@ function crust(mixed) {
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   const f = (n) => n.toFixed(1)
   const slice = mixed ? 'mix' : 'round'
-  let svg = `<svg viewBox="0 0 234 184" aria-hidden="true">
+  let svg = `<symbol id="bread-${slice}" viewBox="0 0 234 184">
     <defs><clipPath id="${slice}"><path d="M11 105C4 61 35 21 85 11C150 -2 212 23 222 83C232 142 173 169 107 167Q16 163 11 105Z"/></clipPath>
     <radialGradient id="gold${slice}" cx=".44" cy=".28" r=".74"><stop stop-color="#ffe3a5"/><stop offset=".63" stop-color="#eda043"/><stop offset=".93" stop-color="#a53c13"/><stop offset="1" stop-color="#782b1d"/></radialGradient></defs>
     <ellipse cx="121" cy="148" rx="94" ry="25" fill="#262245" opacity=".22"/>
@@ -35,5 +35,5 @@ function crust(mixed) {
       svg += `<path transform="translate(${f(22 + rnd() * 193)} ${f(20 + rnd() * 133)}) rotate(${f(rnd() * 180)}) scale(${f(0.35 + rnd())})" fill="${i % 3 ? '#e5770e' : '#793118'}" stroke="#802e15" d="M-6 0L-3 -4L7 -1L3 5L-5 3Z"/>`
     }
   }
-  return svg + '</g></svg>'
+  return svg + '</g></symbol>'
 }

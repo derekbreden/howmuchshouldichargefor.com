@@ -39,3 +39,74 @@ test('A fit cannot add work or exceed the budget', () => {
           assert.ok(repeat || !alt.changes.repeat)
         }
 })
+
+const { plan, clock } = require('../live/shoveling-snow/visit.js')
+const { lot, surfaces } = require('../live/shoveling-snow/street.js')
+
+test('A smaller drive-out job retains the real pile and clears one continuous lane through it', () => {
+  const full = { ...snow, sidewalk: true, bank: true, check: true }
+  assert.equal(visit(full).ask, 5000)
+  const offer = counteroffer(full)
+  const chosen = { ...full, ...offer.changes }
+  assert.equal(chosen.bank, true)
+  assert.equal(chosen.lane, true)
+  const v = visit(chosen)
+  assert.equal(v.first.work.bank, 8)
+  assert.ok(v.ask <= 3000)
+  assert.match(plan(chosen, v), /one car-wide lane/)
+  assert.match(plan(chosen, v), /through the pile/)
+  assert.match(plan(snow, visit(snow)), /snowplow would be extra/)
+})
+
+test('All drawing sizes leave room for an independent walk and a street sidewalk. Car count follows the cleared width.', () => {
+  for (let wide = 1; wide <= 3; wide++)
+    for (let long = 1; long <= 6; long++)
+      for (const lane of [false, true]) {
+        const g = lot(wide, long, lane)
+        assert.ok(g.left > 193)
+        assert.ok(g.sidewalk > 291 && g.curb > g.sidewalk + 48)
+        if (long > 1) assert.ok(g.curb > lot(wide, long - 1, lane).curb)
+        for (const driveway of [true, false])
+          for (const walk of [true, false])
+            for (const sidewalk of [true, false])
+              for (const bank of [true, false]) {
+                if (!driveway && !walk && !sidewalk) continue
+                const s = { ...snow, wide, long, driveway, lane, walk, sidewalk, bank }
+                const v = visit(s)
+                const { art } = surfaces(s)
+                assert.doesNotMatch(art, /NaN|undefined|<text/)
+                assert.equal((art.match(/width="42" height="82"/g) || []).length, v.cars)
+                assert.equal(Boolean(v.first.work.drive), driveway)
+                assert.equal(Boolean(v.first.work.bank), bank && driveway)
+                assert.equal(Boolean(v.first.work.walk), walk)
+                assert.equal(Boolean(v.first.work.sidewalk), sidewalk)
+                const message = plan(s, v)
+                assert.equal(message.includes('to the street'), driveway)
+                assert.equal(message.includes('from the front door to'), walk)
+                assert.equal(message.includes('sidewalk along'), sidewalk)
+              }
+      }
+})
+
+test('No automatic second plow pile or unconditional charge for the return', () => {
+  const s = { ...snow, bank: true, repeat: true, budget: 50, accepted: true, check: true }
+  const v = visit(s)
+  assert.equal(v.back.work.bank, 0)
+  assert.equal(v.now + v.later, 5000)
+  assert.match(plan(s, v), /If you need a second visit/)
+  assert.match(plan(s, v), /\$50 for both/)
+  assert.equal(clock(932), '15 hr 32 min')
+})
+
+test('The walk reaches whichever lane the driver needs, with time for the extra crossing', () => {
+  for (const position of [0, 1, 2]) {
+    const s = { ...snow, wide: 3, lane: true, position }
+    const g = lot(3, 2, true, position)
+    const v = visit(s)
+    assert.equal(g.from - g.left, 88 * position)
+    assert.ok(surfaces(s).art.includes(`M${g.from} ${g.start}H${g.end}V${g.curb}H${g.from}Z`))
+    assert.equal(v.first.work.walk, [8, 12, 16][position])
+    assert.ok(g.spaces.filter((x) => x.cleared).every((x) => x.x > g.from && x.x < g.end))
+    assert.match(plan(s, v), [/nearest/, /in the middle/, /farthest/][position])
+  }
+})

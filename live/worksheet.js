@@ -31,7 +31,9 @@ function worksheet(key, defaults, render) {
     if (
       'accepted' in defaults &&
       !('accepted' in patch) &&
-      Object.keys(patch).some((k) => k !== 'when' && k !== 'pickup' && state[k] !== patch[k])
+      Object.keys(patch).some(
+        (k) => k !== 'when' && k !== 'pickup' && k !== 'pileAt' && state[k] !== patch[k],
+      )
     )
       state.accepted = false
     Object.assign(state, patch)

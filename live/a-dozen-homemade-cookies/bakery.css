@@ -196,7 +196,6 @@ h1 em {
 }
 .row,
 .pick,
-.stepper,
 .offer,
 .check {
   display: flex;
@@ -218,31 +217,11 @@ h1 em {
 }
 .pick {
   gap: 8px;
+  font-weight: 630;
 }
-.stepper {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--cream);
-}
-.stepper input,
-.stepper button {
-  background: none;
-  border: none;
-  font-weight: 750;
-  font-size: 19px;
-  width: 45px;
-  padding: 7px 0;
-}
-.stepper button {
-  font: 700 24px/1 DM;
-  width: 38px;
-  color: var(--wine);
-}
-.stepper button:disabled {
-  opacity: 0.35;
-}
-#dozen {
-  background: #ffecd0;
+#count {
+  font-size: 18px;
+  width: 3.35em;
   color: var(--wine);
   font-weight: 800;
 }
@@ -340,8 +319,8 @@ h1 em {
   right: 2.5%;
   width: 29%;
   flex-direction: column;
-  gap: 6.5%;
-  padding-top: 1%;
+  gap: 9%;
+  padding-bottom: 6%;
 }
 #extraLabel,
 #empty {
@@ -349,10 +328,16 @@ h1 em {
   transform: rotate(4deg);
   color: var(--ink);
 }
+#sold {
+  position: absolute;
+  bottom: 5%;
+  font: 700 4cqw/1 var(--hand);
+  color: var(--ink);
+}
 .spares svg {
   width: 23%;
   position: absolute;
-  top: 10%;
+  top: 15%;
   right: 0;
   transform: rotate(20deg);
 }
@@ -389,88 +374,132 @@ h1 em {
   color: var(--wine);
   font-size: 4.3cqw;
 }
+
+.container:enabled:after {
+  content: '−';
+  position: absolute;
+  top: -1cqw;
+  left: -1cqw;
+  border-radius: 100%;
+  font: 700 clamp(18px, 3cqw, 22px) / 1.2 DM;
+  width: 1.2em;
+  color: var(--wine);
+  background: var(--cream);
+  box-shadow: 0 1px 4px #4b1f1855;
+}
+#sheet:enabled:after {
+  content: '+';
+  left: auto;
+  right: -1cqw;
+  bottom: -1cqw;
+  top: auto;
+}
+.actions {
+  display: flex;
+  gap: 7px;
+  margin-top: 12px;
+}
+.actions button {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 3px;
+  font-weight: 800;
+  color: var(--wine);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.actions strong {
+  display: block;
+  font-size: 0.95em;
+  font-weight: 630;
+  color: var(--ink);
+}
+.actions button:disabled {
+  opacity: 0.5;
+}
 #include {
-  font-size: 2.5cqw;
-  color: var(--cream);
-  background: var(--ink);
-  box-shadow: 0 0.35cqw 0 #240c0a;
-  padding: 1cqw 2cqw;
-  border: none;
-  border-radius: 4cqw;
-}
-#include:hover:not(:disabled) {
-  background: var(--wine);
-}
-#include:disabled {
-  visibility: hidden;
+  background: #ffebd6;
 }
 .batch {
-  margin: 17px 0;
+  margin: 12px 0;
   font-weight: 630;
 }
 .batch input {
   width: 3.5em;
   margin-left: 6px;
 }
-#decision,
+.current {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.current strong {
+  font: 740 23px/1.2 var(--serif);
+  letter-spacing: -0.04em;
+  color: var(--wine);
+}
+.current a {
+  background: var(--wine);
+  color: var(--cream);
+  padding: 11px 16px;
+  border-radius: 9px;
+  text-decoration: none;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.current a:hover {
+  background: #772026;
+}
+#coverage,
+#explain,
 #filled {
-  border-block: 1px solid var(--line);
-  padding: 16px 0;
+  color: var(--muted);
+  font-size: 15px;
 }
-#splitChoices {
-  display: flex;
-  gap: 8px;
-  margin: 10px 0;
+#filled {
+  margin-bottom: 10px;
 }
-#splitChoices button {
-  flex: 1;
+#decision {
+  border-block: 1px dashed var(--line);
+  padding: 13px 0 8px;
+}
+#spareTitle {
+  font-size: 21px;
+}
+#packages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 10px 0 7px;
+  background: #ffefde;
+  border-radius: 9px;
+}
+#packages div {
+  padding: 9px 15px;
   display: flex;
-  align-items: center;
   justify-content: space-between;
   gap: 8px;
-  text-align: left;
-  font-weight: 550;
+  flex-wrap: wrap;
+  align-items: center;
+  font-weight: 580;
+  overflow-wrap: anywhere;
 }
-#splitChoices button:before {
-  content: '';
-  border-radius: 50%;
-  width: 13px;
-  height: 13px;
-  flex-shrink: 0;
-  box-shadow: 0 0 0 1px #967661;
+#packages div + div {
+  border-left: 1px dashed #c0946c;
 }
-#splitChoices [aria-pressed='true'] {
-  color: var(--wine);
-  border-color: var(--wine);
-  background: #fff0e6;
+#packages strong {
+  font: 720 20px/1.2 var(--serif);
+  letter-spacing: -0.035em;
 }
-#splitChoices [aria-pressed='true']:before {
-  background: var(--wine);
-  box-shadow:
-    0 0 0 1px var(--wine),
-    inset 0 0 0 3px var(--cream);
+#decision label {
+  margin: 4px 0 0;
+  padding: 9px 0;
+  cursor: pointer;
+  font-weight: 680;
 }
-#splitChoices strong {
-  margin-left: auto;
+#decision:has(:checked) #packages {
+  background: #e6eed9;
 }
-#explain,
-#filled,
-.hint {
-  font-size: 15px;
-  color: var(--muted);
-}
-.hint {
-  font-size: 13px;
-  margin-top: 12px;
-}
-#more {
-  margin-top: 14px;
-  color: var(--wine);
-  text-align: left;
-  max-width: 100%;
-}
-#more:hover {
-  background: #ffeddd;
+#decision:has(:checked) label {
+  color: #375628;
 }
 aside {
   grid-area: receipt;
@@ -739,11 +768,6 @@ footer {
   .workspace {
     grid-template-columns: minmax(0, 1fr) 315px;
   }
-  #splitChoices button {
-    font-size: 14px;
-    padding: 8px;
-    gap: 6px;
-  }
   .ticket {
     font-size: 15px;
   }
@@ -832,15 +856,6 @@ footer {
     min-height: calc(64px + clamp(82px, 18vw, 95px) / 1.12);
     padding-bottom: 34px;
   }
-  #more {
-    padding: 5px 0;
-    margin-top: 6px;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    font-size: 14px;
-    background: none;
-    border: none;
-  }
   #answer {
     font-size: 70px;
   }
@@ -859,9 +874,6 @@ footer {
   }
   #each {
     font-size: 15px;
-  }
-  .hint {
-    margin: 8px 0 0;
   }
   .detail {
     margin-top: 12px;
@@ -905,22 +917,24 @@ footer {
     margin-bottom: 10px;
     gap: 4px;
   }
-  .stepper button {
-    width: 30px;
-    font-size: 20px;
-    padding: 8px 0;
-  }
-  .stepper input {
-    width: 41px;
-    font-size: 16px;
-    padding: 8px 0;
-  }
-  #dozen {
-    font-size: 14px;
-    padding: 9px;
-  }
   .pick {
     gap: 5px;
+    font-size: 14px;
+  }
+  #count {
+    font-size: 16px;
+    width: 3em;
+  }
+  .actions {
+    gap: 5px;
+    margin-top: 9px;
+  }
+  .actions button {
+    font-size: 14px;
+    padding: 7px 1px;
+  }
+  .actions strong {
+    font-size: 12px;
   }
   .cloth {
     aspect-ratio: 1.68;
@@ -935,16 +949,9 @@ footer {
     font-size: 2.7cqw;
     bottom: 2.7%;
   }
-  .spares {
-    gap: 9%;
-  }
   .spares svg {
-    top: 11%;
+    top: 18%;
     right: -2%;
-  }
-  #include {
-    font-size: 3.3cqw;
-    padding: 1.6cqw 2cqw;
   }
   #extraLabel {
     font-size: 6cqw;
@@ -962,34 +969,39 @@ footer {
   .batch strong {
     text-align: right;
   }
-  #decision,
-  #filled {
-    padding: 10px 0;
+  .current {
+    gap: 4px;
   }
-  #decision .small {
-    font-size: 11px;
-    letter-spacing: 0.03em;
-    text-align: right;
+  .current strong {
+    font-size: 20px;
   }
-  #splitChoices {
-    gap: 6px;
-    margin: 7px 0;
+  .current a {
+    padding: 10px;
+    font-size: 14px;
   }
-  #splitChoices button {
+  #decision {
+    padding: 10px 0 5px;
+  }
+  #spareTitle {
+    font-size: 19px;
+  }
+  #packages div {
+    padding: 8px 12px;
+    flex-direction: column;
+    align-items: flex-start;
     font-size: 13px;
-    line-height: 1.1;
-    padding: 10px 7px;
+    gap: 2px;
   }
-  #splitChoices button:before {
-    width: 11px;
-    height: 11px;
+  #packages strong {
+    font-size: 19px;
   }
-  #explain,
-  .hint {
+  #coverage,
+  #explain {
     font-size: 13px;
   }
-  .hint {
-    display: none;
+  #decision label {
+    font-size: 14px;
+    gap: 8px;
   }
   .offer {
     gap: 7px;
@@ -1052,23 +1064,21 @@ footer {
     font-size: 15px;
     max-width: 125px;
   }
-  .stepper button {
-    width: 23px;
-  }
-  #dozen {
-    font-size: 13px;
-    padding-inline: 6px;
+  #unit {
+    display: none;
   }
   h1 span {
     font-size: 10px;
   }
-  .batch,
-  #decision .row,
-  #splitChoices button {
+  .batch {
     font-size: 12px;
   }
-  #decision .small {
-    font-size: 10px;
+  .actions button,
+  .actions strong {
+    font-size: 12px;
+  }
+  #packages div {
+    padding: 7px;
   }
 }
 @media (max-height: 650px) {
@@ -1107,3 +1117,6 @@ footer {
     font-size: 18pt;
   }
 }
+
+#pickupOffer summary {padding: 10px 0; color:var(--wine)}
+#pickupOffer p {margin: 0 0 10px}

@@ -22,7 +22,7 @@
         <button id="reset">Reset</button>
       </header>
       <noscript
-        >A $24 pan cut into 12 costs $2 a piece if they all sell. Turn on JavaScript to price your own pan and
+        >A 9 × 13 pan cut into 12 can bring in $27 at $2.25 each. Turn on JavaScript to price your own pan and
         account for leftovers.</noscript
       >
       <div class="top">
@@ -37,6 +37,10 @@
           </div>
           <div id="tin">
             <div id="cake" aria-label="Brownie pan"></div>
+          </div>
+          <div id="panRead" class="row"><span id="tap"></span><b id="subtotal"></b></div>
+          <div id="outcome" hidden>
+            <strong id="cashResult"></strong> <button id="suggest" hidden></button>
           </div>
           <div class="row controls">
             <label
@@ -53,39 +57,48 @@
             <button id="slices">By the piece</button><button id="whole">Whole pan</button>
           </div>
           <input type="checkbox" hidden data-field="sale" />
-          <h2><span id="price" aria-live="polite"></span> <em id="unit"></em></h2>
+          <input type="checkbox" data-field="own" hidden />
+          <input type="checkbox" data-field="panOwn" hidden />
+          <div class="priceLine">
+            <button id="edit" type="button">
+              <span id="price" aria-live="polite"></span> <em id="unit"></em>
+              <span class="pencil">Edit</span>
+            </button>
+            <div id="testing" hidden>
+              <label class="row" id="each"
+                >Price each ($)<input
+                  type="number"
+                  min="0"
+                  max="99999"
+                  step=".01"
+                  inputmode="decimal"
+                  data-field="each"
+              /></label>
+              <label class="row" id="pan"
+                >Pan price ($)<input
+                  type="number"
+                  min="0"
+                  max="99999"
+                  step=".01"
+                  inputmode="decimal"
+                  data-field="pan"
+              /></label>
+              <button id="finish" type="button">Done</button>
+            </div>
+            <div id="mode"></div>
+          </div>
           <div id="sales">
             <label for="sell" class="row">If I sell <strong id="amount"></strong></label>
             <input type="range" min="1" max="80" step="1" id="sell" data-field="sell" />
-            <div id="guide">Tap any piece to stop sales there.</div>
+            <div id="guide"></div>
           </div>
           <div class="row"><span id="taking">Sales</span><b id="total"></b></div>
           <div class="row"><a href="#recipe">Costs for the pan ↓</a><b id="costs"></b></div>
           <div class="row under"><span id="duration"></span><b id="keep"></b></div>
           <div id="worth"></div>
-          <label class="try"><input type="checkbox" data-field="own" />Set my own price</label>
-          <div id="testing" hidden>
-            <label class="row" id="each"
-              >Per brownie ($)<input
-                type="number"
-                min="0"
-                max="999"
-                step=".01"
-                inputmode="decimal"
-                data-field="each"
-            /></label>
-            <label class="row" id="pan"
-              >Per pan ($)<input
-                type="number"
-                min="0"
-                max="9999"
-                step=".01"
-                inputmode="decimal"
-                data-field="pan"
-            /></label>
-            <div id="vs"></div>
-            <button id="recut" hidden></button>
-          </div>
+          <div id="vs"></div>
+
+          <button id="recut" hidden></button>
           <a href="#sign" id="jump"></a>
         </section>
       </div>
@@ -140,7 +153,7 @@
                 inputmode="numeric"
             /></label>
             <label
-              >Active minutes per pan<input
+              >Kitchen minutes per pan<input
                 type="number"
                 data-field="prep"
                 step="1"
@@ -156,6 +169,24 @@
                 min="0"
                 max="500"
                 inputmode="decimal"
+            /></label>
+            <label id="stallFee"
+              >Table fees for this pan ($)<input
+                type="number"
+                min="0"
+                max="999"
+                step=".01"
+                inputmode="decimal"
+                data-field="fees"
+            /></label>
+            <label id="stallTime"
+              >Selling minutes per pan<input
+                type="number"
+                min="0"
+                max="720"
+                step="1"
+                inputmode="numeric"
+                data-field="selling"
             /></label>
           </div>
           <p id="math"></p>
@@ -174,7 +205,7 @@
                 >King Arthur’s fudge brownies</a
               >. We’ve allowed their 12 minutes of prep plus 18 to cut and clean, $1 for power, $1.25 for a
               pan box or 15¢ and 30 seconds per wrapper, and $18 per active hour. These are editable US
-              examples. Add any selling time to your minutes.
+              examples. Divide shared table fees and hours across your pans.
             </p>
           </details>
         </section>

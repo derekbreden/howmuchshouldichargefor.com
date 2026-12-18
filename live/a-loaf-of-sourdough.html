@@ -26,21 +26,33 @@
         Round up to $12. Turn on JavaScript to price your recipe.</noscript
       >
       <div class="shop">
-        <section class="menu" aria-label="Loaf prices">
-          <div class="tabs">
-            <input type="checkbox" hidden data-field="favor" /><button id="standard">Pay for my time</button
-            ><button id="friends">Just cover costs</button>
+        <section class="menu" aria-label="Loaves in this order">
+          <div class="oven">
+            <div class="dial">
+              <strong id="loads"></strong>
+              <label
+                >Oven fits
+                <input
+                  type="number"
+                  data-field="capacity"
+                  aria-label="Loaves per oven load"
+                  min="1"
+                  max="48"
+                  step="1"
+                  inputmode="numeric"
+                />
+                at once</label
+              >
+            </div>
+            <div id="rack" role="img"></div>
+            <div id="next"></div>
           </div>
-          <p class="kicker">Tap a loaf to add it to this bake</p>
           <div class="loaves">
             <div>
-              <button class="bread" id="plainLoaf" aria-label="Add a plain loaf">
-                <span id="roundArt"></span><b id="plainPrice">$12</b>
-              </button>
               <strong>Plain</strong>
               <div class="step">
-                <button id="lessPlain" aria-label="Remove a plain loaf">−</button
-                ><input
+                <button id="lessPlain" aria-label="Remove a plain loaf">−</button>
+                <input
                   type="number"
                   data-field="plain"
                   aria-label="Plain loaves"
@@ -48,22 +60,22 @@
                   min="0"
                   max="96"
                   inputmode="numeric"
-                /><button id="addPlain" aria-label="One more plain loaf">+</button>
+                />
+                <button id="addPlain" aria-label="Add a plain loaf">+</button>
               </div>
+              <button class="preview" id="plainLoaf"></button>
             </div>
             <div>
-              <button class="bread" id="flavorLoaf" aria-label="Add a loaf with mix-ins">
-                <span id="flavorArt"></span><b id="flavorPrice"></b>
-              </button>
               <select data-field="flavor" aria-label="Choose mix-ins">
                 <option>Jalapeño cheddar</option>
+                <option>Cheddar</option>
                 <option>Cinnamon raisin</option>
                 <option>Olive rosemary</option>
                 <option>With mix-ins</option>
               </select>
               <div class="step">
-                <button id="lessFlavor" aria-label="Remove a loaf with mix-ins">−</button
-                ><input
+                <button id="lessFlavor" aria-label="Remove a loaf with mix-ins">−</button>
+                <input
                   type="number"
                   data-field="special"
                   aria-label="Loaves with mix-ins"
@@ -71,35 +83,41 @@
                   min="0"
                   max="96"
                   inputmode="numeric"
-                /><button id="addFlavor" aria-label="One more with mix-ins">+</button>
+                />
+                <button id="addFlavor" aria-label="Add a loaf with mix-ins">+</button>
               </div>
+              <button class="preview" id="flavorLoaf"></button>
             </div>
           </div>
-          <div class="oven">
-            <div id="rack" aria-hidden="true"></div>
-            <div><strong id="next"></strong><button id="pair"></button></div>
+          <div id="mixCost" hidden>
+            <label
+              >Extra ingredients per loaf ($)
+              <input type="number" min="0" max="100" step=".01" data-field="additions" inputmode="decimal"
+            /></label>
+            <span>Same allowance for any flavor</span>
           </div>
         </section>
-        <section class="bill">
-          <div class="kicker" id="howmany"></div>
-          <div class="total" id="total" aria-live="polite"></div>
-          <div id="lines"></div>
-          <p id="pay"></p>
-          <label class="switch"
-            ><input type="checkbox" data-field="test" id="test" />Check my own prices</label
-          >
+        <section class="bill" aria-label="Pickup quote">
+          <div class="tabs">
+            <input type="checkbox" hidden data-field="favor" />
+            <input type="checkbox" hidden data-field="useMine" />
+            <button id="standard">Pay my time<b id="pricePaid"></b></button>
+            <button id="friends">Just costs<b id="priceCosts"></b></button>
+            <button id="mine">Try my prices<b id="priceOwn"></b></button>
+          </div>
           <div id="trials" hidden>
             <div class="fields">
               <label
-                >Plain ($)<input
+                >Plain loaf ($ each)<input
                   type="number"
                   min="0"
                   max="999"
                   step=".01"
                   data-field="simple"
-                  inputmode="decimal" /></label
-              ><label
-                >Mix-ins ($)<input
+                  inputmode="decimal"
+              /></label>
+              <label
+                >Flavored loaf ($ each)<input
                   type="number"
                   min="0"
                   max="999"
@@ -108,13 +126,23 @@
                   inputmode="decimal"
               /></label>
             </div>
-            <div id="compare"></div>
-            <p id="shared"></p>
-            <input type="checkbox" data-field="accepted" hidden /><button id="apply"></button>
           </div>
-          <a class="action" href="#note" id="go">Write pickup note ↓</a>
+          <div class="receipt" aria-live="polite">
+            <div>
+              <div class="kicker" id="howmany"></div>
+              <div id="items"></div>
+            </div>
+            <div class="total" id="total"></div>
+          </div>
+          <div id="lines"></div>
+          <p id="pay"></p>
+          <div id="compare" hidden></div>
+          <p id="shared" hidden></p>
+          <label id="gift" hidden><input type="checkbox" id="absorb" /><span id="giftText"></span></label>
+          <a class="action" href="#note" id="go">Review pickup note ↓</a>
         </section>
       </div>
+      <svg aria-hidden="true" width="0" height="0" style="position: absolute" id="art"></svg>
       <section class="below">
         <div>
           <h2>What goes into it</h2>
@@ -141,8 +169,8 @@
             <p>
               At equal weights of flour and water, half the starter is flour. Salt, water, paper and extra
               feed share one allowance. Prices for groceries, oven use, work pace, bowl size and the $20
-              hourly goal are editable examples in US dollars. Include any overhead in your allowances. Mix-in
-              choices change the name on your order. Set what your mix-ins cost above.
+              hourly goal are editable examples in US dollars. Include any overhead in your allowances. Set
+              your mix-in cost beside the loaf counts.
             </p>
             <p>
               Compare two menus checked December 2026.
@@ -154,11 +182,11 @@
           </details>
         </div>
         <div id="note">
-          <h2>Ready for pickup</h2>
+          <h2>Pickup note</h2>
           <label
             >When <input type="text" maxlength="70" data-field="pickup" placeholder="e.g. Saturday after 10"
           /></label>
-          <textarea id="reply" aria-label="Editable pickup message" rows="5"></textarea>
+          <textarea id="reply" aria-label="Editable pickup message" rows="7"></textarea>
           <button class="action" id="copy" data-label="Copy pickup note">Copy pickup note</button>
           <small>Changing the bake rewrites this draft.</small>
         </div>

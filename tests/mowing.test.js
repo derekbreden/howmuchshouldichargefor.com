@@ -39,7 +39,7 @@ test('first visit growth is independent of a biweekly schedule and skipped cuts'
 });
 
 test('first-cut offer changes the first payment alone and shows what a budget buys',()=>{
-  const s={offer:35};
+  const s={offer:35,offerFor:'first'};
   const p=quote(s);
   assert.equal(p.first.price,41);
   assert.equal(p.offer.difference,-6);
@@ -58,7 +58,7 @@ test('first-cut offer changes the first payment alone and shows what a budget bu
 });
 
 test('completed overgrown yard, 75 minutes for $80, uses only actual payment and costs',()=>{
-  const s={stage:'done',actual:75,offer:80,accept:true,spent:10,firstExtra:100,reserve:20};
+  const s={stage:'done',actual:75,paid:80,spent:10,firstExtra:100,reserve:20};
   const p=quote(s);
   assert.equal(p.season.cuts,1);
   assert.equal(p.first.price,80);
@@ -91,4 +91,46 @@ test('input limits preserve empty overrides and a deliberate zero',()=>{
   assert.equal(clamp('weeks',999),52);
   assert.equal(clamp('speed',0),0.1);
   assert.equal(clamp('frontArea',Infinity),defaults.frontArea);
+});
+
+test('every-cut budgets fit both visits, even when later visits cost more',()=>{
+  const s=scenario({offer:38,interval:2});
+  const p=estimate(s);
+  const fit=withinBudget(s,p);
+  assert.equal(p.offer.difference,-3);
+  assert.equal(p.offer.later.difference,-7);
+  assert.deepEqual(fit.patch,{trim:false});
+  assert.equal(fit.price,35);
+  assert.equal(fit.regular,37);
+  assert.equal(quote({...s,accept:true}).season.billed,38*13);
+  assert.match(message({...s,accept:true}),/38 per cut, every two weeks/);
+  const single={...s,offerFor:'first'};
+  const first=withinBudget(single,estimate(single));
+  assert.deepEqual(first.patch,{blow:false});
+  assert.equal(first.regular,41);
+  assert.equal(quote({...single,accept:true}).season.billed,38+45*12);
+  const onlyLaterExceeds={...s,offer:43};
+  assert.ok(withinBudget(onlyLaterExceeds,estimate(onlyLaterExceeds)).regular<=43);
+});
+
+test('recorded money is immediately a receipt and never a quote or offer',()=>{
+  const s={stage:'done',actual:85,spent:12,paid:40};
+  const p=quote(s);
+  assert.equal(p.first.price,40);
+  assert.equal(p.first.recommended,72);
+  assert.equal(p.first.net,28);
+  assert.equal(p.first.hourly,19.76);
+  assert.match(message(s),/received \$40/);
+  assert.doesNotMatch(message(s),/72|work for you|weekly/);
+  assert.equal(quote({...s,paid:0}).first.net,-12);
+  assert.equal(quote({...s,stage:'bid'}).first.price,41);
+  assert.equal(quote({...s,stage:'bid'}).offer,null);
+  assert.equal(quote({...s,paid:'',offer:25,accept:true}).first.price,72);
+});
+
+test('ten-day visits include the first cut in week one',()=>{
+  const s={interval:10/7,weeks:10,skips:1};
+  assert.equal(quote(s).season.cuts,6);
+  assert.equal(quote(s).regular.mow,15);
+  assert.match(message(s),/every ten days/);
 });

@@ -21,6 +21,7 @@
       <header>
         <h1><small>What to charge for</small>Shoveling snow</h1>
         <button id="reset">↺ Reset</button>
+        <a class="quick" href="#summary"><span id="phonePrice"></span><span id="phoneTime"></span></a>
       </header>
       <noscript
         >Clear a two-car wide, two-car long driveway and a front path in 58 minutes at $30 an hour plus $2 for
@@ -29,19 +30,42 @@
       <div class="block">
         <section class="property" aria-label="Choose what to clear">
           <div class="scene">
-            <svg viewBox="0 0 600 380" aria-hidden="true" id="scene"></svg>
-            <label class="tag" id="path"
-              ><input type="checkbox" data-field="walk" /><span>Front path</span></label
-            >
-            <label class="tag" id="street"
-              ><input type="checkbox" data-field="sidewalk" /><span>Sidewalk</span></label
-            >
-            <label class="tag" id="edge"
-              ><input type="checkbox" data-field="bank" /><span>Plow ridge</span></label
-            >
-            <span id="cars"></span>
+            <svg viewBox="0 0 600 488" aria-hidden="true" id="scene"></svg>
           </div>
-          <div class="size">
+          <div class="routes">
+            <input type="checkbox" hidden data-field="driveway" />
+            <input type="checkbox" hidden data-field="lane" />
+            <div id="choose" role="group" aria-label="Driveway">
+              <button id="all">Whole driveway</button><button id="one">One lane</button
+              ><button id="none">Walks only</button>
+            </div>
+            <input type="number" hidden data-field="position" min="0" max="2" step="1" />
+            <div id="which" class="options" role="group" aria-label="Which lane?" hidden>
+              <button>By the door</button><button>Middle</button><button>Far side</button>
+            </div>
+            <div id="paths" class="options" role="group" aria-label="Which walks?" hidden>
+              <button>Door to driveway</button><button>Street sidewalk</button><button>Both</button>
+            </div>
+            <div id="additions">
+              <label
+                ><input type="checkbox" data-field="walk" /><span id="walkLabel">Front door to driveway</span
+                ><b id="pathTime"></b
+              ></label>
+              <label
+                ><input type="checkbox" data-field="sidewalk" />Sidewalk along the street<b
+                  id="streetTime"
+                ></b
+              ></label>
+            </div>
+            <label id="pile"
+              ><input type="checkbox" data-field="bank" /><span id="bankLabel"
+                >Clear pile at end of driveway</span
+              ><b id="pileTime"></b
+            ></label>
+          </div>
+        </section>
+        <section class="conditions" aria-label="Driveway size and snow">
+          <div class="size" id="parking">
             <label
               >Cars across<input type="range" data-field="wide" min="1" max="3" step="1" /><b id="across"></b
             ></label>
@@ -60,10 +84,12 @@
             <input type="range" id="inches" data-field="depth" min="1" max="18" step="1" />
           </div>
         </section>
-        <section class="estimate">
+        <section class="estimate" id="summary">
           <div id="per"></div>
           <div id="price" aria-live="polite"></div>
+          <b id="conditional" hidden></b>
           <div id="duration"></div>
+          <p id="notice" hidden></p>
           <div id="tasks"></div>
           <p id="rate"></p>
           <label class="toggle"><input type="checkbox" data-field="check" />Check a price I have</label>
@@ -88,7 +114,7 @@
       <div class="more">
         <section>
           <h2>On this visit</h2>
-          <label class="toggle"><input type="checkbox" data-field="done" />I already shoveled it</label>
+          <label class="toggle"><input type="checkbox" data-field="done" />I already did the work</label>
           <label id="record" class="inline" hidden
             >Actual minutes, including travel<input
               type="number"
@@ -100,7 +126,7 @@
           /></label>
           <div id="again">
             <label class="toggle"
-              ><input type="checkbox" data-field="repeat" />Include a second clearing</label
+              ><input type="checkbox" data-field="repeat" />Price a return if it snows again</label
             >
             <div id="second" hidden>
               <label class="inline"
@@ -161,9 +187,11 @@
             <p>
               Time one parking space and use your own pace. The example assumes 11 minutes per space at 4″, a
               44-minute driveway for four spaces. Half the time scales with depth. Wet snow adds half again. A
-              short front path counts as 0.65 spaces, a single lot of sidewalk as 1.25. A packed ridge adds
-              0.66 of your baseline time per car width. Each task rounds up to a minute. These are planning
-              assumptions. Check the site for ice, slopes and unusually deep drifts before agreeing.
+              short walk to the driveway counts as 0.65 spaces, a lot of sidewalk as 1.25. The snowplow pile
+              adds 0.66 of your baseline time per lane cleared on the first visit. To reach a farther lane
+              from the door, add 0.4 spaces of walking path per lane crossed. Each task rounds up to a minute.
+              These are planning assumptions. Check the site for ice, slopes and unusually deep drifts before
+              agreeing.
             </p>
             <p>
               Our US example uses six minutes round trip on foot, $2 for wear and supplies and a $15 minimum.
@@ -186,6 +214,14 @@
               maxlength="72"
               placeholder="e.g. by 8 tomorrow morning"
           /></label>
+          <label id="destination"
+            >Where will you put the snow?<input
+              type="text"
+              data-field="pileAt"
+              maxlength="72"
+              placeholder="e.g. on the lawn beside the driveway"
+          /></label>
+          <svg id="map" aria-hidden="true"></svg>
           <textarea id="reply" rows="8" aria-label="Editable text to your neighbor"></textarea>
           <button class="send" data-label="Copy message" id="copy">Copy message</button>
           <p>Changing the job resets this draft.</p>

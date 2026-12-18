@@ -110,6 +110,55 @@ const CookieBatch = (() => {
     return price(buyer, r.extra, r);
   }
 
+  function pickupReply(s, other) {
+    const item = recipes[s.kind].name.toLowerCase() + (other.count === 1 ? ' cookie' : ' cookies');
+    const order = other.count + ' homemade ' + item + ' for ' + money(other.total) + ' total';
+    return s.split
+      ? 'I’ve got you down for ' + order + '. What time works for pickup?'
+      : 'I’m planning a batch. Would you like to pick up ' + order + '? I’ll confirm once the bake is set.';
+  }
+
+  function terms(s) {
+    const shared = price({ ...s, split: true });
+    const other = secondOrder(s, shared);
+    if (!other) return null;
+    return JSON.stringify({
+      kind: s.kind,
+      recipe: s.rows,
+      count: s.count,
+      yield: s.yield,
+      cost: s.cost,
+      overhead: s.overhead,
+      box: s.box,
+      work: s.work,
+      cleanup: s.cleanup,
+      pack: s.pack,
+      decorate: s.decorate,
+      wage: s.wage,
+      keep: s.keep,
+      trip: s.trip,
+      travel: s.travel,
+      gas: s.gas,
+      pickup: other.total,
+    });
+  }
+
+  function resolveAgreement(s) {
+    if (!s.split || s.count % s.yield === 0 || s.agreement !== terms(s)) {
+      s.split = false;
+      delete s.agreement;
+    }
+  }
+
+  function repack(s, count) {
+    count = Math.max(1, Math.min(1200, count));
+    if (count === s.count) return s;
+    const next = { ...s, count };
+    if (s.choice === 'offer' && s.basis === 'order') next.choice = 'ask';
+    resolveAgreement(next);
+    return next;
+  }
+
   function fits(s) {
     if (s.offer === null || s.basis !== 'order') return null;
     if (price(s).ask <= cents(s.offer)) return s.count;
@@ -165,8 +214,10 @@ const CookieBatch = (() => {
         ' too, I can do all ' +
         r.made +
         ' for ' +
-        money(price(s, r.made).ask) +
-        ' total.';
+        money(price(s, r.made).total) +
+        ' total in ' +
+        Math.ceil(r.made / 12) +
+        (r.made <= 12 ? ' box.' : ' boxes.');
     }
     return body + ' Would that work for you?';
   }
@@ -225,6 +276,20 @@ const CookieBatch = (() => {
     return lines.join('\n');
   }
 
-  return { starter, recipes, price, money, portion, fits, reply, secondOrder, prepList };
+  return {
+    starter,
+    recipes,
+    price,
+    money,
+    portion,
+    fits,
+    reply,
+    secondOrder,
+    pickupReply,
+    prepList,
+    terms,
+    resolveAgreement,
+    repack,
+  };
 })();
 if (typeof module !== 'undefined') module.exports = CookieBatch;

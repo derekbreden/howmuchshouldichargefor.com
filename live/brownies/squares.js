@@ -19,10 +19,11 @@ id('printGuide').onclick = () => {
   document.body.className = 'cutting'
   window.print()
 }
+let editing = false
 let previous = 0
-worksheet('brownies-v1', tray, (s, update, el) => {
+worksheet('brownies-v2', tray, (s, update, el) => {
   const b = cut(s)
-  if ((b.sold !== s.sell && s.sale) || (previous && b.units !== previous && s.sell === previous)) {
+  if (s.sale && (b.sold !== s.sell || (!s.own && previous && b.units !== previous && s.sell === previous))) {
     previous = b.units
     return update({ sell: b.units })
   }
@@ -34,16 +35,73 @@ worksheet('brownies-v1', tray, (s, update, el) => {
     node.setAttribute('aria-pressed', selected)
     node.onclick = fn
   }
-  btn(el('whole'), !s.sale, () => update({ sale: false }))
-  btn(el('slices'), s.sale, () => update({ sale: true }))
+  const change = (sale) => {
+    editing = false
+    update({ sale })
+  }
+  btn(el('whole'), !s.sale, () => change(false))
+  btn(el('slices'), s.sale, () => change(true))
   presets.forEach(([x, y], i) =>
-    btn(el('cuts').children[i], x === s.across && y === s.down, () =>
-      update({ across: x, down: y, sell: x * y }),
-    ),
+    btn(el('cuts').children[i], x === s.across && y === s.down, () => update({ across: x, down: y })),
   )
-  for (const k of ['sales', 'each', 'wrap', 'pack', 'placard', 'print']) el(k).hidden = !s.sale
+  for (const k of ['sales', 'each', 'wrap', 'pack', 'placard', 'print', 'stallFee', 'stallTime', 'panRead'])
+    el(k).hidden = !s.sale
   for (const k of ['pan', 'box', 'pickup']) el(k).hidden = s.sale
-  el('testing').hidden = !s.own
+  const field = s.sale ? 'each' : 'pan'
+  const flag = s.sale ? 'own' : 'panOwn'
+  el('testing').hidden = !editing
+  el('edit').hidden = editing
+  el('edit').onclick = () => {
+    editing = true
+    update({ [flag]: true, [field]: b.ask / 100 })
+    const input = el(field).querySelector('input')
+    input.focus()
+    input.select()
+  }
+  el('finish').onclick = () => {
+    editing = false
+    update({})
+    el('edit').focus({ preventScroll: true })
+  }
+  el('testing').onkeydown = (e) => {
+    if (e.key === 'Enter') el('finish').click()
+  }
+  el('reset').onclick = () => {
+    editing = false
+    previous = 0
+    update(tray)
+  }
+  txt(
+    'mode',
+    b.manual
+      ? 'Your price'
+      : b.unsold
+        ? 'Sellout price · ' + usd(b.suggested) + ' each for ' + b.sold + ' sales'
+        : s.sale
+          ? 'Suggested if all ' + b.units + ' sell'
+          : 'Suggested for one pan',
+  )
+  el('outcome').classList.toggle('short', b.revenue < b.goal)
+  el('edit').classList.toggle('low', b.unsold && b.revenue < b.goal)
+  txt('guide', b.unsold ? b.unsold + ' left over at this price' : 'All sold')
+  txt('tap', 'Tap how many sell')
+  txt('subtotal', b.sold + ' × ' + usd(b.ask) + ' = ' + usd(b.revenue))
+  el('outcome').hidden = !b.manual && !b.unsold
+  txt('cashResult', b.left < 0 ? usd(-b.left) + ' loss after costs' : usd(b.left) + ' after costs')
+  el('suggest').hidden = !b.manual && b.suggested === b.ask
+  const hold = b.suggested !== b.ask && b.unsold > 0
+  txt(
+    'suggest',
+    hold
+      ? 'Use ' + usd(b.suggested) + ' each for ' + b.sold + ' sales'
+      : s.sale
+        ? 'Use the sellout price · ' + usd(b.sellout) + ' each'
+        : 'Use suggested ' + usd(b.suggested),
+  )
+  el('suggest').onclick = () => {
+    editing = false
+    update({ [flag]: hold, [field]: (hold ? b.suggested : b.sellout) / 100 })
+  }
   txt('cols', s.across)
   txt('rows', s.down)
   txt('pieces', `${b.units} ${b.units === 1 ? 'piece' : 'pieces'}`)
@@ -86,22 +144,26 @@ worksheet('brownies-v1', tray, (s, update, el) => {
   txt('costs', usd(b.expenses))
   txt('keep', usd(b.left))
   txt('duration', `Left for ${dim(b.seconds / 60)} min`)
-  const pay = b.hourly === null ? 'No labor time set.' : `${usd(b.hourly)}/hr before tax.`
+  const pay =
+    b.hourly === null
+      ? 'No labor time set.'
+      : `${usd(b.hourly)}/hr before tax. Goal ${usd(Math.round(s.rate * 100))}/hr.`
   const reach = (n, which) =>
     n > b.units ? `Even selling out won’t cover ${which}.` : `${n} to cover ${which}.`
   const breakEven =
     b.cash > b.units ? reach(b.cash, 'costs') : `${reach(b.cash, 'costs')} ${reach(b.paid, 'costs and time')}`
   txt('worth', `${pay} ${s.sale ? breakEven : `${usd(Math.round(b.ask / b.units))} per piece, rounded.`}`)
+  el('vs').hidden = !b.manual && !b.unsold
   txt(
     'vs',
-    `Suggested ${usd(b.suggested)} ${s.sale ? 'each' : 'per pan'}. ${b.revenue === b.goal ? 'Right at' : usd(Math.abs(b.revenue - b.goal)) + (b.revenue > b.goal ? ' above' : ' below')} your goal.`,
+    `${b.revenue === b.goal ? 'Right at' : usd(Math.abs(b.revenue - b.goal)) + (b.revenue > b.goal ? ' above' : ' below')} your goal.`,
   )
   const alt = recut(s)
   el('recut').hidden = !alt
   if (alt) {
     txt(
       'recut',
-      `Try ${alt.across * alt.down} smaller pieces at ${usd(b.ask)} · ${dim(alt.width)}″ × ${dim(alt.height)}″ · sell ${alt.sell} to hit your goal →`,
+      `Try ${alt.across * alt.down} smaller pieces · keep ${alt.sell} sales at ${usd(b.ask)}. You’d need ${alt.needed} sales to hit your goal →`,
     )
     el('recut').onclick = () => {
       previous = alt.across * alt.down
@@ -115,7 +177,7 @@ worksheet('brownies-v1', tray, (s, update, el) => {
   )
   txt(
     'math',
-    `${usd(b.base)} to bake + ${usd(b.packaging)} to pack ${s.sale ? `all ${b.units}` : 'the pan'} + ${usd(b.wages)} for time = ${usd(b.goal)}. ${s.sale ? `Divide by ${b.sold} expected sales, then round up to a quarter.` : 'Round up to a dollar.'}`,
+    `${usd(b.base)} to bake + ${usd(b.packaging)} to pack ${s.sale ? `all ${b.units}` : 'the pan'}${b.table ? ` + ${usd(b.table)} for the table` : ''} + ${usd(b.wages)} for time = ${usd(b.goal)}. ${s.sale ? `For the sellout price, divide by ${b.units} and round up to a quarter.` : 'Round up to a dollar.'}`,
   )
   const name = s.small.trim() || 'Brownies'
   txt('name', name)
