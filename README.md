@@ -8,7 +8,7 @@
 | --- | --- |
 | [A dozen homemade cookies](https://howmuchshouldichargefor.com/a-dozen-homemade-cookies) | A batch makes 18. Sell the spare six to another buyer or offer all 18 to the first one. Check the prep list. |
 | [A loaf of sourdough](https://howmuchshouldichargefor.com/a-loaf-of-sourdough) | Check $10 for a plain loaf. See how many confirmed orders would cover the work in one bake. |
-| [Brownies](https://howmuchshouldichargefor.com/brownies) | Set a $2 price. Try the smaller cut, then print the cutting guide and a sign for the table. |
+| [Brownies](https://howmuchshouldichargefor.com/brownies) | Try to keep $30 after $8 in costs. Compare selling 19 at $2 with selling 16 at $2.50. |
 | [Raking leaves as a kid](https://howmuchshouldichargefor.com/raking-leaves-as-a-kid) | Take a $15 offer for a yard with a thick layer of leaves. Agree on a time limit or offer a smaller job. Save the neighborhood price card. |
 | [Lawn mowing](https://howmuchshouldichargefor.com/lawn-mowing) | Price an overgrown first cut with regular visits every two weeks. Skip a week and check the season total. |
 | [Shoveling snow](https://howmuchshouldichargefor.com/shoveling-snow) | Trace a path to one lane, clear the pile at the street and check the price of a return if it snows again. |
@@ -25,6 +25,8 @@
 Run `python3 preview/pricing.py` to compare [the kitchen and yard tools](http://127.0.0.1:8080/six) or [the first four tools](http://127.0.0.1:8080/review). Each calculator also opens independently at its short path. Only `live/` is served on the pricing site. Customer details and quotes stay in the browser unless you share them.
 
 ## Research
+
+[What did the search leave out?](research/intent/index.html) compares three prompts against 302 seller posts and follows a baker from an initial price to a fundraising decision. [Practice interviewing a searcher](research/intent/study/index.html) before introducing the idea of a target.
 
 [What the first readers saw](research/launch/reading.md) covers the six kitchen and yard jobs, the buyer’s reading of the offer and the changes people tried on returning.
 

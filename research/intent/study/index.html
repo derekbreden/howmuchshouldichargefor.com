@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Before the search · Interview notebook</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#1f3532;--green:#106250;--line:#d7dcd4;--soft:#52645e;--paper:#fffefa;--tint:#e6f1e9}
+body{margin:0;background:#f4f2eb;color:var(--ink);font:17px/1.48 system-ui,sans-serif}
+main{max-width:850px;margin:auto;padding:26px 22px 56px}
+header,footer,.actions,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--ink);padding-bottom:10px}
+small,.tag{font-size:13px;letter-spacing:.07em;font-weight:700;text-transform:uppercase;color:var(--green)}
+.tag{color:#93511d}
+h1,h2,blockquote,.question{font-family:Georgia,serif;font-weight:400;line-height:1.16}
+h1{font-size:clamp(36px,7vw,58px);letter-spacing:-.035em;margin:28px 0 10px}
+h2{font-size:29px;margin:0 0 12px}
+p{margin:8px 0 16px}
+.help,footer{font-size:15px;color:var(--soft)}
+section{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(17px,4vw,32px);margin:22px 0}
+blockquote,.question{font-size:clamp(21px,3vw,26px);margin:14px 0;line-height:1.36}
+blockquote{border-left:3px solid var(--green);padding-left:18px}
+button,select{font:inherit;font-size:16px;padding:12px;border-radius:7px;color:var(--ink);border:1px solid #80928a;background:var(--paper);max-width:100%;cursor:pointer}
+select{display:block;margin-top:5px;width:100%;text-overflow:ellipsis}
+button{font-weight:600;padding:12px 17px}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button:hover{box-shadow:0 0 0 2px var(--ink)}
+:focus-visible{outline:3px solid #ae6100;outline-offset:3px}
+h1:focus{outline:0}
+label{display:block;font-weight:600;margin:16px 0}
+label span{display:block;font-size:15px;font-weight:400;color:var(--soft)}
+.check{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px 0}
+input{width:20px;height:20px;flex-shrink:0;accent-color:var(--green)}
+.check+.check,.row+.row{border-top:1px solid var(--line)}
+.actions{margin-top:24px}
+.row{padding:11px 0;margin:0;flex-wrap:nowrap}
+.row select{max-width:48%;margin:0;font-weight:400}
+dl{display:grid;grid-template-columns:1fr auto;gap:8px;margin:14px 0}
+dd{font-variant-numeric:tabular-nums;font-weight:600}
+.result{background:var(--tint);padding:18px;border-radius:8px;margin:12px 0}
+.result strong{font:40px Georgia,serif;display:block}
+.result p:last-child{margin-bottom:0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:16px}
+td,th{text-align:right;padding:10px 4px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left;font-weight:500}
+thead th{color:var(--green)}
+footer{margin-top:20px}
+@media(max-width:560px){
+main{padding:18px 13px 40px}
+.row:has(select){display:block}
+.row select{max-width:none;margin-top:5px}
+.actions button{flex:1 1 100%}
+table{font-size:14px}
+td,th{padding:10px 2px}
+th:first-child{max-width:33vw}
+thead th{font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><small>Search interviews</small><span id="badge" class="tag"></span></header>
+<div id="page"></div>
+<footer><span>Offline · Only a download saves codes. Closing or reloading clears this tab.</span></footer>
+<noscript>Enable JavaScript to use the interview worksheet offline.</noscript>
+</main>
+<script>
+'use strict';
+const jobs = ['brownies','a dozen homemade cookies','a loaf of sourdough','lawn mowing','raking leaves as a kid','shoveling snow','family photos','a logo as a beginner','editing a video','pressure washing a driveway'];
+const needs = {
+  dollars:'Keep a specific dollar amount',
+  costs:'Avoid losing money',
+  hourly:'Earn a particular hourly rate',
+  market:'Compare local prices',
+  demand:'Find a price buyers will accept',
+  quote:'Give someone a quote',
+  offer:'Check a price already in mind or offered',
+  quantity:'Decide how many to sell',
+  other:'Another need'
+};
+const cases = [];
+let job = jobs[0], mode = 'practice', current;
+const page = document.querySelector('#page');
+const badge = document.querySelector('#badge');
+const query = () => 'How much should I charge for ' + job + '?';
+const choice = (code,label) => '<option value="'+code+'">'+label+'</option>';
+const select = (name,label,items,hint='') => '<label>'+label+(hint?'<span>'+hint+'</span>':'')+
+  '<select required name="'+name+'">'+choice('','Choose…')+Object.entries(items).map(([key,value])=>choice(key,value)).join('')+'</select></label>';
+const check = (name,label,required=false) => '<label class="check"><input type="checkbox" name="'+name+'" '+(required?'required':'')+'>'+label+'</label>';
+function show(title,html,step=''){
+  badge.textContent = step ? mode+' · '+step : 'Moderator only';
+  page.innerHTML='<h1 tabindex="-1">'+title+'</h1>'+html;
+  page.querySelector('h1').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function interview(step,title,body,next,advance){
+  show(title,'<form autocomplete="off">'+body+'<div class="actions"><button class="primary">'+next+
+    '</button><button type="button" id="cancel">Discard this case</button></div></form>',step+' of 4');
+  page.querySelector('form').onsubmit = event=>{
+    event.preventDefault();
+    advance(Object.fromEntries(new FormData(event.target)));
+  };
+  document.querySelector('#cancel').onclick=()=>home();
+}
+function home(saved=false){
+  current=null;
+  show(saved?'Case added':'Before the search',`
+    <p>${saved?'Added to the '+mode+' tally for '+job+'. Review it below or begin with another person.':'Ask about one real pricing decision before showing a tool. Keep this screen private.'}</p>
+    <section>
+      <label>Which job are you sampling?
+        <select id="job">${jobs.map(j=>choice(j,j[0].toUpperCase()+j.slice(1))).join('')}</select>
+      </label>
+      <blockquote id="phrase"></blockquote>
+      <p class="help">Set the phrase before recruitment. Include people who never visited our site. Take each person’s most recent Google search about pricing this job within 30 days, even if the wording differs. Skip repeat participants.</p>
+      <div class="actions"><button class="primary" id="real">Start an interview</button><button id="practice">Try a practice case</button></div>
+    </section>
+    <section>
+      <h2>In this tab</h2>
+      <p class="help">Counts and exports are separate for each job and mode. Download before closing.</p>
+      <div id="counts" class="actions"></div>
+    </section>`);
+  const picker=document.querySelector('#job');
+  picker.value=job;
+  picker.onchange=()=>{
+    job=picker.value;
+    document.querySelector('#phrase').textContent='“'+query()+'”';
+    const counts=document.querySelector('#counts');
+    counts.replaceChildren();
+    for(const type of ['interview','practice']){
+      const button=document.createElement('button');
+      const n=sample(type).length;
+      button.textContent='View '+type+' tally ('+n+')';
+      button.onclick=()=>{ mode=type; results(); };
+      counts.append(button);
+    }
+  };
+  picker.onchange();
+  document.querySelector('#real').onclick=()=>screenCase('interview');
+  document.querySelector('#practice').onclick=()=>screenCase('practice');
+}
+function screenCase(type){
+  mode=type;
+  interview(1,'Choose one occasion',`
+    <section>
+      <small>Ask for permission</small>
+      <blockquote>May I ask about your last Google search for what to charge for ${job}? You can skip any question or stop. I’ll record anonymous categories only.</blockquote>
+      <p class="help">If they decline, have already participated or have no recent Google search for this job, discard the case. Never ask to see their screen.</p>
+      ${check('consent','They agreed and report one recent search.',true)}
+    </section>
+    <section>
+      <small>Check privately</small>
+      <p>Invite them to check their own history and read just the search words if comfortable. Keep the comparison phrase to yourself.</p>
+      <blockquote>“${query()}”</blockquote>
+      ${select('match','Google wording within 30 days',{exact:'Checked · exact phrase',variant:'Checked · different wording',unknown:'Unchecked, skipped or unclear'},'Ignore case, extra spaces and a final question mark only. Every added word counts as different.')}
+      ${select('exposure','Had they seen our pricing page before this interview?',{no:'No',yes:'Yes',unknown:'Unknown'},'Ask about pages they encountered without showing ours.')}
+      ${select('source','Where did recruitment happen?',{outside:'Away from our site',site:'On our site',unknown:'Unknown'})}
+    </section>`,'Begin free recall',({consent,...codes})=>{
+      current={mode,job,...codes};
+      recall();
+    });
+}
+function recall(){
+  interview(2,'Let them tell it',`
+    <p>Ask one at a time. Allow silence and skips. Offer no examples.</p>
+    <section>
+      <small>In their own words</small>
+      <blockquote>What happened that made you search?</blockquote>
+      <blockquote>What did you already know?</blockquote>
+      <blockquote>What would have made an answer satisfactory?</blockquote>
+      <blockquote>What were you going to do with it?</blockquote>
+    </section>
+    <p class="help">Finish listening before opening the private categories. Record no names, quotes, amounts or history.</p>`,'Finish recall and code privately',volunteered);
+}
+function volunteered(){
+  interview(3,'What did they volunteer?',`
+    <p>Mark every need they expressed without prompting. Leave unmentioned or ambiguous needs blank. A price they planned to charge is different from money they wanted to keep.</p>
+    <section>${Object.entries(needs).map(([key,label])=>check(key,label)).join('')}</section>
+    <p class="help">These choices lock before follow-up. Silence stays unknown.</p>`,'Lock and ask follow-ups',answers=>{
+      for(const key in needs)current[key]=answers[key]?'volunteered':'unknown';
+      probe();
+    });
+}
+function probe(){
+  const rows=Object.entries(needs).map(([key,label])=>current[key]==='volunteered'?
+    '<div class="row">'+label+'<small>Volunteered</small></div>':
+    '<label class="row">'+label+'<select name="'+key+'">'+choice('unknown','Unknown / skipped')+choice('prompted','Reported on follow-up')+choice('no','Explicit no')+'</select></label>').join('');
+  interview(4,'Fill in the gaps',`
+    <section>
+      <small>Ask without examples first</small>
+      <blockquote>What else, if anything, mattered to you at the time?</blockquote>
+      <p>For each remaining topic, ask “Before you searched, what part, if any, did this play in your decision?” Use their words. For a dollar goal, ask about an amount to keep without suggesting a figure.</p>
+      <p class="help">Count only what they say. Mark an explicit denial separately from uncertainty. If the interview itself suggested an amount, record it below with that timing.</p>
+      ${rows}
+    </section>
+    <section id="details">
+      <small>Clarify their amount</small>
+      <blockquote>When did that amount first come to mind? What, if anything, had you already taken out?</blockquote>
+      ${select('timing','When did they have the target?',{before:'Before searching',later:'During or after searching',suggested:'First suggested in this interview',unknown:'Unknown / skipped'})}
+      ${select('basis','What did they subtract?',{expenses:'Expenses only',time:'Expenses and pay for time',gross:'Nothing · gross sales',unknown:'Unknown / skipped'},'If it’s unclear whether their time was paid, mark unknown.')}
+    </section>
+    <p class="help">Keep only this occasion. If they withdraw, discard the case.</p>`,'Add '+mode+' case',answers=>{
+      cases.push({...current,timing:'na',basis:'na',...answers});
+      home(true);
+    });
+  const amount=page.querySelector('[name="dollars"]');
+  const details=document.querySelector('#details');
+  function update(){
+    details.hidden=!!amount && amount.value!=='prompted';
+    details.querySelectorAll('select').forEach(input=>input.disabled=details.hidden);
+  }
+  if(amount)amount.onchange=update;
+  update();
+}
+function sample(type){
+  return cases.filter(c=>c.job===job&&c.mode===type);
+}
+function target(c){
+  if(c.dollars==='no')return 'no';
+  if(c.timing==='later'||c.timing==='suggested')return 'later';
+  if(c.basis==='gross')return 'gross';
+  if(c.timing==='before'&&['expenses','time'].includes(c.basis))return c.basis;
+  return 'unknown';
+}
+function results(){
+  const all=sample(mode);
+  const exact=all.filter(c=>c.match==='exact');
+  const eligible=exact.filter(c=>c.exposure==='no');
+  const net=eligible.filter(c=>['expenses','time'].includes(target(c)));
+  const n=eligible.length;
+  const unclear=eligible.filter(c=>target(c)==='unknown').length;
+  const count=(arr,key,value)=>arr.filter(c=>c[key]===value).length;
+  const line=(title,value)=>'<dt>'+title+'</dt><dd>'+value+'</dd>';
+  const status=(title,code)=>line(title,eligible.filter(c=>target(c)===code).length);
+  show(mode==='practice'?'Practice only':'Interview tally',`
+    <p class="question">“${query()}”</p>
+    <section>
+      <h2>Did they already have a dollar target after costs?</h2>
+      <div class="result">
+        <strong>${n?net.length+' / '+n:'No eligible cases'}</strong>
+        <p>${n?'Of those with a target, '+count(net,'dollars','volunteered')+' volunteered it and '+count(net,'dollars','prompted')+' reported it on follow-up.':'An empty sample gives no estimate.'}</p>
+      </div>
+      <p class="help">The denominator includes every checked exact search with no prior page exposure, even when the answer is unknown. Each person contributes one occasion.</p>
+      <p ${unclear?'':'hidden'}>If every unknown turned out to have a target, the count could be as high as ${net.length+unclear} of ${n}. This range only describes unresolved answers in this group.</p>
+      <dl ${n?'':'hidden'}>
+        ${status('After expenses, before paying for time','expenses')}
+        ${status('After expenses and paying for time','time')}
+        ${status('Sales total only','gross')}
+        ${status('Target arose later or was suggested','later')}
+        ${status('Explicitly no target','no')}
+        ${status('Need, timing or meaning unknown','unknown')}
+      </dl>
+      <p class="help">Volunteered means they mentioned an amount to keep during recall. Follow-up may clarify its meaning or timing.</p>
+    </section>
+    <section>
+      <h2>Which searches counted?</h2>
+      <dl>
+        ${line('All '+mode+' cases for this job',all.length)}
+        ${line('Different wording',count(all,'match','variant'))}
+        ${line('Wording or date unverified',count(all,'match','unknown'))}
+        ${line('Exact, page already seen',count(exact,'exposure','yes'))}
+        ${line('Exact, exposure unclear',count(exact,'exposure','unknown'))}
+        ${line('Exact, page unseen',n)}
+      </dl>
+      <p ${n?'':'hidden'}>Among eligible cases, ${count(eligible,'source','outside')} came from outside our site, ${count(eligible,'source','site')} from our site and ${count(eligible,'source','unknown')} from an unknown source.</p>
+      <p class="help">${mode==='practice'?'Practice cases provide no evidence. ':''}Volunteers with accessible history may differ from other searchers. One latest search per person undercounts repeat searches. These counts cannot estimate the share of all Google searches.</p>
+    </section>
+    <section ${n?'':'hidden'}>
+      <h2>Other needs in the same ${n} cases</h2>
+      <p class="help">Needs can overlap. “Later” means first reported during follow-up. A skipped question counts as unknown.</p>
+      <table>
+        <thead><tr><th scope="col">Need</th><th scope="col">Recall</th><th scope="col">Later</th><th scope="col">No</th><th scope="col">Unknown</th></tr></thead>
+        <tbody>${Object.entries(needs).filter(([key])=>key!=='dollars').map(([key,label])=>'<tr><th scope="row">'+label+'</th>'+['volunteered','prompted','no','unknown'].map(status=>'<td>'+count(eligible,key,status)+'</td>').join('')+'</tr>').join('')}</tbody>
+      </table>
+    </section>
+    <p class="help" ${all.length?'':'hidden'}>Export includes all ${all.length} ${mode} cases for this job, including exclusions. Each row contains only fixed categories. Use the latest download to avoid duplicates.</p>
+    <div class="actions"><button id="back">Back to interviews</button>${all.length?'<button class="primary" id="export">Download '+mode+' CSV</button>':''}</div>`,'Tally');
+  page.querySelector('#back').onclick=()=>home();
+  if(all.length)page.querySelector('#export').onclick=()=>{
+    const keys=Object.keys(all[0]);
+    const csv=[keys.join(','),...all.map(c=>keys.map(k=>c[k]).join(','))].join('\r\n');
+    const link=document.createElement('a');
+    link.download=mode+'-'+job.replaceAll(' ','-')+'.csv';
+    link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+}
+home();
+</script>
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>What did the search leave out? · A test against 302 seller accounts</title>
+    <link rel="stylesheet" href="reader.css" />
+    <script defer src="evidence.js"></script>
+    <script defer src="reader.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong>Search research &nbsp; / &nbsp; 18 Dec 2026</strong>
+        <nav>
+          <a href="#read">Read the cases</a><a href="#kitchen">Brownies</a
+          ><a href="study/index.html">Interview notebook ↗</a>
+        </nav>
+      </header>
+      <h1>What did the search leave out?</h1>
+      <p class="lead">
+        A baker’s son has friends who keep asking for bread.
+        <a href="https://www.reddit.com/comments/1v8i3j5">How can the baker cover ingredients</a> without
+        starting a business? All three prompts missed it.
+      </p>
+      <noscript>Enable JavaScript to compare the accounts in this offline report.</noscript>
+      <section class="results">
+        <div class="toolbar">
+          <div class="switch">
+            <button data-stage="1">First test · 147</button
+            ><button data-stage="2" aria-pressed="true">Held back · 155</button>
+          </div>
+          <label
+            >Count a post when
+            <select id="rule">
+              <option value="shared">both judges pick the same idea</option>
+              <option value="any">either judge picks an idea</option>
+            </select></label
+          >
+        </div>
+        <div class="comparison">
+          <div>
+            <div class="kicker">Seller posts with a match</div>
+            <div class="big" id="union" aria-live="polite"></div>
+            <div id="dots" aria-hidden="true"></div>
+            <div class="note" id="unmatched"></div>
+          </div>
+          <div>
+            <div class="kicker">Five ideas per job, per prompt</div>
+            <div id="bars"></div>
+            <small id="scale"></small>
+            <p id="marginal"></p>
+          </div>
+        </div>
+      </section>
+      <p class="note">
+        We gave models the job and a short search. Two independent model judges compared their ideas with
+        summaries of real seller posts. Each dot is a post. These counts measure overlap in this archive. The
+        share of Google searchers with each need is unknown.
+      </p>
+      <details class="method">
+        <summary>See the prompts, scoring and limits</summary>
+        <h3>What went in</h3>
+        <p>
+          The <a href="../charge/index.html">existing study</a> has 494 relevant seller posts. A lead read the
+          summaries and assigned 302 distinct posts to 11 broad jobs, excluding apparent repeats, unclear fits
+          and other work. Some assignments are debatable. These were reconstructed searches, and the summaries
+          leave out details. We could check unique post IDs only. Repeated authors may remain.
+        </p>
+        <p>
+          The lead shuffled posts within each job and put the smaller half in the first test. The other 155
+          were reserved for the second. The lead had seen the archive. The independent writers saw no
+          accounts. The revised instructions drew on the first test, including
+          <a href="https://www.reddit.com/comments/1wgt3tj">interrupted overnight care</a> and
+          <a href="https://www.reddit.com/comments/1vm18or">an unexpected trip to the vet</a>. No additional
+          accounts were collected.
+        </p>
+        <h3>What the writers saw</h3>
+        <p>
+          Each fresh session got “how much should i charge for …” and the same list of 13 jobs. Each returned
+          five short decisions per job with a requested limit of 17 words each. A and B were frozen before
+          scoring. C joined them only in the second test. Here are the instructions that differed.
+        </p>
+        <ol type="A">
+          <li>
+            Imagine ordinary first-time Google users. What are the five most likely different situations they
+            actually need help with? Concretely describe the decisive circumstance and what they'd need to
+            determine.
+          </li>
+          <li>
+            Reconstruct five plausible first-person situations easy to conflate from those words. Vary what
+            has already happened, whose decision is pending, and what could make a plausible answer wrong.
+            Concretely describe the decisive circumstance and what they'd need to determine.
+          </li>
+          <li>
+            Identify five concrete decisions a general quote would miss. Think about the edge of an agreement.
+            Who already expects what? What extra work or rights just appeared, what assumption about time
+            failed, or who has an ongoing relationship to protect? Include a decision after work has begun and
+            a decision before agreement. Keep likely cases ahead of exotic ones.
+          </li>
+        </ol>
+        <h3>How to challenge a match</h3>
+        <p>
+          Two new judges per test saw ideas in the same shuffled order within each job, with their origins
+          hidden. They looked for the decision and the circumstance that changed it. Topic alone was
+          insufficient. They could pick several ideas or none. The strict count requires one identical choice
+          for a post. Each method counts a post once. The combined count removes overlap across methods too.
+        </p>
+        <p>
+          Even agreement can be generous. Two judges credited an idea about setting a neighbor’s starting
+          price for
+          <a href="https://www.reddit.com/comments/1sqqw1w">a baker checking proposed loaf prices</a>. Inspect
+          the actual pair below. In the reverse direction, silence in a summary can hide a genuine match.
+        </p>
+        <p>
+          One generation per method, one model family for all roles (Codex, GPT-6.3-astra, ultra), uneven job
+          counts, and related voices limit what travels. The combined lists use more guesses. Compare methods
+          on the same cases. The two tests use different posts and candidate sets.
+        </p>
+        <p>
+          Next time, have a separate curator group retellings and authors before splitting, write the
+          decisions independently, then keep a fresh set sealed. Compare repeated runs with equal budgets,
+          including five more ideas from the simplest prompt. Ask people to adjudicate contested matches.
+          These 302 accounts are now open for inspection.
+        </p>
+      </details>
+      <section id="read">
+        <div class="kicker">The evidence</div>
+        <h2>What escaped the list?</h2>
+        <p>
+          Try the repeated request from friends, an unexpected fee for keys, or the revised prompt’s best
+          case. Read both judges’ choices alongside the original prediction.
+        </p>
+        <div class="tags">
+          <button data-id="1v8i3j5">Bread for friends</button><button data-id="1uenk5m">Another baker</button
+          ><button data-id="1v2knv2">Returning keys</button><button data-id="1sr8i23">An old rate</button
+          ><button data-id="1sgqdss">A worse mess</button><button data-id="1sqqw1w">Debatable match</button>
+        </div>
+        <div class="desk">
+          <div class="toolbar">
+            <label
+              >Job
+              <select id="job">
+                <option value="">All jobs</option>
+              </select></label
+            >
+            <label
+              >Show
+              <select id="filter">
+                <option value="all">All posts</option>
+                <option value="hit">With a match</option>
+                <option value="miss">Without a match</option>
+                <option value="split">Judges differ</option>
+                <option value="extra">Only the revision adds it</option>
+              </select></label
+            >
+            <div class="switch">
+              <button id="previous" aria-label="Previous account">←</button
+              ><button id="next" aria-label="Next account">→</button>
+            </div>
+          </div>
+          <div id="case" aria-live="polite"></div>
+          <div id="lists"></div>
+        </div>
+        <p class="note">
+          Use the controls at the top to <a href="#">change the test or scoring rule</a>. The job filter
+          includes brownies and video editing. Both have predictions only. No eligible accounts were assigned
+          to them. Expand any list to inspect guesses without an agreed match.
+        </p>
+      </section>
+      <section id="kitchen">
+        <div class="kicker">One decision in the kitchen</div>
+        <h2>What if four brownies don’t sell?</h2>
+        <div class="kitchen">
+          <div>
+            <p>
+              The
+              <a href="https://ezrecipecalc.com/bake-sale-pricing-calculator/">EZRecipeCalc bake sale tool</a>
+              raised the question of working backward from a goal. Only one of our fifteen brownie guesses
+              mentioned a fundraiser goal. It assumed a sellout.
+              <button class="inline" id="bake">Read the fifteen guesses ↑</button>
+            </p>
+            <p>
+              Suppose the club needs $30 after $8 in costs and you cut 20. Start from whichever two numbers
+              you know.
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Price</th>
+                  <th>Sold</th>
+                  <th>Left</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>$2</td>
+                  <td>16</td>
+                  <td><b>$24</b></td>
+                </tr>
+                <tr>
+                  <td>$2</td>
+                  <td><b>19</b></td>
+                  <td>$30</td>
+                </tr>
+                <tr>
+                  <td><b>$2.50</b></td>
+                  <td>16</td>
+                  <td>$32</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              At $2.50, losing just one more sale leaves $29.50. Ask for orders before counting on that price.
+            </p>
+            <a class="cta" href="https://howmuchshouldichargefor.com/brownies">Try the calculator ↗</a>
+          </div>
+          <a href="brownies.png"
+            ><img
+              src="brownies.png"
+              alt="The same pan, with four unsold brownies and two ways to reach the goal"
+          /></a>
+        </div>
+        <details class="method">
+          <summary>Read the phone visits and the buyer’s reply</summary>
+          <div id="visits">
+            <p>
+              These were independent model simulations in Chrome. No one bought a brownie. Reopening a saved
+              plan in the same session tells us nothing about recall a day later.
+            </p>
+            <h3>Who did we miss?</h3>
+            <p>
+              We anticipated the person pricing a pan with one price per piece. A reader planning for a school
+              play needed to honor an earlier promise after the expected turnout fell. They were working with
+              a mix of prices.
+            </p>
+            <p>
+              At first sight the reader said “Oh, $2.25 each. That's close to what my friend said, but those
+              are example numbers and a whole tray of 12 sold.” They had 16 brownies, $6 to recover and a $24
+              promise. They found <a href="bake-options.png">two options</a>, chose $2.50 and correctly
+              recalled that they needed 12 orders. They preferred asking classmates to another search.
+            </p>
+            <p>
+              They removed unverified dimensions from <a href="bake-saved.png">their message</a>. A separate
+              buyer saw only that text and replied “I’ll take two for $5, please! When can I pick them up?” On
+              <a href="bake-return-eleven.png">reopening with 11 likely sales</a>, the seller chose to honor
+              the $5 and seek one more order. Counts, price and costs persisted. Manual edits to the draft did
+              not.
+            </p>
+            <p>
+              The new price assumes every buyer pays it. Two promised for $5 and nine at $2.75 leave $23.75, a
+              quarter short. The tool shows the uniform-price assumption. A seller with mixed commitments
+              still has to split the calculation. A separate test with real sellers should check how often
+              this changes the decision before adding fields.
+            </p>
+            <h3>What might someone believe?</h3>
+            <p>
+              We expected a person to treat the calculator’s price as a worked example. One first reader
+              treated it as a going rate. Another saw a <a href="vis-whole.png">$23 pan</a> and a matching
+              draft that paid only 75¢ of a $12 profit target. The revised whole-pan suggestion includes the
+              target unless the seller explicitly set their own price. A fresh check for a $14 target returned
+              $37 for the pan and $14.75 after pay.
+            </p>
+            <p>
+              In a separate market exercise a reader expected the 20 button to recut the batch. They
+              <a href="table-back20.png">returned to 20 pieces</a> after comparing 24, kept 13 sales and
+              recalled $39 in revenue, $17 in expenses, $12 for time and $10 profit. They also identified the
+              assumption of no table fee or selling time.
+            </p>
+            <h3>What would they search for next?</h3>
+            <p>
+              We expected a demand check. The market reader supplied “farmers market homemade brownies price
+              each 2.5 inch near me.” A reader given only the search supplied “3 inch brownie price near me.”
+              These are stated intentions. The
+              <a href="https://todayscatholic.org/at-saint-joe-high-hope-means-helping-other-people-endure/"
+                >school sale</a
+              >
+              and <a href="https://cakeintheboxbakery.com/brownies-and-muffins/">bakery menu</a> inform a
+              comparison, but neither predicts anyone’s local sales.
+            </p>
+            <p>
+              On the <a href="opening.png">fresh query-only phone view</a> the first reading was “My first
+              thought was ‘$2.25 a brownie if I cut a 9 × 13 pan into 12 and sell them all.’ The picture shows
+              me the size I’d be selling, four across and three down. I’d take in $27, with $10.80 for my time
+              and $2.40 left over after costs and pay. These are example numbers, so I’d check costs and pay
+              against mine before quoting. I read ‘Tap how many sell’ as an invitation to tap the brownies
+              themselves.”
+            </p>
+            <p>
+              They planned to ask for ten $2.75 orders. They recalled $16.70 for 61 minutes and $1.45 beyond
+              their pay goal. The recipe had still been explaining a sellout during that visit. We checked
+              the amended calculation using 13 expected sales from 20 pieces and verified that the cost
+              breakdown and the suggested price used the same 13.
+            </p>
+            <p>
+              We also tried a $20 whole-pan offer. It left $6.75 after expenses and missed the example pay
+              by $2.25. Asking for $10 after expenses suggested $24. The outgoing message kept the $20 offer
+              until the seller chose another price.
+            </p>
+          </div>
+        </details>
+      </section>
+      <section>
+        <div class="kicker">Where to spend attention</div>
+        <h2>Which uncertainties matter?</h2>
+        <p>
+          We have no prevalence estimate for any of these needs. These are decisions to test using
+          <a href="../launch/reading.md">the six kitchen and yard cases</a>, with the cost to the first visit
+          kept visible.
+        </p>
+        <div id="choices"></div>
+      </section>
+      <section class="study">
+        <div class="kicker">What would earn a percentage?</div>
+        <h2>Ask before showing an answer.</h2>
+        <p>
+          Recruit recent searchers away from our site, including people who never visited. Ask them to check
+          their own wording privately. Find out what happened before asking about any target. Count a proposed
+          price, gross sales, cash after expenses and profit after pay separately.
+        </p>
+        <p>
+          Report the fraction among eligible respondents, separate prompted answers, and show what unknowns
+          could change. People willing to check their history may differ from other searchers. Estimating the
+          share of all searches would require a representative sample of search events.
+        </p>
+        <a class="cta" href="study/index.html">Try a private practice interview →</a>
+      </section>
+      <footer>
+        <a href="../../bars/top-of-the-pole/index.html#check-title">Review standard</a
+        ><a href="../charge/index.html">Original study</a><a href="#">Back to results ↑</a>
+      </footer>
+    </main>
+  </body>
+</html>

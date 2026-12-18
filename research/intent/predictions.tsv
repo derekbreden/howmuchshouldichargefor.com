@@ -1,0 +1,196 @@
+job	code	decision
+babysitting	A1	A teenager is watching one neighbor’s child for the first time. What hourly rate fits a beginner?
+babysitting	A2	Parents have three children. How much extra should the sitter charge beyond the one-child rate?
+babysitting	A3	The parents will be away overnight. How should the sitter charge for hours everyone sleeps?
+babysitting	A4	A family wants after-school care every weekday. What weekly price should the sitter quote?
+babysitting	A5	The sitter usually watches schoolchildren. Should caring for an infant cost more?
+pet sitting	A1	A neighbor wants two daily cat visits during vacation. What should each visit cost?
+pet sitting	A2	The owner wants someone sleeping at their house with the dog. What should one night cost?
+pet sitting	A3	A family wants their dog to stay in the sitter’s home. What daily boarding rate works?
+pet sitting	A4	The owner has three dogs at one address. What should each additional dog cost?
+pet sitting	A5	A dog can’t be left alone during the workday. What should the sitter charge for continuous care?
+tutoring	A1	A high school student will help a younger neighbor with homework. What hourly rate fits a beginner?
+tutoring	A2	A certified teacher is taking private students after school. How much is their classroom experience worth hourly?
+tutoring	A3	A tutor knows their elementary math rate. How much more should they charge for calculus?
+tutoring	A4	A family wants lessons at home across town. How much should the tutor add for travel?
+tutoring	A5	Two classmates want to share an hour. What should each family pay?
+photography	A1	A hobbyist has their first paid portrait inquiry. What should they quote for a one-hour shoot?
+photography	A2	A family wants a short holiday mini session. What price makes the shorter booking worthwhile?
+photography	A3	A couple wants eight hours of wedding coverage. What should the photographer quote for the day?
+photography	A4	The client expects edited photos after the shoot. How much editing time should the package price cover?
+photography	A5	A client wants extra digital images beyond the package. What should each additional photo cost?
+video editing	A1	A freelancer has only edited personal projects. What hourly rate should they quote their first client?
+video editing	A2	A creator sends an hour of footage for a ten-minute YouTube video. What flat fee covers editing?
+video editing	A3	A business wants captioned social clips under a minute. What should each finished clip cost?
+video editing	A4	A channel wants four videos every month. What monthly fee should the editor propose?
+video editing	A5	The client keeps requesting changes after delivery. What should the editor charge for another revision?
+UGC	A1	A creator with few followers gets their first brand inquiry. What should one unposted product video cost?
+UGC	A2	A brand wants three months of paid advertising rights for the video. What usage fee applies?
+UGC	A3	The brand wants three videos together. What package price should the creator offer?
+UGC	A4	The buyer wants all raw footage alongside the edit. How much extra should the creator charge?
+UGC	A5	A brand also wants access to the creator’s followers. What should a sponsored post cost?
+house cleaning	A1	A cleaner is starting independently after working for a company. What hourly rate should they quote?
+house cleaning	A2	A homeowner wants a fixed price for a standard three-bedroom, two-bath clean. What should the total be?
+house cleaning	A3	The house hasn’t been cleaned in months. How much more should the initial deep clean cost?
+house cleaning	A4	The homeowner wants service every other week. What should each maintenance visit cost?
+house cleaning	A5	A tenant needs an empty apartment cleaned before inspection. What flat fee covers a move-out clean?
+lawn mowing	A1	A teenager is using a neighbor’s mower for a small yard. What should one cut cost?
+lawn mowing	A2	A homeowner describes a one-acre lot. What should a mowing service quote per visit?
+lawn mowing	A3	The grass is knee-high after months of neglect. How much should the first cut cost above normal?
+lawn mowing	A4	The customer expects edging and trimming with mowing. How much should those extras add?
+lawn mowing	A5	A neighbor wants weekly mowing all summer. What monthly price should the mower offer?
+pressure washing	A1	A homeowner wants a two-car concrete driveway cleaned. What should the contractor quote for the job?
+pressure washing	A2	A client wants siding washed on a two-story house. How much should the extra height add?
+pressure washing	A3	A contractor has measured a large concrete patio. What rate should they apply per square foot?
+pressure washing	A4	A customer only needs a short walkway washed. What minimum charge covers bringing the equipment out?
+pressure washing	A5	A driveway has stubborn oil stains. How much should the contractor add for stain treatment?
+painting a house	A1	The homeowner supplies all the paint. What should the painter quote for labor alone?
+painting a house	A2	A customer gives only the house’s floor area. How can the painter price all interior walls?
+painting a house	A3	A two-story exterior requires ladder work. How much extra should the painter quote for difficult access?
+painting a house	A4	The existing paint is peeling badly. What should the painter add for scraping and preparation?
+painting a house	A5	The owner wants ceilings and trim painted too. How much should that add to a walls-only quote?
+3D printing	A1	A friend wants a small print from a ready-made file. What should the hobbyist charge beyond filament?
+3D printing	A2	A lightweight part will occupy the printer for 30 hours. What machine-hour rate should the maker use?
+3D printing	A3	The customer has a sketch but no printable model. What separate design fee should the maker quote?
+3D printing	A4	A buyer wants 50 identical parts. What unit price makes the batch worthwhile?
+3D printing	A5	A maker sells printed toys at a market. What retail price leaves a profit per toy?
+a loaf of sourdough	A1	Neighbors want to buy a home baker’s usual plain loaf. What price should the baker start with?
+a loaf of sourdough	A2	A baker knows ingredient costs. How much labor should each loaf cover when several ferment together overnight?
+a loaf of sourdough	A3	A customer wants jalapeño cheddar sourdough. What premium should the baker add for inclusions?
+a loaf of sourdough	A4	A baker offers a smaller loaf alongside the full size. What should the smaller one cost?
+a loaf of sourdough	A5	A café wants a dozen loaves weekly for resale. What wholesale price works per loaf?
+brownies	A1	A student is selling individually wrapped brownies at a school bake sale. What should one square cost?
+brownies	A2	A neighbor wants an entire 9-by-13 pan. What should the baker charge for the tray?
+brownies	A3	A customer wants a dozen boxed brownies for a party. What should the baker charge per box?
+brownies	A4	The baker is adding premium chocolate and loaded toppings. How much extra should each brownie cost?
+brownies	A5	A home baker knows the batch cost. What markup should they use to pay themselves for baking?
+babysitting	B1	I'm fourteen. What hourly rate should I suggest for my first evening watching two children next door?
+babysitting	B2	The parents booked until midnight but got back at two. What should I request for the overrun?
+babysitting	B3	Three families want me to watch their children together. What should each family pay?
+babysitting	B4	I'll stay two nights with a toddler. Should I bill sleeping hours at my usual rate?
+babysitting	B5	A family offered $200 weekly for school pickup and afternoons. Is it worth giving up my shifts?
+pet sitting	B1	My neighbors want two daily visits for three cats. Do I charge per cat or per trip?
+pet sitting	B2	I'm staying with a dog who can't be left alone. What fee covers the shifts I'll miss?
+pet sitting	B3	The owner added injections after we agreed. How much should I add for timed medication visits?
+pet sitting	B4	My cousin insists on paying after I boarded her puppy all week. What amount should I accept?
+pet sitting	B5	A regular wants Christmas week at last year's rate. What holiday premium should I quote?
+tutoring	B1	I'm a college freshman tutoring a middle schooler. What starting hourly rate can I justify?
+tutoring	B2	My first SAT student needs custom practice tests. What lesson price covers my prep?
+tutoring	B3	Two classmates want to split a private lesson. How much should each pay?
+tutoring	B4	My student's parent canceled while I was driving over. Should I charge for today?
+tutoring	B5	An agency offers $25 per session across town. Is that enough after travel?
+photography	B1	My friend wants me to photograph her wedding. What should I quote without a wedding portfolio?
+photography	B2	A realtor wants twenty edited shots by morning. What should I charge for the rush?
+photography	B3	A brand wants to use my existing picture on packaging. What license fee should I quote?
+photography	B4	The family picked 35 images from my ten-photo package. What should I charge for the extras?
+photography	B5	A wedding photographer offered me $250 to be their second shooter all day. Should I accept?
+video editing	B1	A podcaster wants ten shorts from two hours of footage. What should I quote for the batch?
+video editing	B2	My client requested a fourth cut after approval. How much should I bill for revisions?
+video editing	B3	A creator offered me a monthly retainer for unlimited edits. What output limit makes it viable?
+video editing	B4	I'm new and one minute takes me all day. Should I charge clients for every hour?
+video editing	B5	They want editable files after delivery. What should I charge to hand over the project?
+UGC	B1	A skincare brand offered free product for three videos. What cash fee should I counter with?
+UGC	B2	The brand wants perpetual ad rights to my organic clip. What should I charge for that license?
+UGC	B3	They want to run ads through my account for thirty days. How much extra should I ask?
+UGC	B4	My client wants raw footage to make their own cuts. How much extra is that worth?
+UGC	B5	A sponsor wants six months without competitor deals. What fee covers the work I'd turn down?
+house cleaning	B1	My first weekly client hasn't cleaned in months. What should I quote for the initial deep clean?
+house cleaning	B2	A landlord needs an empty apartment cleaned before move-in, appliances included. What flat price should I give?
+house cleaning	B3	My regular client added laundry and dishes. How much should I raise her recurring fee?
+house cleaning	B4	I brought a helper and we finished in half the time. How many hours should I bill?
+house cleaning	B5	I clean vacation rentals. What same-day turnover fee covers washing linens offsite?
+lawn mowing	B1	I'm thirteen using my neighbor's mower. What should I ask for her small yard each week?
+lawn mowing	B2	The grass is knee-high for my first cut. What surcharge covers multiple passes and hauling?
+lawn mowing	B3	A landlord wants six scattered lots mowed. What bid covers my travel and unloading at each stop?
+lawn mowing	B4	My customer expects edging and blowing with every cut. What should I quote for the whole visit?
+lawn mowing	B5	Rain doubled my mowing visits last summer. What monthly price can I offer this season?
+pressure washing	B1	I rented a washer for one driveway. How much do I need to charge to break even?
+pressure washing	B2	A customer wants their siding washed too. What price should I add to my driveway quote?
+pressure washing	B3	Oil stains remained after I cleaned the concrete. Should I discount the invoice?
+pressure washing	B4	A property manager wants quarterly storefront washes after closing. What should I quote per visit?
+pressure washing	B5	I have the home's floor area. What square footage should I use to price exterior washing?
+painting a house	B1	The homeowner supplies paint. What labor-only bid should I give for repainting three bedrooms?
+painting a house	B2	The exterior is peeling under the eaves. What allowance should I include for scraping from ladders?
+painting a house	B3	They picked white over dark red after I quoted two coats. Who pays for the third?
+painting a house	B4	I know the home's floor area. What surface area should I use to price walls alone?
+painting a house	B5	My crew painted the house faster than expected. Should I reduce our agreed flat price?
+3D printing	B1	My friend sent a ready-made STL. What should I ask for a twelve-hour print using little filament?
+3D printing	B2	I spent longer modeling a replacement knob than printing it. How should I price design work?
+3D printing	B3	Two prints failed before I delivered a good one. Should I include the failures on their bill?
+3D printing	B4	A shop wants 100 identical miniatures. What wholesale unit price still covers my hand finishing?
+3D printing	B5	I pay monthly for commercial model rights. How much should each sale contribute when demand varies?
+a loaf of sourdough	B1	My neighbors want my first homemade loaves. What can I ask compared with the local bakery?
+a loaf of sourdough	B2	I bake four loaves together over two days. How much labor should I allocate per loaf?
+a loaf of sourdough	B3	Customers keep asking for jalapeño cheddar. What should I add to my plain loaf price?
+a loaf of sourdough	B4	A café wants twenty loaves every Friday. What wholesale price still pays me for delivery?
+a loaf of sourdough	B5	I sold half my market batch. What price covers stall fees and expected leftovers next time?
+brownies	B1	A coworker wants a whole tray instead of individual brownies. What should I charge for the pan?
+brownies	B2	We're fundraising at school. What price per square hits our goal if we sell out?
+brownies	B3	The bride wants 120 individually wrapped favors. What should I quote including cutting, decorating and packaging?
+brownies	B4	I'm selling at a café on consignment. What sticker price leaves enough after their commission?
+brownies	B5	My boxed mix yields nine big brownies or sixteen small ones. What should each size cost?
+babysitting	C1	How much should I add per hour for a second child?
+babysitting	C2	Should I charge my usual rate after the kids fall asleep?
+babysitting	C3	What flat fee covers the sleeping hours of an overnight stay?
+babysitting	C4	Do I bill the extra half hour when the parents get home late?
+babysitting	C5	How do I raise my rate with a family I’ve babysat for years?
+pet sitting	C1	How many daytime visits should my overnight dog sitting price include?
+pet sitting	C2	Should I charge for each additional pet in the same house?
+pet sitting	C3	How much more should I charge if the dog can’t be left alone for two hours?
+pet sitting	C4	Do I charge another day when the owner’s flight home gets delayed?
+pet sitting	C5	Should I give my regular dog walking client a discount for a week of sitting?
+tutoring	C1	Should I include custom lesson preparation in my hourly rate?
+tutoring	C2	How much should I add for driving to a student’s home?
+tutoring	C3	What should each family pay if two students share the same hour?
+tutoring	C4	Should I bill for a session a regular student cancels ten minutes before it starts?
+tutoring	C5	How much homework help by text should I include between lessons?
+photography	C1	How many edited photos should I promise for a one-hour family session?
+photography	C2	Should I offer a lower price to a friend who wants me to photograph their wedding?
+photography	C3	How much should I charge when the reception runs past my booked hours?
+photography	C4	What should extra retouched images cost after the client picks more than their package allows?
+photography	C5	Should a business pay extra to use my headshots in an advertising campaign?
+video editing	C1	Should I quote by hours of raw footage or minutes of finished video?
+video editing	C2	How many rounds of revisions should my base price cover?
+video editing	C3	What discount makes sense for a creator promising weekly uploads?
+video editing	C4	Should I charge for a complete recut when the client changes the music after approval?
+video editing	C5	How much extra should I charge to turn the finished video into three vertical clips?
+UGC	C1	Is keeping the product enough payment for my first brand video?
+UGC	C2	What should I charge for the brand to run my video as an ad for 90 days?
+UGC	C3	How much extra should I charge to let the brand run ads through my account?
+UGC	C4	What should I charge when the brand asks for all the raw clips after delivery?
+UGC	C5	Should I charge for a reshoot when the brand changes the approved script?
+house cleaning	C1	How much more should the first clean cost than regular maintenance?
+house cleaning	C2	Should I quote a flat price before seeing the condition of the house?
+house cleaning	C3	How much should I add for cleaning inside the oven?
+house cleaning	C4	Should I renegotiate mid-clean when pet hair doubles the time I estimated?
+house cleaning	C5	Should I keep the weekly price when a regular client switches to monthly cleans?
+lawn mowing	C1	What minimum should I charge for a tiny lawn across town?
+lawn mowing	C2	Should my mowing price include edging and blowing off the driveway?
+lawn mowing	C3	How much extra should the first cut of an overgrown yard cost?
+lawn mowing	C4	What should I charge when the owner asks me to bag and haul clippings halfway through?
+lawn mowing	C5	Should each cut cost more if my weekly customer switches to every other week?
+pressure washing	C1	What minimum covers setup and travel for a small front walkway?
+pressure washing	C2	Should I count both stories when calculating the wash price for a house?
+pressure washing	C3	Should my driveway quote include the sidewalk out front?
+pressure washing	C4	Should I charge separately for treating oil stains that remain after the first wash?
+pressure washing	C5	How much should I charge to add a patio while my equipment is already set up?
+painting a house	C1	Should my square-foot rate apply to floor area or actual painted surface?
+painting a house	C2	Should I include the paint in my quote if the homeowner hasn’t picked a brand?
+painting a house	C3	Should I price ceilings and trim separately from walls?
+painting a house	C4	How much patching should my price cover before I charge extra for repairs?
+painting a house	C5	Who pays for a third coat when the old color still shows through?
+3D printing	C1	How much should I charge per machine hour when a print runs unattended overnight?
+3D printing	C2	What should I charge for designing the model if the customer only has a sketch?
+3D printing	C3	Should I charge a friend more than the cost of filament?
+3D printing	C4	Who pays for wasted filament when the print fails halfway through?
+3D printing	C5	What discount should I offer for ten identical parts that fit on one build plate?
+a loaf of sourdough	C1	Which hours of a two-day fermentation should count as paid labor?
+a loaf of sourdough	C2	How should I split oven costs when I bake four loaves at once?
+a loaf of sourdough	C3	How much extra should I charge for a cheddar jalapeño loaf?
+a loaf of sourdough	C4	Should I keep charging friends my introductory price once they start ordering every week?
+a loaf of sourdough	C5	What wholesale price leaves me a profit if a café wants a dozen loaves weekly?
+brownies	C1	How many saleable portions should I price into a 9-by-13-inch pan?
+brownies	C2	How much less should I charge for a whole tray than for individually sold squares?
+brownies	C3	What surcharge covers premium chocolate and toppings?
+brownies	C4	Should I requote when the customer asks for each brownie wrapped separately after I start baking?
+brownies	C5	What discount can I afford for a party order of six dozen?
