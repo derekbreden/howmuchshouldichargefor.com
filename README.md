@@ -1,20 +1,31 @@
 # How much should I charge for…
 
-**The path completes the question.** On the proposed site, someone opening `howmuchshouldichargefor.com/family-photos` can work on their quote right there. Each destination starts from what a person doing that job knows and what the customer needs to receive.
+**The address finishes the question.** Open any one of the four tools and try a change. The examples are editable. Each tool produces a reply you can check before sharing.
 
-![Four illustrative pricing interactions for photos, a driveway, a logo and a video](research/atlas/four.png)
+![Four working quotes side by side](research/launch/four.jpg)
 
-[Download the interactive report](https://raw.githubusercontent.com/derekbreden/howmuchshouldichargefor.com/main/research/atlas/index.html) and open the saved HTML in a browser. It works offline. Choose **Launch plan** and tap a drawing to change the job. The drawings use example numbers. These four short addresses are proposals.
+| Open a calculator | Try this in the example |
+| --- | --- |
+| [Family photos](https://howmuchshouldichargefor.derekbreden.com/family-photos) | Switch from 25 to 30 edits. See what an extra 25 minutes does to a $100 session. |
+| [A logo as a beginner](https://howmuchshouldichargefor.derekbreden.com/a-logo-as-a-beginner) | Add a second concept, a second revision and a print PDF. See what fits a $250 budget. |
+| [Editing a video](https://howmuchshouldichargefor.derekbreden.com/editing-a-video) | Keep the minute-long promo. Add a vertical version and captions. Check which work carries over. |
+| [Pressure washing a driveway](https://howmuchshouldichargefor.derekbreden.com/pressure-washing-a-driveway) | Add the walkway. Mark one slab for a second pass. Compare the drawing with the scope of the quote. |
+
+Run `python3 preview/pricing.py` and open [all four together](http://127.0.0.1:8080/review) to compare local changes. Each calculator also opens independently at its short path. Only `live/` is served on the pricing site. Customer details and quotes stay in the browser unless you share them.
+
+## Research
+
+[Download the interactive report](https://raw.githubusercontent.com/derekbreden/howmuchshouldichargefor.com/main/research/atlas/index.html) and open the saved HTML in a browser. It works offline. Choose **Launch plan** to try the early design studies.
 
 | Explore | What's inside |
 | --- | --- |
 | [Search report and evidence](research/atlas/) | 1,654 exact Google completions, 31 editorial families, US Keyword Planner ranges, 25 first pages and five additional comparisons |
-| [Working photo calculator](site/charge/family-photos/index.html) | A price, information about the local market and an editable message to the customer |
+| [Early photo calculator](site/charge/family-photos/index.html) | A price, information about the local market and an editable message to the customer |
 | [Three ways to operate the picture](research/charge/first-screens/designed/index.html) | [See them move together](research/charge/first-screens/designed/three.gif) or open the comparison locally |
 | [What people ask](research/plain-questions/index.html) and [what Google offers](research/charge/index.html) | The original studies, with their own dated source material |
 | [What makes an answer useful](bars/top-of-the-pole/index.html) | Work through one real job, check how the price holds up when the job changes, then inspect the finished reply |
 
-The checkout includes the history, research, design studies, tests and companion tools from [browser-tools](https://github.com/derekbreden/browser-tools). To see the working pages, serve the checkout locally with `python3 -m http.server 8080 --bind 127.0.0.1` and open the paths in the table under that address. The checkout is a research workspace. The proposed launch package contains only finished tools and their assets.
+The checkout includes the history, research, design studies, tests and companion tools from [browser-tools](https://github.com/derekbreden/browser-tools). To see the working pages, serve the checkout locally with `python3 -m http.server 8080 --bind 127.0.0.1` and open the paths in the table under that address.
 
 ## Companion file tools
 

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four working quotes</title>
+<style>
+*{box-sizing:border-box}body{background:#20221f;color:#fbf7ed;font:500 16px -apple-system,system-ui,sans-serif;margin:0;padding:18px}
+main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:auto;max-width:1880px}
+section{min-width:0}a{display:flex;align-items:center;justify-content:space-between;margin:0 3px 14px;gap:2px;font-size:clamp(14px,1.25vw,21px);font-weight:600;color:inherit;text-decoration:none;letter-spacing:-.035em}
+a:after{content:'↗';color:#efb67d}a:hover{text-decoration:underline}
+div{width:100%;overflow:hidden;aspect-ratio:390/865;border-radius:10px;background:#101411;box-shadow:0 2px 8px #0003}
+iframe{width:390px;height:865px;border:none;transform-origin:0 0;display:block}
+@media(max-width:1160px){main{grid-template-columns:repeat(2,minmax(0,1fr));max-width:890px}}
+@media(max-width:640px){main{display:block}section{margin-bottom:2em}a{font-size:19px}}
+</style>
+<main></main>
+<script>
+const host=location.hostname==='127.0.0.1' && location.pathname==='/review'?'':'https://howmuchshouldichargefor.derekbreden.com'
+for(const [slug,title] of [['family-photos','Family photos'],['a-logo-as-a-beginner','A first logo'],['editing-a-video','Editing a video'],['pressure-washing-a-driveway','Pressure washing a driveway']]){
+ const tile=document.createElement('section')
+ const url=host+'/'+slug
+ tile.innerHTML='<a target="_blank" href="'+url+'">'+title+'</a><div><iframe allow="clipboard-write" src="'+url+'" title="'+title+'"></iframe></div>'
+ document.querySelector('main').appendChild(tile)
+ const viewport=tile.querySelector('div'), page=tile.querySelector('iframe')
+ new ResizeObserver(()=>page.style.transform='scale('+viewport.clientWidth/390+')').observe(viewport)
+}
+</script>
+</html>

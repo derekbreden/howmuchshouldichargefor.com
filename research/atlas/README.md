@@ -1,6 +1,6 @@
 # What comes after “for”?
 
-[Save the report](https://raw.githubusercontent.com/derekbreden/howmuchshouldichargefor.com/main/research/atlas/index.html) to open locally in a browser. The report has no external runtime, network requests or installation step. Its source links open online. In **Families**, choose **Original 19 groups as captured** to inspect the earlier map. In **All questions**, combine filters and save just that selection as CSV. **Launch plan** shows the four proposed addresses with interactive sketches.
+[Save the report](https://raw.githubusercontent.com/derekbreden/howmuchshouldichargefor.com/main/research/atlas/index.html) to open locally in a browser. The report has no external runtime, network requests or installation step. Its source links open online. In **Families**, choose **Original 19 groups as captured** to inspect the earlier map. In **All questions**, combine filters and save just that selection as CSV. **Launch plan** pairs the four interactive sketches with links to their working calculators.
 
 ## How the counts fit together
 
