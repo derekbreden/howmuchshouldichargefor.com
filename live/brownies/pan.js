@@ -17,7 +17,13 @@ const tray = {
   prep: 30,
   pack: 30,
   rate: 18,
+  hasGoal: false,
+  target: 0,
+  payFirst: false,
+  pieceCosts: -1,
+  panCosts: -1,
   small: 'Fudge brownies',
+  benefit: '',
   when: '',
 }
 function cut(s) {
@@ -28,19 +34,26 @@ function cut(s) {
   const base = Math.round(s.ingredients * 100) + Math.round(s.oven * 100)
   const packaging = sale ? Math.round(s.wrap * 100) * units : Math.round(s.box * 100)
   const table = sale ? Math.round(s.fees * 100) : 0
-  const expenses = base + packaging + table
+  const itemized = base + packaging + table
+  const override = sale ? s.pieceCosts : s.panCosts
+  const expenses = override >= 0 ? Math.round(override * 100) : itemized
   const seconds = 60 * s.prep + (sale ? s.pack * units + 60 * s.selling : 0)
   const wages = Math.round((seconds * s.rate) / 36)
-  const goal = expenses + wages
+  const pay = !s.hasGoal || s.payFirst ? wages : 0
+  const target = s.hasGoal ? Math.round(s.target * 100) : 0
+  const goal = expenses + pay + target
   const step = sale ? 25 : 100
   const suggested = Math.ceil(goal / (sale ? sold : 1) / step) * step
   const sellout = sale ? Math.ceil(goal / units / step) * step : suggested
-  const manual = sale ? s.own : s.panOwn
+  const manual = sale ? s.hasGoal || s.own : s.panOwn
   const ask = manual ? Math.round((sale ? s.each : s.pan) * 100) : sellout
   const revenue = ask * (sale ? sold : 1)
   const left = revenue - expenses
   const hourly = seconds ? Math.round((left * 3600) / seconds) : null
   const needed = (cents) => (!cents ? 0 : !ask ? Infinity : Math.ceil(cents / ask))
+  const capacity = sale ? units : 1
+  const perPan = capacity * ask - expenses - pay
+  const pans = perPan > 0 ? Math.max(1, Math.ceil(target / perPan)) : null
   return {
     h,
     w,
@@ -49,8 +62,18 @@ function cut(s) {
     base,
     packaging,
     expenses,
+    itemized,
+    custom: override >= 0,
     seconds,
     wages,
+    pay,
+    target,
+    cleared: left - pay,
+    gap: revenue - goal,
+    perPan,
+    pans,
+    salesNeeded: pans ? needed(pans * (expenses + pay) + target) : null,
+    atSuggested: suggested * (sale ? sold : 1) - expenses - pay,
     goal,
     table,
     manual,

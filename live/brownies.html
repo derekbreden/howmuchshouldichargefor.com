@@ -6,7 +6,7 @@
     <title>How much should I charge for brownies? | Cut and price a pan</title>
     <meta
       name="description"
-      content="Pick a pan and cut your brownies to size. Price a whole order or individual squares, check a bake sale price, print a sign and take a cutting guide."
+      content="Price a pan or individual brownies. See how many to sell to reach a fundraiser or profit goal, try another price, and print a sign and cutting guide."
     />
     <link rel="canonical" href="https://howmuchshouldichargefor.com/brownies" />
     <link rel="stylesheet" href="/brownies/stand.css" />
@@ -26,43 +26,22 @@
         account for leftovers.</noscript
       >
       <div class="top">
-        <section class="board">
-          <div class="row tools">
-            <select data-field="size" aria-label="Pan dimensions in inches">
-              <option>9 × 13</option>
-              <option>9 × 9</option>
-              <option>8 × 8</option>
-            </select>
-            <div id="cuts" role="group" aria-label="Preset number of brownies"></div>
-          </div>
-          <div id="tin">
-            <div id="cake" aria-label="Brownie pan"></div>
-          </div>
-          <div id="panRead" class="row"><span id="tap"></span><b id="subtotal"></b></div>
-          <div id="outcome" hidden>
-            <strong id="cashResult"></strong> <button id="suggest" hidden></button>
-          </div>
-          <div class="row controls">
-            <label
-              >Across<input type="range" data-field="across" min="1" max="10" step="1" /><b id="cols"></b
-            ></label>
-            <label
-              >Down<input type="range" data-field="down" min="1" max="8" step="1" /><b id="rows"></b
-            ></label>
-          </div>
-          <div class="row caption"><strong id="pieces"></strong><span id="dims"></span></div>
-        </section>
-        <section class="ticket">
+        <section class="ticket-head">
           <div class="tabs">
             <button id="slices">By the piece</button><button id="whole">Whole pan</button>
           </div>
           <input type="checkbox" hidden data-field="sale" />
           <input type="checkbox" data-field="own" hidden />
           <input type="checkbox" data-field="panOwn" hidden />
+          <input type="checkbox" data-field="hasGoal" hidden />
+          <input type="checkbox" data-field="payFirst" hidden />
+          <input type="number" min="-1" max="99999" step=".01" data-field="pieceCosts" hidden />
+          <input type="number" min="-1" max="99999" step=".01" data-field="panCosts" hidden />
           <div class="priceLine">
+            <a href="#recipe" id="priceBasis"></a>
             <button id="edit" type="button">
               <span id="price" aria-live="polite"></span> <em id="unit"></em>
-              <span class="pencil">Edit</span>
+              <span class="pencil">Edit price</span>
             </button>
             <div id="testing" hidden>
               <label class="row" id="each"
@@ -85,20 +64,109 @@
               /></label>
               <button id="finish" type="button">Done</button>
             </div>
-            <div id="mode"></div>
+            <div class="goalLine">
+              <span id="mode"></span>
+              <button id="setGoal" aria-controls="goals" aria-expanded="false">Set a $ goal</button>
+            </div>
+          </div>
+        </section>
+        <section class="board">
+          <div class="row tools">
+            <select data-field="size" aria-label="Pan dimensions in inches">
+              <option>9 × 13</option>
+              <option>9 × 9</option>
+              <option>8 × 8</option>
+            </select>
+            <strong>Cut</strong>
+            <div id="cuts" role="group" aria-label="Preset number of brownies"></div>
+          </div>
+          <div id="tin">
+            <div id="cake" aria-label="Brownie pan"></div>
+          </div>
+          <div id="panRead" class="row"><span id="tap"></span><b id="subtotal"></b></div>
+          <div id="outcome" hidden>
+            <strong id="cashResult"></strong> <button id="suggest" hidden></button>
+          </div>
+          <div class="row controls">
+            <label
+              >Across<input type="range" data-field="across" min="1" max="10" step="1" /><b id="cols"></b
+            ></label>
+            <label
+              >Down<input type="range" data-field="down" min="1" max="8" step="1" /><b id="rows"></b
+            ></label>
+          </div>
+          <div class="row caption"><strong id="pieces"></strong><span id="dims"></span></div>
+        </section>
+        <section class="ticket">
+          <div id="goals" hidden>
+            <div class="tabs" role="group" aria-label="What should be left?">
+              <button id="raise">After costs</button>
+              <button id="profit">After costs &amp; pay</button>
+            </div>
+            <div class="goalInputs">
+              <label
+                ><span id="goalLabel">Raise ($)</span>
+                <input
+                  id="goalAmount"
+                  type="number"
+                  min="0"
+                  max="50000"
+                  step=".01"
+                  inputmode="decimal"
+                  data-field="target"
+                />
+              </label>
+              <label
+                >Pan costs ($)
+                <input id="quickCost" type="number" min="0" max="99999" step=".01" inputmode="decimal" />
+              </label>
+            </div>
+            <div class="goalLine">
+              <span id="costBasis"></span>
+              <button id="itemize">Use recipe</button>
+            </div>
           </div>
           <div id="sales">
             <label for="sell" class="row">If I sell <strong id="amount"></strong></label>
             <input type="range" min="1" max="80" step="1" id="sell" data-field="sell" />
             <div id="guide"></div>
           </div>
+          <div id="plan" hidden>
+            <div aria-live="polite" id="balance"></div>
+            <div id="capacity"></div>
+            <div id="risk"></div>
+            <button id="changeSales"></button>
+            <button id="changePrice"></button>
+          </div>
           <div class="row"><span id="taking">Sales</span><b id="total"></b></div>
-          <div class="row"><a href="#recipe">Costs for the pan ↓</a><b id="costs"></b></div>
+          <div class="row"><a href="#recipe" id="costLink">Costs for the pan ↓</a><b id="costs"></b></div>
+          <div class="row" id="payLine" hidden>
+            <a href="#rate">Pay for my time ↓</a><b id="payAmount"></b>
+          </div>
           <div class="row under"><span id="duration"></span><b id="keep"></b></div>
           <div id="worth"></div>
           <div id="vs"></div>
 
           <button id="recut" hidden></button>
+          <details id="compare">
+            <summary>Would buyers pay that much?</summary>
+            <p id="compareSize"></p>
+            <p>
+              <a href="https://todayscatholic.org/at-saint-joe-high-hope-means-helping-other-people-endure/"
+                >Saint Joseph High</a
+              >
+              sold student bakes including brownies for $2 each at a football game.
+              <a href="https://clarkstonrotary.org/Stories/congratulations-to-our-interactors"
+                >Clarkston High</a
+              >
+              sold them at school for $1 in 2023. Neither gives a size.
+            </p>
+            <p>
+              <a href="https://cakeintheboxbakery.com/brownies-and-muffins/">Cake in the Box</a>
+              lists a 2½″ × 2½″ brownie from $2.50 with a one-dozen minimum. Before you bake extra, ask for
+              orders at your price and try that many sales above.
+            </p>
+          </details>
           <a href="#sign" id="jump"></a>
         </section>
       </div>
@@ -106,7 +174,11 @@
         <section id="recipe">
           <h3>One pan</h3>
           <p id="basis"></p>
-          <div class="fields">
+          <div id="override" hidden>
+            <strong id="allCosts"></strong>
+            <button id="restoreCosts"></button>
+          </div>
+          <div class="fields" id="moneyFields">
             <label
               >Ingredients ($)<input
                 type="number"
@@ -143,6 +215,17 @@
                 max="100"
                 inputmode="decimal"
             /></label>
+            <label id="stallFee"
+              >Table fees for this pan ($)<input
+                type="number"
+                min="0"
+                max="999"
+                step=".01"
+                inputmode="decimal"
+                data-field="fees"
+            /></label>
+          </div>
+          <div class="fields" id="laborFields">
             <label id="pack"
               >Seconds to wrap each<input
                 type="number"
@@ -162,22 +245,14 @@
                 inputmode="numeric"
             /></label>
             <label
-              >My hourly goal ($)<input
+              >My hourly pay ($)<input
+                id="rate"
                 type="number"
                 data-field="rate"
                 step=".01"
                 min="0"
                 max="500"
                 inputmode="decimal"
-            /></label>
-            <label id="stallFee"
-              >Table fees for this pan ($)<input
-                type="number"
-                min="0"
-                max="999"
-                step=".01"
-                inputmode="decimal"
-                data-field="fees"
             /></label>
             <label id="stallTime"
               >Selling minutes per pan<input
@@ -191,9 +266,9 @@
           </div>
           <p id="math"></p>
           <details>
-            <summary>How do other bakers price them?</summary>
+            <summary>Pan prices and example costs</summary>
             <p>
-              <a href="https://bakemehappy.me/">Bake Me Happy</a> lists $2 a brownie and $20 a 9 × 13 pan.
+              <a href="https://bakemehappy.me/">Bake Me Happy</a> lists $20 for a 9 × 13 pan.
               <a href="https://www.wakenbakebakery.com/graduation-2026">Wake &amp; Bake’s graduation menu</a>
               lists a classic 8 × 8 pan at $24 and a 9 × 13 at $42. These US menus were checked December 2026.
               Your cut size and costs may differ.
@@ -218,14 +293,26 @@
               data-field="small"
               placeholder="Brownies"
           /></label>
-          <div id="placard"><strong id="name"></strong><span id="tag"></span></div>
+          <label id="cause"
+            >Raising money for (optional)<input
+              data-field="benefit"
+              type="text"
+              maxlength="45"
+              placeholder="e.g. Robotics club"
+          /></label>
+          <div id="placard"><strong id="name"></strong><span id="tag"></span><b id="benefit"></b></div>
+          <a id="warning" href="#plan" hidden></a>
           <button class="dark" id="print">Print price sign</button>
           <label id="pickup"
-            >Pickup<input type="text" data-field="when" maxlength="68" placeholder="e.g. Friday at noon"
+            >Pickup (optional)<input
+              type="text"
+              data-field="when"
+              maxlength="68"
+              placeholder="e.g. Friday at noon"
           /></label>
           <textarea id="reply" rows="4" aria-label="Editable customer message"></textarea>
           <button class="dark" id="copy" data-label="Copy message">Copy message</button>
-          <small>Changing the order resets the draft.</small>
+          <small>Changing the order or reloading resets edits to this message.</small>
         </section>
       </div>
       <section id="guideSheet">

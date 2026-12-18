@@ -86,25 +86,70 @@ h1 small {
 .top {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
-  align-items: center;
+  align-items: start;
+  grid-template-rows: auto 1fr;
   border: 2px solid;
   border-radius: 10px;
   box-shadow: 6px 7px var(--ink);
   background: var(--pink);
-  overflow: hidden;
+  overflow: clip;
+}
+.board {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  position: sticky;
+  top: 0;
 }
 .board,
+.ticket-head,
 .ticket {
   padding: 26px;
   min-width: 0;
 }
+.ticket-head,
 .ticket {
+  grid-column: 2;
   background: var(--paper);
   border-left: 2px solid;
   align-self: stretch;
-  display: flex;
-  justify-content: center;
-  flex-direction: column;
+}
+.ticket-head {
+  padding-bottom: 0;
+}
+.ticket {
+  padding-top: 0;
+}
+#plan #capacity:last-child {
+  margin-top: 10px;
+}
+#risk {
+  font-weight: 650;
+}
+#compare,
+#cause,
+#warning {
+  margin-top: 14px;
+}
+#compare {
+  font-size: 15px;
+}
+#warning {
+  display: block;
+  font-weight: 700;
+  color: var(--berry);
+}
+#placard #benefit {
+  font: 650 21px/1.2 system-ui;
+  margin-top: 8px;
+}
+.tools {
+  gap: 6px;
+}
+.tools select {
+  margin-right: auto;
+}
+.tools strong {
+  font-size: 14px;
 }
 .tools select,
 .tools button {
@@ -164,10 +209,27 @@ h1 small {
   z-index: 1;
 }
 #cake .spare {
-  opacity: 0.38;
-  filter: grayscale(0.4);
+  background-image: linear-gradient(#351713ae, #351713ae), var(--crust);
   outline: 1.5px dashed #fff2dc;
   outline-offset: -4px;
+}
+#cake .reaches {
+  position: relative;
+}
+#cake .reaches::after {
+  content: '★';
+  position: absolute;
+  inset: 0 3px auto auto;
+  font-size: 17px;
+  line-height: 1.2;
+  color: #ffdb71;
+  display: grid;
+  place-items: center;
+  text-shadow: 0 1px 4px #331209;
+}
+
+#cake .reaches:focus-visible {
+  outline-color: white;
 }
 .controls {
   gap: 30px;
@@ -226,9 +288,81 @@ em {
   letter-spacing: -0.03em;
   white-space: nowrap;
 }
+.goalLine {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+#goals {
+  padding: 12px;
+  margin: 0 0 14px;
+  background: var(--blush);
+  border-radius: 10px;
+}
+.goalInputs {
+  margin: 12px 0 5px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  font-weight: 650;
+  font-size: 15px;
+}
+#goals .tabs {
+  background: var(--paper);
+}
+#goals .tabs button {
+  font-size: 14px;
+}
+#plan {
+  margin: 0 0 14px;
+  padding: 12px;
+  background: #ddf2d4;
+  border-radius: 10px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+#plan.short {
+  background: var(--blush);
+}
+#balance {
+  font-weight: 780;
+  font-size: 18px;
+}
+#plan button,
+#restoreCosts {
+  margin-top: 8px;
+  text-align: left;
+  background: var(--paper);
+  padding: 11px;
+  width: 100%;
+  border: 1px solid;
+  border-radius: 6px;
+  font-weight: 680;
+}
+#plan #changePrice {
+  background: var(--berry);
+  color: var(--paper);
+}
+#costBasis {
+  font-size: 13px;
+}
+#itemize,
+#setGoal {
+  padding: 8px 0;
+  color: var(--berry);
+  font-weight: 740;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  flex-shrink: 0;
+}
+#laborFields {
+  margin-top: 14px;
+}
 #sales {
-  margin-bottom: 13px;
-  padding-bottom: 14px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
   border-bottom: 2px dotted #955e4c;
 }
 #sales strong {
@@ -300,12 +434,20 @@ small {
   flex: 1;
   font-weight: 600;
 }
+#priceBasis {
+  display: block;
+  width: fit-content;
+  padding: 9px 0 10px;
+  font-size: 14px;
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
 #mode {
   font-weight: 600;
   font-size: 14px;
 }
 .priceLine {
-  margin: 14px 0 12px;
+  margin: 4px 0 12px;
 }
 #suggest,
 #finish {
@@ -437,6 +579,20 @@ footer {
 footer {
   font-size: 14px;
 }
+@media (min-width: 771px) and (max-height: 850px) {
+  header {
+    padding: 12px 0;
+  }
+  h1 {
+    font-size: 55px;
+  }
+  .ticket-head {
+    padding-top: 16px;
+  }
+  .priceLine {
+    margin: 7px 0 8px;
+  }
+}
 @media (max-width: 770px) {
   main {
     width: min(100%, 510px);
@@ -453,13 +609,26 @@ footer {
     box-shadow: none;
     border-radius: 0;
   }
-  .board {
+  .board,
+  .ticket-head,
+  .ticket {
+    grid-column: 1;
+    grid-row: auto;
+    position: static;
+    border: 0;
     padding: 16px;
   }
-  .ticket {
-    border: none;
-    border-top: 2px solid;
-    padding: 19px;
+  .board {
+    border-block: 2px solid;
+  }
+  .ticket-head {
+    padding-bottom: 0;
+  }
+  .priceLine {
+    margin: 6px 0;
+  }
+  .ticket-head #edit {
+    font-size: 50px;
   }
   #tin {
     padding: 13px 0;
@@ -501,6 +670,15 @@ footer {
   .tools select,
   .tools button {
     font-size: 14px;
+  }
+  .tools strong {
+    font-size: 12px;
+  }
+  .tools button {
+    padding: 6px 0;
+  }
+  .tools {
+    gap: 4px;
   }
   .board {
     padding: 12px;
@@ -553,6 +731,6 @@ footer {
   text-align: center;
   text-decoration: none;
 }
-.ticket #edit.low {
+.ticket-head #edit.low {
   font-size: 39px;
 }

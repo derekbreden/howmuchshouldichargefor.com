@@ -23,7 +23,7 @@ let editing = false
 let previous = 0
 worksheet('brownies-v2', tray, (s, update, el) => {
   const b = cut(s)
-  if (s.sale && (b.sold !== s.sell || (!s.own && previous && b.units !== previous && s.sell === previous))) {
+  if (s.sale && !b.manual && previous && b.units !== previous && s.sell === previous) {
     previous = b.units
     return update({ sell: b.units })
   }
@@ -46,17 +46,64 @@ worksheet('brownies-v2', tray, (s, update, el) => {
   )
   for (const k of ['sales', 'each', 'wrap', 'pack', 'placard', 'print', 'stallFee', 'stallTime', 'panRead'])
     el(k).hidden = !s.sale
-  for (const k of ['pan', 'box', 'pickup']) el(k).hidden = s.sale
+  for (const k of ['pan', 'box']) el(k).hidden = s.sale
   const field = s.sale ? 'each' : 'pan'
   const flag = s.sale ? 'own' : 'panOwn'
+  const costField = s.sale ? 'pieceCosts' : 'panCosts'
+  const quick = el('quickCost')
+  el('setGoal').setAttribute('aria-expanded', s.hasGoal)
+  txt('setGoal', s.hasGoal ? 'Remove goal' : 'Set a $ goal')
+  el('setGoal').onclick = () => {
+    editing = false
+    if (s.hasGoal) return update({ hasGoal: false })
+    update({ hasGoal: true, each: cut({ ...s, sale: true }).ask / 100 })
+    el('goals').scrollIntoView({ block: 'nearest' })
+    el('goalAmount').focus({ preventScroll: true })
+    el('goalAmount').select()
+  }
+  el('plan').hidden = el('goals').hidden = !s.hasGoal
+  btn(el('raise'), !s.payFirst, () => update({ payFirst: false }))
+  btn(el('profit'), s.payFirst, () => update({ payFirst: true }))
+  txt('goalLabel', s.payFirst ? 'Profit goal ($)' : 'Cash goal ($)')
+  const restore = () => update({ [costField]: -1 })
+  el('itemize').onclick = el('restoreCosts').onclick = restore
+  el('itemize').hidden = !b.custom
+  txt(
+    'costBasis',
+    b.custom
+      ? s.sale
+        ? 'Total for wrapped pieces'
+        : 'Total for one boxed pan'
+      : s.sale
+        ? 'Recipe, wrappers & fees'
+        : 'Recipe & box',
+  )
+  if (document.activeElement !== quick) quick.value = b.expenses / 100
+  quick.onfocus = () => quick.select()
+  quick.oninput = () => {
+    if (quick.value === '') return
+    update({ [costField]: Math.min(99999, Math.max(0, Math.round(quick.valueAsNumber * 100) / 100)) })
+  }
+  quick.onblur = () => {
+    quick.value = b.expenses / 100
+  }
   el('testing').hidden = !editing
   el('edit').hidden = editing
   el('edit').onclick = () => {
     editing = true
-    update({ [flag]: true, [field]: b.ask / 100 })
+    update({ [field]: b.ask / 100 })
     const input = el(field).querySelector('input')
     input.focus()
     input.select()
+  }
+  el('testing').onfocusout = (event) => {
+    if (editing && !el('testing').contains(event.relatedTarget)) {
+      editing = false
+      update({})
+    }
+  }
+  el('testing').oninput = (event) => {
+    if (event.target.value && !s[flag]) update({ [flag]: true })
   }
   el('finish').onclick = () => {
     editing = false
@@ -71,33 +118,72 @@ worksheet('brownies-v2', tray, (s, update, el) => {
     previous = 0
     update(tray)
   }
+  const short = b.gap < 0
+  const margin =
+    !s.hasGoal || !s.target
+      ? short
+        ? usd(-b.gap) + (s.payFirst || !s.hasGoal ? ' short of costs & pay' : ' short of costs')
+        : 'Costs' + (s.payFirst || !s.hasGoal ? ' & pay' : '') + ' covered'
+      : b.gap === 0
+        ? 'Goal met'
+        : usd(Math.abs(b.gap)) + (short ? ' short' : ' over goal')
   txt(
     'mode',
-    b.manual
-      ? 'Your price'
-      : b.unsold
-        ? 'Sellout price · ' + usd(b.suggested) + ' each for ' + b.sold + ' sales'
-        : s.sale
-          ? 'Suggested if all ' + b.units + ' sell'
-          : 'Suggested for one pan',
+    s.hasGoal
+      ? margin + (s.sale ? ` if ${b.sold} sell` : ' for one pan')
+      : b.manual
+        ? s.sale
+          ? 'By the piece'
+          : 'For one pan'
+        : b.unsold
+          ? `For ${b.sold} sales you’d need ${usd(b.suggested)} each`
+          : `${usd(b.expenses)} costs + ${usd(b.wages)} pay` + (b.gap ? ` + ${usd(b.gap)} extra` : ''),
   )
+  txt(
+    'priceBasis',
+    !b.manual
+      ? b.custom ||
+        ['ingredients', 'oven', 'prep', 'pack', 'box', 'wrap', 'selling', 'fees', 'rate'].some(
+          (k) => tray[k] !== s[k],
+        )
+        ? 'Edit your costs and pay ↓'
+        : 'Edit example costs and pay ↓'
+      : s.hasGoal
+        ? 'Your sign price'
+        : 'Your price',
+  )
+  if (!b.manual && s.sale) txt('priceBasis', `If all ${b.units} sell · ` + el('priceBasis').textContent)
+  if (!s.sale && s.hasGoal) txt('priceBasis', b.manual ? 'Your pan price' : 'Pan price for your goal')
+  if (s.sale && s.hasGoal && !s.own) txt('priceBasis', 'Trying this price')
+  if (b.manual) el('priceBasis').removeAttribute('href')
+  else el('priceBasis').href = '#recipe'
+  el('warning').hidden = !short
+  txt('warning', margin + (s.sale ? ' at ' + b.sold + ' sales' : ' for this pan') + ' · Review goal ↑')
+  el('warning').href = s.hasGoal ? '#plan' : '#outcome'
+  if (!s.hasGoal) txt('warning', margin + ' · Review price ↑')
+  el('compare').hidden = !s.sale
   el('outcome').classList.toggle('short', b.revenue < b.goal)
   el('edit').classList.toggle('low', b.unsold && b.revenue < b.goal)
-  txt('guide', b.unsold ? b.unsold + ' left over at this price' : 'All sold')
+  txt('guide', (b.unsold ? b.unsold + ' left over' : 'All sold') + ' at ' + usd(b.ask) + ' each')
+  if (s.sell > b.units) txt('guide', `Only ${b.units} pieces for ${s.sell} possible sales`)
   txt('tap', 'Tap how many sell')
   txt('subtotal', b.sold + ' × ' + usd(b.ask) + ' = ' + usd(b.revenue))
-  el('outcome').hidden = !b.manual && !b.unsold
+  el('outcome').hidden = s.hasGoal ? !s.sale : !b.manual && !b.unsold
   txt('cashResult', b.left < 0 ? usd(-b.left) + ' loss after costs' : usd(b.left) + ' after costs')
-  el('suggest').hidden = !b.manual && b.suggested === b.ask
-  const hold = b.suggested !== b.ask && b.unsold > 0
+  if (s.hasGoal)
+    txt('cashResult', usd(b.cleared) + (s.payFirst ? ' after pay' : ' after costs') + ' · ' + margin)
+  if (short && !s.hasGoal) txt('cashResult', margin)
+  el('suggest').hidden = s.hasGoal ? !short : !b.manual && b.suggested === b.ask
+  const hold = b.suggested !== b.ask && (b.unsold > 0 || s.hasGoal)
   txt(
     'suggest',
     hold
-      ? 'Use ' + usd(b.suggested) + ' each for ' + b.sold + ' sales'
+      ? 'Use ' + usd(b.suggested) + ' each × ' + b.sold
       : s.sale
         ? 'Use the sellout price · ' + usd(b.sellout) + ' each'
         : 'Use suggested ' + usd(b.suggested),
   )
+  el('suggest').disabled = b.suggested > 9999900
   el('suggest').onclick = () => {
     editing = false
     update({ [flag]: hold, [field]: (hold ? b.suggested : b.sellout) / 100 })
@@ -106,6 +192,10 @@ worksheet('brownies-v2', tray, (s, update, el) => {
   txt('rows', s.down)
   txt('pieces', `${b.units} ${b.units === 1 ? 'piece' : 'pieces'}`)
   txt('dims', `≈ ${dim(b.w / s.across)}″ × ${dim(b.h / s.down)}″ each`)
+  txt(
+    'compareSize',
+    `Yours is about ${dim(b.w / s.across)}″ × ${dim(b.h / s.down)}″ at ${usd(b.ask)}. These US examples can’t predict sales at your table.`,
+  )
   const cutView = el('cutView')
   const cake = el('cake')
   for (const node of [cake, cutView]) {
@@ -134,7 +224,12 @@ worksheet('brownies-v2', tray, (s, update, el) => {
     piece.style.backgroundPosition = `${(col * 100) / Math.max(1, s.across - 1)}% ${(row * 100) / Math.max(1, s.down - 1)}%`
     piece.style.backgroundSize = `${s.across * 100}% ${s.down * 100}%`
     piece.classList.toggle('spare', i >= b.sold)
-    if (s.sale) piece.setAttribute('aria-pressed', i < b.sold)
+    const reaches = s.sale && s.hasGoal && i + 1 === b.paid
+    piece.classList.toggle('reaches', reaches)
+    if (s.sale) {
+      piece.setAttribute('aria-pressed', i < b.sold)
+      piece.setAttribute('aria-label', `Sell ${i + 1} of ${b.units}` + (reaches ? ' and reach goal' : ''))
+    }
   })
   txt('price', usd(b.ask))
   txt('unit', s.sale ? 'each' : 'per pan')
@@ -142,8 +237,78 @@ worksheet('brownies-v2', tray, (s, update, el) => {
   txt('taking', s.sale ? 'Sales' : 'Order total')
   txt('total', usd(b.revenue))
   txt('costs', usd(b.expenses))
-  txt('keep', usd(b.left))
-  txt('duration', `Left for ${dim(b.seconds / 60)} min`)
+  txt('costLink', b.custom ? 'My total costs ↓' : 'Costs for the pan ↓')
+  el('payLine').hidden = !s.hasGoal || !s.payFirst
+  txt('payAmount', usd(b.pay))
+  el('worth').hidden = s.hasGoal
+  txt('keep', usd(s.hasGoal ? b.cleared : b.left))
+  txt(
+    'duration',
+    s.hasGoal
+      ? s.payFirst
+        ? 'Profit after pay'
+        : 'Left after costs'
+      : `Left for ${dim(b.seconds / 60)} min`,
+  )
+  if (s.hasGoal) {
+    const unit = s.sale ? ' each' : ' a pan'
+    const at = usd(b.ask) + unit
+    const units = s.sale ? b.units : 1
+    const reached = b.gap >= 0
+    const missing = b.paid > units
+    txt('balance', usd(b.cleared) + (s.payFirst ? ' profit' : ' left') + ' · ' + margin)
+    el('plan').classList.toggle('short', !reached)
+    let capacity = ''
+    if (missing && b.pans) {
+      const qty = s.sale ? ` Sell ${b.salesNeeded} of ${b.pans * b.units} pieces.` : ''
+      capacity = `One pan leaves ${usd(b.perPan)} at best. At ${at}, you’d need ${b.pans} pans with the same costs.${qty}`
+    } else if (missing) {
+      capacity =
+        'Even a sellout ' +
+        (b.perPan < 0 ? 'loses ' + usd(-b.perPan) : 'leaves $0') +
+        ' per pan at ' +
+        at +
+        '.'
+    } else if (s.sale && b.paid) {
+      capacity = `At ${at}, you need ${b.paid} of ${units}.`
+      txt('tap', '★ Need ' + b.paid + ' sales')
+    } else if (s.sale) capacity = 'No sales needed to cover $0.'
+    txt('capacity', capacity)
+    if (missing) el('plan').append(el('capacity'))
+    else el('balance').after(el('capacity'))
+    const fragile = s.sale && reached && b.gap < b.ask
+    txt('risk', fragile ? `One fewer sale would put you ${usd(b.ask - b.gap)} short.` : '')
+    el('capacity').hidden = !capacity
+    el('changeSales').hidden = !s.sale || missing || !b.paid || b.paid === b.sold
+    if (!el('changeSales').hidden) {
+      txt(
+        'changeSales',
+        `Try ${b.paid} sales at ${usd(b.ask)} → ${usd(b.ask * b.paid - b.expenses - b.pay)} left`,
+      )
+      el('changeSales').onclick = () => {
+        editing = false
+        update({ sell: b.paid })
+      }
+    }
+    const change = el('changePrice')
+    change.hidden = b.suggested === b.ask || !b.suggested
+    change.disabled = b.suggested > 9999900
+    const qty = s.sale ? ` for all ${b.sold} sales` : ' per pan'
+    txt(
+      'changePrice',
+      (change.disabled ? 'Would need ' : 'Use ') +
+        usd(b.suggested) +
+        (s.sale ? ' each' : '') +
+        qty +
+        ' → ' +
+        usd(b.atSuggested) +
+        ' left',
+    )
+    change.onclick = () => {
+      editing = false
+      update({ [flag]: true, [field]: b.suggested / 100 })
+    }
+  }
   const pay =
     b.hourly === null
       ? 'No labor time set.'
@@ -153,12 +318,12 @@ worksheet('brownies-v2', tray, (s, update, el) => {
   const breakEven =
     b.cash > b.units ? reach(b.cash, 'costs') : `${reach(b.cash, 'costs')} ${reach(b.paid, 'costs and time')}`
   txt('worth', `${pay} ${s.sale ? breakEven : `${usd(Math.round(b.ask / b.units))} per piece, rounded.`}`)
-  el('vs').hidden = !b.manual && !b.unsold
+  el('vs').hidden = s.hasGoal || (!b.manual && !b.unsold)
   txt(
     'vs',
-    `${b.revenue === b.goal ? 'Right at' : usd(Math.abs(b.revenue - b.goal)) + (b.revenue > b.goal ? ' above' : ' below')} your goal.`,
+    `${b.revenue === b.goal ? 'Right at' : usd(Math.abs(b.revenue - b.goal)) + (b.revenue > b.goal ? ' above' : ' below')} your costs and hourly pay.`,
   )
-  const alt = recut(s)
+  const alt = s.hasGoal || b.custom ? null : recut(s)
   el('recut').hidden = !alt
   if (alt) {
     txt(
@@ -175,17 +340,36 @@ worksheet('brownies-v2', tray, (s, update, el) => {
     'basis',
     `Set the actual costs for your ${s.size}″ pan. Changing size changes the cut dimensions. It keeps your recipe costs.`,
   )
+  el('override').hidden = !b.custom
+  el('moneyFields').hidden = b.custom
+  el('laborFields').hidden = s.hasGoal && !s.payFirst
+  txt(
+    'allCosts',
+    usd(b.expenses) + ' covers this pan, including all packaging' + (s.sale ? ' and fees.' : '.'),
+  )
+  txt('restoreCosts', 'Use itemized estimate · ' + usd(b.itemized))
+  const direct = b.custom
+    ? usd(b.expenses) + ' in total costs'
+    : `${usd(b.base)} to bake + ${usd(b.packaging)} to pack ${s.sale ? 'all ' + b.units : 'the pan'}${b.table ? ' + ' + usd(b.table) + ' for the table' : ''}`
+  const labor = s.hasGoal && !s.payFirst ? '' : ' + ' + usd(b.pay) + ' for time'
+  const target = s.hasGoal && b.target ? ' + ' + usd(b.target) + (s.payFirst ? ' profit' : ' to keep') : ''
+  const round = s.sale ? `Divide by ${b.sold} sales and round up to a quarter.` : 'Round up to a dollar.'
   txt(
     'math',
-    `${usd(b.base)} to bake + ${usd(b.packaging)} to pack ${s.sale ? `all ${b.units}` : 'the pan'}${b.table ? ` + ${usd(b.table)} for the table` : ''} + ${usd(b.wages)} for time = ${usd(b.goal)}. ${s.sale ? `For the sellout price, divide by ${b.units} and round up to a quarter.` : 'Round up to a dollar.'}`,
+    `${direct}${labor}${target} = ${usd(b.goal)} in sales needed. ${round} That’s ${usd(b.suggested)}${s.sale ? ' each.' : ' per pan.'}`,
   )
   const name = s.small.trim() || 'Brownies'
   txt('name', name)
   txt('tag', `${usd(b.ask)} each`)
+  const fundraiser = s.sale && s.hasGoal && !s.payFirst
+  const benefit = fundraiser ? s.benefit.trim() : ''
+  el('cause').hidden = !fundraiser
+  el('benefit').hidden = !benefit
+  txt('benefit', benefit ? 'For ' + benefit : '')
   txt('output', s.sale ? 'For the table' : 'For your customer')
   txt('jump', s.sale ? 'Make a price sign ↓' : 'Review pickup message ↓')
   el('reply').value = s.sale
-    ? `${name} are ${usd(b.ask)} each. Each piece is about ${dim(b.w / s.across)}″ × ${dim(b.h / s.down)}″. How many would you like?`
+    ? `${name} are ${usd(b.ask)} each.${benefit ? ' We’re raising money for ' + benefit + '.' : ''} Each piece is about ${dim(b.w / s.across)}″ × ${dim(b.h / s.down)}″.${s.when.trim() ? ' Pickup ' + s.when.trim() + '.' : ''} How many would you like?`
     : `I can make a ${s.size}″ pan (${name}) for ${usd(b.ask)}, ${b.units === 1 ? 'uncut' : `cut into ${b.units} pieces`}. ${s.when.trim() ? `Does pickup ${s.when.trim()} work?` : 'What time works for pickup?'}`
   txt('knife', `Cutting guide · ${s.size}″ · ${b.units} ${b.units === 1 ? 'piece' : 'pieces'}`)
   for (const [k, side, n, edge] of [
