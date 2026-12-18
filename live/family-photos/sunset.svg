@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 55 405 318" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="270" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#55759E"/><stop offset=".36" stop-color="#8FA2BC"/><stop offset=".62" stop-color="#D3B7A6"/><stop offset=".84" stop-color="#F6CF9E"/><stop offset="1" stop-color="#FFDDA0"/>
+            </linearGradient>
+            <radialGradient id="glow" cx="314" cy="240" r="200" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#FFF6D8" stop-opacity=".98"/><stop offset=".15" stop-color="#FFE6AC" stop-opacity=".7"/><stop offset=".5" stop-color="#FFD58C" stop-opacity=".25"/><stop offset="1" stop-color="#FFD58C" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="field" x1="0" y1="260" x2="0" y2="400" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#D9C870"/><stop offset=".2" stop-color="#A9B157"/><stop offset=".58" stop-color="#6F8B45"/><stop offset="1" stop-color="#38522D"/>
+            </linearGradient>
+            <linearGradient id="trees" x1="-120" y1="0" x2="480" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#4F6849"/><stop offset=".4" stop-color="#5F7650"/><stop offset=".68" stop-color="#9C9A59"/><stop offset=".74" stop-color="#B9AA5F"/><stop offset=".85" stop-color="#8E9457"/><stop offset="1" stop-color="#6E8250"/>
+            </linearGradient>
+            <linearGradient id="hillA" x1="-120" y1="0" x2="480" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#A9989F"/><stop offset=".45" stop-color="#C0A6A3"/><stop offset=".72" stop-color="#E6BE97"/><stop offset="1" stop-color="#CDAC98"/>
+            </linearGradient>
+            <linearGradient id="bark" x1="50" y1="0" x2="116" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#261A14"/><stop offset=".7" stop-color="#34231A"/><stop offset="1" stop-color="#5A3A24"/>
+            </linearGradient>
+            <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+            <filter id="softer" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1"/></filter>
+            <filter id="blk"><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter>
+            <path id="hillGeo" d="M-120 244 C-70 232 -20 234 30 240 C80 246 130 228 186 236 C236 243 282 230 330 236 C380 242 430 230 480 236 L480 320 L-120 320Z"/>
+            <g id="canopyGeo">
+              <circle cx="-86" cy="34" r="84"/><circle cx="-24" cy="20" r="84"/><circle cx="52" cy="2" r="84"/><circle cx="128" cy="0" r="78"/><circle cx="196" cy="20" r="68"/><circle cx="252" cy="42" r="52"/><circle cx="292" cy="58" r="28"/>
+              <circle cx="-80" cy="116" r="58"/><circle cx="-14" cy="118" r="56"/><circle cx="50" cy="108" r="54"/><circle cx="118" cy="98" r="50"/><circle cx="178" cy="94" r="40"/><circle cx="230" cy="88" r="32"/><circle cx="266" cy="84" r="20"/>
+            </g>
+            <path id="trunkGeo" d="M52 312 C62 272 64 236 66 204 C68 178 60 150 44 118 L70 122 C80 146 86 166 88 182 C94 158 112 138 140 124 L148 140 C124 152 108 174 104 202 C102 238 106 274 116 312 Z"/>
+          </defs>
+          <g id="sceneroot">
+            <rect x="-120" y="0" width="600" height="300" fill="url(#sky)"/>
+            <circle cx="314" cy="240" r="200" fill="url(#glow)"/>
+            <circle cx="314" cy="240" r="14" fill="#FFF9E6"/>
+            <use href="#hillGeo" fill="url(#hillA)"/>
+            <path d="M-120 256 C-60 248 0 254 60 251 C120 248 170 256 230 251 C280 247 340 252 400 248 C430 246 460 250 480 248 L480 320 L-120 320Z" fill="#C2A27E"/>
+            <g fill="url(#trees)">
+              <circle cx="-110" cy="254" r="15"/><circle cx="-88" cy="257" r="12"/><circle cx="-68" cy="253" r="14"/><circle cx="-46" cy="257" r="11"/><circle cx="-26" cy="254" r="13"/><circle cx="-6" cy="257" r="10"/><circle cx="12" cy="254" r="12"/><circle cx="30" cy="258" r="9"/>
+              <circle cx="126" cy="259" r="9"/><circle cx="142" cy="256" r="12"/><circle cx="162" cy="259" r="9"/><circle cx="180" cy="255" r="13"/><circle cx="202" cy="258" r="10"/><circle cx="220" cy="254" r="13"/><circle cx="242" cy="258" r="10"/>
+              <circle cx="262" cy="255" r="12"/><circle cx="282" cy="259" r="8"/><circle cx="300" cy="255" r="12"/><circle cx="320" cy="252" r="15"/><circle cx="342" cy="256" r="12"/><circle cx="362" cy="253" r="15"/><circle cx="384" cy="257" r="11"/>
+              <circle cx="404" cy="253" r="14"/><circle cx="426" cy="257" r="11"/><circle cx="446" cy="253" r="14"/><circle cx="468" cy="256" r="12"/>
+              <rect x="-120" y="257" width="600" height="16"/>
+            </g>
+            <path d="M-120 266 C0 259 180 264 480 258 L480 400 L-120 400Z" fill="url(#field)"/>
+            <ellipse cx="300" cy="273" rx="140" ry="5" fill="#FFEB98" opacity=".5"/>
+            <ellipse cx="246" cy="291" rx="180" ry="7" fill="#F0DD80" opacity=".24"/>
+            <ellipse cx="196" cy="318" rx="210" ry="9" fill="#E4D478" opacity=".12"/>
+            <path d="M-120 284 C-20 272 110 284 178 316 C150 352 20 392 -120 388Z" fill="#20351D" opacity=".42" filter="url(#soft)"/>
+            <g id="famwrap" transform="translate(222 302) scale(1.38) translate(-208.500 -256)">
+              <path d="M175 256L105 275L115 275L190 256M209 256L155 278H174L224 256M238 256L200 277H214L257 256" fill="#303b20" opacity=".54" filter="url(#softer)"/>
+              <g id="family" transform="translate(-6 0)">
+                <g class="fig">
+                  <g transform="rotate(3.500 184 255.500)">
+                    <path d="M180.200 207.500 L179.600 250" fill="none" stroke="#33435C" stroke-width="8.600" stroke-linecap="round"/>
+                    <path d="M188.200 207.500 Q190.600 229 190.800 250" fill="none" stroke="#33435C" stroke-width="8.600" stroke-linecap="round"/>
+                    <ellipse cx="178" cy="253.800" rx="5.500" ry="2.600" fill="#241D1A"/>
+                    <ellipse cx="192.600" cy="253.800" rx="5.500" ry="2.600" fill="#241D1A"/>
+                    <path d="M182 164 h5.600 v9 h-5.600z" fill="#D8A27C"/>
+                    <path d="M172.400 183 Q167.600 190 166.600 198.500" fill="none" stroke="#2B5A60" stroke-width="6.600" stroke-linecap="round"/>
+                    <path d="M173.800 211 C173 201 170.200 191.500 170.600 182.500 Q171.200 171.600 184 171.200 Q196.800 171.600 197.400 182.500 C197.800 191.500 195 201 194.200 211 Z" fill="#2B5A60"/>
+                    <circle cx="185" cy="159.200" r="9.300" fill="#D8A27C"/>
+                    <path d="M175.500 158.800 C175.300 152.200 179.600 148.800 184.800 148.400 C188.800 146.200 196 149.600 194.700 159.200 C193 155.400 189.600 153.600 186 153.800 C182.400 154.200 178.400 156.400 175.500 158.800 Z" fill="#34261D" transform="rotate(11 185 159.200)"/>
+                  </g>
+                </g>
+                <g class="fig">
+                  <g transform="rotate(12 172.500 197)">
+                    <path d="M166.200 198.500 C165.600 192 166 187 167.400 184.600 Q169 182 172.500 182 Q176 182 177.600 184.600 C179 187 179.400 192 178.800 198.500 Z" fill="#7DB39B"/>
+                    <circle cx="172.500" cy="174.600" r="6.700" fill="#D8A27C"/>
+                    <path d="M165.700 174.600 a6.900 6.900 0 0 1 13.600 -1.200 q-3 -3 -6.800 -2.700 t-6.800 3.900z" fill="#B98A4E"/>
+                    <circle cx="172.400" cy="167.200" r="1.900" fill="#B98A4E"/>
+                  </g>
+                  <path d="M179.400 185.400 Q184.500 182.500 188 175.800" fill="none" stroke="#D8A27C" stroke-width="3.600" stroke-linecap="round"/>
+                  <path d="M169.600 198.500 Q168.600 204 168.200 208.500" fill="none" stroke="#D8A27C" stroke-width="3.800" stroke-linecap="round"/>
+                  <path d="M175.800 199 Q176.600 204.500 176.400 208.800" fill="none" stroke="#D8A27C" stroke-width="3.800" stroke-linecap="round"/>
+                  <ellipse cx="167.900" cy="210.400" rx="2.700" ry="2.100" fill="#EFE8D6"/>
+                  <ellipse cx="176.700" cy="210.700" rx="2.700" ry="2.100" fill="#EFE8D6"/>
+                </g>
+                <g class="fig">
+                  <path d="M168.400 198 Q175 200.800 180.600 199.900" fill="none" stroke="#2B5A60" stroke-width="6.400" stroke-linecap="round"/>
+                  <circle cx="182.800" cy="199.600" r="3.100" fill="#D8A27C"/>
+                </g>
+                <g class="fig">
+                  <g transform="rotate(-4.500 211 255.500)">
+                    <path d="M208.600 231 L208.200 250.300" fill="none" stroke="#C48C68" stroke-width="5.200" stroke-linecap="round"/>
+                    <path d="M214.600 231 Q216.800 241.500 213.800 250.300" fill="none" stroke="#C48C68" stroke-width="5.200" stroke-linecap="round"/>
+                    <ellipse cx="207" cy="253.900" rx="4.600" ry="2.400" fill="#8E3D2B"/>
+                    <ellipse cx="213.800" cy="254" rx="4.600" ry="2.400" fill="#8E3D2B"/>
+                    <path d="M208.400 175 h5 v11 h-5z" fill="#C48C68"/>
+                    <path d="M202 193 Q202.400 184.600 211 184 Q219.600 184.600 220 193 C220.200 198 219 201 218.600 204 C220 212 225 224 228.600 234.500 Q213.500 239.500 198 234.500 C200.500 224 203.600 212 204.400 204 C203.600 201 202.200 198 202 193 Z" fill="#C9553A"/>
+                    <circle cx="214.800" cy="160.600" r="4.300" fill="#5A3925"/>
+                    <circle cx="210.400" cy="171" r="8.700" fill="#C48C68"/>
+                    <path d="M201.500 171.500 C201 164.200 205.100 161.500 210.400 161.600 C216.100 161.700 219.600 165.700 218.900 171.300 C217.100 167.500 213.100 166.100 209.100 167.100 C205.600 168 203.100 169.700 201.500 171.500 Z" fill="#5A3925" transform="rotate(-8 210.400 171)"/>
+                  </g>
+                </g>
+                <g class="fig">
+                  <path d="M215.200 193.600 Q219.800 206.500 229 215" fill="none" stroke="#C48C68" stroke-width="4.800" stroke-linecap="round"/>
+                </g>
+                <g class="fig">
+                  <path d="M218.600 187.200 L216.600 189.200" fill="none" stroke="#2B5A60" stroke-width="5.600" stroke-linecap="round"/>
+                  <circle cx="215.200" cy="190.600" r="3.100" fill="#D8A27C"/>
+                </g>
+                <g class="fig">
+                  <g transform="rotate(-3 199 258)">
+                    <path d="M196.400 239 L196 252.500" fill="none" stroke="#D8A27C" stroke-width="4.800" stroke-linecap="round"/>
+                    <path d="M202.400 239 Q203.200 246 204.400 252.600" fill="none" stroke="#D8A27C" stroke-width="4.800" stroke-linecap="round"/>
+                    <ellipse cx="195" cy="256.200" rx="4.200" ry="2.300" fill="#EFE8D6"/>
+                    <ellipse cx="205.200" cy="256.200" rx="4.200" ry="2.300" fill="#EFE8D6"/>
+                    <path d="M192.600 229 h13.600 l.900 11.500 h-6.300 l-1.300 -6.500 l-1.400 6.500 h-6.400 z" fill="#33435C"/>
+                    <path d="M192.800 216.800 Q186.600 222.500 192 228.200" fill="none" stroke="#D8A27C" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M206 216.800 Q208.400 223 207.400 229.600" fill="none" stroke="#D8A27C" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M192.200 231 C191.800 225 191.600 220 192.400 216.500 Q193.400 212.400 199.300 212.200 Q205.200 212.400 206.200 216.500 C207 220 206.800 225 206.400 231 Z" fill="#E8BF52"/>
+                    <circle cx="192.900" cy="216.600" r="3.100" fill="#E8BF52"/>
+                    <circle cx="205.900" cy="216.600" r="3.100" fill="#E8BF52"/>
+                    <path d="M197 208.500 h4.400 v5 h-4.400z" fill="#D8A27C"/>
+                    <circle cx="198.600" cy="203.600" r="7.800" fill="#D8A27C"/>
+                    <g fill="#6B4A2E" transform="rotate(-7 198.600 203.600)">
+                      <path d="M190.900 202.800 a7.900 7.900 0 0 1 15.600 -.400 q-4 -3.600 -7.800 -3.400 t-7.800 3.800z"/>
+                      <circle cx="192.400" cy="201.600" r="3.400"/><circle cx="194.400" cy="197.600" r="3.700"/><circle cx="198.400" cy="195.600" r="3.900"/><circle cx="202.600" cy="196.600" r="3.700"/><circle cx="205.200" cy="200" r="3.300"/>
+                    </g>
+                  </g>
+                </g>
+                <g class="fig">
+                  <ellipse cx="204.400" cy="215.200" rx="3.300" ry="2.600" fill="#C48C68" transform="rotate(15 204.400 215.200)"/>
+                </g>
+                <g class="fig">
+                  <path d="M239.800 222.400 Q234.600 220.600 230.200 216.200" fill="none" stroke="#C48C68" stroke-width="3.800" stroke-linecap="round"/>
+                  <circle cx="229.600" cy="215.600" r="2.900" fill="#C48C68"/>
+                  <g transform="rotate(9 238.500 257)">
+                    <path d="M237.600 242 L237.900 251.800" fill="none" stroke="#C48C68" stroke-width="4.200" stroke-linecap="round"/>
+                    <path d="M241.600 242 Q246.500 245.500 250.500 245" fill="none" stroke="#C48C68" stroke-width="4.200" stroke-linecap="round"/>
+                    <ellipse cx="237.400" cy="255.400" rx="3.800" ry="2.200" fill="#9A4630"/>
+                    <ellipse cx="252.600" cy="244.600" rx="3.400" ry="2.100" fill="#9A4630" transform="rotate(-15 252.600 244.600)"/>
+                    <path d="M244.600 222.500 Q249.500 220 252 214.500" fill="none" stroke="#C48C68" stroke-width="3.800" stroke-linecap="round"/>
+                    <path d="M234.200 223.500 Q234.600 218.800 239.400 218.600 Q244.200 218.800 244.800 223.500 L251.400 242 Q241 247.500 229.400 243.400 Z" fill="#F3EDDA"/>
+                    <path d="M237.600 214.600 h3.800 v5 h-3.800z" fill="#C48C68"/>
+                    <path d="M244.600 205.400 C248.600 201.400 253.800 200.400 258 203 C254 203.400 250.600 205.600 248.200 209.600 Z" fill="#34261D"/>
+                    <circle cx="239.600" cy="210.400" r="7.200" fill="#C48C68"/>
+                    <path d="M232.300 212.600 a7.450 7.450 0 1 1 14.600 -1 c-.600 -3 -3.600 -4.900 -7.200 -4.800 s-6.900 2.400 -7.400 5.800z" fill="#34261D"/>
+                  </g>
+                </g>
+              </g>
+            </g>
+            <use href="#trunkGeo" fill="url(#bark)"/>
+            <path d="M146.500 141 C124 153 109 175 105 203 C103 238 107 274 117 312" fill="none" stroke="#D29A5A" stroke-width="1.700" stroke-linecap="round" opacity=".75"/>
+            <use href="#canopyGeo" fill="#2E472B"/>
+            <g fill="#3F5F36">
+              <circle cx="-30" cy="40" r="62"/><circle cx="58" cy="26" r="62"/><circle cx="136" cy="20" r="60"/><circle cx="202" cy="38" r="52"/><circle cx="254" cy="56" r="38"/>
+              <circle cx="-20" cy="120" r="40"/><circle cx="56" cy="110" r="40"/><circle cx="126" cy="100" r="38"/><circle cx="184" cy="94" r="30"/><circle cx="234" cy="90" r="24"/>
+            </g>
+            <g fill="#587A3E">
+              <circle cx="262" cy="64" r="27"/><circle cx="216" cy="56" r="25"/><circle cx="238" cy="94" r="17"/><circle cx="194" cy="100" r="20"/><circle cx="286" cy="66" r="15"/><circle cx="150" cy="112" r="15"/>
+            </g>
+            <g fill="#86A04C">
+              <circle cx="276" cy="73" r="14"/><circle cx="250" cy="99" r="9"/><circle cx="294" cy="70" r="7"/><circle cx="206" cy="109" r="10"/>
+            </g>
+          </g>
+        </svg>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How much should I charge for a logo as a beginner?</title>
+<meta name="description" content="Price your first logo. Try different concepts, revision rounds, usage and files. Check a client’s budget and write a fixed-price quote.">
+<link rel="canonical" href="https://howmuchshouldichargefor.com/a-logo-as-a-beginner">
+<link rel="icon" href="/a-logo-as-a-beginner/peel.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/a-logo-as-a-beginner/proof.css">
+<script defer src="/a-logo-as-a-beginner/quote.js"></script>
+<script defer src="/a-logo-as-a-beginner/board.js"></script>
+</head>
+<body>
+<main>
+<header class="mast">
+  <h1>What to charge for<br> your <i>first logo</i></h1>
+  <div class="register" aria-hidden="true"><span>+</span><b></b><b></b><b></b><b></b><span>+</span></div>
+  <div class="controls"><button id="save">Save link</button><button id="reset">Reset</button></div>
+</header>
+<div class="workspace">
+<section class="proof">
+  <div class="job"><span id="status">Sample · one business logo</span>
+    <label>For <select id="client" aria-label="Who’s asking"><option value="business">a business</option><option value="friend">a friend</option><option value="team">a team</option></select></label>
+  </div>
+  <div class="artwork">
+    <div class="piece">
+      <div class="counter"><button data-adjust="concepts:-1" aria-label="Remove a concept">−</button><b id="ideasLabel">1 concept</b><button data-adjust="concepts:1" aria-label="Add a concept">+</button></div>
+      <button type="button" id="rough" class="art" aria-label="Draw another concept"></button>
+      <p><strong id="conceptCost"></strong><span>Ideas + brief</span></p>
+    </div>
+    <div class="piece">
+      <div class="counter"><button data-adjust="rounds:-1" aria-label="Remove a revision round">−</button><b id="roundsLabel">1 revision</b><button data-adjust="rounds:1" aria-label="Add a revision round">+</button></div>
+      <button type="button" id="proof" class="art" aria-label="Add another round of changes"></button>
+      <p><strong id="roundCost"></strong><span>Edits to one</span></p>
+    </div>
+    <div class="piece">
+      <span class="counter"><b>Final files</b></span>
+      <button type="button" id="folder" class="art" aria-label="Choose delivery files and usage">
+        <span class="choose">Choose ↓</span>
+        <span id="folderArt"></span>
+      </button>
+      <p><strong id="exportCost"></strong><span id="fileSummary">PNG + SVG</span></p>
+    </div>
+  </div>
+  <div id="selectMark" hidden></div>
+  <div id="tip"></div>
+  <div class="deliver" id="delivery">
+    <h2>What leaves the studio</h2>
+    <p>One logo in PNG + SVG. Tap to add extras.</p>
+    <div id="samples">
+      <button id="print" type="button"><span class="swatch"></span><span>Print PDF</span><b></b></button>
+      <button id="source" type="button"><span class="swatch"></span><span>Working file</span><b></b></button>
+      <button id="transfer" type="button"><span class="swatch"></span><span>Ownership</span><b></b></button>
+      <button id="private" type="button"><span class="swatch"></span><span>Keep private</span><b></b></button>
+    </div>
+    <p id="rights"></p>
+  </div>
+</section>
+<aside>
+  <div class="sum">
+    <div class="kicker"><span id="feeHeading">Example fee</span><select id="currency" aria-label="Quote currency"></select></div>
+    <output id="total" aria-live="polite">$180</output>
+    <a id="basis" href="#pace" title="Change hours, costs and rate"></a>
+    <a class="action" href="#reply" id="preview">Read &amp; copy quote <span>↘</span></a>
+  </div>
+  <div class="breakdown">
+    <h2>Inside the fee</h2>
+    <div id="items"></div>
+    <a href="#pace">Change hours, costs &amp; rate ↓</a>
+  </div>
+  <div class="offer">
+    <label>They offered <input id="budget" type="number" placeholder="amount" aria-label="Their budget"></label>
+    <p id="check"></p>
+    <button id="trim" hidden></button>
+    <button id="restore" hidden>Restore the full quote</button>
+  </div>
+</aside>
+<section id="reply" class="note">
+  <div class="row"><h2 id="replyHeading">Your reply</h2><select id="format" aria-label="Reply length"><option value="full">Full quote</option><option value="text">Short text</option></select></div>
+  <button id="regenerate" hidden>Use updated text</button>
+  <p id="editNote">Edit the wording here before you send it.</p>
+  <textarea id="message" aria-label="Your editable reply" rows="13" spellcheck="true"></textarea>
+  <div class="row"><button class="action" id="copy">Copy text <span>⧉</span></button><button id="paper">Print / PDF</button><button id="download">Save text</button></div>
+  <p id="replyFeedback" role="status"></p>
+  <div id="roundPrice"></div>
+</section>
+<section id="pace" class="settings">
+  <h2>Price it at your pace</h2>
+  <p>These starting figures are an example. Try your own hours. A round is one combined list of changes to the same idea.</p>
+  <div class="pairs">
+   <label>Hourly rate <input type="number" id="rate"></label>
+   <label>Expenses <input type="number" id="expenses"></label>
+   <label>Brief &amp; research, h <input type="number" id="briefTime"></label>
+   <label>Each idea, h <input type="number" id="conceptTime"></label>
+   <label>Each round, h <input type="number" id="roundTime"></label>
+   <label>Final &amp; export, h <input type="number" id="finishTime"></label>
+   <label>Print PDF, h <input type="number" id="printTime"></label>
+   <label>Working file, h <input type="number" id="sourceTime"></label>
+   <label>Ownership fee <input type="number" id="transferFee"></label>
+   <label>Privacy fee <input type="number" id="privateFee"></label>
+   <label>Discount, % <input type="number" id="discount"></label>
+   <label>Business days <input type="number" id="days"></label>
+  </div>
+  <p id="paceNote"></p>
+  <button class="dark" id="pin">Keep this as my original quote</button>
+  <div id="changes"></div>
+  <label class="finished"><input type="checkbox" id="done"> The logo is already finished</label>
+  <label id="actualLine" hidden>Actual hours <input type="number" id="actual"></label>
+  <div id="finishedNote"></div>
+</section>
+<section class="reference">
+  <h2>Would I be charging enough?</h2>
+  <div id="market"></div>
+  <label>Similar quote near you <input id="local" type="number" placeholder="optional"></label>
+  <p id="comparison"></p>
+  <details><summary>Where the estimates come from</summary>
+    <p>Our sample budgets half an hour to read a short brief and look at competitors, two hours to explore and present each idea, an hour per set of edits, then an hour for final drawing, testing and export. Print preparation and organizing editable layers each get another half hour.</p>
+    <p>The example rate of $40 bills for both design and time between jobs. If half of a working week is billable, $40 for each billed hour works out to $20 across the whole week before costs. A separate ownership proposal and giving up a portfolio piece are your choices. The sample fees put two hours of pay on the first and one on the second. They are negotiable.</p>
+    <p>For the method, see <a href="https://millo.co/how-much-to-charge-for-a-logo">Millo’s design process</a> and <a href="https://absurd.design/tools/illustration-pricing-calculator">Absurd Design’s separate fees for artwork and usage</a>. Our time and fee assumptions are illustrative. Switching currency keeps the numbers for you to replace.</p>
+  </details>
+</section>
+<section class="income">
+  <h2>What you keep</h2>
+  <div id="pay"></div>
+  <div class="pairs">
+   <label>Tax reserve, % <input id="reserve" type="number"></label>
+   <label>Logos per week <input id="weekly" type="number"></label>
+   <label>Weeks a year <input id="weeks" type="number"></label>
+  </div>
+  <p>Start with one logo a week for 46 weeks, allowing six weeks away. Set your own reserve on positive earnings. It starts at zero and doesn’t estimate tax owed.</p>
+  <a href="#reply">Back to your reply ↑</a>
+</section>
+</div>
+<footer>Save link keeps the numbers and choices in the link. Edited text stays on this page. <button id="saveBottom">Copy working link</button></footer>
+<div id="carry" hidden><a href="#total" id="runningFee"></a><a href="#reply">Your reply ↘</a></div>
+<div id="feedback" role="status"></div>
+</main>
+<section id="hardcopy"><h1>Logo design</h1><div id="printText"></div></section>
+</body></html>

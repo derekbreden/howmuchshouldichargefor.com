@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How much should I charge for editing a video? | Interactive quote</title>
+<meta name="description" content="Trim source footage, price a finished edit and see what extra cuts, captions and revisions cost. Copy a quote with a price, scope and delivery time.">
+<link rel="canonical" href="https://howmuchshouldichargefor.com/editing-a-video">
+<link rel="icon" href="/editing-a-video/slate.svg">
+<link rel="stylesheet" href="/editing-a-video/studio.css">
+<script defer src="/editing-a-video/estimate.js"></script>
+<script defer src="/editing-a-video/studio.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>How much should I charge for <em>editing a video?</em></h1>
+    <div class="project">
+      <span class="slate" aria-hidden="true"></span>
+      <div><span id="save">Example edit</span>
+      <select id="preset" aria-label="Load an example edit">
+        <option disabled hidden value="">Load an example</option><option value="promo">One-minute promo</option><option value="social">Social reel</option>
+        <option value="youtube">YouTube edit</option><option value="interview">Interview + clips</option>
+      </select></div>
+    </div>
+  </header>
+  <div id="dock">
+    <span id="dockPrice"></span>
+    <button type="button" id="dockTime"><span id="dockHours"></span> <span id="dockRate"></span><span id="dockDetail"></span></button>
+    <a href="#reply">See reply ↘</a>
+  </div>
+  <div class="workspace">
+  <div class="desk">
+    <section class="deck" aria-label="Edit timeline">
+      <div class="strip-head">
+        <h2>Source footage</h2>
+        <label class="custom"><input id="raw" aria-label="Source footage in minutes" type="number" min="1" max="1440"> min</label>
+      </div>
+      <div class="strip raw">
+        <div id="sourceArt" aria-hidden="true"></div>
+        <div class="mask"></div>
+        <input class="trim" type="range" min="1" max="90" id="rawSlide" aria-label="Trim source footage in minutes">
+      </div>
+      <div class="ruler" id="rawScale" aria-hidden="true"></div>
+      <button type="button" class="extend" id="rawExtend" aria-controls="rawSlide" hidden></button>
+      <div class="strip-head">
+        <h2>Finished video</h2>
+        <div class="custom"><input id="minutes" aria-label="Finished video minutes" type="number" min="0" max="360"> min <input id="seconds" aria-label="Finished video seconds" type="number" min="0" max="59"> sec</div>
+      </div>
+      <div class="strip master">
+        <div id="masterArt" aria-hidden="true"></div>
+        <div id="wave" aria-hidden="true"></div>
+        <div class="mask"></div>
+        <input class="trim" type="range" min="1" max="90" id="cutSlide" aria-label="Trim the finished video in seconds">
+      </div>
+      <div class="ruler" id="cutScale" aria-hidden="true"></div>
+      <button type="button" class="extend" id="cutExtend" aria-controls="cutSlide" hidden></button>
+      <div class="edit-hint"><span>↔</span> Drag either edge marker or type a length.</div>
+      <div class="lane format"><strong>Master</strong>
+        <div id="format" role="group" aria-label="Master aspect ratio"></div>
+      </div>
+      <div class="lane frames"><div><strong>Also deliver</strong><small id="versionNote"></small></div>
+        <div id="versions" role="group" aria-label="Extra full-length versions"></div>
+      </div>
+      <div class="lane extras"><div><strong>Shorter vertical cuts</strong><small id="cutsNote"></small></div>
+        <div class="with-duration"><label id="shortLength" hidden><input type="number" aria-label="Seconds per cutdown" id="short" min="1" max="3600"> s each</label><div id="countStep"></div></div>
+      </div>
+      <div class="lane"><div><strong>Burned-in captions</strong><small id="captionsNote"></small></div>
+        <button type="button" id="captions" class="cc" aria-pressed="false" aria-label="Burn in captions"><span>CC</span><i aria-hidden="true"></i></button>
+      </div>
+      <div class="lane"><div><strong>Revision rounds</strong><small id="roundsNote"></small></div>
+        <div id="roundsStep"></div>
+      </div>
+      <div class="clip-note" id="summary"></div>
+    </section>
+    <section class="adjust">
+      <h2>What’s your time worth?</h2>
+      <div class="pair">
+        <label>My experience<select id="person"><option>First paid edit</option><option>Independent</option><option>Established</option></select></label>
+        <label>Editing for<select id="client"><option>Creator</option><option>Friend</option><option>Business</option></select></label>
+        <label>My hourly rate<input type="number" min="0.01" max="100000" step=".01" id="rate"></label>
+        <label>Currency<select id="currency"><option>USD</option><option>GBP</option><option>EUR</option><option>INR</option><option>PHP</option><option>CAD</option><option>AUD</option><option>NZD</option><option>ZAR</option><option>BRL</option><option>MXN</option></select></label>
+      </div>
+      <p id="rateHint"></p>
+      <div id="source"></div>
+      <details id="budgetBox">
+        <summary>They’ve offered a price <span id="offerPreview"></span></summary>
+        <div class="pair">
+          <label>Client’s budget<input type="number" min="0" step=".01" max="1000000000" id="budget" placeholder="No offer yet"></label>
+          <label>Quote a fixed total<input type="number" min="0" step=".01" max="1000000000" id="price" placeholder="Automatic"></label>
+        </div>
+        <p id="budgetNote"></p>
+        <div id="budgetActions"></div>
+      </details>
+      <details>
+        <summary>Expenses, rush &amp; discounts</summary>
+        <div class="pair">
+          <label>Music, stock &amp; other costs<input id="cost" type="number" min="0" max="1000000" step=".01"></label>
+          <label>Platform fee (%)<input id="fee" type="number" min="0" max="90" step=".1"></label>
+          <label>Rush on labor (%)<input id="rush" type="number" min="0" max="500"></label>
+          <label>Discount on labor (%)<input id="discount" type="number" min="0" max="99"></label>
+        </div>
+        <label class="check"><input id="project" type="checkbox"> Hand over the editable project too</label>
+        <p id="discountNote"></p>
+      </details>
+      <details id="paceBox">
+        <summary>Adjust the hours or enter time worked</summary>
+        <label>Total hours if already worked<input id="already" type="number" step=".01" min=".02" max="10000" placeholder="Use the timeline estimate"></label>
+        <p id="recordedNote">Entered time replaces estimated minutes until the price is agreed. Once agreed, use it to check your pay. Changes to the work are priced separately.</p>
+        <button id="rebill" type="button" hidden></button>
+        <div id="timings" class="pair"></div>
+        <p>One pass through all footage, then a fixed setup to organize it. Assembly scales with your master. Sound, color and final checks are a single block. Each crop reuses the cut but needs its own pass for framing and export. Captions reuse the transcript across matching versions. Rounds cover one list of changes across all files.</p>
+        <p>These are editable planning assumptions for one straightforward edit. Longer pieces, heavy animation or multiple cameras can take much more time. <a href="https://flaviocopes.com/apps/tutorials/price-video-editing-job-cutdowns-vertical-versions/" target="_blank" rel="noreferrer">Compare a worked scope example ↗</a></p>
+      </details>
+      <details>
+        <summary>What I keep <span id="keepPreview"></span></summary>
+        <div class="pair">
+          <label>Set aside for tax (%)<input type="number" id="reserve" min="0" max="100" step=".1"></label>
+          <label>Similar edits per week<input type="number" id="weekly" min=".01" max="100" step=".01"></label>
+        </div>
+        <p id="keepNote"></p>
+        <p>A planning reserve on positive earnings. Annual projection assumes 52 identical weeks. Only entered costs count.</p>
+      </details>
+    </section>
+  </div>
+  <aside>
+    <section class="receipt" id="quote">
+      <div class="kicker"><span id="quoteLabel">Editing quote</span><span id="quoteCurrency">USD</span></div>
+      <div class="total" id="total" aria-live="polite">$120</div>
+      <div id="workTime"></div>
+      <div id="lines"></div>
+      <p id="pay"></p>
+      <div id="delta"></div>
+      <div class="two"><button id="rateButton" type="button">Set rate ↙</button><button id="offerButton" type="button">Check an offer ↙</button></div>
+      <a id="replyLink" href="#reply">Review my reply <span>↓</span></a>
+    </section>
+    <section id="reply">
+      <div class="replyTitle"><h2>Client reply</h2><select id="mode" aria-label="Type of reply"><option value="quote">Quote</option><option value="done">Work complete</option></select></div>
+      <label id="promise">First cut in <input id="deadline" type="number" min="1" max="365" aria-label="Business days until first cut"> business days</label>
+      <label class="check" id="itemizeLabel"><input type="checkbox" id="itemize"> Include a price breakdown</label>
+      <textarea id="message" aria-label="Edit the message to your client" rows="9" spellcheck="true"></textarea>
+      <button id="refresh" type="button" hidden>Replace my text with the latest quote</button>
+      <p id="copyStatus" role="status"></p>
+      <div class="two"><button type="button" class="primary" id="copy">Copy reply</button><button id="print">Print</button></div>
+      <div class="lock"><p id="agreedNote"></p><button type="button" id="pin">Save as agreed</button> <button type="button" id="release" hidden>Release agreement</button></div>
+      <details>
+        <summary>Plan the handoff</summary><ul id="handoff"></ul>
+      </details>
+    </section>
+  </aside>
+  </div>
+  <footer><span id="savedNote">Saved on this device.</span><button id="reset" type="button">Reset this edit</button></footer>
+  <div id="printed"></div>
+  <noscript><style>.workspace, #dock, footer, .project{display:none}</style>Example estimate for a one-minute promo from an hour of footage. Allow one hour for review, one for the edit, half an hour for finishing and half an hour for a round of revisions. At an illustrative $40/hour that comes to $120. Enable JavaScript to trim the timeline and edit the quote.</noscript>
+</main>
+</body>
+</html>

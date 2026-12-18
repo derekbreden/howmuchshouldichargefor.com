@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How much should I charge for…?</title>
+<meta name="description" content="Choose the job to price. Work out your time, see where the money goes and leave with a quote that fits.">
+<link rel="canonical" href="https://howmuchshouldichargefor.com/">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192e2b;background:#fbfaf5;font:18px/1.4 system-ui}main{width:min(90%,860px);margin:clamp(50px,17vh,200px) auto}h1{font:normal clamp(40px,6.8vw,78px)/1.06 Georgia;letter-spacing:-.048em;text-wrap:balance;margin:0 0 .45em}a{color:inherit;display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid #d3d8cf;text-decoration:none;font:italic clamp(24px,4.1vw,43px)/1.25 Georgia;padding:.38em 0}a:after{content:'↗';font:400 .68em/1.7 system-ui;color:#914528}a:is(:hover,:focus){color:#a23b12}input{font:inherit;border:0;border-bottom:2px solid #20312c;color:inherit;padding:12px 0;background:none;width:100%;outline-offset:4px}a[hidden]{display:none}p{font-size:16px;color:#565953}
+</style>
+</head>
+<body>
+<main>
+<h1>How much should I charge for…</h1>
+<input type="search" aria-label="Filter jobs" autocomplete="off" placeholder="Find a job" hidden>
+<nav aria-label="Choose a question">
+<a href="/family-photos" data-words="photographer photography portrait shoot pictures session">family photos?</a>
+<a href="/a-logo-as-a-beginner" data-words="design brand freelance beginner">a logo as a beginner?</a>
+<a href="/editing-a-video" data-words="video editing edit reels promotion youtube">editing a video?</a>
+<a href="/pressure-washing-a-driveway" data-words="power wash cleaning concrete paving pressure washer">pressure washing a driveway?</a>
+</nav>
+<p hidden>No matching calculator yet. Clear the search to see all four.</p>
+</main>
+<script>
+const jobs=Array.from(document.links), search=document.querySelector('input')
+search.hidden=false
+search.oninput=()=>{
+ const words=search.value.toLowerCase().replace(/how much should i charge for|[?]/g,'').trim().split(/\s+/)
+ for(const job of jobs)job.hidden=!words.every(w=>(job.textContent+' '+job.dataset.words).includes(w))
+ document.querySelector('p').hidden=jobs.some(a=>!a.hidden)
+}
+search.onkeydown=e=>{if(e.key==='Enter'&&jobs.filter(a=>!a.hidden).length===1)jobs.find(a=>!a.hidden).click()}
+</script>
+</body>
+</html>

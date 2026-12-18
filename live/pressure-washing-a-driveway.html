@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How much should I charge for pressure washing a driveway? | Draw your estimate</title>
+<meta name="description" content="Measure a driveway, mark stains and add a walkway. Estimate one trip, setup, time and supplies, check your hourly pay and print a quote with a drawing.">
+<link rel="canonical" href="https://howmuchshouldichargefor.com/pressure-washing-a-driveway">
+<meta name="theme-color" content="#103c53">
+<link rel="stylesheet" href="/pressure-washing-a-driveway/wash.css">
+<script defer src="/pressure-washing-a-driveway/math.js"></script>
+<script defer src="/pressure-washing-a-driveway/site-plan.js"></script>
+<script defer src="/pressure-washing-a-driveway/desk.js"></script>
+</head>
+<body>
+<noscript>This drawing calculates prices on your device. Enable JavaScript to change the measurements and quote.</noscript>
+<main>
+<section class="sheet" aria-labelledby="title">
+ <div class="kicker"><span class="registration"></span><span id="jobState">Example · Two-car drive</span><button id="reset">Reset</button></div>
+ <h1 id="title">What to charge for<br>pressure washing a driveway</h1>
+ <div id="view" class="view">
+   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 326" id="drawing" aria-labelledby="drawingTitle">
+    <title id="drawingTitle">Driveway plan</title>
+    <defs>
+      <pattern id="smallGrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#7cb5ca" stroke-width=".65" opacity=".4"/></pattern>
+      <pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="url(#smallGrid)"/><path d="M80 0H0V80" stroke="#71afc7" fill="none" opacity=".34"/></pattern>
+      <pattern id="shingle" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V6" stroke="#84c6d7" stroke-width="1.3"/></pattern>
+      <pattern id="grit" width="29" height="23" patternUnits="userSpaceOnUse"><path d="M0 8l1 1M8 3h2M19 8l-1 -2M11 18h1M26 21l1 -1M27 14h1M3 13l-1 -1" stroke="#084563" stroke-opacity=".28" stroke-width=".9"/></pattern>
+      <pattern id="spots" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#f6b55c"/><path d="M0 0V7" stroke="#ab521a" stroke-width="2"/></pattern>
+      <pattern id="pathGhost" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8" stroke="#c5e8eb" stroke-opacity=".58" stroke-width="2.5"/></pattern>
+    </defs>
+    <g id="ink"></g>
+   </svg>
+ </div>
+ <div class="mapNote"><span id="dragHint">Drag the yellow handles.</span> Tap a slab for an extra pass.</div>
+ <div class="sizes">
+  <div class="toggle" id="sizeMode" role="group" aria-label="Measure by">
+   <button data-size="sides" aria-pressed="true">Sides</button><button data-size="area" aria-pressed="false">Area</button>
+  </div>
+  <div id="sides">
+   <label>Length <span><input id="length" aria-label="Driveway length in feet" inputmode="decimal" type="number"> ft</span></label>
+   <b>×</b>
+   <label>Width <span><input id="width" aria-label="Driveway width in feet" inputmode="decimal" type="number"> ft</span></label>
+  </div>
+  <div id="areaBox" hidden><label>Driveway area <span><input id="area" type="number" inputmode="decimal" aria-label="Driveway square feet"> ft²</span></label></div>
+ </div>
+ <div class="options">
+  <label>Full passes
+   <select id="passes"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+  </label>
+  <button id="spotsButton" aria-expanded="false"><span id="spotsLabel">Mark stains</span><small id="spotsPrice"></small></button>
+  <button id="walkButton" aria-pressed="false"><span id="walkLabel">+ Walkway</span><small id="walkPrice"></small></button>
+ </div>
+ <div class="editor" id="marked" hidden>
+  <label>Slabs for an extra pass <select id="slabCount" aria-label="Number of marked slabs, from zero to ten"></select></label>
+  <button id="clear">Clear marks</button><span id="stainNote"></span>
+ </div>
+ <div class="editor" id="walkBox" hidden>
+  <label>Walk length <span><input type="number" id="walkLength" aria-label="Walkway length in feet" inputmode="decimal"> ft</span></label>
+  <label>Width <span><input type="number" id="walkWidth" aria-label="Walkway width in feet" inputmode="decimal"> ft</span></label>
+  <span id="walkNote"></span>
+ </div>
+</section>
+<section class="ticket" aria-label="Your price">
+ <div class="jobLabel"><span id="priceKind">Estimate</span><label aria-label="Currency"><select id="currency"><option>USD</option><option>GBP</option><option>EUR</option><option>CAD</option><option>AUD</option><option>NZD</option></select></label></div>
+ <div class="quotePrice" aria-live="polite"><strong id="total">$220</strong><span id="perFoot"></span></div>
+ <div id="quick"></div>
+ <div id="tape" class="tape" aria-hidden="true"></div>
+ <div class="action"><a href="#message" class="primary" id="reply">See my quote <span>↗</span></a><button class="link" id="check">Check a price</button></div>
+ <div id="lines"></div>
+ <p class="hint" id="floor"></p>
+ <p class="hint" id="rateHint"></p>
+ <div class="jump"><a href="#costs">Change my costs ↓</a><a href="#compare">What I keep ↓</a></div>
+</section>
+<section class="working" id="costs">
+ <div class="numbered">01　/　Working time</div>
+ <h2>How fast is your setup?</h2>
+ <p id="paceText"></p>
+ <div class="pair">
+  <label>Test area, ft²<input id="patch" type="number" inputmode="decimal"></label>
+  <label>One pass, minutes<input id="minutes" type="number" inputmode="decimal"></label>
+ </div>
+ <div class="stopwatch">
+  <span id="clock">00:00</span><button id="timer">Time one pass</button><button id="useTime" hidden>Use time</button><button id="restart" hidden>Reset timer</button>
+ </div>
+ <p class="hint">Try one typical patch, including edging and rinsing. Replace the example pace with a timed pass.</p>
+ <div class="pair">
+  <label>Round trip, min<input id="travel" type="number" inputmode="decimal"></label>
+  <label>Setup &amp; pack, min<input id="setup" type="number" inputmode="decimal"></label>
+ </div>
+ <label class="check"><input id="bring" type="checkbox"> I have to bring water</label>
+ <div class="pair" id="water" hidden>
+  <label>Water &amp; hauling<input id="waterCost" type="number" inputmode="decimal"></label>
+  <label>Extra minutes<input id="waterTime" type="number" inputmode="decimal"></label>
+ </div>
+ <label class="check"><input id="block" type="checkbox"> Allow for blocked access or extra prep</label>
+ <div class="pair" id="prep" hidden>
+  <label>Added expenses<input id="extraCost" type="number" inputmode="decimal"></label>
+  <label>Extra minutes<input id="extraTime" type="number" inputmode="decimal"></label>
+ </div>
+ <label hidden id="prepDetails">Prep reason for the customer
+  <input type="text" id="prepReason" maxlength="150" placeholder="Clearing access to the wash area">
+ </label>
+ <h3>Cost of a visit</h3>
+ <div class="pair">
+  <label>Your hourly target<input id="hourly" type="number" inputmode="decimal"></label>
+  <label>Helper per hour<input id="helper" type="number" inputmode="decimal"></label>
+  <label>Truck &amp; travel<input id="truck" type="number" inputmode="decimal"></label>
+  <label>Rental &amp; overhead<input id="rental" type="number" inputmode="decimal"></label>
+  <label>Supplies per 100 ft²<input id="consumables" type="number" inputmode="decimal"></label>
+  <label>Minimum per visit<input id="minimum" type="number" inputmode="decimal"></label>
+ </div>
+ <p class="hint">The helper works the whole trip. Include fuel, detergent and machine wear in supplies for each pass. Your hourly target is before your own taxes.</p>
+ <div class="ledger" id="ledger"></div>
+ <details>
+  <summary>Where the example numbers come from</summary>
+  <p>The drawing starts with an invented US job. Two 10 ft lanes run 40 ft to a garage. A single trip takes 15 minutes each way, with another 20 minutes to unload, set up and pack. The truck costs $10 for the round trip.</p>
+  <p>At a target of $60 an hour, every minute costs a dollar. Budget 18 minutes to wash a 10 × 10 ft patch and $2 for supplies. That makes 20¢ per square foot. A $125 minimum protects a short booking. These are editable assumptions for a worked example.</p>
+  <p>For context, the <a href="https://joinbreasy.com/knowledge/power-washing-driveway-cost/" rel="noopener noreferrer" target="_blank">Breasy driveway guide</a> listed $125–$275 for a typical job in its 2026 headline, recorded December 17. This is one US buyer guide. There is no local sample here. Enter a quote from your area under Local comparison.</p>
+  <p>For a small drive, <a href="https://alldaypowerwashing.com/blog/driveway-pressure-washing-cost" rel="noopener noreferrer" target="_blank">All Day Power Washing</a> works through 200 ft² at 30¢ per ft² in its August 3, 2026 guide. That’s $60 before considering a minimum, travel or setup. Try 200 ft² in this drawing to see where your minimum takes over.</p>
+ </details>
+</section>
+<section id="compare" class="working">
+ <div class="numbered">02　/　Your decision</div>
+ <h2>Is it worth the trip?</h2>
+ <div class="pair">
+  <label>Price to try<input id="override" type="number" inputmode="decimal" placeholder="Calculated" aria-describedby="trialPay"></label>
+  <label>Local comparison<input type="number" id="comparison" inputmode="decimal" placeholder="Optional"></label>
+ </div>
+ <output id="trialPay" for="override"><strong id="trialRate"></strong> <span id="trialBasis"></span></output>
+ <button id="follow" class="link">Use the calculated price</button>
+ <p id="budget"></p>
+ <div class="comparison">
+  <div id="compareBars"></div>
+  <p id="local"></p>
+ </div>
+ <h3>What stays in your pocket</h3>
+ <div class="pair triple">
+  <label>Visits a week<input type="number" inputmode="decimal" id="weekly"></label>
+  <label>Weeks a year<input type="number" inputmode="decimal" id="weeks"></label>
+  <label>Reserve, %<input type="number" inputmode="decimal" id="reserved"></label>
+ </div>
+ <p class="hint">The example assumes three identical visits each week for 40 weeks. Set your own percentage of positive earnings to hold back for taxes or other needs.</p>
+ <div id="kept" class="ledger"></div>
+ <p id="shift"></p>
+ <p id="returnTrip"></p>
+</section>
+<section class="outgoing" id="message">
+ <div class="numbered">03　/　For the customer</div>
+ <h2 id="letterTitle">Quote the work</h2>
+ <div class="pair">
+  <label>Job status<select id="stage"><option value="quote">Pricing a job</option><option value="change">Scope changed</option><option value="done">Already washed</option></select></label>
+  <label>Customer<select id="customer"><option value="homeowner">Homeowner</option><option value="neighbor">Neighbor</option><option value="company">Business</option></select></label>
+ </div>
+ <div id="changed" hidden>
+  <label>Original agreed price<input id="prior" type="number" inputmode="decimal"></label>
+  <p id="revisionSummary" class="hint"></p>
+  <button class="link" id="changeRule">Reprice the full visit</button>
+ </div>
+ <div id="finished" hidden>
+  <label class="check"><input type="checkbox" id="noAgreement"> No price was agreed. Propose a price for the completed work.</label>
+  <label id="agreedField">Agreed total<input type="number" id="agreedInput" inputmode="decimal" min="0" step="0.01"></label>
+  <p class="hint" id="billingRule"></p>
+  <div class="pair">
+   <label>Actual total hours<input type="number" id="actual" inputmode="decimal" placeholder="Use estimate"></label>
+   <label>Actual expenses<input type="number" id="outlay" inputmode="decimal" placeholder="Use estimate"></label>
+   <label>Paid so far<input id="deposit" type="number" inputmode="decimal"></label>
+  </div>
+  <p class="hint">Include travel in the hours, and any helper pay in expenses. Enter any payment already received below the hours and costs.</p>
+ </div>
+ <p id="draftStatus"></p>
+ <label for="note" class="hiddenLabel">Editable message for the customer</label>
+ <textarea rows="12" id="note" spellcheck="true"></textarea>
+ <div id="stale" hidden><p>Your edited text is still here. The figures changed. Review it before sharing.</p><button id="rebuild">Replace with current figures</button><button id="reviewed">Keep my edits</button></div>
+ <div class="action"><button class="primary" id="copy">Copy message</button><button id="print" class="link">Print with plan</button></div>
+ <div class="action bottom"><span role="status" id="copied"></span><button id="regenerate" class="link" hidden>Restore suggested text</button></div>
+ <div class="jump"><button id="revisit" class="link">Revise this quote ↗</button><button class="link" id="complete">Record payment ↗</button></div>
+</section>
+</main>
+<div class="dock"><a href="#title" id="dockTotal">Back to plan</a><a href="#message" id="dockMessage">See quote ↗</a></div>
+<footer><span id="saved"></span><a href="#title">Back to plan ↑</a></footer>
+<div id="notice" role="status" hidden></div>
+<div id="paper" hidden>
+ <h2 id="paperTitle"></h2>
+ <div id="paperPlan"></div>
+ <p id="paperKey"></p>
+ <p id="paperNote"></p>
+</div>
+</body></html>
