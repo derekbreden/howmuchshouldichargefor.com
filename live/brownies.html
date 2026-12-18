@@ -149,31 +149,54 @@
 
           <button id="recut" hidden></button>
           <details id="compare">
-            <summary>Would buyers pay that much?</summary>
-            <p id="compareSize"></p>
-            <p>
-              <a href="https://todayscatholic.org/at-saint-joe-high-hope-means-helping-other-people-endure/"
-                >Saint Joseph High</a
-              >
-              sold student bakes including brownies for $2 each at a football game.
-              <a href="https://clarkstonrotary.org/Stories/congratulations-to-our-interactors"
-                >Clarkston High</a
-              >
-              sold them at school for $1 in 2023. Neither gives a size.
-            </p>
-            <p>
-              <a href="https://cakeintheboxbakery.com/brownies-and-muffins/">Cake in the Box</a>
-              lists a 2½″ × 2½″ brownie from $2.50 with a one-dozen minimum. Before you bake extra, ask for
-              orders at your price and try that many sales above.
-            </p>
+            <summary id="comparisonTitle">How does your price compare?</summary>
+            <div class="cutsCompared">
+              <div class="portions" aria-hidden="true">
+                <span id="myPiece"></span>
+                <span id="bakeryPiece"></span>
+              </div>
+              <div>
+                <strong>Yours</strong>
+                <span id="compareSize"></span>
+                <b id="comparePrice"></b>
+              </div>
+              <div>
+                <a href="https://cakeintheboxbakery.com/brownies-and-muffins/">Cake in the Box</a>
+                <span>2½″ × 2½″</span>
+                <b>From $2.50</b>
+                <small>One dozen minimum</small>
+              </div>
+            </div>
+            <div class="schools">
+              <strong>School bake sales</strong>
+              <div class="row">
+                <a href="https://todayscatholic.org/at-saint-joe-high-hope-means-helping-other-people-endure/"
+                  >Saint Joseph High · football game</a
+                >
+                <b>$2</b>
+              </div>
+              <div class="row">
+                <a href="https://clarkstonrotary.org/Stories/congratulations-to-our-interactors"
+                  >Clarkston High · 2023</a
+                >
+                <b>$1</b>
+              </div>
+            </div>
+            <div class="preorders">
+              <strong id="orderCount"></strong>
+              <div id="offer">
+                <p id="invitation"></p>
+                <button id="copyOffer" type="button" aria-live="polite">Copy message</button>
+              </div>
+            </div>
           </details>
           <a href="#sign" id="jump"></a>
         </section>
       </div>
       <div class="bottom">
         <section id="recipe">
-          <h3>One pan</h3>
-          <p id="basis"></p>
+          <h3 id="basis">One pan</h3>
+          <p id="batter" hidden>If you change how much batter you make, update your ingredient cost here.</p>
           <div id="override" hidden>
             <strong id="allCosts"></strong>
             <button id="restoreCosts"></button>
@@ -266,12 +289,11 @@
           </div>
           <p id="math"></p>
           <details>
-            <summary>Pan prices and example costs</summary>
+            <summary>US pan prices and example costs · Dec 2026</summary>
             <p>
               <a href="https://bakemehappy.me/">Bake Me Happy</a> lists $20 for a 9 × 13 pan.
               <a href="https://www.wakenbakebakery.com/graduation-2026">Wake &amp; Bake’s graduation menu</a>
-              lists a classic 8 × 8 pan at $24 and a 9 × 13 at $42. These US menus were checked December 2026.
-              Your cut size and costs may differ.
+              lists a classic 8 × 8 pan at $24 and a 9 × 13 at $42.
             </p>
             <p>
               Our 9 × 13 example budgets $4 for chocolate, $2 for butter, $2 for cocoa, $1 for eggs and $2 for
@@ -279,8 +301,8 @@
               <a href="https://www.kingarthurbaking.com/recipes/fudge-brownies-recipe"
                 >King Arthur’s fudge brownies</a
               >. We’ve allowed their 12 minutes of prep plus 18 to cut and clean, $1 for power, $1.25 for a
-              pan box or 15¢ and 30 seconds per wrapper, and $18 per active hour. These are editable US
-              examples. Divide shared table fees and hours across your pans.
+              pan box or 15¢ and 30 seconds per wrapper, and $18 per active hour. Divide shared table fees and
+              hours across your pans.
             </p>
           </details>
         </section>

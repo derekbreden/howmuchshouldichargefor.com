@@ -132,6 +132,87 @@ h1 small {
 }
 #compare {
   font-size: 15px;
+  border-top: 2px dotted #955e4c;
+  padding-top: 12px;
+}
+#compare summary {
+  font-size: 17px;
+}
+#compare a {
+  text-underline-offset: 3px;
+}
+.cutsCompared,
+.portions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.cutsCompared {
+  container-type: inline-size;
+  margin: 18px 0 14px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.portions {
+  --inch: min(27px, 44cqi / var(--longest));
+  grid-column: 1 / -1;
+  place-items: end center;
+}
+.portions span {
+  background: #722f19 var(--crust) 22% 33% / calc(13 * var(--inch)) calc(9 * var(--inch));
+  border-radius: 5px;
+  box-shadow:
+    inset 1px 2px 2px #efa67e85,
+    inset -1px -3px 2px #2e070677,
+    0 4px 0 #3c170f,
+    0 7px 8px #5a301c33;
+}
+#myPiece {
+  width: calc(var(--piece-width) * var(--inch));
+  height: calc(var(--piece-height) * var(--inch));
+}
+#bakeryPiece {
+  width: calc(2.5 * var(--inch));
+  height: calc(2.5 * var(--inch));
+  background-position: 82% 71%;
+}
+.cutsCompared a {
+  font-weight: 700;
+}
+.cutsCompared :is(span, b, small) {
+  display: block;
+}
+.cutsCompared b {
+  color: var(--berry);
+  font: 400 clamp(19px, 6.4cqi, 24px) / 1.2 var(--big);
+  letter-spacing: -0.03em;
+  margin-top: 4px;
+}
+.cutsCompared small {
+  font-size: 13px;
+}
+.schools {
+  padding: 12px 0 14px;
+  border-top: 1px solid #d8bdac;
+}
+.schools .row {
+  margin-top: 6px;
+}
+.preorders {
+  border-radius: 8px;
+  padding: 14px;
+  background: var(--blush);
+  overflow-wrap: anywhere;
+}
+#invitation {
+  margin: 10px 0 4px;
+}
+#copyOffer {
+  color: var(--berry);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 10px 0;
+  font-weight: 720;
 }
 #warning {
   display: block;

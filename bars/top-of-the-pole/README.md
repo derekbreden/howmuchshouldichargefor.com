@@ -248,6 +248,14 @@ Three of the strongest tools found passed all five tests when opened by hand: th
 
 Needs under this way: 9 entries holding 13 needs, in [the ledger](needs.md#7-it-is-on-their-side-from-the-first-second-to-the-next-visit).
 
+## Every disclaimer is a design problem to investigate.
+
+What might someone wrongly believe? What on the page gave them that idea? Find better evidence, change the picture, give the number a more precise label or offer a way to test it. Keep a qualification that changes what they’d do, right where they decide.
+
+For illustration, a baker might read “$1 to $2.50” and think $3 is too much. Draw the two brownies with known sizes to scale. Keep the bakery’s minimum order next to its price. Show the school bake sales separately. Let the baker ask for orders at $3 before buying ingredients.
+
+[![Two brownies drawn to scale, with a message to take orders](brownie-comparison.png)](https://howmuchshouldichargefor.com/brownies)
+
 ## How to tell
 
 A way is met when everything in its "When it is met" line is true for the person in the case. When part of that line is true, it is partly met. Where two ways touch the same thing, each asks something different of it. Way 3 asks that the going rate is brought, with its basis; way 5 asks that the person's own price is placed against it. Way 4 asks what the price is made of; way 5 asks what it does to their week. Way 1 asks that the job is taken in its own shape; way 2 asks that the answer changes with the two people in it. Way 6 asks that a next step exists and carries their numbers; way 7 asks whom it serves.
@@ -261,6 +269,8 @@ Start with distinct people responsible for research, design, engineering and the
 **The asker.** Give a different reader just a situation and the page on a phone. After their own first reading, record what they think the price covers and leaves out, where they would touch and why. Then let them try, stop or leave. Keep the first surprise. From memory, can they explain the price and their earnings and produce what they would send?
 
 **The visual critic.** Independently, give them only the situation and the working page. Can they trace the job through the picture at phone and desktop sizes? Have them choose changes that could make the picture lie. Look for obscured work, unfamiliar words, misleading boundaries, controls that promise the wrong action and different jobs that look the same. Compare the result with what the buyer would get.
+
+**The editor.** Have an independent editor flag sentences that sound like someone defending the page’s accuracy instead of helping the person using it. What decision does each sentence change? After revision, see what a fresh reader believes and would do without telling them what to look for.
 
 **The person waiting.** Hand a fresh reader only what the asker left with, and the role of the person waiting (the parent, the brand, the landlord, the sister). They read it as that person would. It passes when they can say yes, counter on a named line, or ask one specific question. Then they push back (too much, can you do it for less) and the asker answers from the tool. It fails when the waiting reader cannot tell what they are paying for, or reads it as written for someone else.
 

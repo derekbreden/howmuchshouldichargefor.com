@@ -70,6 +70,10 @@ for w in WAYS:
     r.append(f"**Failing looks like this.** {w['tell']}\n")
     nm = sum(len(e['src']) for e in w['entries'])
     r.append(f"Needs under this way: {len(w['entries'])} entries holding {nm} needs, in [the ledger](needs.md#{anchor(w)}).\n")
+r.append(f"## {DISCLAIMER['title']}\n")
+r.append(DISCLAIMER["rule"] + "\n")
+r.append(DISCLAIMER["example"] + "\n")
+r.append("[![Two brownies drawn to scale, with a message to take orders](brownie-comparison.png)](https://howmuchshouldichargefor.com/brownies)\n")
 r.append("## How to tell\n")
 r.append(JUDGING + "\n")
 r.append(CHECK_INTRO + "\n")
@@ -134,6 +138,7 @@ std = {
         "needs": [jn(e) for e in w["entries"]], "met": w["met"],
         "falls_short": [{"who": a, "how": b} for a, b in w["falls_short"]], "tell": w["tell"],
     } for w in WAYS],
+    "disclaimer": DISCLAIMER,
     "check": "\n\n".join([JUDGING, CHECK_INTRO] + [f"{a}. {b}" for a, b in CHECK] + [CHECK_FAIL, CHECK_SPREAD, CHECK_COUNTS]),
     "unanswered": [dict(jn(e), open=UNANSWERED_WHY[e["src"][0]]) for e in none],
 }
@@ -169,6 +174,7 @@ page = {
         "falls_short": [{"who": a, "how": b} for a, b in w["falls_short"]], "tell": w["tell"],
         "needs": [dict(jn(e), n=len(e["src"])) for e in w["entries"]], "count": sum(len(e["src"]) for e in w["entries"]),
     } for w in WAYS],
+    "disclaimer": DISCLAIMER,
     "check": {"judging": JUDGING, "intro": CHECK_INTRO, "readers": [{"name": a, "body": b} for a, b in CHECK],
               "fail": CHECK_FAIL, "spread": CHECK_SPREAD, "counts": CHECK_COUNTS},
     "unanswered": std["unanswered"], "applies": APPLIES, "cases": cases(),

@@ -41,6 +41,7 @@ Start each reader in a separate, fresh session with no inherited discussion. Sup
 | [arrival.md](arrival.md) | First visit from Google | Just the search and the page on a phone. No card, assigned goal or checklist. |
 | [asker.md](asker.md) | A different asker | A specific situation and the page on a phone. Hold back the [report form](after.md) until after their unaided recollection. |
 | [visual.md](visual.md) | A visual critic | A situation and the page. Tries to make the representation contradict the promise. |
+| [editor.md](editor.md) | An independent editor | A situation and the page. Flags sentences that defend the page’s accuracy instead of helping the person decide. |
 | [waiting.md](waiting.md) | The person waiting | Who they are and the exact words the asker would send. |
 | [return.md](return.md) | The return | Who they are, the phone the asker used, anything the asker kept, and one change to the job. |
 | [judge.md](judge.md) | A judge | A list of tools to operate and grade way by way. Use to compare tools only. A score cannot pass one. |
@@ -50,6 +51,8 @@ On both phone visits, keep the opening view and the reader's free reaction verba
 Once they leave, put the page and screenshots away. Ask “What would you do now?” Let them answer freely. Then ask what they took away, how sure they are, what remains unresolved and what they would type into Google, if anything. Keep any actual draft or saved link separately from memory.
 
 Set the prediction, action, result, recollection and buyer's reading side by side. Check each claim against what the person supplied, what the tool assumed, the arithmetic and any outside evidence. A correct total at an assumed rate cannot establish the local going rate. Revisit [the three questions](#what-the-search-leaves-out) even if everyone says they are done.
+
+For each sentence the editor flags, [investigate what prompted it](../README.md#every-disclaimer-is-a-design-problem-to-investigate). After revision, compare a fresh reader’s unaided recollection and next action with the evidence. Keep the editor’s concerns out of the reader’s brief.
 
 Give the buyer only the actual message and their role. Send their pushback back to the seller. Reopen the saved job with a change the next day. If testing restoration immediately, call it a reopen and leave next-day retention unverified.
 

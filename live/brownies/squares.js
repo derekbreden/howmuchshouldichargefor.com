@@ -1,7 +1,11 @@
 const usd = (c) => (c < 0 ? '−' : '') + '$' + (Math.abs(c) / 100).toFixed(c % 100 ? 2 : 0)
 const dim = (n) => Number(n.toFixed(2))
+const inches = (n) => {
+  const fraction = ['', '¼', '½', '¾'][(n % 1) * 4]
+  return (fraction ? (Math.floor(n) || '') + fraction : dim(n)) + '″'
+}
 const id = (k) => document.getElementById(k)
-id('cake').style.setProperty('--crust', `url(${crustTexture()})`)
+id('cake').closest('.top').style.setProperty('--crust', `url(${crustTexture()})`)
 const presets = [
   [3, 3],
   [4, 3],
@@ -191,11 +195,7 @@ worksheet('brownies-v2', tray, (s, update, el) => {
   txt('cols', s.across)
   txt('rows', s.down)
   txt('pieces', `${b.units} ${b.units === 1 ? 'piece' : 'pieces'}`)
-  txt('dims', `≈ ${dim(b.w / s.across)}″ × ${dim(b.h / s.down)}″ each`)
-  txt(
-    'compareSize',
-    `Yours is about ${dim(b.w / s.across)}″ × ${dim(b.h / s.down)}″ at ${usd(b.ask)}. These US examples can’t predict sales at your table.`,
-  )
+  txt('dims', `≈ ${inches(b.w / s.across)} × ${inches(b.h / s.down)} each`)
   const cutView = el('cutView')
   const cake = el('cake')
   for (const node of [cake, cutView]) {
@@ -336,10 +336,8 @@ worksheet('brownies-v2', tray, (s, update, el) => {
       el('tin').scrollIntoView({ block: 'center' })
     }
   }
-  txt(
-    'basis',
-    `Set the actual costs for your ${s.size}″ pan. Changing size changes the cut dimensions. It keeps your recipe costs.`,
-  )
+  txt('basis', `One ${s.size}″ pan`)
+  el('batter').hidden = b.custom || s.size === tray.size
   el('override').hidden = !b.custom
   el('moneyFields').hidden = b.custom
   el('laborFields').hidden = s.hasGoal && !s.payFirst
@@ -363,13 +361,14 @@ worksheet('brownies-v2', tray, (s, update, el) => {
   txt('tag', `${usd(b.ask)} each`)
   const fundraiser = s.sale && s.hasGoal && !s.payFirst
   const benefit = fundraiser ? s.benefit.trim() : ''
+  if (s.sale) showComparison(s, b, name, benefit)
   el('cause').hidden = !fundraiser
   el('benefit').hidden = !benefit
   txt('benefit', benefit ? 'For ' + benefit : '')
   txt('output', s.sale ? 'For the table' : 'For your customer')
   txt('jump', s.sale ? 'Make a price sign ↓' : 'Review pickup message ↓')
   el('reply').value = s.sale
-    ? `${name} are ${usd(b.ask)} each.${benefit ? ' We’re raising money for ' + benefit + '.' : ''} Each piece is about ${dim(b.w / s.across)}″ × ${dim(b.h / s.down)}″.${s.when.trim() ? ' Pickup ' + s.when.trim() + '.' : ''} How many would you like?`
+    ? `${name} are ${usd(b.ask)} each.${benefit ? ' We’re raising money for ' + benefit + '.' : ''} Each piece is about ${inches(b.w / s.across)} × ${inches(b.h / s.down)}.${s.when.trim() ? ' Pickup ' + s.when.trim() + '.' : ''} How many would you like?`
     : `I can make a ${s.size}″ pan (${name}) for ${usd(b.ask)}, ${b.units === 1 ? 'uncut' : `cut into ${b.units} pieces`}. ${s.when.trim() ? `Does pickup ${s.when.trim()} work?` : 'What time works for pickup?'}`
   txt('knife', `Cutting guide · ${s.size}″ · ${b.units} ${b.units === 1 ? 'piece' : 'pieces'}`)
   for (const [k, side, n, edge] of [
@@ -386,3 +385,54 @@ worksheet('brownies-v2', tray, (s, update, el) => {
     )
   }
 })
+
+function orderAdvice(s, b, loss) {
+  if (loss > 0) return `Even if you sell the whole pan, you’re ${usd(loss)} short on costs.`
+  const count = (n) => (n === b.units && n > 1 ? 'all ' + n : n)
+  const costs = b.cash ? `Sell ${count(b.cash)} to cover costs.` : ''
+  const aim = b.target
+    ? `reach your ${usd(b.target)} goal`
+    : b.pay
+      ? `pay yourself ${usd(Math.round(s.rate * 100))} an hour`
+      : ''
+  if (!aim) return costs || 'Take orders before you bake'
+  if (b.paid > b.units)
+    return `${costs} A full pan still leaves you ${usd(b.target - b.perPan)} short of ${b.target ? 'your goal' : 'your pay'}.`.trim()
+  if (b.cash === b.paid) return `Sell ${count(b.paid)} to cover costs and ${aim}.`
+  return `${costs} Sell ${count(b.paid)} to ${aim}.`.trim()
+}
+
+function showComparison(s, b, name, benefit) {
+  const width = b.w / s.across
+  const height = b.h / s.down
+  const price = usd(b.ask)
+  id('comparisonTitle').textContent = `How does ${price} compare?`
+  const scale = id('compare').style
+  scale.setProperty('--piece-width', width)
+  scale.setProperty('--piece-height', height)
+  scale.setProperty('--longest', Math.max(2.5, width, height))
+  id('compareSize').textContent = `${inches(width)} × ${inches(height)}`
+  id('comparePrice').textContent = price
+  const loss = b.expenses - b.units * b.ask
+  id('offer').hidden = loss > 0
+  id('orderCount').textContent = orderAdvice(s, b, loss)
+  const item = name === tray.small ? 'fudge brownies' : name
+  const purpose = benefit ? ` to raise money for ${benefit}` : ''
+  const pickup = s.when.trim() ? ` Pickup ${s.when.trim()}.` : ''
+  id('invitation').textContent =
+    `I’m making ${item}${b.ask ? ' for ' + price + ' each' : ''}${purpose}.${pickup} Want me to save you one?`
+  id('copyOffer').textContent = 'Copy message'
+}
+
+id('copyOffer').onclick = async () => {
+  const invitation = id('invitation')
+  const message = invitation.textContent
+  try {
+    await navigator.clipboard.writeText(message)
+    if (invitation.textContent === message) id('copyOffer').textContent = 'Copied ✓'
+  } catch {
+    if (invitation.textContent !== message) return
+    window.getSelection().selectAllChildren(invitation)
+    id('copyOffer').textContent = 'Selected · copy manually'
+  }
+}

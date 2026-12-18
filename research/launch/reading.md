@@ -41,3 +41,9 @@ Each job had a first reader, an independent picture review, research, a design d
 The recipient saw only the messages. They could name the order or area and price on all six. They asked about cookie size and pickup day, when mowing would end and what happens with more snow. These remain things the parties can agree. The snow recipient distinguished $30 for the first clearing from another $20 only if the return is confirmed. The leaf recipient’s first misunderstanding led to the second reading above.
 
 A different set of readers reopened all six saved jobs and changed the work in the same browser. The checks exercised reopening during one session. Next-day retention and comprehension by real customers, children and bakers remain untested. The dollar amounts demonstrate editable assumptions. They do not establish local prices.
+
+## Comparing individual brownies
+
+[The phone comparison](../../bars/top-of-the-pole/brownie-comparison.png) shows two pieces at the same scale. The editor kept the bakery’s dozen minimum because someone shopping for two would otherwise expect to pay $5. A fresh simulated seller expecting two sales recalled the smaller bakery square, its minimum, and the separate school prices. They would take $3 preorders and wait to bake. They remembered that five sales covered costs and eight paid for their time. Their next question for the organizer was how big last year's brownies were and what sold.
+
+The drawings use the same pixels per inch across all 240 combinations of pan dimensions and cuts in the calculator. At $3 for each of eight pieces, five sales bring in $15 against $13.20 in expenses. The seller needs $23.40 to include 34 minutes at $18 per hour.
