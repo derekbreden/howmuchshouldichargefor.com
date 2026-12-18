@@ -1,0 +1,1936 @@
+[
+  {
+    "id": "Q01",
+    "q": "how much should i charge for family photos",
+    "gap": "In a follow-up test, Google AI Mode suggested $125 to $150 for a neighbor’s family session. A beginner still has to work out what that hour pays after editing.",
+    "try": "Sweep across a contact sheet to choose the keepers. Each selected frame adds editing time and changes the hourly pay beside the session price.",
+    "output": "A reply to the family with the session price, number of edited photos and gallery date.",
+    "rival": {
+      "name": "Fotostudio",
+      "url": "https://fotostudio.io/en/photography-price-calculator",
+      "lesson": "Count travel and editing alongside the shoot. The hands-on check found that Fotostudio asks for email before showing the full packages."
+    },
+    "rows": [
+      {
+        "title": "What to Charge for Family Photography in 2025",
+        "url": "https://youtube.com/watch",
+        "step": 1,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Has to pull usable figures out of a video and fit them to their own costs and market."
+      },
+      {
+        "title": "How much are you willing to pay for family profession pics/ ...",
+        "url": "https://reddit.com/r/Parenting/comments/ppz181/how_much_are_you_willing_to_pay_for_family/",
+        "step": 0,
+        "side": "customer",
+        "how": "not opened, scored by kind",
+        "left": "Reads parents' budgets and still has to decide what that means for their own price."
+      },
+      {
+        "title": "How Much Does a Family Photographer Cost? A 2026 Guide",
+        "url": "https://amymarlan.com/blog/photography-investment-guide",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Has to turn national ranges for session fees and add-ons into their own package and price."
+      },
+      {
+        "title": "How Much to Charge for Family Photography",
+        "url": "https://facebook.com/fb-answers/how-much-to-charge-for-family-photography/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Has to sort through whatever Facebook shows and decide whom to believe."
+      },
+      {
+        "title": "How Much Does Family Photography Cost? (2026)",
+        "url": "https://snappr.com/photography-pricing/family",
+        "step": 3,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Sees what a marketplace charges clients, not what an independent photographer should charge after costs."
+      },
+      {
+        "title": "I have a question. How much would any of you charge for ...",
+        "url": "https://facebook.com/groups/beginnersphotographygroup/posts/26639617682326145/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Reads strangers' prices and does all the thinking."
+      },
+      {
+        "title": "Family Pricing",
+        "url": "https://haleyburninghamphotography.com/family-pricing/",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Sees one photographer's prices with no way to know whether they fit their own costs or market."
+      },
+      {
+        "title": "How Much to Charge for Family Photos: Over 40 Prices",
+        "url": "https://heyned.com/blog/how-much-to-charge-for-family-photos",
+        "step": 3,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Has to apply the hours times rate plus costs method by hand with their own numbers."
+      }
+    ]
+  },
+  {
+    "id": "Q02",
+    "q": "how much should i charge for a logo as a beginner",
+    "gap": "Review42 plots prices by tier. A first-time designer still has to decide how many ideas and redraws a client’s budget buys.",
+    "try": "Start with one sketch and a finished logo. Branch a second direction off the sketch or add a revision to the chosen design and watch the fee split between them.",
+    "output": "A fixed fee with the concepts, revision rounds, final files and price for another round.",
+    "rival": {
+      "name": "Absurd Design",
+      "url": "https://absurd.design/tools/illustration-pricing-calculator",
+      "lesson": "Borrow its separate lines for concepts, revisions and rights. Let a beginner check those fees against the hours each branch takes."
+    },
+    "rows": [
+      {
+        "title": "How much should a logo design cost? : r/logodesign",
+        "url": "https://reddit.com/r/logodesign/comments/mbcfpa/how_much_should_a_logo_design_cost/",
+        "step": 0,
+        "side": "both",
+        "how": "not opened, scored by kind",
+        "left": "Reads many opinions and picks a number alone."
+      },
+      {
+        "title": "How Much to Charge for Logo Design (2026 Pricing Guide)",
+        "url": "https://resources.review42.com/how-much-to-charge-for-logo-design/",
+        "step": 3,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Has to plug their own target income and hours into the formula by hand."
+      },
+      {
+        "title": "How much should your logo design cost?",
+        "url": "https://vistaprint.com/hub/logo-design-cost",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Sees what clients pay at each tier and has to place themselves in a beginner range."
+      },
+      {
+        "title": "I'm a Logo Designer—Here's What to Charge for ...",
+        "url": "https://millo.co/how-much-to-charge-for-a-logo",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Has to estimate their own hours per step and pick an hourly rate."
+      },
+      {
+        "title": "How much should a novice graphic designer charge for ...",
+        "url": "https://quora.com/How-much-should-a-novice-graphic-designer-charge-for-logo-design",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Reads strangers' answers and does all the thinking."
+      },
+      {
+        "title": "The Difference Between Logos Priced $100, $1.000 & ...",
+        "url": "https://neladunato.com/blog/logo-pricing-difference/",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Learns what clients get at three price tiers but not how to price their own beginner work."
+      },
+      {
+        "title": "How Much Should You Charge For A Logo Design?",
+        "url": "https://youtube.com/watch",
+        "step": 1,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Has to pull usable figures out of a video and fit them to their own skill and clients."
+      },
+      {
+        "title": "What to charge for logo design?",
+        "url": "https://facebook.com/groups/1404116417142065/posts/1896783607875341/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Reads strangers' prices and does all the thinking."
+      },
+      {
+        "title": "How Much Should a Logo Cost in 2026? A Realistic Guide ...",
+        "url": "https://saltdstudio.com/blog/how-much-should-logo-cost",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Sees client-side price ranges by provider type and has to decide where a beginner sits."
+      }
+    ]
+  },
+  {
+    "id": "Q03",
+    "q": "how much should i charge for video editing",
+    "gap": "FreelanceRates prices finished minutes. Two edits of the same length can start with very different amounts of footage and end with a different number of files.",
+    "try": "Trim a reel of raw footage to one finished cut. Pull a vertical version off the cut to see which hours carry over and what reframing and captions add.",
+    "output": "A quote listing the master cut, each extra export, revision rounds and the total fee.",
+    "rival": {
+      "name": "Video Editing Quote Builder",
+      "url": "https://flaviocopes.com/apps/tutorials/price-video-editing-job-cutdowns-vertical-versions/",
+      "lesson": "Its public tutorial counts exports separately. Keep that example editable in the browser and identify any sample rates as estimates."
+    },
+    "rows": [
+      {
+        "title": "What are the standard rates for full time editors?",
+        "url": "https://reddit.com/r/VideoEditors/comments/1l70qes/what_are_the_standard_rates_for_full_time_editors/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Reads many opinions and picks a number alone."
+      },
+      {
+        "title": "How Much Should I Charge to Edit a Video",
+        "url": "https://facebook.com/fb-answers/how-much-should-i-charge-to-edit-a-video/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Has to sort through whatever Facebook shows and decide whom to believe."
+      },
+      {
+        "title": "Freelance Video Editor Rate Calculator",
+        "url": "https://freelancerates.net/video-editor",
+        "step": 4,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Gets a wide range with no breakdown, so still has to decide where in it to sit and how many hours that implies."
+      },
+      {
+        "title": "Video Editor Hourly Rates | Cost to Hire Video Editor",
+        "url": "https://upwork.com/hire/video-editors/cost/",
+        "step": null,
+        "side": "customer",
+        "how": "would not load",
+        "left": "Unknown; the page would not load."
+      },
+      {
+        "title": "Video Editor Hourly Rate (2025): $69 Average",
+        "url": "https://contractrates.fyi/Video-Editor/hourly-rates",
+        "step": null,
+        "side": "both",
+        "how": "would not load",
+        "left": "Unknown; the page would not load."
+      }
+    ]
+  },
+  {
+    "id": "Q04",
+    "q": "how much should i charge for a dozen cookies",
+    "gap": "RecipePricer costs a batch down to the dozen. A baker still has to decide who absorbs the extras when an order uses only part of a batch.",
+    "try": "Pack a twelve-cookie box from a full baking sheet. Mark the leftovers as sold, samples or waste and see how much this box needs to cover.",
+    "output": "A price for one dozen and a second price for a larger order that uses the whole batch.",
+    "rival": {
+      "name": "RecipePricer",
+      "url": "https://recipepricer.com/cookie-pricing-calculator/",
+      "lesson": "Keep the batch and dozen costs together. RecipePricer starts with a wizard and charges for saving or exporting."
+    },
+    "rows": [
+      {
+        "title": "How much should I charge for a dozen? : r/Cookies",
+        "url": "https://reddit.com/r/Cookies/comments/1dem3f8/how_much_should_i_charge_for_a_dozen/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Reads many opinions and picks a number alone."
+      },
+      {
+        "title": "Printable Cookie Pricing Chart and What to Charge for Cookies",
+        "url": "https://sweetsugarbelle.com/2012/11/cookie-pricing-chart/",
+        "step": 3,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Has to match their cookies to a 2012 chart and adjust for their own costs."
+      },
+      {
+        "title": "what do you charge for a dozen cookies?",
+        "url": "https://facebook.com/groups/TheWeddingCookieTableCommunity/posts/4258907624396382/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Reads strangers' prices and does all the thinking."
+      },
+      {
+        "title": "How to Price Chocolate Chip Cookies",
+        "url": "https://bakeprofit.com/blog/pricing/how-to-price-chocolate-chip-cookies",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Has to run the cost, complexity factor and markup formula by hand."
+      },
+      {
+        "title": "How much should I charge for a dozen homemade cookies?",
+        "url": "https://quora.com/How-much-should-I-charge-for-a-dozen-homemade-cookies",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Reads strangers' answers and does all the thinking."
+      },
+      {
+        "title": "Cookie Pricing Calculator — Price Per Dozen | RecipePricer",
+        "url": "https://recipepricer.com/cookie-pricing-calculator/",
+        "step": 5,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Gets a cost-based price but no view of what it means per week or month, and saving or exporting it costs money."
+      },
+      {
+        "title": "How Much Should You Charge for Homemade Cookies ...",
+        "url": "https://pocketbaker.com/2026/03/07/price-homemade-cookies/",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Has to redo the worked cost example with their own recipe by hand."
+      },
+      {
+        "title": "Cookies Price Average (2026): What to Charge per Dozen",
+        "url": "https://brevl.co/blog/cookies-price-average/",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Has to cost their own batch and compare it to one cited average."
+      }
+    ]
+  },
+  {
+    "id": "Q05",
+    "q": "how much should i charge for babysitting",
+    "gap": "Care.com gives a rate for a number of children and weekly hours. A sitter who already quoted one family still has to price a second child joining for part of the night.",
+    "try": "Put each family on a clock face. Drag a second child’s arrival and pickup around the dial to price only the overlap and see each family’s share.",
+    "output": "Two texts with the agreed hours, each family’s total and what a later pickup would cost.",
+    "rival": {
+      "name": "Wyndy",
+      "url": "https://www.wyndy.com/babysitter-pay-calculator",
+      "lesson": "Keep its ages and local pay reference visible while the sitter works out tonight’s bill."
+    },
+    "rows": [
+      {
+        "title": "Babysitting Rates Calculator",
+        "url": "https://care.com/babysitting-rates",
+        "step": 4,
+        "side": "both",
+        "how": "read the HTML and script",
+        "left": "Gets one suggested rate with no explanation of how it was reached or how to adjust it for extra duties."
+      },
+      {
+        "title": "Babysitting Rates 2026: How Much to Pay a Babysitter Per ...",
+        "url": "https://urbansitter.com/babysitting-rates/",
+        "step": null,
+        "side": "customer",
+        "how": "would not load",
+        "left": "Unknown; the page would not load."
+      },
+      {
+        "title": "How much do you pay per hour for a babysitter? : r/Mommit",
+        "url": "https://reddit.com/r/Mommit/comments/z9c8cj/how_much_do_you_pay_per_hour_for_a_babysitter/",
+        "step": 0,
+        "side": "customer",
+        "how": "not opened, scored by kind",
+        "left": "Reads what parents pay and still has to set their own rate."
+      },
+      {
+        "title": "How Much to Charge for Babysitting (2026) - TrustedCare",
+        "url": "https://trustedcare.com/articles/how-much-to-charge-for-babysitting",
+        "step": null,
+        "side": "asker",
+        "how": "would not load",
+        "left": "Unknown; the page would not load."
+      },
+      {
+        "title": "How Much Does a Babysitter Cost? 2026 Rates & Pricing Guide",
+        "url": "https://beverly.io/blog/babysitter-cost",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Has to find their city in the tables and adjust for their own experience and number of children."
+      },
+      {
+        "title": "Average Babysitter & Nanny Pay Rates by US City",
+        "url": "https://sittercity.com/parents/using-sittercity/how-much-should-you-pay-your-sitter-or-nanny",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Has to find their city and adjust the average for their own situation."
+      },
+      {
+        "title": "How much do you think is reasonable pay for a babysitter ...",
+        "url": "https://facebook.com/groups/hollymichigan/posts/8623204917727400/",
+        "step": 0,
+        "side": "customer",
+        "how": "not opened, scored by kind",
+        "left": "Reads neighbors' opinions and still has to set their own rate."
+      },
+      {
+        "title": "The Business of Babysitting: How Much Should You Charge?",
+        "url": "https://youtube.com/watch",
+        "step": 1,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Has to pull a number out of a video and fit it to their own situation."
+      }
+    ]
+  },
+  {
+    "id": "Q06",
+    "q": "how much should i charge for wedding photography as a beginner",
+    "gap": "Bergreen’s examples span $300 to $10,000. A first wedding photographer still has to fit coverage and weeks of spare-time editing into one promise.",
+    "try": "Stretch coverage from the ceremony through the first dance. Watch the photos spill into the evenings available for editing and see the fee and gallery date move together.",
+    "output": "A choice of two coverage windows for the couple, each with a price, last event covered and delivery date.",
+    "rival": {
+      "name": "Wedding Photography Pricing Calculator UK",
+      "url": "https://thesoc.net/tools/wedding-photography-pricing-calculator.php",
+      "lesson": "Separate shooting from editing as this UK tool does. Show what the couple’s budget pays per hour when a beginner has no rate yet."
+    },
+    "rows": [
+      {
+        "title": "How much should I charge as a beginner wedding ...",
+        "url": "https://reddit.com/r/AskPhotography/comments/1op36fv/how_much_should_i_charge_as_a_beginner_wedding/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Sorting strangers' opinions into a price they can defend."
+      },
+      {
+        "title": "How much do you charge for your first wedding? I'm ...",
+        "url": "https://facebook.com/groups/beginnersphotographygroup/posts/7232533063461230/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Everything; replies are anecdotes from other beginners."
+      },
+      {
+        "title": "How to Price Wedding Photography",
+        "url": "https://bergreenphotography.com/how-to-price-wedding-photography/",
+        "step": 2,
+        "side": "both",
+        "how": "read the page",
+        "left": "Turning market ranges ($300 to $10,000) and an hourly rate discussion into their own package price."
+      },
+      {
+        "title": "How Much Should You Charge for Wedding Photography?",
+        "url": "https://youtube.com/watch",
+        "step": 1,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Their own numbers; title promises a method, not figures."
+      },
+      {
+        "title": "How much should I charge my clients as a novice wedding ...",
+        "url": "https://quora.com/How-much-should-I-charge-my-clients-as-a-novice-wedding-photographer",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Deciding which answer to trust."
+      },
+      {
+        "title": "How to Price Your Photography as a Beginner",
+        "url": "https://fdphotostudio.com/how-to-price-your-photography-as-a-beginner/",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Gathering their own yearly costs and session count to run the written break-even formula by hand."
+      },
+      {
+        "title": "The Average Wedding Photographer Cost, Explained",
+        "url": "https://theknot.com/content/average-cost-wedding-photographer",
+        "step": null,
+        "side": "customer",
+        "how": "would not load",
+        "left": "Unknown; title is written for couples paying."
+      },
+      {
+        "title": "Assignment Photography Pricing Guide for Beginners",
+        "url": "https://cradocfotosoftware.com/assignment-photography-pricing-guide-for-beginners/",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Choosing a spot inside wide hourly and package ranges ($50 to $250 an hour, $1,000 to $5,000 a wedding)."
+      },
+      {
+        "title": "How do I charge for my first wedding? - Annabel Williams",
+        "url": "https://annabelwilliams.com/photography-training/archive/i-charge-first-wedding",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Whether a figure suggested for one reader's $700 to $1,000 budget fits their own wedding."
+      }
+    ]
+  },
+  {
+    "id": "Q07",
+    "q": "how much should i charge for website design as a beginner",
+    "gap": "Self-Made Web Designer asks beginners for their market rate. Website Profit Course quotes setup and monthly fees but leaves out the hours behind both.",
+    "try": "Build a small sitemap by duplicating the home page or drawing a new layout. Mark who supplies the copy and watch design hours separate from monthly upkeep.",
+    "output": "A proposal naming the pages, who provides content, the launch fee and the monthly work included.",
+    "rival": {
+      "name": "Website Profit Course",
+      "url": "https://websiteprofitcourse.com/how-much-should-i-charge-for-website/",
+      "lesson": "Keep its split between setup and monthly cost. Make it possible to trace each total to a particular page or task."
+    },
+    "rows": [
+      {
+        "title": "How to know how much to charge for a website? : r/webdev",
+        "url": "https://reddit.com/r/webdev/comments/vwpphp/how_to_know_how_much_to_charge_for_a_website/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Sorting conflicting replies into a price."
+      },
+      {
+        "title": "How Much Should I Charge for a Website Design? (Free ...",
+        "url": "https://selfmadewebdesigner.com/how-much-should-i-charge-for-a-website-design/",
+        "step": 4,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Trusting a bracketed range with no breakdown; the market rate box asks them to already know the answer."
+      },
+      {
+        "title": "How Much Should I Charge for a Website (Complete Pricing ...",
+        "url": "https://youtube.com/watch",
+        "step": 1,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Their own numbers."
+      },
+      {
+        "title": "How Much to Charge for a Website",
+        "url": "https://wix.com/studio/blog/how-much-to-charge-for-a-website",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Running the written cost-of-living to hourly rate formula with their own figures and estimating hours."
+      },
+      {
+        "title": "How much can I charge as a Squarespace Website ...",
+        "url": "https://paigebrunton.com/blog/how-much-charge-web-designer",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Whether a US $4,000 average for a newer designer's 5-page site fits their skill and market."
+      },
+      {
+        "title": "How Much to Charge for a Website? 2026 Pricing Guide",
+        "url": "https://we.inc/blog/how-much-to-charge-for-a-website",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Estimating hours and running the hourly rate times hours times 1.2 formula by hand."
+      },
+      {
+        "title": "How Much to Charge for a Website: 2026 Pricing Guide",
+        "url": "https://websiteprofitcourse.com/how-much-should-i-charge-for-website/",
+        "step": 4,
+        "side": "both",
+        "how": "read the HTML and script",
+        "left": "Turning a client-side setup and monthly estimate into their own rate; the tool shows no hours or rate behind its figure."
+      },
+      {
+        "title": "I have my first client who want me to create a website. How ...",
+        "url": "https://quora.com/I-have-my-first-client-who-want-me-to-create-a-website-How-much-do-I-should-charge-him-for-this-simp",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Deciding which answer to trust."
+      },
+      {
+        "title": "How Much Should I Charge for Web Design?",
+        "url": "https://websnoogie.com/web-design-tips/how-much-should-i-charge-for-web-design/",
+        "step": 2,
+        "side": "both",
+        "how": "read the page",
+        "left": "Judging whether this firm's own $300 price is a fair benchmark for them."
+      }
+    ]
+  },
+  {
+    "id": "Q08",
+    "q": "how much should i charge for a loaf of sourdough",
+    "gap": "BakeProfit shows hourly earnings for a batch. A home baker still has to decide what to ask a friend for one plain loaf versus one with mix-ins.",
+    "try": "Fill the oven shelf with loaves and fold extras into just one. Compare the price to cover ingredients with the price to pay for hands-on time across that bake.",
+    "output": "A pickup menu for plain loaves and mix-ins, plus a private tally of what a discount for friends leaves unpaid.",
+    "rival": {
+      "name": "BakeProfit",
+      "url": "https://bakeprofit.com/tools/sourdough-bread-pricing-calculator",
+      "lesson": "Keep its per-loaf breakdown. Separate active work from proofing and show how many orders fit in a week."
+    },
+    "rows": [
+      {
+        "title": "How much would you charge for your bread? : r/Sourdough",
+        "url": "https://reddit.com/r/Sourdough/comments/divqx5/how_much_would_you_charge_for_your_bread/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Everything past other bakers' anecdotes."
+      },
+      {
+        "title": "What is a fair price for a plain loaf of sourdough bread?",
+        "url": "https://facebook.com/groups/CottageFoodBusiness/posts/1729355537675158/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Everything past other bakers' anecdotes."
+      },
+      {
+        "title": "How to Price Sourdough Bread: Why Most Bakers ...",
+        "url": "https://bakeprofit.com/blog/pricing/how-to-price-sourdough",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Applying the cost times multiplier formula by hand, unless they follow the link to the calculator."
+      },
+      {
+        "title": "How Much to Sell Sourdough For: 2026 Prices From 72 Bakers",
+        "url": "https://findhomegrown.com/blog/how-much-to-sell-sourdough-for",
+        "step": 3,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Checking the market price against their own costs, which the page does not compute."
+      },
+      {
+        "title": "How I Price My Sourdough Loaf",
+        "url": "https://youtube.com/shorts/nwBNsJUSzzI",
+        "step": 1,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Their own numbers."
+      },
+      {
+        "title": "I built a free sourdough pricing calculator after years ...",
+        "url": "https://thefreshloaf.com/node/79500/i-built-free-sourdough-pricing-calculator-after-years-guessing-what-charge",
+        "step": 0,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Following the link off-page and judging the tool; replies only discuss it."
+      },
+      {
+        "title": "How Much Does Sourdough Cost? $3 to $5 a Loaf (2026)",
+        "url": "https://brevl.co/blog/how-much-does-sourdough-cost/",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Totaling ingredients, labor and overhead and choosing a margin by hand."
+      },
+      {
+        "title": "Sourdough Bread Pricing Calculator",
+        "url": "https://bakeprofit.com/tools/sourdough-bread-pricing-calculator",
+        "step": 5,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Deciding the markup and checking it against the local market; nothing says how many loaves a week this pays for."
+      },
+      {
+        "title": "How to Price Sourdough Bread: A Home Baker's Guide",
+        "url": "https://certifiedsourdough.com/blog/how-to-price-sourdough-bread",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Running the cost times markup formula with their own figures."
+      }
+    ]
+  },
+  {
+    "id": "Q09",
+    "q": "how much should i charge for 3d prints",
+    "gap": "Prusa accounts for failed prints. The maker still has to decide what profit justifies tying up a printer for the order.",
+    "try": "Fill a build plate from the slicer’s time and grams. Add one more copy than fits and see the second run move the finish time and profit per machine hour.",
+    "output": "A quantity quote with setup, unit price and earliest pickup, plus a private check on the cost of a failed plate.",
+    "rival": {
+      "name": "Prusa Research",
+      "url": "https://blog.prusa3d.com/3d-printing-price-calculator_38905/",
+      "lesson": "Keep its G-code import and printable breakdown. Show a failure allowance and desired profit as separate amounts."
+    },
+    "rows": [
+      {
+        "title": "3D Printing Price Calculator - Prusa Blog",
+        "url": "https://blog.prusa3d.com/3d-printing-price-calculator_38905/",
+        "step": 5,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Choosing a profit on top, since markup here only covers failed prints, and judging the price against buyers."
+      },
+      {
+        "title": "Pricing your prints? : r/3Dprinting",
+        "url": "https://reddit.com/r/3Dprinting/comments/6heiea/pricing_your_prints/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Everything past others' rules of thumb."
+      },
+      {
+        "title": "How Much Should You Charge for 3D Printed Products ...",
+        "url": "https://youtube.com/watch",
+        "step": 1,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Their own numbers."
+      },
+      {
+        "title": "Free 3D Print Cost & Price Calculator",
+        "url": "https://3dprintforce.com/3d-printing-calculator",
+        "step": 5,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Whether the price sells, and what to do across many models without paying for the Starter plan."
+      },
+      {
+        "title": "3D Print Cost Calculator",
+        "url": "https://printpal.io/tools/3d-print-cost-calculator",
+        "step": 4,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Adding labor and profit and turning a material and power cost into a price; the tool never gives a price."
+      },
+      {
+        "title": "Profitable 3D Printing: How to Price for Success",
+        "url": "https://3dmakerengineering.com/blogs/3d-printing/how-to-price-3d-prints",
+        "step": 5,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Whether the per-piece price is right for their buyers; no profit, hourly or volume view."
+      },
+      {
+        "title": "3D Printing Cost Calculator | 3DPCC",
+        "url": "https://3dprintingcostcalculator.com/",
+        "step": 5,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Picking a margin tier and doing anything past one quote without an account."
+      }
+    ]
+  },
+  {
+    "id": "Q10",
+    "q": "how much should i charge for mowing lawns",
+    "gap": "Lawnly factors in driving and crew speed. A neighbor asking for an overgrown lawn to be cut still needs a first visit price and a regular one.",
+    "try": "Mow a strip across a yard and set how long the pass took. Add a second pass through the tall grass to see the first cut rise above the weekly price.",
+    "output": "A two-price offer covering the first cut and regular mowing, with trimming and travel included.",
+    "rival": {
+      "name": "Lawnly",
+      "url": "https://lawnly.com/tools/mowing-price-calculator",
+      "lesson": "Preserve its visit time and earnings per crew hour. Keep the customer quote available without the paid app."
+    },
+    "rows": [
+      {
+        "title": "How much should I charge per hour for lawn mowing?",
+        "url": "https://reddit.com/r/lawncare/comments/1373237/how_much_should_i_charge_per_hour_for_lawn_mowing/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Everything past others' hourly figures."
+      },
+      {
+        "title": "Lawn Mowing Price Guide [2026 Data]",
+        "url": "https://angi.com/articles/how-much-charge-lawn-mowing.htm",
+        "step": null,
+        "side": "asker",
+        "how": "would not load",
+        "left": "Unknown."
+      },
+      {
+        "title": "How much to charge for lawn mowing services?",
+        "url": "https://facebook.com/groups/lawnmowing101/posts/4373189429590165/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Everything past others' anecdotes."
+      },
+      {
+        "title": "How Much to Charge for Lawn Mowing: 2026 Rates and ...",
+        "url": "https://skillmammoth.com/blog/how-much-to-charge-for-lawn-mowing",
+        "step": 6,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Timing their own lawns and entering real costs; nothing to send a customer, and the two calculators are not linked."
+      },
+      {
+        "title": "Cost to Mow Lawn - 2026 Cost Calculator (Customizable)",
+        "url": "https://homewyse.com/services/cost_to_mow_lawn.html",
+        "step": 4,
+        "side": "customer",
+        "how": "read the HTML and script",
+        "left": "Turning a homeowner cost range into their own price; it knows nothing of their speed, crew or costs."
+      },
+      {
+        "title": "Lawn Mowing Prices (2026) & How Much to Charge to Mow",
+        "url": "https://serviceproshub.com/lawn-care-prices/",
+        "step": 2,
+        "side": "both",
+        "how": "read the page",
+        "left": "Running the written cost-per-hour and margin formula by hand."
+      },
+      {
+        "title": "How Much Does Lawn Mowing Cost in 2026?",
+        "url": "https://lawnstarter.com/blog/cost/lawn-mowing-price/",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Translating homeowner prices into their own costs and price."
+      },
+      {
+        "title": "How Much To Charge for Mowing? | Pricing Cheat Sheet",
+        "url": "https://youtube.com/watch",
+        "step": 2,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Finding their place in the figures and doing the arithmetic."
+      },
+      {
+        "title": "Lawn Mowing Price Calculator",
+        "url": "https://lawnly.com/tools/mowing-price-calculator",
+        "step": 6,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Checking the price against local customers and timing their own crew; quotes from it need the paid app."
+      }
+    ]
+  },
+  {
+    "id": "Q11",
+    "q": "how much should i charge for ugc content",
+    "gap": "CreatorsJet splits filming, ad use and raw footage. A creator still has to check whether a brand’s offer covers production and the rights it added later.",
+    "try": "Lay the original offer under a calendar of ad placements. Extend the run or let the brand advertise from the creator’s account to see the extra fee beside the original total.",
+    "output": "A counteroffer with filming, raw files and ad rights priced separately, including the date permission ends.",
+    "rival": {
+      "name": "Zebracat",
+      "url": "https://www.zebracat.ai/calculator/ugc-rate-calculator",
+      "lesson": "Keep its editable fees for ad use and advertising through the creator’s account. Check what the base video fee pays after production costs."
+    },
+    "rows": [
+      {
+        "title": "UGC creators how much did you charge when first starting ...",
+        "url": "https://reddit.com/r/UGCcreators/comments/1sy9csb/ugc_creators_how_much_did_you_charge_when_first/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Weighs strangers' starting rates and decides which apply to them."
+      },
+      {
+        "title": "How Much Should I Charge for UGC Content",
+        "url": "https://facebook.com/fb-answers/how-much-should-i-charge-for-ugc-content/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Everything; the page showed only the word Facebook."
+      },
+      {
+        "title": "UGC Rates 2027: The Ultimate Guide With Real Numbers",
+        "url": "https://influee.co/blog/ugc-price",
+        "step": 2,
+        "side": "both",
+        "how": "read the page",
+        "left": "Picks a figure from averages ($90 to $180 per video) and adjusts for usage and bundles by hand."
+      },
+      {
+        "title": "How Much Should You Charge for UGC in 2026? (Real Rates)",
+        "url": "https://youtube.com/watch",
+        "step": 2,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Writes down the rates and applies them to their own deal."
+      },
+      {
+        "title": "Free UGC Rate Calculator: Price Videos & Usage Rights",
+        "url": "https://creatorsjet.com/ugc-rate-calculator",
+        "step": 6,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Checks whether the preset base rate covers their own time and costs, then negotiates."
+      },
+      {
+        "title": "How much to charge for your UGC videos Rates are ...",
+        "url": "https://instagram.com/p/Cu7FvuWrweg/",
+        "step": 2,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Applies someone's posted rates to their own work."
+      },
+      {
+        "title": "UGC Rates: How Much to Charge for UGC Content",
+        "url": "https://1dsmgmt.com/blog/how-much-to-charge-for-ugc",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Builds a cost floor from their hours by hand and picks from cited rate tables."
+      }
+    ]
+  },
+  {
+    "id": "Q12",
+    "q": "how much should i charge for farm fresh eggs",
+    "gap": "Fresh Eggs already compares costs with sellers in the same state. The next question is how many regular customers a flock can supply when laying slows.",
+    "try": "Fill cartons from a week’s actual count. Set eggs aside for home, then replay a slow winter week to see which standing orders still fit and what a dozen costs.",
+    "output": "A weekly pickup list with a dozen price, available cartons and a shortfall warning for the seller.",
+    "rival": {
+      "name": "Fresh Eggs",
+      "url": "https://fresh-eggs.com/egg-price-calculator/",
+      "lesson": "Keep its open cost breakdown and label the state comparison as sellers’ listing prices. Show a slower week alongside this one."
+    },
+    "rows": [
+      {
+        "title": "What is a fair price for farm fresh eggs?",
+        "url": "https://facebook.com/groups/692124331951538/posts/1206741173823182/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Sorts through members' local prices."
+      },
+      {
+        "title": "How to Price Farm Fresh Eggs Per Dozen: $5-$8 (2026)",
+        "url": "https://findhomegrown.com/blog/how-to-price-eggs-farm-stand",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Works out their own cost per dozen by hand and chooses within $5 to $8."
+      },
+      {
+        "title": "How much are you selling your eggs for? Pics of comments ...",
+        "url": "https://reddit.com/r/chickens/comments/11rluk5/how_much_are_you_selling_your_eggs_for_pics_of/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Reads scattered local prices and decides which match their area."
+      },
+      {
+        "title": "How to price farm fresh eggs when selling",
+        "url": "https://hpj.com/2025/09/15/how-to-price-farm-fresh-eggs-when-selling/",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Totals their own feed and carton costs and picks a price."
+      },
+      {
+        "title": "Egg Price Calculator — free farm tool | Farmstand",
+        "url": "https://thenewfarmstand.com/tools/egg-price-calculator",
+        "step": 6,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Compares the target price with local prices and decides."
+      },
+      {
+        "title": "How much do you charge or pay for fresh chicken eggs?",
+        "url": "https://permies.com/t/40/10090/charge-pay-fresh-chicken-eggs",
+        "step": 0,
+        "side": "both",
+        "how": "not opened, scored by kind",
+        "left": "Reads opinions from sellers and buyers."
+      },
+      {
+        "title": "How much do you sell YOUR eggs for?",
+        "url": "https://backyardchickens.com/threads/how-much-do-you-sell-your-eggs-for.606074/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Reads many local prices across years."
+      },
+      {
+        "title": "Egg Price Calculator: How Much Should I Charge for ...",
+        "url": "https://fresh-eggs.com/egg-price-calculator/",
+        "step": 6,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Chooses a price between break-even and local sellers' median."
+      },
+      {
+        "title": "Deciding How Much to Charge For Farm Fresh Eggs",
+        "url": "https://youtube.com/watch",
+        "step": 1,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Turns spoken advice into a price."
+      }
+    ]
+  },
+  {
+    "id": "Q13",
+    "q": "how much should i charge for embroidery",
+    "gap": "Per-stitch guides leave out a problem one embroiderer reported. Color changes and trims made a design run twice as long for the same stitch count.",
+    "try": "Play two stitch patterns side by side. Add stops for trims and thread changes and watch one design take longer at the same stitch count.",
+    "output": "A quote separating one-time setup from the price per garment, including the price for a repeat order.",
+    "rival": {
+      "name": "Printavo",
+      "url": "https://www.printavo.com/?p=7737",
+      "lesson": "Printavo advertises machine time alongside stitches. Its form blocked inspection, so the calculation remains unverified."
+    },
+    "rows": [
+      {
+        "title": "what do people charge for work done?",
+        "url": "https://reddit.com/r/Machine_Embroidery/comments/1jcg4yo/what_do_people_charge_for_work_done/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Weighs strangers' rates."
+      },
+      {
+        "title": "How much SHOULD I charge for my Embroidery? Machine ...",
+        "url": "https://youtube.com/watch",
+        "step": 1,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Turns spoken advice into a price."
+      },
+      {
+        "title": "Pricing Embroidery Work guidelines when starting ...",
+        "url": "https://craftylifemom.com/pricing-embroidery-work-guidelines-when-starting-an-embroidery-business/",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Adds up their own costs and time to get past the $1 per 1,000 stitches rule."
+      },
+      {
+        "title": "how much should I charge to embroidery things that people ..",
+        "url": "https://facebook.com/groups/brothersewing/posts/1390742832650939/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Sorts through members' replies."
+      },
+      {
+        "title": "What should I charge for my embroidery?",
+        "url": "https://echidnasewing.com.au/article/business/what-should-i-charge-for-my-embroidery",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Works their own costs through the written example and finds their row in the table."
+      },
+      {
+        "title": "Embroidery Charges Per Stitch: The Complete Pricing Guide",
+        "url": "https://maggieframes.com/blogs/embroidery-blogs/embroidery-charges-per-stitch-the-complete-pricing-guide",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Applies the per-stitch formula and setup fees by hand."
+      },
+      {
+        "title": "The Ultimate Custom Embroidery Pricing Guide",
+        "url": "https://threadlogic.com/blogs/logo-embroidery/custom-embroidery-pricing-guide",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Still has to set their own price; the page explains costs to buyers and promotes the shop's flat rate."
+      }
+    ]
+  },
+  {
+    "id": "Q14",
+    "q": "how much should i charge for my art",
+    "gap": "PxP offers three ways to price artwork. An artist gets different answers from size and hours and still has to choose a consistent price for the next piece.",
+    "try": "Hang two canvases side by side. Resize one and change the gallery’s cut to see what each size pays per hour after materials.",
+    "output": "A wall label and matching studio price list, with a private breakdown of earnings after gallery fees.",
+    "rival": {
+      "name": "Art in Context",
+      "url": "https://artincontext.org/art-pricing-calculator/",
+      "lesson": "Its method comparison and printable price list are strong. Keep them visible without the banner and floating video seen during use."
+    },
+    "rows": [
+      {
+        "title": "How Much Should You Charge for Your Art? (Pricing Made ...",
+        "url": "https://youtube.com/watch",
+        "step": 1,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Turns spoken advice into a price."
+      },
+      {
+        "title": "How much should I charge for my art? Looking for price ...",
+        "url": "https://reddit.com/r/DigitalArt/comments/1n7htwl/how_much_should_i_charge_for_my_art_looking_for/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Weighs strangers' opinions."
+      },
+      {
+        "title": "Art Pricing Calculator | How to Price Your Art Made Simple",
+        "url": "https://pxpcontemporary.com/blogs/news/art-pricing-calculator",
+        "step": 4,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Picks an hourly rate or career multiplier with no guidance beyond a suggested range, then trusts one number."
+      },
+      {
+        "title": "Dos and Don'ts of Pricing Your Artwork",
+        "url": "https://artworkarchive.com/blog/dos-and-don-ts-of-pricing-your-artwork",
+        "step": null,
+        "side": "asker",
+        "how": "would not load",
+        "left": "Unknown."
+      },
+      {
+        "title": "How much should I charge for my artwork?",
+        "url": "https://facebook.com/groups/acrylicpaintingtutorials/posts/1304262666930457/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Sorts through members' replies."
+      },
+      {
+        "title": "Ask the Experts: I'm Just Starting Out as an Artist. How ...",
+        "url": "https://news.artnet.com/art-world/ask-the-experts-how-should-an-artist-just-starting-out-price-their-work-20",
+        "step": null,
+        "side": "asker",
+        "how": "would not load",
+        "left": "Unknown."
+      },
+      {
+        "title": "How much should I charge for art commissions",
+        "url": "https://careervillage.org/questions/398162/how-much-should-i-charge-for-art-commissions",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Weighs volunteers' answers."
+      },
+      {
+        "title": "How to Price Your Artwork: A Beginner's Guide",
+        "url": "https://theartleague.org/blog/2016/05/20/how-to-price-your-artwork-a-beginners-guide/",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Chooses their own hourly wage and runs the hours plus materials formula by hand."
+      }
+    ]
+  },
+  {
+    "id": "Q15",
+    "q": "how much should i charge for pressure washing a driveway",
+    "gap": "Homewyse estimates a homeowner’s bill by ZIP code and area. A washer still has to decide when the trip and setup alone set the price.",
+    "try": "Stretch a driveway outline to its dimensions and shade a stained section. See where cleaning time pushes the quote past the minimum trip charge.",
+    "output": "A driveway estimate with area, minimum fee, stain treatment and a separate walkway option.",
+    "rival": {
+      "name": "Constructly Tools",
+      "url": "https://constructlytools.com/cost-estimators/pressure-washing-cost-calculator/",
+      "lesson": "Keep its minimum and bundle discount visible. Let the operator set the minimum from travel, equipment and setup time."
+    },
+    "rows": [
+      {
+        "title": "What is a fair price for power washing a driveway?",
+        "url": "https://reddit.com/r/pressurewashing/comments/10vco5u/what_is_a_fair_price_for_power_washing_a_driveway/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Weighs operators' per-square-foot opinions."
+      },
+      {
+        "title": "Cost to Power Wash Driveway",
+        "url": "https://homewyse.com/services/cost_to_power_wash_driveway.html",
+        "step": 5,
+        "side": "customer",
+        "how": "read the HTML and script",
+        "left": "Converts a homeowner's cost range into their own price with their own costs, minimums and travel."
+      },
+      {
+        "title": "Pressure Washing Pricing: How Much to Charge for Driveways .",
+        "url": "https://youtube.com/watch",
+        "step": 1,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Turns spoken advice into a price."
+      },
+      {
+        "title": "How Much Does It Cost to Pressure Wash a Driveway? ...",
+        "url": "https://angi.com/articles/cost-to-pressure-wash-driveway.htm",
+        "step": null,
+        "side": "customer",
+        "how": "would not load",
+        "left": "Unknown."
+      },
+      {
+        "title": "What would you charge for pressure washing a driveway?",
+        "url": "https://facebook.com/groups/173750747824373/posts/296952388837541/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Sorts through members' replies."
+      },
+      {
+        "title": "How Much Does It Cost To Pressure Wash A Driveway?",
+        "url": "https://wwofwa.com/blog/driveway-pressure-washing-cost",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Translates one company's Seattle-area prices into their own market and costs."
+      },
+      {
+        "title": "Pressure Washing Driveway Cost 2026: $125 to $275 Typical",
+        "url": "https://joinbreasy.com/knowledge/power-washing-driveway-cost/",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Turns buyer-side per-square-foot ranges into their own price."
+      }
+    ]
+  },
+  {
+    "id": "Q16",
+    "q": "how much should i charge for christmas light installation",
+    "gap": "Thunder Lighting Supply prices installation and removal in detail. The installer still has to allow for timers, cords and greenery and turn the estimate into a proposal.",
+    "try": "Trace lights along the eaves of a house and tap the peaks. Toggle who supplies the strands to see materials, hanging and January removal change on the same roof.",
+    "output": "A marked roofline and season quote naming who supplies, removes and keeps the lights.",
+    "rival": {
+      "name": "Thunder Lighting Supply",
+      "url": "https://thunderlightingsupply.com/christmas-light-installation-pricing/",
+      "lesson": "Preserve its separate crew hours for installation and removal. The hands-on check put the calculator nearly seven screens down."
+    },
+    "rows": [
+      {
+        "title": "How much to install and remove christmas lights?",
+        "url": "https://reddit.com/r/ChristmasLights/comments/17vlabf/how_much_to_install_and_remove_christmas_lights/",
+        "step": 0,
+        "side": "both",
+        "how": "not opened, scored by kind",
+        "left": "Which replies apply to their roof, region and costs."
+      },
+      {
+        "title": "Christmas Light Installation Cost 2026",
+        "url": "https://thumbtack.com/p/christmas-light-installation-prices",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Turn homeowner price ranges (about $1.25 to $3 per foot to install) into their own rate after costs."
+      },
+      {
+        "title": "Holiday Lighting Installation by Pro Referral at ...",
+        "url": "https://homedepot.com/services/c/christmas-light-installation/314fddada",
+        "step": null,
+        "side": "customer",
+        "how": "would not load",
+        "left": "Everything; the page sells the service to homeowners."
+      },
+      {
+        "title": "Best Free Christmas Light Installation Cost Calculator (2026",
+        "url": "https://myquoteiq.com/free-tools/christmas-light-installation-cost-calculator/",
+        "step": 4,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Whether the vendor's fixed per-foot rates cover their own labor, materials and minimum charge."
+      },
+      {
+        "title": "How Much Does Professional Christmas Light Installation ...",
+        "url": "https://angi.com/articles/how-much-does-christmas-light-installation-cost.htm",
+        "step": null,
+        "side": "customer",
+        "how": "would not load",
+        "left": "Everything."
+      },
+      {
+        "title": "How Much to Charge for Christmas Light Installation in 2026",
+        "url": "https://youtube.com/watch",
+        "step": 2,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Pull figures out of a video and fit them to their own jobs."
+      },
+      {
+        "title": "How much does everyone typically pay to get Christmas ...",
+        "url": "https://facebook.com/groups/CitizensofLittleElm/posts/2829613200559295/",
+        "step": 0,
+        "side": "customer",
+        "how": "not opened, scored by kind",
+        "left": "Whether what neighbors paid in one town covers their costs."
+      },
+      {
+        "title": "Christmas Light Pricing Guide & Calculator",
+        "url": "https://thunderlightingsupply.com/christmas-light-installation-pricing/",
+        "step": 6,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Material for greenery, timers and cords, and whether their market bears the default rates."
+      }
+    ]
+  },
+  {
+    "id": "Q17",
+    "q": "how much should i charge for furniture assembly",
+    "gap": "Homewyse asks for a ZIP code and item count. An assembler still has to explain why a dresser with six drawers costs more than a simple table.",
+    "try": "Unpack a flat-pack dresser on screen. Add drawers or a second matching unit and watch assembly time grow while the trip charge stays put.",
+    "output": "A per-piece estimate with one visit minimum and an explicit allowance for packaging removal.",
+    "rival": {
+      "name": "Homewyse",
+      "url": "https://homewyse.com/maintenance_costs/cost_to_assemble_furniture.html",
+      "lesson": "Keep its separate disposal and minimum labor lines. Give the assembler control of the time and rate for each piece."
+    },
+    "rows": [
+      {
+        "title": "Furniture Assembly Cost",
+        "url": "https://angi.com/articles/furniture-assembly-cost.htm",
+        "step": null,
+        "side": "customer",
+        "how": "would not load",
+        "left": "Everything."
+      },
+      {
+        "title": "Furniture assembly charges? : r/handyman",
+        "url": "https://reddit.com/r/handyman/comments/1ucm5c3/furniture_assembly_charges/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Which strangers' rates fit their speed and market."
+      },
+      {
+        "title": "How Much Does Furniture Assembly Cost?",
+        "url": "https://taskrabbit.com/cost-guides/assemble-furniture",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Whether marketplace averages ($34 an hour, $32 to $80 per item) leave them a living after travel and fees."
+      },
+      {
+        "title": "2026 Furniture Assembly Cost | Get Estimates",
+        "url": "https://thumbtack.com/p/furniture-assembly-cost",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Pick per-piece or hourly and place themselves in a national range."
+      },
+      {
+        "title": "Cost to Assemble Furniture - 2026 Cost Calculator ...",
+        "url": "https://homewyse.com/maintenance_costs/cost_to_assemble_furniture.html",
+        "step": 5,
+        "side": "customer",
+        "how": "read the HTML and script",
+        "left": "Their own hourly rate and per-item times; the tool's rates are not editable and are built for the buyer."
+      },
+      {
+        "title": "Furniture Assembly Cost (2026): From $70.95 per Item",
+        "url": "https://handybuddy.com/assembly-hub/furniture-assembly-cost/",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Whether a platform's per-item list prices suit an independent worker."
+      },
+      {
+        "title": "What hourly rate to charge for furniture assembly service?",
+        "url": "https://facebook.com/groups/1773536586898519/posts/2080412072877634/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Weigh unverified replies against their own costs."
+      },
+      {
+        "title": "How Much Should Furniture Assemblers Charge? The Real ...",
+        "url": "https://tiktok.com/@remodelschool/video/7558202298086722846",
+        "step": 2,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Take spoken figures and apply them to their own market."
+      }
+    ]
+  },
+  {
+    "id": "Q18",
+    "q": "how much should i charge for car detailing",
+    "gap": "Daji’s estimate pairs a market range with one shop’s flat rate. A detailer still has to price the time and supplies for the car in front of them.",
+    "try": "Tap the rear seat on a cutaway car to mark pet hair. Trace a carpet stain to add treatment time and supplies to the quote.",
+    "output": "A vehicle inspection sheet with the base detail, optional treatments and total for approval.",
+    "rival": {
+      "name": "SNS Auto Supply",
+      "url": "https://snsautosupply.com/pages/detailing-business-calculator",
+      "lesson": "Bring its consumables and time per vehicle into a single inspection. Show what this car earns before planning a whole shop’s year."
+    },
+    "rows": [
+      {
+        "title": "How much should I charge for interior and exterior? (I'm a .",
+        "url": "https://reddit.com/r/AutoDetailing/comments/1nwptvi/how_much_should_i_charge_for_interior_and/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Sort conflicting opinions into a price."
+      },
+      {
+        "title": "Car Detailing Cost Calculator: Instant Estimate",
+        "url": "https://dajimobiledetailing.com/tools/car-detailing-cost-calculator",
+        "step": 4,
+        "side": "customer",
+        "how": "read the HTML and script",
+        "left": "How a detailer's own time and supplies map to a price; the tool prices for buyers."
+      },
+      {
+        "title": "What's a good starting price for car detailing services?",
+        "url": "https://facebook.com/groups/226043429672219/posts/1282881180655100/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Everything past strangers' opinions."
+      },
+      {
+        "title": "Car Detailing Prices 2026: Price List & How Much to Charge",
+        "url": "https://housecallpro.com/resources/how-much-to-charge-for-car-detailing/",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Redo the static cost-plus-margin example with their own labor, supplies and overhead."
+      },
+      {
+        "title": "How to Price Your Car Detailing Services the BEST Way",
+        "url": "https://youtube.com/watch",
+        "step": 1,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Turn method advice into numbers."
+      },
+      {
+        "title": "Car Detailing Pricing Guide: How Much to Charge in 2026",
+        "url": "https://detailpilot.com/resources/car-detailing-pricing-guide",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Run the hourly-target formula by hand; the page's own income table does not match its stated assumptions."
+      },
+      {
+        "title": "How Much Does Interior Car Detailing Cost? | Ride & Shine",
+        "url": "https://rideshinedetail.com/how-much-does-interior-car-detailing-cost/",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "How a buyer's price range becomes their own rate."
+      }
+    ]
+  },
+  {
+    "id": "Q19",
+    "q": "how much should i charge for house cleaning",
+    "gap": "ShiftFlow gives a recurring discount and add-ons. A cleaner still has to decide which tasks belong only on the first visit and what the repeat work will pay.",
+    "try": "Walk through a floor plan and tap the oven, blinds or baseboards. Set each task to once or every visit and watch two cleaning schedules and prices take shape.",
+    "output": "A room-by-room checklist and paired prices for the first clean and the regular visit.",
+    "rival": {
+      "name": "ShiftFlow",
+      "url": "https://shiftflow.app/free-tools/free-house-cleaning-cost-calculator",
+      "lesson": "Keep its time on site and crew cost beside the price. Let a cleaner replace national assumptions with times from a completed visit."
+    },
+    "rows": [
+      {
+        "title": "How much should I be charging for a deep clean?",
+        "url": "https://reddit.com/r/CleaningTips/comments/16aymsz/how_much_should_i_be_charging_for_a_deep_clean/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Sort strangers' numbers into a price for their home sizes."
+      },
+      {
+        "title": "House Cleaning Cost Guide",
+        "url": "https://taskrabbit.com/cost-guides/house-cleaning",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Find their row in tables by bedrooms, baths and square feet and add their costs."
+      },
+      {
+        "title": "How Much To Charge For House Cleaning: Average Cost ...",
+        "url": "https://youtube.com/watch",
+        "step": 2,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Apply spoken averages to their own jobs."
+      },
+      {
+        "title": "2026 House Cleaning Cost",
+        "url": "https://thumbtack.com/p/house-cleaning-prices",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Place themselves in buyer price ranges and check them against their costs."
+      },
+      {
+        "title": "House Cleaning Pricing Guide 2026: Rates by Hour, Size ...",
+        "url": "https://housecallpro.com/resources/house-cleaning-prices/",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Work the written minimum, hourly, flat and per-foot formulas by hand."
+      },
+      {
+        "title": "What is the average cost per hour for House Cleaning",
+        "url": "https://facebook.com/groups/44555226446/posts/10163487538881447/",
+        "step": 0,
+        "side": "both",
+        "how": "not opened, scored by kind",
+        "left": "Everything past strangers' replies."
+      },
+      {
+        "title": "Free House Cleaning Cost Calculator | Price by Size",
+        "url": "https://shiftflow.app/free-tools/free-house-cleaning-cost-calculator",
+        "step": 6,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Whether the U.S. average rate bands fit their local market and costs."
+      },
+      {
+        "title": "What to Charge for House Cleaning? Setting Your Rates",
+        "url": "https://care.com/c/setting-cleaning-rates/",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Turn city hourly averages and a list of factors into a rate."
+      }
+    ]
+  },
+  {
+    "id": "Q20",
+    "q": "how much should i charge for dog sitting",
+    "gap": "Nuzzo prices a visit or overnight. Sitters still have to explain what happens when pickup falls late on the last day of a multi-night stay.",
+    "try": "Drag pickup into the last afternoon of a stay. Compare the same dates billed by night and by 24-hour period, with any uncovered hours highlighted.",
+    "output": "A dated booking summary with each overnight, the partial day, extra dogs and the agreed pickup time.",
+    "rival": {
+      "name": "Nuzzo",
+      "url": "https://nuzzo.pet/tools/pet-sitting-pricing-calculator",
+      "lesson": "Keep its per-service and extra-pet breakdown. Carry the calculation through every date to one total for the owner."
+    },
+    "rows": [
+      {
+        "title": "How much are you charging? : r/petsitting",
+        "url": "https://reddit.com/r/petsitting/comments/14bdtuu/how_much_are_you_charging/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Sort strangers' rates into their own."
+      },
+      {
+        "title": "Pet Sitting Rate Calculator",
+        "url": "https://timetopet.com/pet-sitting-rate-calculator",
+        "step": 4,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Turn a local average into their own price for overnights, extra pets and holidays."
+      },
+      {
+        "title": "Typical dog sitter rates for feeding, walking, and overnight",
+        "url": "https://facebook.com/groups/676291043116508/posts/2045595979519334/",
+        "step": 0,
+        "side": "both",
+        "how": "not opened, scored by kind",
+        "left": "Everything past strangers' replies."
+      },
+      {
+        "title": "How much does a dog sitter cost in Lincoln, NE?",
+        "url": "https://care.com/cost/dog-sitters/lincoln-ne",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Turn hourly starting rates into per-visit and per-night prices."
+      },
+      {
+        "title": "How Much Do Dog Sitters Charge? We Explain the Rates",
+        "url": "https://rover.com/blog/dog-sitting-rates-national/",
+        "step": null,
+        "side": "customer",
+        "how": "would not load",
+        "left": "Everything."
+      },
+      {
+        "title": "Pet Sitter Rates Calculator: Overnight, Drop-In & Walk Rates",
+        "url": "https://nuzzo.pet/tools/pet-sitting-pricing-calculator",
+        "step": 6,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "What the price means for their weekly income; the tool stops at a per-visit range."
+      },
+      {
+        "title": "I am pet sitting. How much should I charge per hour?",
+        "url": "https://quora.com/I-am-pet-sitting-How-much-should-I-charge-per-hour",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Everything past strangers' answers."
+      },
+      {
+        "title": "How Much Does House Sitting for Pets Cost in Lincoln, NE?",
+        "url": "https://rover.com/blog/lincoln-ne-house-sitting-price/",
+        "step": null,
+        "side": "customer",
+        "how": "would not load",
+        "left": "Everything."
+      },
+      {
+        "title": "How much does a pet sitter cost in Lincoln, NE?",
+        "url": "https://care.com/cost/pet-sitters/lincoln-ne",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Turn hourly starting rates into per-visit and per-night prices."
+      }
+    ]
+  },
+  {
+    "id": "Q21",
+    "q": "how much should i charge for tutoring",
+    "gap": "TutorTab shows fees at the midpoint of an hourly range. The tutor cannot try a different fee or see what it pays once travel and preparation count.",
+    "try": "Place a lesson on a weekly timetable. Move it online to reclaim the commute or repeat it with shared prep and see the pay for each hour actually worked.",
+    "output": "A per-lesson offer and a dated monthly total for the parent, plus the tutor’s effective hourly pay.",
+    "rival": {
+      "name": "Crunch Milk",
+      "url": "https://crunchmilk.pages.dev/tutoring-rate-calculator/",
+      "lesson": "Keep weekly and monthly income together. Show exactly which lessons and preparation hours produced those totals."
+    },
+    "rows": [
+      {
+        "title": "How much to charge as a tutor? : r/teaching",
+        "url": "https://reddit.com/r/teaching/comments/ar1xxp/how_much_to_charge_as_a_tutor/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Weighs strangers' rates from other places and years against their own subject, area and experience."
+      },
+      {
+        "title": "Setting Your Tutoring Rates: How Much to Charge",
+        "url": "https://care.com/c/how-much-to-charge-for-tutoring/",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Picks a rate from city and subject averages and decides how their experience moves it."
+      },
+      {
+        "title": "How Much Does Tutoring Cost? 2026 Prices by Grade & ...",
+        "url": "https://blackmontutoring.com/blog/how-much-does-tutoring-cost",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Reads a competitor's price list written for parents and translates it into a rate for themselves."
+      },
+      {
+        "title": "How Much to Charge for Tutoring: Rates Per Hour (2026)",
+        "url": "https://tutortab.net/guides/how-much-to-charge-for-tutoring",
+        "step": 4,
+        "side": "both",
+        "how": "read the HTML and script",
+        "left": "Picks a figure inside the range, with no view of hours, costs, income or how the range was set."
+      },
+      {
+        "title": "How Much Should I Charge for Tutoring? 2026 Rates",
+        "url": "https://bestefc.com/blog/how-much-should-i-charge-for-tutoring",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Applies rough hourly ranges and one yearly income example to their own schedule by hand."
+      },
+      {
+        "title": "How much can I charge as a tutor? - Parents Forum",
+        "url": "https://talk.collegeconfidential.com/t/how-much-can-i-charge-as-a-tutor/1915983",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Sorts through replies and decides which apply to them."
+      },
+      {
+        "title": "How Much Should I Be Charging? | Tutoring Business",
+        "url": "https://youtube.com/watch",
+        "step": 1,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Turns spoken advice into a number of their own."
+      },
+      {
+        "title": "Average Tutoring Rates US (2027): How Much Do ...",
+        "url": "https://tutorcruncher.com/blog/average-tutoring-rates",
+        "step": 2,
+        "side": "both",
+        "how": "read the page",
+        "left": "Finds their place in median and quartile tables by grade and subject."
+      }
+    ]
+  },
+  {
+    "id": "Q22",
+    "q": "how much should i charge for knotless braids",
+    "gap": "One Long Beach salon lists ranges by braid size. A braider still has to price the requested length, time in the chair and who brings the hair.",
+    "try": "Tighten the parting grid from medium to small and pull a braid down to waist length. See the change in chair hours, packs of hair and price.",
+    "output": "A visual size and length menu with appointment duration and separate prices for included hair or client-supplied hair.",
+    "rival": {
+      "name": "Koko African Hair Braiding",
+      "url": "https://kokoafricanhairbraiding.com/knotless-braids-cost/",
+      "lesson": "Keep the salon’s size categories. Anchor each one to the braider’s own last appointment and material cost."
+    },
+    "rows": [
+      {
+        "title": "How much would y'all pay for knotless medium box braids ...",
+        "url": "https://reddit.com/r/Naturalhair/comments/1966ed7/how_much_would_yall_pay_for_knotless_medium_box/",
+        "step": 0,
+        "side": "customer",
+        "how": "not opened, scored by kind",
+        "left": "Reads what clients say they would pay and guesses a price from that."
+      },
+      {
+        "title": "How much to charge for small knotless braids?",
+        "url": "https://facebook.com/groups/6320600457954864/posts/26617446617843616/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Weighs replies from other braiders in other markets."
+      },
+      {
+        "title": "Knotless Braid Price Guide for Long Beach Clients",
+        "url": "https://kokoafricanhairbraiding.com/knotless-braids-cost/",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Uses one salon's local client price ranges by size as a rough guide for their own market."
+      },
+      {
+        "title": "Charge Your Worth! The Ultimate Guide to Pricing as a Braide",
+        "url": "https://youtube.com/watch",
+        "step": 1,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Turns spoken advice into prices for each size and length."
+      },
+      {
+        "title": "Understanding Knotless Braids Cost: A Guide to Pricing for .",
+        "url": "https://hairapystudioxcv.com/post/understanding-knotless-braids-cost-a-guide-to-pricing-for-large-knotless-b",
+        "step": null,
+        "side": null,
+        "how": "would not load",
+        "left": "Everything; the page did not load."
+      },
+      {
+        "title": "Knotless Braids: Sizes, Cost and How Long They Last",
+        "url": "https://hairstyleatlas.com/blog/knotless-braids",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Has only one broad full-head range and must price sizes and lengths alone."
+      },
+      {
+        "title": "How Much Do Knotless Braids Cost? Real Prices ($190– ...",
+        "url": "https://lemon8-app.com/experience/average-cost-of-different-hair-braiding-styles",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Reconciles inconsistent client-side prices and works out a menu for themselves."
+      },
+      {
+        "title": "2026 Knotless Braids Price List — Nationwide Guide",
+        "url": "https://myhairsalons.com/blog/knotless-braids-price-list/",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Picks a price from national ranges with two conflicting medians."
+      }
+    ]
+  },
+  {
+    "id": "Q23",
+    "q": "how much should i charge for bookkeeping services",
+    "gap": "Taxstra estimates a buyer’s cost at a fixed $45 freelance rate. A bookkeeper still has to separate a backlog from the fee for staying current.",
+    "try": "Fan out a year of statements. Mark the last reconciled month and watch catch-up work stack above the recurring fee as accounts and transactions accumulate.",
+    "output": "A first invoice and ongoing monthly proposal with included accounts, transaction limits and cleanup months.",
+    "rival": {
+      "name": "Peak Bookkeeping",
+      "url": "https://peak-bk.github.io/peak-bk-calculator/",
+      "lesson": "Keep its first-month, recurring and one-time totals. Let the bookkeeper set the rates behind them from their own workload."
+    },
+    "rows": [
+      {
+        "title": "What do you charge for bookkeeping? : r/taxpros",
+        "url": "https://reddit.com/r/taxpros/comments/s3hv5l/what_do_you_charge_for_bookkeeping/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Compares other practitioners' fees and decides what fits their clients."
+      },
+      {
+        "title": "Bookkeeping services pricing guide: How to nail your pricing",
+        "url": "https://karbonhq.com/resources/bookkeeping-services-pricing-guide/",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Turns one broad monthly range and client size bands into a fee for each client."
+      },
+      {
+        "title": "HOW MUCH to charge as a bookkeeper (PRICING STRATEGY",
+        "url": "https://youtube.com/watch",
+        "step": 1,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Turns spoken strategy into fees."
+      },
+      {
+        "title": "Bookkeeping Services Fees: Hourly Rates and Pricing ...",
+        "url": "https://relayfi.com/blog/how-much-to-charge-bookkeeping-services/",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Runs the minimum-rate formula by hand with their own overhead, salary and hours."
+      },
+      {
+        "title": "Bookkeeping Prices for Small Business: What to Expect in ...",
+        "url": "https://nerdwallet.com/business/software/learn/bookkeeping-pricing",
+        "step": 2,
+        "side": "customer",
+        "how": "read the HTML and script",
+        "left": "Reverses buyer-side monthly prices and software tiers into what to charge."
+      },
+      {
+        "title": "Bookkeeping Cost Calculator: What Should You Pay?",
+        "url": "https://taxstra.com/tools/bookkeeping-cost-calculator/",
+        "step": 4,
+        "side": "customer",
+        "how": "read the HTML and script",
+        "left": "Must flip a buyer's estimate into their own price, since the freelancer rate is fixed at $45."
+      },
+      {
+        "title": "Bookkeeping Services Pricing in 2026: What to Pay & Why",
+        "url": "https://getexact.com/bookkeeping-services-pricing/",
+        "step": 2,
+        "side": "customer",
+        "how": "read the page",
+        "left": "Places their clients in revenue and transaction bands from a buyer's table and sets fees."
+      }
+    ]
+  },
+  {
+    "id": "Q24",
+    "q": "how much should i charge for rent for a room",
+    "gap": "Roomstead explains how to gather comparable rooms. The homeowner still has to reconcile nearby asking rents that include different bills and amenities.",
+    "try": "Pin three nearby room listings side by side. Add utilities to the listings that exclude them, then place your room among the comparable monthly totals.",
+    "output": "A listing draft naming the rent and included bills, plus a private comparison with the homeowner’s costs.",
+    "rival": {
+      "name": "June Homes",
+      "url": "https://junehomes.com/blog/?p=20477",
+      "lesson": "Keep its checks for parking, furnishings and private bath. Show actual nearby asking prices supplied by the owner alongside the estimate."
+    },
+    "rows": [
+      {
+        "title": "Zillow Rent Estimate Calculator | Zillow Rental Manager",
+        "url": "https://zillow.com/rental-manager/price-my-rental/",
+        "step": null,
+        "side": "asker",
+        "how": "would not load",
+        "left": "Unknown; the page did not load."
+      },
+      {
+        "title": "How much should I be charging a person for renting ...",
+        "url": "https://quora.com/How-much-should-I-be-charging-a-person-for-renting-a-room-at-my-house-He-has-access-to-the",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Decides which strangers' answers fit their house and town."
+      },
+      {
+        "title": "How Much Can I Rent a Room Out For? Santa Clara Guide",
+        "url": "https://frontporch.net/community/home-match-santa-clara-county/blog/how-much-should-you-charge-to-rent-out-a",
+        "step": 1,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Collects local listings and turns them into a price; no figures given."
+      },
+      {
+        "title": "How to Price a Rental Room",
+        "url": "https://facebook.com/fb-answers/how-to-price-a-rental-room/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Everything beyond whatever replies appear."
+      },
+      {
+        "title": "How much rent to charge when you are also living in the ...",
+        "url": "https://reddit.com/r/homeowners/comments/1ebxiip/how_much_rent_to_charge_when_you_are_also_living/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Decides between conflicting opinions such as splitting the mortgage or using market rate."
+      },
+      {
+        "title": "How Much Should I Charge to Rent a Room in My House?",
+        "url": "https://getroomstead.com/guides/how-to-price-a-room-rental",
+        "step": 1,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Gathers comparable listings and does the pricing; the example numbers are invented."
+      },
+      {
+        "title": "Determining How Much You Should Charge for Rent",
+        "url": "https://smartasset.com/mortgage/how-much-you-should-charge-for-rent",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Adapts whole-home rules like the 1% rule to a single room in a house they live in."
+      },
+      {
+        "title": "How Much Rent Should You Charge for Your Room? - Sparrow",
+        "url": "https://sparrowshare.com/blog/how-much-rent-to-charge-for-a-room/",
+        "step": 2,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Narrows a wide national range using local listings they find themselves."
+      },
+      {
+        "title": "Tips for Renting Out a Room in Your House",
+        "url": "https://mysmartmove.com/blog/tips-rent-out-a-room-in-your-house",
+        "step": 1,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Finds a rent figure on other sites; this page gives none."
+      }
+    ]
+  },
+  {
+    "id": "Q25",
+    "q": "how much should i charge for shipping",
+    "gap": "USPS and carrier comparison tools estimate postage. A seller still has to decide what the buyer should see at checkout and what each order will leave after shipping.",
+    "try": "Price the same box for a nearby ZIP and a distant one using two carrier quotes. Move a flat shipping fee between them to see who absorbs the difference on each sale.",
+    "output": "A checkout shipping rule with a customer-facing price and a margin check for both destinations.",
+    "rival": {
+      "name": "Voolist",
+      "url": "https://www.voolist.com/tools/fee-calculator",
+      "lesson": "Keep its view of profit after marketplace fees. Let the seller try a partial shipping charge alongside free shipping and full postage."
+    },
+    "rows": [
+      {
+        "title": "Retail Postage Price Calculator",
+        "url": "https://postcalc.usps.com/",
+        "step": 4,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Decides what to charge buyers, since it only gives the seller's own postage cost."
+      },
+      {
+        "title": "Estimate Shipping Cost",
+        "url": "https://theupsstore.com/tools/estimate-shipping-cost",
+        "step": 4,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Decides what to charge buyers from a retail counter rate."
+      },
+      {
+        "title": "Just Starting Out - What to Charge For Shipping?",
+        "url": "https://reddit.com/r/ecommerce/comments/1nkmp8j/just_starting_out_what_to_charge_for_shipping/",
+        "step": 0,
+        "side": "asker",
+        "how": "not opened, scored by kind",
+        "left": "Chooses among free shipping, flat rate and pass-through from strangers' opinions."
+      },
+      {
+        "title": "Shipping Cost Calculator | UPS - United States",
+        "url": "https://ups.com/us/en/shipping/quote",
+        "step": null,
+        "side": "asker",
+        "how": "would not load",
+        "left": "Unknown; the page did not load."
+      },
+      {
+        "title": "Shipping Rates Calculator: Compare & Estimate Costs",
+        "url": "https://shipstation.com/fulfillment/shipping/shipping-rates-calculator/",
+        "step": 4,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Turns a carrier cost into a customer charge; the FAQ only names options like free shipping over a threshold."
+      },
+      {
+        "title": "Shipping Calculator | Compare Rates: USPS, UPS & FedEx",
+        "url": "https://goshippo.com/shipping-calculator",
+        "step": 4,
+        "side": "asker",
+        "how": "read the HTML and script",
+        "left": "Decides what to charge buyers; the page never addresses it."
+      },
+      {
+        "title": "Shipping Cost Calculator: Compare Shipping Rates From ...",
+        "url": "https://easyship.com/shipping-rate-calculator/usa-to-usa",
+        "step": 4,
+        "side": "asker",
+        "how": "read the page",
+        "left": "Decides what to charge buyers from a carrier cost."
+      }
+    ]
+  }
+]

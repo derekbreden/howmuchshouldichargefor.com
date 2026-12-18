@@ -1,4 +1,22 @@
-# File tools
+# How much should I charge for…
+
+**The path completes the question.** On the proposed site, someone opening `howmuchshouldichargefor.com/family-photos` can work on their quote right there. Each destination starts from what a person doing that job knows and what the customer needs to receive.
+
+![Four illustrative pricing interactions for photos, a driveway, a logo and a video](research/atlas/four.png)
+
+[Download the interactive report](https://raw.githubusercontent.com/derekbreden/howmuchshouldichargefor.com/main/research/atlas/index.html) and open the saved HTML in a browser. It works offline. Choose **Launch plan** and tap a drawing to change the job. The drawings use example numbers. These four short addresses are proposals.
+
+| Explore | What's inside |
+| --- | --- |
+| [Search report and evidence](research/atlas/) | 1,654 exact Google completions, 31 editorial families, US Keyword Planner ranges, 25 first pages and five additional comparisons |
+| [Working photo calculator](site/charge/family-photos/index.html) | A price, information about the local market and an editable message to the customer |
+| [Three ways to operate the picture](research/charge/first-screens/designed/index.html) | [See them move together](research/charge/first-screens/designed/three.gif) or open the comparison locally |
+| [What people ask](research/plain-questions/index.html) and [what Google offers](research/charge/index.html) | The original studies, with their own dated source material |
+| [What makes an answer useful](bars/top-of-the-pole/index.html) | Work through one real job, check how the price holds up when the job changes, then inspect the finished reply |
+
+The checkout includes the history, research, design studies, tests and companion tools from [browser-tools](https://github.com/derekbreden/browser-tools). To see the working pages, serve the checkout locally with `python3 -m http.server 8080 --bind 127.0.0.1` and open the paths in the table under that address. The checkout is a research workspace. The proposed launch package contains only finished tools and their assets.
+
+## Companion file tools
 
 Open [the start page](site/index.html) from disk or serve `site/` as the root of a static HTTPS site. The pages share a name and navigation. Each tool has a direct URL and can be the first page someone visits. No installation, build, login, remote script, analytics or upload service is required. The name is provisional.
 
@@ -11,7 +29,7 @@ Open [the start page](site/index.html) from disk or serve `site/` as the root of
 
 **Carry notes** treats cell values as text. It can read its own untouched Excel output again. To use arbitrary or edited workbooks, paste a range or save as UTF-8 CSV. Excel output retains text such as 0012. Review flags missing, blank or repeated identifiers and conflicting notes. It stays separate when the updated sheet is used again. Input limits are 16 MB per text file, 200,000 data rows, 512 columns and a million cells per table.
 
-## Try a second visit
+### Try a second visit
 
 1. Join two images with visible edges. Paste the result into its destination, then stack a different pair. Check each edge and both dimensions.
 2. Run a weekly report, save the workbook, close the tab and reopen the tool. Use that workbook on the left and a shuffled export on the right. Check that a missing ID cannot move somebody else's note, and that existing notes survive.
@@ -24,5 +42,3 @@ Run `python3 -m http.server 8080 --bind 127.0.0.1 --directory site` to check sta
 Use Node 22 for `node --test tests/*.test.js`. The independent workbook reader test is `python3 tests/workbook.py` with openpyxl.
 
 For pixel checks, run `python3 tests/fixtures.py` with Pillow and NumPy. Select a.png then b.png, download the original layout, switch to Stack with left alignment and download again. Run the before and after CSV files through Carry notes. Verify all three exports with `python3 tests/fixtures.py --horizontal PATH1 --vertical PATH2 --csv PATH3`.
-
-Only the contents of `site/` belong on the public host. Neither the product files nor their URLs depend on a particular domain.

@@ -1,0 +1,47 @@
+[
+  {
+    "suffix":"a full pan of mac and cheese",
+    "seen":"Menus, a discussion about a half pan, a cost breakdown and a catering calculator. The menus describe what other people sell.",
+    "rival":"Cost My Dish",
+    "url":"https://www.costmydish.com/catering-pricing-calculator",
+    "observed":"The form starts with 50 guests, two mains, two sides and event length. It gives ingredient quantities per guest and for the party.",
+    "test":"Start with the actual pan. Pour a batch into the drawing, set the fill line and cut portions. If one batch fills only 80% of a pan, is the rest worth making a second batch for?",
+    "output":"A pan price with portion size, pickup time and a separate price for delivery."
+  },
+  {
+    "suffix":"a rush fee",
+    "seen":"A freelancer discussion, several percentage guides and a dedicated quote calculator.",
+    "rival":"Mincave",
+    "url":"https://themincave.com/tools/rush-fee-calculator",
+    "observed":"The sample shortens five days to three. It adds 25% to $225 and produces a $281.25 price with client wording. Flat fees are an option too.",
+    "test":"Drag Friday’s delivery to Wednesday on a calendar that already contains two jobs. Let the seller move the displaced work or buy back an evening. A higher fee alone cannot make the old deadlines fit.",
+    "output":"Two deliverable dates with the price and scope for each, ready for the client to choose."
+  },
+  {
+    "suffix":"a balloon arch",
+    "seen":"A buyer poll, decorator guides, a video and conversations about materials versus labor.",
+    "rival":"Balloon Builder",
+    "url":"https://balloonbuilder.com/academy/how-much-to-charge-for-a-balloon-arch-in-2026/",
+    "observed":"The guide distinguishes frame length from the width across the opening. It describes the effect of density, balloon mix, travel and installation.",
+    "test":"Pull the ends of an arch across a doorway. A semicircle spanning 10 feet takes 15.7 feet along the curve. Let the decorator change shape and packing density and see the added bags, labor and second trip.",
+    "output":"A sketch for the customer and separate quotes for pickup and on-site installation."
+  },
+  {
+    "suffix":"bulk pokemon cards",
+    "seen":"A collector discussion, bulk buyers, selling guides and several videos. The decision involves how to sell as much as what to ask.",
+    "rival":"Collectors Emporium",
+    "url":"https://collectorsemporium.com/pages/bulk-rates",
+    "observed":"The English Pokémon table quotes cash and store credit per thousand cards, with separate rates for ordinary cards and holos.",
+    "test":"Move a sample stack from mixed to sorted. Use editable offers and shipping to show what each extra hour of sorting earns. Compare the net cash with the value of store credit to this seller.",
+    "output":"A minimum local cash price to compare against mailing sorted lots."
+  },
+  {
+    "suffix":"equipment rental",
+    "seen":"Owner discussions, cost recovery articles and two rental calculators, including a construction-specific one.",
+    "rival":"Booqable",
+    "url":"https://booqable.com/equipment-pricing-calculator/",
+    "observed":"The visible form asks for purchase price, lifetime, resale value and email. The explanation describes an assumed utilization rate. No email was submitted.",
+    "test":"Put actual bookings on a calendar. Lose a weekend to service and see the daily rate needed to cover the remaining year. Compare twelve rented days to twelve weekends.",
+    "output":"Day and weekend prices with pickup, return and cleaning terms."
+  }
+]

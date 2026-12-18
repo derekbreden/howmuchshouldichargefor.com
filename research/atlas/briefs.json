@@ -1,0 +1,281 @@
+[
+  {
+    "title": "Babysitting and pet care",
+    "person": "A family wants a sitter to stay overnight with two dogs over a holiday. They also want several hours of care each afternoon.",
+    "missing": "Nuzzo prices one visit at a time. The sitter still has to decide which daytime hours the overnight fee covers.",
+    "idea": "Shade the hours covered by each night on a weekend calendar. Drag in the afternoon visits and watch overlapping hours drop out of the extra charge.",
+    "next": "Send the family one total with arrival and departure times, the included visits and the price if they get home late.",
+    "evidence": "Reddit 1wz8tgk · Q20 result 6, Nuzzo",
+    "url": "https://nuzzo.pet/tools/pet-sitting-pricing-calculator"
+  },
+  {
+    "title": "Home baking and farm goods",
+    "person": "Suppose a cookie recipe makes 18. The customer who ordered three dozen asks for one more box of twelve.",
+    "missing": "RecipePricer gives a cost per dozen. That fourth box means baking a third batch and finding a buyer for six spare cookies.",
+    "idea": "Drag a dozen into the order. Watch the boxes fill from two trays, then see a third tray appear with six cookies left over.",
+    "next": "Compare the cost per box if the extras sell or go to waste. Quote four dozen, then show the small step up to all 54.",
+    "evidence": "Q04 result 6, RecipePricer · example batch",
+    "url": "https://recipepricer.com/cookie-pricing-calculator/"
+  },
+  {
+    "title": "Outdoor jobs",
+    "person": "An operator has been asked to price a driveway, a walkway and the surrounding brick walls. What would each add to the bill?",
+    "missing": "Homewyse estimates a homeowner’s cost from ZIP code and area. The operator still needs to allow for their machine, travel and setup.",
+    "idea": "Outline the driveway and path, then time one measured patch. Let that pace fill the rest of the concrete and measure the brick separately.",
+    "next": "Show a minimum trip charge and the time each surface adds. Send a driveway price with the path and walls as optional lines.",
+    "evidence": "Reddit 1u59hpf · Q15 result 2, Homewyse",
+    "url": "https://homewyse.com/services/cost_to_power_wash_driveway.html"
+  },
+  {
+    "title": "House and office cleaning",
+    "person": "A cleaner has to price a deep clean in a 2,000-square-foot house before seeing inside. Would it pay to bring a second cleaner?",
+    "missing": "ShiftFlow estimates time and recurring cost from room counts and extras. This cleaner still has to judge how much buildup could change that first visit.",
+    "idea": "Walk through a floor plan. Mark rooms as seen or still a guess, then try a second cleaner and see which tasks can run at the same time.",
+    "next": "Give a first-visit range with the few photos needed to firm it up. Use actual room times from that visit to price repeat cleans.",
+    "evidence": "Reddit 1y8ee0l · Q19 result 7, ShiftFlow",
+    "url": "https://shiftflow.app/free-tools/free-house-cleaning-cost-calculator"
+  },
+  {
+    "title": "Car repair and detailing",
+    "person": "A detailer charges $125 for an interior that takes two to three hours. Is it time to raise the price?",
+    "missing": "That extra hour drops gross pay from $62.50 to $41.67 an hour. Daji shows buyers its own flat rate and a market range.",
+    "idea": "Open a car from above. Tap the seats, mats and cargo area that need extra work to see the added minutes, supplies and pay left per hour.",
+    "next": "Keep a base package for straightforward jobs. Send a picture showing the customer which areas need extra work and what it will cost.",
+    "evidence": "Reddit 1x4nk6x · Q18 result 2, Daji Mobile Detailing",
+    "url": "https://dajimobiledetailing.com/tools/car-detailing-cost-calculator"
+  },
+  {
+    "title": "Handyman and trade work",
+    "person": "Picture a furniture assembler booked for a table. While the tools are out, the customer asks about building a six-drawer dresser too.",
+    "missing": "Homewyse counts items and applies its own rates. A handyman separately described how an unpriced extra can turn into an argument over the bill.",
+    "idea": "Set the flat packs side by side. Add the dresser drawer by drawer and see which assembly steps repeat and which trip costs are already covered.",
+    "next": "Draft a text asking for approval with the agreed table price, the dresser charge, the later finish time and the revised total.",
+    "evidence": "Q17 result 5, Homewyse · related handyman post 1utcu35",
+    "url": "https://homewyse.com/maintenance_costs/cost_to_assemble_furniture.html"
+  },
+  {
+    "title": "Photography, design and video",
+    "person": "A teen’s aunt insists on paying for family photos. The photographer feels awkward naming a price.",
+    "missing": "HeyNed charts at least 40 starting prices and leaves the math to the reader. The family still has to agree on what goes in the gallery.",
+    "idea": "Pick the keepers on a contact sheet and watch editing time grow. Give a logo designer a board of concepts and revisions, and a video editor a timeline of footage and cuts.",
+    "next": "Show what the photographer would give away at a family price. Write a warm reply naming the gallery size, delivery date and amount.",
+    "evidence": "Reddit 1snfdgw · Q01 result 8, HeyNed · Q02 logo · Q03 video",
+    "url": "https://heyned.com/blog/how-much-to-charge-for-family-photos"
+  },
+  {
+    "title": "Lessons and tutoring",
+    "person": "A high school student has been asked to teach French to a nine-year-old three times a week. It’s their first paid tutoring job.",
+    "missing": "TutorTab gives an hourly range and a fee breakdown. It leaves the tutor to work out how three short lessons fit around school, travel and preparation.",
+    "idea": "Fit three lessons into the after-school week. Stretch the travel time on each side and group the lesson planning into one shared block.",
+    "next": "Give the parent a per-lesson price and a weekly total. Show the student privately what each hour earns once preparation and travel count.",
+    "evidence": "Reddit 1v5kfx8 · Q21 result 4, TutorTab",
+    "url": "https://tutortab.net/guides/how-much-to-charge-for-tutoring"
+  },
+  {
+    "title": "Handmade goods and prints",
+    "person": "An embroiderer charges $2 per thousand stitches. Two designs have the same count, yet one takes twice as long because of thread changes and trims.",
+    "missing": "Echidna’s Australian price table groups work by garment and stitch counts. Those two designs land in the same cell.",
+    "idea": "Run the two designs side by side as colored thread paths. Add a stop for each trim or color change, or enter the machine’s measured time.",
+    "next": "Price a sample and a production run. Show how setup spreads over the order and what switching to fewer colors would save.",
+    "evidence": "Reddit 1yfrsal · Q13 result 5, Echidna Sewing",
+    "url": "https://echidnasewing.com.au/article/business/what-should-i-charge-for-my-embroidery"
+  },
+  {
+    "title": "Beauty and hair",
+    "person": "A client is deciding between medium and large knotless braids. Is there time for waist length before the next appointment?",
+    "missing": "Koko’s guide gives Long Beach clients prices by size. Another braider still needs to work from their own speed and the cost of the hair.",
+    "idea": "Change the part size on a head diagram and drag the ends to the desired length. Time a row of similar braids to estimate chair time.",
+    "next": "Send two illustrated choices with finish times and prices, each showing who supplies the hair. Flag the one that runs into the next booking.",
+    "evidence": "Q22 result 3, Koko African Hair Braiding · example booking",
+    "url": "https://kokoafricanhairbraiding.com/knotless-braids-cost/"
+  },
+  {
+    "title": "Rent and short stays",
+    "person": "Someone has a spare bedroom to rent. What would be a reasonable monthly asking price if utilities and parking are included?",
+    "missing": "Sparrow’s guide gives a Canadian range and points readers to local listings. A room with bills included is hard to compare with a bare rent.",
+    "idea": "Pin nearby room listings beside your own. Align rent, utilities and parking on each card, leaving missing costs visibly open.",
+    "next": "See the monthly total a tenant would compare and what remains after bills. Draft a listing that spells out exactly what the rent includes.",
+    "evidence": "Q24 result 8, Sparrow · example listing",
+    "url": "https://sparrowshare.com/blog/how-much-rent-to-charge-for-a-room/"
+  },
+  {
+    "title": "Shipping, delivery and mileage",
+    "person": "An artist selling prints and originals needs a shipping price for the shop. A framed original travels in a very different package from a print.",
+    "missing": "An artist raised this in Canada. In the US search, USPS gives the sender’s postage cost and leaves the checkout charge to the seller.",
+    "idea": "Pack a print in a mailer or fit an original inside a padded box. Set the materials cost and drop in actual carrier quotes for near and distant buyers.",
+    "next": "Try one flat fee against both shipments. Show the money left on each sale and draft separate shipping terms for prints and originals.",
+    "evidence": "Reddit 1ugiqfk, Canada · adjacent US example Q25 result 1, USPS",
+    "url": "https://postcalc.usps.com/"
+  },
+  {
+    "title": "Professional and personal services",
+    "person": "Imagine a bookkeeper taking on a shop that is four months behind. The owner wants to know what the first bill and a normal month will cost.",
+    "missing": "Taxstra models a freelancer at $45 an hour. Peak separates cleanup from monthly work using its own firm’s prices.",
+    "idea": "Lay out four months of bank and card statements. Mark the accounts already reconciled and time a sample of the remaining transactions at your own rate.",
+    "next": "Give the shop a catch-up fee, a first invoice and a recurring price with a clear limit on transaction volume.",
+    "evidence": "Q23 result 6, Taxstra · Peak Bookkeeping calculator",
+    "url": "https://peak-bk.github.io/peak-bk-calculator/"
+  },
+  {
+    "title": "Taxes, contributions and zakat",
+    "person": "Someone setting aside money for quarterly taxes asks what to pay. Other completions mention National Insurance or zakat.",
+    "missing": "The suggestions point to different obligations. They give no basis for a price to offer a customer.",
+    "idea": "Set these aside from seller tools. The relevant starting point would be the specific obligation, place and period.",
+    "next": "Any estimate would first need a reliable source for the specific payment and due date.",
+    "evidence": "Google suggestions · quarterly taxes and zakat",
+    "url": null
+  },
+  {
+    "title": "What a buyer should offer",
+    "person": "A shopper wants to know what to pay for a used Xbox Series S.",
+    "missing": "The buyer needs comparable sales. The wording gives no condition, storage size or list of accessories.",
+    "idea": "Keep this as a buyer question. A useful comparison would put the offered bundle beside recently sold bundles and flag missing pieces.",
+    "next": "An offer range linked to comparable sales would help the buyer negotiate. No sales were checked here.",
+    "evidence": "Google suggestions · used Xbox Series S",
+    "url": null
+  },
+  {
+    "title": "What a service costs",
+    "person": "Someone asks what companies charge for junk removal. A hauler might use almost the same words to price a load.",
+    "missing": "The wording gives no sign this person is selling the service. The same group includes streaming plans and key cutting.",
+    "idea": "Keep this question on the buyer side. A hauler’s calculator could separately start with the fraction of a truck the pile fills.",
+    "next": "Use the separate “how much should i charge for junk removal” suggestion for a quote that splits loading, trips and disposal fees.",
+    "evidence": "Google suggestions · junk removal from both sides",
+    "url": null
+  },
+  {
+    "title": "Prescription costs",
+    "person": "Someone asks what Zepbound will cost with insurance. Others name a particular provider.",
+    "missing": "The patient wants to know what they will pay. The suggestion omits their coverage terms and a current quote.",
+    "idea": "Keep this outside the seller plan. Comparing the patient’s own quotes would require separating membership fees from medication charges.",
+    "next": "A cost comparison would need dated prices and coverage information. This research collected neither.",
+    "evidence": "Google suggestions · Zepbound with insurance",
+    "url": null
+  },
+  {
+    "title": "Platform payouts",
+    "person": "A creator asks how much YouTube pays for views.",
+    "missing": "The platform sets the payout. A creator deciding what to quote a brand for a video faces a separate decision.",
+    "idea": "Keep platform earnings with the creator’s own payout records. Route sponsorship questions separately so a brand’s fee stays visible alongside ad revenue.",
+    "next": "Give the creator a quote for the brand’s request without assuming any payment per view.",
+    "evidence": "Google suggestion · YouTube pay for views · related Q11 result 5, CreatorsJet",
+    "url": "https://creatorsjet.com/ugc-rate-calculator"
+  },
+  {
+    "title": "Unrelated searches",
+    "person": "Someone asks how much to charge a Kindle or an iPhone.",
+    "missing": "Here the word charge refers to a battery. Other results drift as far as sports fines and game-show fees.",
+    "idea": "Keep the original phrases visible as examples of where autocomplete changed the subject.",
+    "next": "Exclude these from the seller plan and retain them when checking how the suggestions were sorted.",
+    "evidence": "Google suggestions · Kindle and iPhone",
+    "url": null
+  },
+  {
+    "title": "Websites and tech services",
+    "person": "A developer has already built a custom perfume store for a friend, including the branding and a private admin panel. What is a fair total?",
+    "missing": "Website Profit Course shows setup and monthly costs. A single store checkbox leaves the developer to account for the work behind the storefront.",
+    "idea": "Turn the storefront around to reveal the screens the shop owner uses. Mark which layouts repeat, which came from a theme and which took custom work.",
+    "next": "Show the value of the completed work and any friend discount. Draft an itemized message with a separate offer for future updates.",
+    "evidence": "Reddit 1x1cxg5 · adjacent Q07 result 7, Website Profit Course",
+    "url": "https://websiteprofitcourse.com/how-much-should-i-charge-for-website/"
+  },
+  {
+    "title": "Live events",
+    "person": "Imagine a DJ asked to play a two-hour set. The venue needs the speakers in place before dinner, hours before the first song.",
+    "missing": "The Google suggestions name both a set and a gig. A quote for playing time alone would miss the hours the DJ has to hold for the venue.",
+    "idea": "Slide sound check and the last song along a venue schedule. See the fee for the whole evening as setup, waiting and teardown expand around the set.",
+    "next": "Send a booking offer with an arrival time, equipment list, last song and price for another half hour.",
+    "evidence": "Google suggestions · a dj gig and a dj set · example booking",
+    "url": null
+  },
+  {
+    "title": "Resale and collectibles",
+    "person": "A collector wants to sell a box of Pokémon cards in bulk. Is it worth sorting the box first?",
+    "missing": "Collectors Emporium lists cash and store credit by the thousand for ordinary cards and holos. The collector still has to allow for postage and time at the sorting table.",
+    "idea": "Sort one handful into stacks and time the work. Scale that sample to the whole box and compare cash after shipping with an offer for the unsorted lot.",
+    "next": "Show the lowest local offer that beats mailing sorted cards, with the value of an hour spent sorting. Draft a lot listing with counts and condition.",
+    "evidence": "Google suggestion · bulk pokemon cards · Collectors Emporium bulk rates",
+    "url": "https://collectorsemporium.com/pages/bulk-rates"
+  },
+  {
+    "title": "Changes to a booking",
+    "person": "A customer canceled a weeklong booking with a sitter the night before it started. The sitter had never agreed on a cancellation fee.",
+    "missing": "The sitter knows which dates they held. A flat percentage alone cannot say which days they can fill again or what the customer agreed to.",
+    "idea": "Cross out the canceled week, then put replacement visits back on the calendar. Keep lost earnings separate from any fee already agreed.",
+    "next": "Draft a reply for this client that avoids inventing a fee after the fact. Preview a cancellation policy on this same calendar for future bookings.",
+    "evidence": "Reddit 1simefk · Google suggestion for a cancellation fee",
+    "url": "https://reddit.com/comments/1simefk"
+  },
+  {
+    "title": "Equipment and space rentals",
+    "person": "Suppose someone wants to rent a neighbor’s pressure washer from Friday evening to Monday morning. How many paid days should that count as?",
+    "missing": "Booqable starts with purchase price, useful life and resale value. The weekend ties up the washer even if the renter only runs it for an hour.",
+    "idea": "Set pickup and return, then turn the washer’s hour meter. Compare a flat weekend price with a lower base rate plus a fee for extra running time.",
+    "next": "Show what each option earns after wear and supplies. Produce a pickup slip with the rental fee, deposit, accessories and return time.",
+    "evidence": "Google suggestion · equipment rental · Booqable calculator",
+    "url": "https://booqable.com/equipment-pricing-calculator/"
+  },
+  {
+    "title": "Cooking and catering",
+    "person": "Someone wants a price for a full pan of mac and cheese. The host might also want to know how many pans will feed a crowd.",
+    "missing": "Cost My Dish starts with a guest count and a menu. This cook has a pan size and a recipe, and needs to work back to a serving count.",
+    "idea": "Scoop a side portion from a pan, then try a larger serving. Watch the guest count fill a second pan and take up another oven slot.",
+    "next": "Send the price per pan and the portions it assumes, with the number of pans, pickup time and optional delivery for this gathering.",
+    "evidence": "Google suggestion · a full pan of mac and cheese · Cost My Dish",
+    "url": "https://www.costmydish.com/catering-pricing-calculator"
+  },
+  {
+    "title": "Animal training and services",
+    "person": "Imagine a dog trainer asked about private lessons for a puppy. Would a small class cost the owner less and still pay the trainer?",
+    "missing": "The suggestion says “dog training.” It leaves the number of dogs and the choice between a house call and a group class open.",
+    "idea": "Place dogs around a training ring to split the rental cost and teaching time across the class. Pull one dog into a private session with travel.",
+    "next": "Offer a private price and a group price per dog. Show the trainer how many bookings will cover space rental and pay for the hour.",
+    "evidence": "Google suggestion · dog training",
+    "url": null
+  },
+  {
+    "title": "Writing and editing",
+    "person": "Imagine a book editor getting a manuscript and a request to clean it up. Does the author expect proofreading or a rewrite?",
+    "missing": "Google suggests “editing a book.” Word count alone leaves the depth of editing and the number of passes open.",
+    "idea": "Time an edit on a few sample pages. Flip between the author’s text and the edits to illustrate what each level of work includes.",
+    "next": "Send a marked sample with two prices, a delivery window and the number of passes included. Show which estimate changes most if the rest is rougher.",
+    "evidence": "Google suggestion · editing a book · example manuscript",
+    "url": null
+  },
+  {
+    "title": "Music and audio production",
+    "person": "Suppose a band asks for a mix and a finished master. The engineer opens the session and finds a dozen vocal takes to sort through.",
+    "missing": "The search names mixing and mastering. It leaves open whether the engineer will receive a chosen vocal take or need to assemble one.",
+    "idea": "Open a mixing desk and fan out the vocal tracks. Choose the takes that need editing, then add a separate master for each version the band wants.",
+    "next": "Give two quotes, one for a session ready to mix and one including vocal editing. Attach a checklist of files the band can prepare to save money.",
+    "evidence": "Google suggestions · mixing and mastering · mixing a song",
+    "url": null
+  },
+  {
+    "title": "Sponsorships and usage rights",
+    "person": "A brand agreed to $200, then added raw footage, posting and permission to run ads through the creator’s account. Would a $400 counteroffer cover it?",
+    "missing": "CreatorsJet prices filming, raw footage and months of ad use. The creator still needs to separate the new requests from the original agreement.",
+    "idea": "Lay the offers side by side. Move each new request into the deal and set an end date for ads on the brand’s account or the creator’s.",
+    "next": "Send a counteroffer showing what $200 still buys and what each addition costs. Include a smaller package the brand can accept if the budget is fixed.",
+    "evidence": "Reddit 1ylqhgu · Q11 result 5, CreatorsJet",
+    "url": "https://creatorsjet.com/ugc-rate-calculator"
+  },
+  {
+    "title": "Private home care",
+    "person": "Imagine a family arranging help for an older parent with meals, errands and company each weekday. Would one long visit or two shorter visits work?",
+    "missing": "The private home care question leaves the tasks and schedule open. Splitting the same hours across two trips changes what the caregiver earns.",
+    "idea": "Place meal preparation, errands and time together on a day planner. Move an evening task into a second visit and see the extra round trip appear.",
+    "next": "Give the family two weekly prices with a visit schedule, agreed tasks and mileage. Show the caregiver the time left between visits.",
+    "evidence": "Google suggestions · private home care · taking care of an elderly person",
+    "url": null
+  },
+  {
+    "title": "Fundraising",
+    "person": "A volunteer needs a ticket price for a pancake breakfast. What if a local business donates the ingredients but only half the seats sell?",
+    "missing": "The Google suggestion names the event. A price that covers breakfast could still leave the group far short of its fundraising goal.",
+    "idea": "Fill tables with adult and child tickets and mark donated supplies. Watch each table push the total past expenses and toward the amount the group hopes to raise.",
+    "next": "Print ticket prices and a presale target. Show the organizers how many more seats to sell or how much sponsorship to seek if turnout is light.",
+    "evidence": "Google suggestion · a pancake breakfast fundraiser · example turnout",
+    "url": null
+  }
+]

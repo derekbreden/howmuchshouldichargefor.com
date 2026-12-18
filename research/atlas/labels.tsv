@@ -1,0 +1,675 @@
+family	status	job	path	note	wordings
+0	job	Babysitting	babysitting	Use child count, ages and hours as inputs. The sitter’s experience can change the quote.	10 hours of babysitting|2 hours of babysitting|2 kids babysitting|3 hours of babysitting|3 kids babysitting|4 hours of babysitting|4 kids babysitting|5 hours of babysitting|6 hours of babysitting|8 hours of babysitting|an hour of babysitting|babysitting|babysitting 1 kid|babysitting 2 kids|babysitting 3 kids|babysitting 4 kids|babysitting 5 kids|babysitting a 1 year old|babysitting a 5 year old|babysitting an hour|babysitting as a 15 year old|babysitting calculator|babysitting per hour|two kids babysitting
+0	job	Overnight babysitting	overnight-babysitting	Separate waking hours, sleep, interruptions and the next morning.	24 hours of babysitting|an overnight babysitting job|babysitting 2 kids overnight|babysitting overnight|overnight babysitting|overnight childcare|overnight nannying
+0	job	Home daycare	home-daycare	Count recurring places, meals and days per week in the provider’s home.	at home daycare|babysitting in my home weekly|childcare in my home|daycare in my home
+0	review	Child care		Check whether this is one booking or a recurring daycare place.	child care|childcare|daycare
+0	job	School pickup	school-pickup	Include waiting, distance and any care after pickup.	picking up a child from school
+0	job	Dog sitting	dog-sitting	Count visits or continuous care and check for partial days.	10 days of dog sitting|3 days of dog sitting|4 days of dog sitting|4 hours of dog sitting|5 days of dog sitting|6 hours of dog sitting|a day of dog sitting|a dog sitting|a week of dog sitting|dog sitting|dog sitting for 4 days|dog sitting for a week|dog sitting per day|dog sitting per hour
+0	job	Overnight dog sitting	overnight-dog-sitting	Price the stay from arrival to departure, including days between nights.	24 hour dog sitting|an overnight dog sitting|dog sitting a night|dog sitting overnight|dog sitting per night|overnight dog sitting
+0	job	Dog boarding	dog-boarding	The dog stays with the sitter. Check space, other pets and any platform fee.	boarding a dog|boarding on rover|dog boarding
+0	job	Dog walking	dog-walking	Set a walk length, number of dogs and travel time.	30 min dog walk|a 10 minute dog walk|a 20 minute dog walk|a 60 minute dog walk|a dog walk|a dog walking|dog walking|dog walking as a kid|dog walking on rover|dog walking per hour|dog walking services|dog walking uk|walking a dog|walking someone's dog
+0	job	Cat sitting	cat-sitting		cat sitting
+0	job	Overnight cat sitting	overnight-cat-sitting		overnight cat sitting
+0	job	Pet sitting	pet-sitting	Ask which animals, how many and whether the owner expects continuous care.	pet sitting|pet sitting in australia|pet sitting per day|pet sitting per hour
+0	job	Overnight pet sitting	overnight-pet-sitting		overnight pet sitting|pet sitting overnight
+0	job	Pet drop-in visits	pet-drop-in-visits	Travel repeats with each visit. Check the sitter’s take after platform fees.	drop in pet sitting|drop in visits on rover
+0	job	House sitting	house-sitting	Price the stay and house duties. Check for pets.	house sitting|house sitting on rover|house sitting overnight|house sitting per day|house sitting per night
+0	job	House and dog sitting	house-and-dog-sitting	Combine house duties and dog care without charging twice for the same hours.	dog and house sitting|house and dog sitting|house sitting a dog|house sitting with 2 dogs
+0	job	Pet walking	pet-walking		pet walking
+0	job	Before and after school care	before-and-after-school-care		before and after school care
+0	job	House sitting with pets	house-sitting-with-pets		house sitting with pets|house sitting with pets uk|pet and house sitting
+0	job	Dog daycare	dog-daycare		doggy daycare|doggy daycare on rover
+1	review	Baked goods		Identify the product and batch size before choosing a calculator.	baked goods|baking|labor for baking|my baked goods
+1	job	Cookies	cookies	Use the recipe yield and order size. Show each, dozen and full order.	1 dozen cookies|100 cookies|12 cookies|12 homemade cookies|2 dozen chocolate chip cookies|2 dozen cookies|20 cookies|24 chocolate chip cookies|24 cookies|3 dozen cookies|4 dozen cookies|5 dozen cookies|50 cookies|6 cookies|a batch of cookies|a batch of homemade cookies|a cookie|a dozen chocolate chip cookies|a dozen cookies|a dozen homemade chocolate chip cookies|a dozen homemade cookies|a dozen snickerdoodle cookies|a dozen sourdough chocolate chip cookies|a dozen sourdough cookies|a dozen sugar cookies|baking cookies|chocolate chip cookies|cookies|cookies at a bake sale|half a dozen cookies|homemade chocolate chip cookies|homemade cookies|my cookies|sugar cookies
+1	job	Decorated cookies	decorated-cookies	Count icing colors, details, separate designs and packaging.	a dozen decorated sugar cookies|decorated cookies|decorated sugar cookies|royal icing cookies
+1	job	Cupcakes	cupcakes	Allow for part batches, different flavors and piping.	1 dozen cupcakes|100 cupcakes|12 cupcakes|12 homemade cupcakes|2 dozen cupcakes|20 cupcakes|24 cupcakes|24 custom cupcakes|24 homemade cupcakes|24 mini cupcakes|3 dozen cupcakes|30 cupcakes|36 cupcakes|4 cupcakes|4 dozen cupcakes|40 cupcakes|48 cupcakes|5 dozen cupcakes|50 cupcakes|6 cupcakes|60 cupcakes|a cupcake|a dozen cupcakes|a dozen homemade cupcakes|a homemade cupcake|a single cupcake|cupcakes|cupcakes uk|custom cupcakes|decorated cupcakes|homemade cupcakes
+1	job	Cakes	cakes	Select pan dimensions, tiers, servings, filling, decoration and delivery.	6 inch cake|8 inch cake|a 1/4 sheet cake|a 10 inch cake|a 12 inch cake|a 2 layer 8 inch cake|a 2 tier cake|a 3 layer 8 inch cake|a 3 tier cake|a 6 inch 2 layer cake|a 6 inch 3 layer cake|a 6 inch cake|a 8 inch 2 layer cake|a 9 inch round cake|a 9x13 sheet cake|a birthday cake|a cake|a decorated cake|a full sheet cake|a german chocolate cake|a half sheet cake|a homemade birthday cake|a homemade cake|a homemade sheet cake|a quarter sheet cake|a red velvet cake|a rum cake|a sheet cake|a smash cake|a tres leches cake|an 8 inch 3 layer cake|baking a cake|cakes|half a sheet cake|homemade cake|mini cakes|my cakes|sheet cake|smash cake|this cake
+1	job	Cake pops	cake-pops		12 cake pops|20 cake pops|24 cake pops|50 cake pops|a cake pop|a dozen cake pops|cake pops
+1	job	Cakesicles	cakesicles		cakesicles
+1	job	Cheesecake	cheesecake	Size and pan count drive yield for whole and miniature cakes.	a 10 inch cheesecake|a 9 inch cheesecake|a cheesecake|a homemade cheesecake|an 8 inch cheesecake|homemade cheesecake|mini cheesecakes
+1	job	Pound cake	pound-cake		a homemade pound cake|a pound cake|pound cake
+1	job	Cinnamon rolls	cinnamon-rolls		12 cinnamon rolls|4 cinnamon rolls|6 cinnamon rolls|6 homemade cinnamon rolls|a dozen cinnamon rolls|a dozen homemade cinnamon rolls|a dozen sourdough cinnamon rolls|cinnamon rolls|homemade cinnamon rolls|sourdough cinnamon rolls
+1	job	Banana bread	banana-bread		a banana bread loaf|a loaf of banana bread|a loaf of homemade banana bread|a mini loaf of banana bread|banana bread|banana bread loaf|homemade banana bread|my banana bread
+1	job	Zucchini bread	zucchini-bread		a loaf of zucchini bread|homemade zucchini bread|zucchini bread
+1	job	Pumpkin bread	pumpkin-bread		a loaf of pumpkin bread|pumpkin bread
+1	job	Homemade bread	homemade-bread		a loaf of bread|a loaf of homemade bread|a loaf of homemade white bread|artisan bread|bread|homemade bread
+1	job	Sourdough bread	sourdough-bread	Count flour, starter, loaves per bake and hands-on time across the fermentation schedule.	a homemade sourdough loaf|a jalapeno cheddar sourdough loaf|a loaf of homemade sourdough bread|a loaf of sourdough|a loaf of sourdough bread|a plain sourdough loaf|a sourdough loaf|homemade sourdough bread|my sourdough bread|sourdough|sourdough bread|sourdough loaf|sourdough sandwich bread
+1	job	Sourdough bagels	sourdough-bagels		6 sourdough bagels|a dozen sourdough bagels|a sourdough bagel|sourdough bagels
+1	job	Sourdough starter	sourdough-starter		a sourdough starter|sourdough starter
+1	job	Oatmeal cream pies	oatmeal-cream-pies		homemade oatmeal cream pies|oatmeal cream pies
+1	job	Pies	pies	Choose filling and pan size, then price the batch by sellable pie.	a homemade apple pie|a homemade pecan pie|a homemade pie|a homemade pumpkin pie|a homemade sweet potato pie|a pecan pie|a pumpkin pie|a sweet potato pie|an apple pie|homemade pies|mini pies|sweet potato pie
+1	job	Banana pudding	banana-pudding		a 9x13 pan of banana pudding|a large pan of banana pudding|a pan of banana pudding|banana pudding
+1	job	Brownies	brownies		a batch of brownies|brownies|homemade brownies
+1	job	Fudge	fudge		fudge|homemade fudge
+1	job	Tiramisu	tiramisu		tiramisu
+1	job	Flan	flan		flan
+1	job	Peanut butter balls	peanut-butter-balls	Include buckeyes and fully dipped pieces.	buckeyes|peanut butter balls
+1	job	Chocolate covered strawberries	chocolate-covered-strawberries		10 chocolate covered strawberries|12 chocolate covered strawberries|20 chocolate covered strawberries|24 chocolate covered strawberries|6 chocolate covered strawberries|a dozen chocolate covered strawberries|chocolate covered strawberries
+1	job	Chocolate covered pretzels	chocolate-covered-pretzels		chocolate covered pretzel rods|chocolate covered pretzels
+1	job	Chocolate covered Oreos	chocolate-covered-oreos		chocolate covered oreos
+1	job	Rice Krispie treats	rice-krispie-treats	Account for dipping and individual wrapping.	chocolate covered rice krispies|dipped rice krispie treats|rice krispie treats
+1	job	Candy apples	candy-apples		candy apples
+1	job	Caramel apples	caramel-apples		caramel apples
+1	job	Beef jerky	beef-jerky		beef jerky
+1	job	Farm fresh eggs	farm-fresh-eggs	Distinguish chicken, duck and quail by feed, yield and package count.	a dozen chicken eggs|a dozen duck eggs|a dozen eggs|a dozen farm fresh eggs|a dozen free range eggs|a dozen fresh eggs|a dozen quail eggs|duck eggs|eggs|farm fresh eggs|fresh eggs|quail eggs
+1	job	Jello shots	jello-shots		jello shots
+1	job	Snow cones	snow-cones		snow cones
+1	job	Zucchini	zucchini	Price fresh produce by count or weight.	zucchini
+1	job	Pumpkin roll	pumpkin-roll		a homemade pumpkin roll|a pumpkin roll|homemade pumpkin roll
+1	job	Cake slices	cake-slices	Include the number of sellable portions and individual packaging.	a slice of cake
+1	job	Wedding cake	wedding-cake	Include tasting, design, tiers, transport, venue setup and stand return.	a 2 tier wedding cake|a 3 tier wedding cake|a 4 tier wedding cake|a wedding cake|making a wedding cake
+1	job	Cookie decorating kits	cookie-decorating-kits		a cookie decorating kit
+1	job	Cookie cake	cookie-cake		a cookie cake|cookie cake
+1	job	Cupcake cake	cupcake-cake		a cupcake cake
+1	job	Cupcake bouquet	cupcake-bouquet		a cupcake bouquet
+1	job	Cupcake toppers	cupcake-toppers		cupcake toppers
+1	job	Dessert cups	dessert-cups		dessert cups|dessert shooters
+1	job	Mini desserts	mini-desserts		100 small desserts
+1	job	Focaccia	focaccia		focaccia bread
+1	job	Honey	honey	Use harvest yield, package size and jars.	a pint of honey|a quart of honey|honey|local honey
+1	job	Chocoflan	chocoflan		chocoflan
+1	job	Candied pecans	candied-pecans		candied pecans
+2	job	Leaf raking	leaf-raking	Separate gathering from bagging and haul-away.	leaf raking|raking a yard|raking leaves|raking leaves as a kid
+2	job	Leaf blowing	leaf-blowing		blowing leaves|leaf blowing
+2	job	Leaf removal	leaf-removal	Count debris volume, bags and disposal trips.	leaf cleanup|leaf removal|picking up leaves
+2	job	Yard cleanup	yard-cleanup		a yard clean up|fall cleanup|yard clean up
+2	job	Gutter cleaning	gutter-cleaning		a gutter cleaning|cleaning gutters|cleaning out gutters|gutter cleaning
+2	job	Christmas light installation	christmas-light-installation	Include removal, ownership of the lights and storage.	christmas light installation|hanging christmas lights|installing christmas lights|putting up christmas lights
+2	review	Christmas lights		Check whether the seller is quoting lights, installation or both.	christmas lights
+2	job	Lawn mowing	lawn-mowing	Area, slope and obstacles determine time. Allow for trimming and repeat visits.	a few hours of cutting grass|a lawn mowing|an acre grass cut|cutting a lawn|cutting an acre of grass|cutting grass|cutting someone's grass|grass cutting|lawn mowing|lawn mowing as a kid|lawn mowing per hour|lawn mowing per square foot|mowing|mowing 1 acre|mowing 2 acres|mowing lawns|mowing lawns as a kid|mowing lawns as a teen
+2	job	Lawn care	lawn-care	Build a recurring service schedule and list tasks beyond mowing.	lawn care|lawn service
+2	job	Lawn aeration	lawn-aeration		aeration
+2	job	Gardening	gardening		garden maintenance|gardening services
+2	job	Weeding	weeding		pulling weeds|weeding
+2	job	Bush and hedge trimming	bush-and-hedge-trimming		bush trimming|hedge cutting|hedge trimming|trimming bushes|trimming hedges
+2	review	Yard work		Ask which tasks are included and what happens to debris.	lawn work|yard work
+2	job	Landscaping	landscaping	Distinguish design, installation and ongoing care.	landscaping|landscaping per hour|landscaping services|landscaping work
+2	job	Mulch	mulch	Start with cubic yards. Check whether delivery and spreading are included.	10 yards of mulch|a yard of mulch|mulch install|mulch job|mulch per yard|mulching|spreading mulch
+2	job	Sod installation	sod-installation		sod installation
+2	job	Stump grinding	stump-grinding		stump grinding
+2	job	Tree removal	tree-removal		cutting down a tree|tree removal
+2	job	Window cleaning	window-cleaning		cleaning window|cleaning windows|window cleaning
+2	job	Pressure washing	pressure-washing	Choose a surface and measure the area.	a power washing job|a pressure washing job|power washing|pressure washing|pressure washing per hour|pressure washing per square foot
+2	job	Driveway pressure washing	pressure-washing-a-driveway	Check stains, area and access to water.	a driveway pressure wash|driveway power washing|power washing a driveway|pressure washing a driveway
+2	job	House washing	house-washing	Account for siding type, stories and access.	power washing a house|pressure washing a house
+2	job	Snow shoveling	snow-shoveling	Measure driveway and walks, snow depth and where to put the snow.	shoveling a driveway|shoveling driveways|shoveling snow|shoveling snow as a kid|snow shoveling
+2	job	Snow blowing	snow-blowing		snow blowing
+2	job	Snow plowing	snow-plowing	Allow for route time, return passes and plow costs.	plowing a driveway|snow plowing|snow plowing driveway
+2	job	Snow removal	snow-removal	Check equipment, area, depth and whether snow must be hauled away.	driveway snow removal|residential snow removal|snow removal|snow removal per square foot
+2	job	Stump removal	stump-removal		stump removal
+2	job	Brush removal	brush-removal		brush removal
+2	job	Bush removal	bush-removal		bush removal
+2	job	Lawn fertilization	lawn-fertilization		lawn fertilization
+2	job	Tree trimming	tree-trimming		tree trimming|trimming trees
+2	job	Planting flowers	planting-flowers		planting flowers
+2	job	Landscape design	landscape-design		landscape design
+2	job	Commercial snow removal	commercial-snow-removal		commercial snow removal
+2	job	Landscape labor	landscape-labor		landscape labor
+2	job	Forestry mulching	forestry-mulching		forestry mulching
+2	job	Pet waste removal	pet-waste-removal		poop scooping
+3	review	Cleaning		Confirm premises, scope and supplies before treating this as a house or commercial clean.	2 hours of cleaning|3 hours of cleaning|4 hours of cleaning|cleaning|cleaning services
+3	job	House cleaning	house-cleaning	Rooms, condition and repeat frequency affect the hours.	a basic house cleaning|a full house clean|a house clean|a house cleaning|cleaning a house|cleaning someone's house|house cleaning|house cleaning per hour|house cleaning services|residential cleaning
+3	job	Deep cleaning a house	deep-cleaning-a-house		a deep clean|deep cleaning a house
+3	job	Move-out cleaning	move-out-cleaning	Check the handover list, appliances and empty rooms.	a move out clean|end of tenancy clean|move out cleaning
+3	job	Airbnb cleaning	airbnb-cleaning	Quote the cleaner’s turnover work, including linen and restocking.	airbnb cleaning|an airbnb clean
+3	job	Office cleaning	office-cleaning	Turn visits and after-hours requirements into a weekly quote.	office cleaning|office cleaning a week
+3	job	Commercial cleaning	commercial-cleaning		commercial cleaning
+3	job	Oven cleaning	oven-cleaning		oven cleaning
+3	job	Dryer vent cleaning	dryer-vent-cleaning		dryer vent cleaning
+3	job	Trash can cleaning	trash-can-cleaning		cleaning trash cans|pressure washing trash cans|trash can cleaning
+3	job	Ironing	ironing		ironing|ironing clothes|ironing service
+3	job	Organizing	organizing		organizing|organizing a closet|organizing a house
+3	job	Laundry service	laundry-service		a laundry service|doing laundry|doing someone's laundry|laundry service
+3	job	Post-construction cleaning	post-construction-cleaning		a post construction cleaning
+3	job	Carpet cleaning	carpet-cleaning		carpet cleaning
+4	job	Oil change	oil-change		a oil change|an oil change|doing an oil change|labor on an oil change|oil change
+4	job	Mobile oil change	mobile-oil-change	Include travel, setup and spent oil disposal.	a mobile oil change|an oil change as a mobile mechanic|mobile oil change
+4	job	Brake job	brake-job	Choose axle, pads and rotors, and account for parts supplied by the customer.	a brake job|brake job|brake pad replacement|brake pads|brakes|brakes and rotors|doing brakes|front brake pads
+4	job	Alternator replacement	alternator-replacement		an alternator change
+4	job	Spark plug replacement	spark-plug-replacement		spark plug replacement|spark plugs
+4	job	Car detailing	car-detailing	Vehicle size, condition and package define the work.	a detail|a full car detail|a full detail|car detailing|car detailing as a beginner|detailing|detailing a car|detailing a truck
+4	job	Mobile detailing	mobile-detailing	Include travel, setup and access to power and water.	mobile detailing
+4	job	Interior car detailing	interior-car-detailing		a interior detail|an interior detail|interior car detailing|interior detail
+4	job	Car washing	car-washing		a car wash|car washing|cleaning a car|washing a car
+4	job	Car waxing	car-waxing		a car wax
+4	job	Ceramic coating	ceramic-coating		ceramic coating
+4	job	Headlight restoration	headlight-restoration		headlight restoration
+4	job	Window tinting	window-tinting		window tinting
+4	review	PPF		Confirm paint protection film and which panels are covered.	ppf
+4	job	Jump start	jump-start		a jump start
+4	job	Boat detailing	boat-detailing		a boat detail|detailing a boat
+4	job	Motorcycle detailing	motorcycle-detailing		a motorcycle detail
+4	job	Exterior detailing	exterior-detailing		a exterior detail|exterior car detailing
+4	review	Car detailing business		Check whether the price is for a service or the whole business.	a car detailing business
+5	job	Handyman services	handyman-services		handyman services|handyman work
+5	job	Furniture assembly	furniture-assembly		assembling furniture|furniture assembly
+5	job	TV mounting	tv-mounting		hanging a tv|tv mounting
+5	job	Cabinet installation	cabinet-installation		cabinet installation|kitchen cabinet installation
+5	job	Ceiling fan installation	ceiling-fan-installation	Check whether the job replaces an existing fan or needs a new fixture location.	a ceiling fan install|installing a ceiling fan|replacing a ceiling fan
+5	job	Storm door installation	storm-door-installation		installing a storm door
+5	job	Toilet installation	toilet-installation		a toilet install
+5	job	Drywall installation	drywall-installation	Distinguish hanging only from taping and finishing.	drywall installation|hanging drywall
+5	job	Drywall repair	drywall-repair		drywall patch|drywall repair
+5	job	Painting a room	painting-a-room		labor to paint a room|painting a room
+5	job	Interior painting	interior-painting		interior painting
+5	job	Painting a house	painting-a-house	Confirm exterior or interior, surfaces, prep and number of coats.	painting a house
+5	job	Painting kitchen cabinets	painting-kitchen-cabinets		painting kitchen cabinets
+5	review	Painting		The wording could mean trade work or an artwork.	painting
+5	job	Painting labor	painting-labor	Identify surfaces, preparation, coverage per coat and who buys paint.	a painting job|painting per square foot
+5	job	Wallpaper installation	wallpaper-installation		wallpaper installation
+5	job	Plastering	plastering		plastering
+5	job	Epoxy flooring	epoxy-flooring		epoxy floors
+5	job	Flooring installation	flooring-installation		flooring install
+5	job	Laminate flooring	laminate-flooring		installing laminate flooring|labor to install laminate flooring|laminate flooring
+5	job	Siding	siding		siding
+5	job	Roofing	roofing		roofing
+5	job	Fencing	fencing		building a fence|fencing
+5	job	Excavator work	excavator-work		excavator work
+5	job	Skid steer work	skid-steer-work		skid steer work|skid steer work per hour
+5	job	Junk removal	junk-removal	Account for loading, truck capacity, travel and disposal fees.	a house clean out|a junk removal|dump runs|junk removal|trash removal
+5	job	Moving furniture	moving-furniture		helping someone move|moving furniture
+5	job	Pest control	pest-control		pest control
+5	job	Knife sharpening	knife-sharpening		knife sharpening
+5	job	Small engine repair	small-engine-repair		small engine repair
+5	job	Aluminum welding	aluminum-welding		aluminum welding
+5	job	Mobile welding	mobile-welding		mobile welding
+5	job	Powder coating	powder-coating		powder coating
+5	review	Electrical work		Identify the circuit, repair or installation first.	electrical work
+5	review	Electrical installation inspection		Confirm EICR scope and the relevant local requirements.	eicr
+5	review	Appliance testing		Confirm PAT testing scope, location and appliance count.	pat testing
+5	review	Unspecified labor		No task or work unit is given.	labor|this job
+5	job	Bathroom remodeling	bathroom-remodeling		a bathroom remodel
+5	job	Welding	welding		a small welding job|a welding job|tig welding|welding
+5	job	Deck construction	deck-construction		building a deck|labor to build a deck
+5	job	Furniture making	furniture-making		building furniture
+5	job	Construction labor	construction-labor		construction labor
+5	job	Carpet removal	carpet-removal		carpet removal
+5	job	Demolition	demolition		demolition work
+5	job	Concrete work	concrete-work		concrete work
+5	job	Vinyl plank flooring installation	vinyl-plank-flooring-installation		labor to install vinyl plank flooring|vinyl flooring
+5	job	Fence painting	fence-painting		painting a fence
+5	job	Custom woodworking	custom-woodworking		custom woodworking|woodworking|woodworking projects
+5	job	Carpentry	carpentry		carpentry work
+5	job	Door installation	door-installation		hanging a door
+6	job	Photography	photography	Identify the subject and deliverables before estimating a shoot.	2 hours of photography|a 1 hour photoshoot|a 2 hour photoshoot|a 30 minute photoshoot|a beginner photographer|a photography session|a photoshoot|a photoshoot as a beginner|my photography|photography|photography as a beginner|photography calculator|photography per hour|photography services|photography sessions|photography uk|taking pictures
+6	job	Family photos	family-photos	Use group size, locations, edited images and print rights. Experience is an input.	a family photo shoot|a family session|family photography|family photos|family photos as a beginner photographer|family photoshoot|family portraits
+6	job	Engagement photos	engagement-photos		an engagement shoot|engagement photos
+6	job	Proposal photos	proposal-photos	Include scouting, waiting and a backup plan for the surprise.	proposal photos
+6	job	Graduation photos	graduation-photos		a graduation photoshoot|graduation photos
+6	job	Senior photos	senior-photos		senior photos|senior photos as a beginner|senior pictures
+6	job	Portrait photography	portrait-photography		portrait photography
+6	job	Headshots	headshots		corporate headshots|headshots|headshots photography|professional headshots
+6	job	Event photography	event-photography		event photography
+6	job	Wedding photography	wedding-photography	Check coverage, additional photographers, editing and albums.	a wedding as a beginner photographer|a wedding photography|my first wedding photography|photographing a wedding|wedding photography|wedding photography as a beginner|wedding photos
+6	job	Sports photography	sports-photography		sports photography
+6	job	Product photography	product-photography		product photography
+6	job	Real estate photography	real-estate-photography		real estate photography
+6	job	Drone real estate photography	drone-real-estate-photography		drone real estate photography
+6	job	Photo editing	photo-editing		editing a photo|editing photos|photo editing
+6	job	Video editing	editing-a-video	Distinguish raw footage length from finished minutes and include revisions.	a video edit|a video editor|editing a 1 minute video|editing a 2 minute video|editing a video|freelance video editing|video editing|video editing in india|video editing on fiverr|video editing per hour|video editing philippines|video editing reddit|video editing services
+6	job	Short form video editing	short-form-video-editing		a reel edit|a reel edit in india|editing a reel|editing reels|editing short form content|short form video editing
+6	job	Videography and editing	videography-and-editing		video production|videography and editing
+6	job	Lyric video	lyric-video		a lyric video
+6	job	Animation	animation		animation|animation commission
+6	job	Beginner logo design	a-logo-as-a-beginner	Start with a first brief and no previous fee. Compare concepts and revision rounds against the time available.	a logo as a beginner|a logo as a student|a logo as a student philippines|logo design as a beginner
+6	job	Logo design	logo-design	Quote concepts, revisions, files and rights.	a logo|a logo commission|a logo design|a logo design 2025|a logo design in india|a logo package|designing a logo|logo|logo design|logo design in india|logo making
+6	job	Graphic design	graphic-design		a graphic design project|freelance design work|freelance graphic design|graphic design|graphic design work
+6	job	Flyer design	flyer-design		a digital flyer|a flyer|a flyer design|a flyer design in nigeria|creating a flyer|designing a flyer|flyer design|making a flyer
+6	job	Sticker design	sticker-design	The client is buying artwork for production.	a sticker design|sticker design
+6	job	T-shirt design	t-shirt-design		a shirt design|a t shirt design|tshirt design
+6	job	Presentation design	presentation-design		a powerpoint presentation|a powerpoint presentation in india|a powerpoint presentation philippines|a presentation design|making a ppt|ppt
+6	job	Window painting	window-painting	Check artwork, panes, site access and removal.	a window painting|window painting
+6	job	Album cover art	album-cover-art		album cover art|an album.cover
+6	job	Art commissions	art-commissions	Ask for subjects, format, revisions and the intended use.	a art commission|a drawing commission|a sketch commission|an art commission|art commissions|art commissions reddit|commissions art|drawing commissions|my art commissions|my first art commission
+6	job	Digital art commissions	digital-art-commissions		a digital art commission|digital art commissions
+6	job	Profile picture	profile-picture		a pfp
+6	job	Comic page	comic-page		a comic page
+6	job	Illustration	illustration		a digital illustration|an illustration|illustration
+6	job	Children’s book illustration	childrens-book-illustration		children's book illustrations|illustrating a children's book
+6	job	VTuber model	vtuber-model		a vtuber model
+6	job	Choreography	choreography		choreography
+6	review	Commission		Check whether this is custom art or a fee on a sale.	a commission|commissions
+6	review	PDF		A file format does not identify the work being sold.	a pdf
+6	review	Feet pictures		Confirm the type of sale and what rights the buyer requests.	feet pics|feet pictures|my feet pictures
+6	job	3D rendering	3d-rendering		3d rendering
+6	job	Book cover design	book-cover-design		a book cover design|designing a book cover
+6	job	Mural	mural		a mural|a mural painting|a wall mural
+6	job	Music video	music-video		a music video
+6	job	Menu design	menu-design		a menu design|designing a menu
+6	job	Mini photo sessions	mini-photo-sessions	Use session length, setup, bookings and no-shows to price a shared session day.	a mini photo session
+6	job	Portrait painting	portrait-painting		a portrait painting
+6	job	Tattoo design	tattoo-design		a tattoo design|a tattoo design commission|designing a tattoo
+6	review	Video		Check whether the buyer wants production, editing, licensing or a sponsored post.	a 10 minute video|a 30 second video|a 5 minute video|a video|video
+6	job	Photography prints	photography-prints		my photography prints|photography prints
+6	job	Birthday photography	birthday-photography		a birthday photoshoot|birthday photography
+6	review	Photos		Clarify whether this is a shoot, edits, prints or usage rights.	10 photos|20 pictures|a picture|digital photos|my photos|photos|pictures
+6	job	Poster design	poster-design		designing a poster
+6	job	Business card design	business-card-design		business card design|designing a business card
+6	job	Brochure design	brochure-design		a brochure|a brochure design|a brochure design in india|designing a brochure
+6	job	Wedding invitation design	wedding-invitation-design		designing wedding invitations
+6	review	Editing		Identify the medium before quoting.	editing
+6	job	YouTube video editing	youtube-video-editing		editing a youtube video
+6	job	Videography	videography		videography
+6	job	Video podcast editing	video-podcast-editing		podcast video editing
+6	job	Drawings	drawings		a charcoal drawing|a drawing|a sketch|an a4 drawing|drawing|my drawings|sketch
+6	job	Portrait drawing	portrait-drawing		a portrait drawing|portrait drawing
+6	job	Digital drawing	digital-drawing		a digital drawing
+6	review	YouTube video		Clarify whether the buyer wants production or sponsorship.	a youtube video
+6	job	Pet portrait	pet-portrait		a pet portrait|pet portraits
+6	review	Portraits		The medium is missing.	portraits
+6	job	Design consultation	design-consultation		design consultation
+6	job	Commissioned painting	commissioned-painting		a commission painting|a commissioned painting|a painting commission
+6	job	Chibi commissions	chibi-commissions		chibi commissions
+6	job	Branding project	branding-project		a branding project
+6	job	Digital art	digital-art		digital art|my digital art
+6	job	Digital invitations	digital-invitations		a digital invitation|digital invites
+6	job	Social media graphics	social-media-graphics		social media graphics
+6	review	Presentation		Check whether this covers preparing slides or delivering a talk.	a presentation
+6	job	Character reference sheet	character-reference-sheet		a character sheet|a reference sheet
+6	job	3D modeling	3d-modeling		3d modeling
+6	job	Airbnb photography	airbnb-photography		airbnb photography
+6	review	Drone services		Identify the output, such as imagery, inspection or a survey.	drone services
+6	job	Drone photography	drone-photography		drone photography|drone shots
+6	job	Drone video	drone-video		a drone video|drone footage|drone videography
+6	job	Couples photos	couples-photos		a couples photoshoot
+6	job	Car photography	car-photography		a car photoshoot
+6	review	Design		Determine the format and where the design will be used.	a design
+6	job	Interior design	interior-design		interior design services
+6	job	Concert photography	concert-photography		concert photography
+6	job	Banner design	banner-design		banner design
+6	review	Feet videos		Confirm the type of sale and what rights the buyer requests.	feet videos
+6	job	Basketball highlights	basketball-highlights		a basketball mixtape
+6	job	Raw photo files	raw-photo-files		raw.photos
+6	review	Raw files		Clarify whether these are photos, video, audio or editable project files.	raw files
+7	job	Tutoring	tutoring	Keep tutor experience and hourly versus recurring bookings as inputs.	a tutoring session|an hour of tutoring|home tuition|online tuition|online tutoring|private tuition|private tutoring|tutoring|tutoring an elementary student|tutoring as a certified teacher|tutoring as a college student|tutoring as a high school student|tutoring as a highschool student|tutoring as a teacher|tutoring as a uni student|tutoring as a university student|tutoring calculator|tutoring per hour
+7	job	Math tutoring	math-tutoring		gcse maths tutoring|math tutoring|private math tutoring|tutoring high school math|tutoring math
+7	job	GCSE tutoring	gcse-tutoring		gcse tutoring
+7	job	English lessons	english-lessons		english lessons|private english lessons|teaching english
+7	job	Spanish tutoring	spanish-tutoring		spanish lessons|spanish tutoring
+7	job	Music lessons	music-lessons		music lessons|private music lessons
+7	job	Guitar lessons	guitar-lessons		beginner guitar lessons|guitar lessons|private guitar lessons
+7	job	Piano lessons	piano-lessons		30 minute piano lessons|a 30 minute piano lesson|a piano lesson|beginner piano lessons|piano lessons|private piano lessons
+7	job	Voice lessons	voice-lessons		private voice lessons|singing lessons|vocal lessons|voice lessons
+7	job	Drum lessons	drum-lessons		drum lessons
+7	job	DJ lessons	dj-lessons		dj lessons
+7	job	Crochet lessons	crochet-lessons		crochet lessons
+7	job	CPR class	cpr-class		a cpr class|cpr class
+7	job	Zumba class	zumba-class		a zumba class
+7	job	Personal training	personal-training		a personal training session|personal training|personal training sessions
+7	job	Online personal training	online-personal-training		online fitness coaching|online personal training|personal training online
+7	job	Online coaching	online-coaching		online coaching
+7	job	Facilitating a workshop	facilitating-a-workshop	Include preparation, delivery, materials and participant count.	a 2 hour workshop|a 90 minute workshop|a workshop|facilitating a workshop|facilitating a workshop uk
+7	review	PT		Clarify personal training or physical therapy.	a pt session|pt
+7	review	Tuition		Check whether the person is teaching privately or setting a school fee.	tuition|tuition per month
+7	other	Homework for someone else		No tutoring session is described.	doing someone's homework|doing someone's homework reddit|homework
+7	job	Teacher training	teacher-training		professional development for teachers
+7	review	Training		Identify the subject, format and participants.	online training|training
+7	job	Training course	training-course		a training course
+7	job	Corporate training	corporate-training		corporate training
+7	job	Basketball training	basketball-training		basketball training
+7	job	Private soccer training	private-soccer-training		private soccer training
+7	job	Cooking class	cooking-class		a cooking class
+7	job	Sewing lessons	sewing-lessons		private sewing lessons|sewing lessons
+7	job	Private swim lessons	private-swim-lessons		a private swim lesson|private swim lessons
+7	job	Private yoga	private-yoga		a private yoga session|private yoga sessions
+7	job	Private dance lessons	private-dance-lessons		a private dance lesson
+7	job	Swim lessons	swim-lessons		swim lessons
+7	review	Private lessons		Confirm the subject and preparation involved.	private lessons
+7	job	Private art lessons	private-art-lessons		private art lessons
+7	job	Music production lessons	music-production-lessons		music production lessons
+7	job	Dance workshop	dance-workshop		a dance workshop
+7	review	Coaching		Identify the field, delivery format and follow-up included.	coaching
+7	job	Workout program	workout-program		a fitness program|a workout program
+7	job	Group fitness class	group-fitness-class		group fitness classes
+8	job	3D prints	3d-prints	Price material, machine time, failed runs and finishing.	3d printed items|3d printing|3d printing per hour|3d printing service|3d prints|a 3d print|my 3d prints
+8	job	Business cards	business-cards	Check print quantity, paper stock and whether design is included.	100 business cards|business cards
+8	job	DTF shirts	dtf-shirts		a dtf shirt|custom dtf shirts|dtf shirts
+8	job	DTF hoodies	dtf-hoodies		a dtf hoodie
+8	job	DTF transfers	dtf-transfers	Check whether the customer is buying just the transfers.	dtf prints|dtf transfers
+8	job	Heat transfer vinyl shirts	heat-transfer-vinyl-shirts		custom vinyl shirts|htv shirts
+8	job	Custom T-shirts	custom-t-shirts		20 custom shirts|a custom shirt|a custom t shirt|a shirt|custom shirts|custom t shirts|t shirts
+8	job	Custom koozies	custom-koozies		custom koozies
+8	job	Stickers	stickers	Count sheets, cuts, finish and usable pieces per sheet.	100 stickers|20 stickers|a sheet of stickers|cricut stickers|custom stickers|homemade stickers|sticker sheets|stickers|stickers reddit|vinyl stickers
+8	job	Vinyl decals	vinyl-decals		vinyl decals
+8	job	Laser engraving	laser-engraving		laser engraving
+8	job	Machine embroidery	machine-embroidery	Confirm machine or hand work before using stitch count and setup costs.	custom embroidery|embroidery|embroidery services|machine embroidery
+8	job	Hand embroidery	hand-embroidery		hand embroidery
+8	job	Alterations	alterations		alterations|dress alterations|sewing alterations
+8	job	Hemming a dress	hemming-a-dress		hemming a dress
+8	job	Hemming pants	hemming-pants		hemming pants
+8	job	Sewing projects	sewing-projects		sewing|sewing projects
+8	job	T-shirt quilt	t-shirt-quilt		a tshirt quilt
+8	job	Crochet	crochet		a crochet beanie|a crochet project|crochet|crochet items|crochet projects|crochet scrunchies|my crochet items
+8	job	Handmade bracelets	handmade-bracelets		a friendship bracelet|beaded bracelets|handmade bracelets
+8	job	Handmade keychains	handmade-keychains		a keychain|handmade keychains
+8	job	Handmade ornaments	handmade-ornaments		handmade ornaments
+8	job	Pipe cleaner flowers	pipe-cleaner-flowers		pipe cleaner flowers
+8	job	Flower arrangements	flower-arrangements		a 50 rose bouquet|a bouquet|a flower bouquet|flower arrangements
+8	job	Gift wrapping	gift-wrapping		gift wrapping|gift wrapping services|wrapping presents
+8	job	Firewood	firewood		a cord of firewood|a truck load of firewood|firewood
+8	job	Original art	original-art	Check medium, dimensions and whether the buyer receives an existing original.	art|my art|my artwork
+8	job	Paintings	paintings		a painting|a watercolor painting|my paintings
+8	job	Art prints	art-prints		a 5x7 print|an 8x10 print|an art print|art prints|digital art prints|my art prints
+8	job	Resin art	resin-art		my resin art|resin art
+8	job	Book pricing	book-pricing	Confirm the edition and distribution channel.	my book|my book on amazon|my self published book
+8	job	Paperback books	paperback-books		my paperback book
+8	job	Ebooks	ebooks	Compare sale price and creator proceeds on the chosen platform.	ebook|my ebook|my ebook on amazon
+8	job	Zines	zines		zines
+8	job	Printing per page	printing-per-page	Check ink coverage, stock, run length and finishing.	printing|printing per page|printing per page philippines
+8	job	Blind date with a book	blind-date-with-a-book	Include the book, wrap and any extras in the bundle.	a blind date with a book
+8	job	Beaded pens	beaded-pens		a beaded pen
+8	job	Quilts	quilts		a baby quilt|a handmade quilt|a homemade baby quilt|a homemade quilt|a queen size quilt|a quilt|a rag quilt|making a quilt
+8	job	Pottery	pottery		my pottery
+8	job	Birthday banners	birthday-banners		a birthday banner|a painted birthday banner
+8	job	Custom hoodies	custom-hoodies		a custom hoodie|custom hoodies
+8	job	Sewing curtains	sewing-curtains		sewing curtains
+8	job	Digital downloads	digital-downloads		digital downloads|digital downloads on etsy
+8	job	Custom chip bags	custom-chip-bags		custom chip bags
+8	job	Handmade jewelry	handmade-jewelry		handmade jewelry
+8	job	Crochet flowers	crochet-flowers		a crochet bouquet|crochet flowers
+8	job	Money bouquet	money-bouquet		a money bouquet
+8	job	Bridal bouquet	bridal-bouquet		a bridal bouquet
+8	job	Crochet blankets	crochet-blankets		a crochet baby blanket|a crochet blanket|crochet baby blanket|crochet blanket
+8	job	Knitting	knitting		a hand knit sweater|a hand knitted scarf|knitted items|my knitting
+8	job	Knitted blankets	knitted-blankets		a chunky knit blanket|a knitted blanket
+8	job	Custom tumblers	custom-tumblers		custom tumblers|sublimation tumblers
+8	job	Resin coasters	resin-coasters		resin coasters
+8	job	Candles	candles		candles
+9	job	Face painting	face-painting		face painting|face painting per person
+9	job	Acrylic nails	acrylic-nails		acrylic nails
+9	job	Gel-X nails	gel-x-nails		gel x|gel x nails|gel x nails as a beginner
+9	job	Press-on nails	press-on-nails	Account for sizing, art, packaging and replacements.	custom press on nails|hand painted press on nails|handmade press on nails|press on nails|press ons
+9	job	Nails	nails		doing nails|nails|nails as a beginner
+9	job	Hair braiding	hair-braiding		2 braids|braiding hair|braids
+9	job	Box braids	box-braids		box braids
+9	job	Knotless braids	knotless-braids	Use braid size and length, chair time and packs of hair.	jumbo knotless braids|knotless braids|large knotless braids|medium knotless braids|small knotless braids
+9	job	Cornrows	cornrows		6 cornrows|cornrows
+9	job	Starter locs	starter-locs		starter locs
+9	job	Tape-in extensions	tape-in-extensions		tape in extensions
+9	job	Quick weave	quick-weave		a quick weave|quick weave
+9	job	Highlights	highlights		highlights
+9	job	Calico hair	calico-hair		calico hair
+9	job	Lash clusters	lash-clusters		cluster lashes|lash clusters
+9	job	Lash extensions	lash-extensions		lash extensions
+9	job	Waxing	waxing		waxing
+9	job	Makeup	makeup		doing someone's makeup|makeup|makeup as a beginner|makeup services
+9	job	Halloween makeup	halloween-makeup		halloween makeup
+9	job	Henna tattoos	henna-tattoos		henna tattoos
+9	job	Tattoos	tattoos		tattoos
+9	job	Permanent jewelry	permanent-jewelry		permanent jewelry
+9	job	Mobile massage	mobile-massage		mobile massage
+9	review	Dermaplaning		Clarify practitioner, setting and service scope.	dermaplaning
+9	review	Microneedling		Clarify practitioner, setting and service scope.	microneedling
+9	review	Miracle knots		Confirm the service meant by this phrase.	miracle knots
+9	job	Two-strand twists	two-strand-twists		2 strand twist
+9	job	Braid down	braid-down		a braid down
+9	job	Massage	massage		a back massage|a foot massage|a full body massage|a massage|an hour massage|massage
+9	job	Malibu CPR treatment	malibu-cpr-treatment		a malibu cpr treatment
+9	job	Nail repair	nail-repair		a nail repair
+9	job	Loc retwist	loc-retwist		a retwist
+9	job	Sew-in	sew-in		a sew in
+9	job	Wig installation	wig-installation		a wig install
+9	job	Stitch braids	stitch-braids		6 stitch braids|stitch braids
+9	job	Haircut	haircut		a haircut
+9	job	House call haircut	house-call-haircut		a house call haircut
+9	job	Makeup trial	makeup-trial		makeup trial
+9	job	Wedding makeup	wedding-makeup		bridal makeup|bridesmaid makeup|wedding makeup
+9	job	Chair massage	chair-massage		chair massage
+9	job	Crochet braids	crochet-braids		crochet braids
+9	job	Gel manicure	gel-manicure		gel manicure|gel nails|gel polish
+9	job	Gel removal	gel-removal		gel removal
+9	job	Gel pedicure	gel-pedicure		gel toes
+9	review	Lashes		Confirm clusters, extensions, lifts or another lash service.	lashes
+10	job	Rent	rent	Start with the comparable property, location and lease term.	rent|rent calculator|rent on my house|rent zillow
+10	job	Room rent	room-rent	Account for private and shared space and included utilities.	a friend staying at my house|a room in my house|a room to rent|a roommate|rent a room|rent for a room|rent for a room calculator|rent for a room in my house|renting a room|renting a room in my house|room rent|someone to rent a room in my house
+10	job	Room and board	room-and-board	Include food and shared household costs.	board and lodgings|room and board
+10	review	Board		Check what the accommodation or board covers.	board|board nz
+10	job	Airbnb nightly rate	airbnb-nightly-rate		airbnb|an airbnb|my airbnb|my airbnb calculator
+10	job	Airbnb cleaning fee	airbnb-cleaning-fee	Set the guest-facing fee using the turnover cost and length of stay.	airbnb cleaning fee
+10	job	Airbnb early check-in	airbnb-early-check-in		early check in airbnb
+10	job	Airbnb extra guests	airbnb-extra-guests		extra guests on airbnb
+10	review	Pet rent		Check local rules and whether the charge is recurring.	pet rent
+10	review	Security deposit		Confirm location and refundable terms before quoting.	a security deposit|security deposit
+10	review	Pet deposit or fee		Check the jurisdiction and refund conditions.	a pet deposit|pet deposit|pet fee
+10	review	Rental		The rental could be a property or an item.	my rental
+10	job	Rent for a family member	rent-for-a-family-member	Compare household costs and contributions with local room rentals.	rent to my son
+10	job	Salon booth rent	salon-booth-rent		booth rent in my salon
+10	review	Booth rent		Check whether the space is an event stand or a permanent workspace.	booth rent
+10	job	Utilities	utilities	Apportion bills using the billing period, occupants and any partial stay.	utilities
+10	review	Utility easement		Confirm the property, location and rights involved.	a utility easement
+11	job	Shipping	shipping	Use packaged weight, dimensions, destination, handling and carrier.	shipping
+11	job	International shipping	international-shipping	Compare routes and identify who covers import costs.	international shipping
+11	job	Depop shipping	depop-shipping		depop shipping|shipping on depop|shipping on depop australia
+11	job	Depop international shipping	depop-international-shipping		international shipping on depop|worldwide shipping on depop
+11	job	eBay shipping	ebay-shipping		ebay shipping|shipping on ebay
+11	job	eBay international shipping	ebay-international-shipping		international shipping ebay|international shipping on ebay
+11	job	Etsy shipping	etsy-shipping		shipping on etsy
+11	job	Shopify shipping	shopify-shipping		shipping on shopify
+11	job	Vinted shipping	vinted-shipping		shipping on vinted
+11	job	TCGplayer shipping	tcgplayer-shipping		shipping tcgplayer
+11	job	Delivery	delivery	Price round-trip distance and time. Show a flat fee and rate per mile or kilometre.	a delivery fee|delivery|delivery fee|delivery per km|delivery per mile|local delivery
+11	job	Facebook Marketplace delivery	facebook-marketplace-delivery		delivery facebook marketplace|delivery on facebook marketplace
+11	job	Food delivery	food-delivery		food delivery
+11	job	Rides	rides	Check passenger pickup, waiting time and return mileage.	2 hours of driving|a 20 minute drive|a 30 minute drive|driving|driving per mile|rides
+11	job	Gas money	gas-money	Start with fuel price, vehicle consumption and distance shared.	fuel|fuel per mile|gas|gas mileage|gas money|gas per mile|petrol|petrol per mile
+11	job	Mileage	mileage	Show the rate in the traveller’s distance unit.	20 miles|how much should i charge per km|km|mileage|mileage per mile
+11	job	Travel fee	travel-fee	Include time, mileage and any parking or tolls.	travel|travel fee|travel per km|travel per mile
+11	job	Photography travel	photography-travel		travel as a photographer
+11	job	Fuel surcharge	fuel-surcharge		a fuel surcharge|fuel surcharge
+11	job	Catering delivery	catering-delivery		catering delivery
+11	job	Handling fee	handling-fee		handling fee
+11	job	Cake delivery	cake-delivery		a cake delivery|cake delivery
+11	job	Flower delivery	flower-delivery		flower delivery
+12	job	Accounting services	accounting-services		accounting services
+12	job	Bookkeeping	bookkeeping		bookkeeping|bookkeeping per hour|bookkeeping services|bookkeeping services uk|freelance bookkeeping|monthly bookkeeping|my bookkeeping services
+12	job	Payroll services	payroll-services		payroll services
+12	job	Tax preparation	tax-preparation		doing someone's taxes|doing taxes|tax preparation
+12	job	Medical billing	medical-billing		medical billing services
+12	job	Notary services	notary-services	Check the location, document count and applicable fee schedule.	how much do i charge for notary|notary services
+12	job	Mobile notary services	mobile-notary-services	Separate travel and any regulated notarial fees.	mobile notary|mobile notary services
+12	job	Consulting	consulting		business consulting|consulting|consulting per hour|consulting work
+12	job	Engineering consulting	engineering-consulting		engineering consulting
+12	job	HR consulting	hr-consulting		hr consulting
+12	job	Project management	project-management		project management
+12	job	Project management consulting	project-management-consulting		project management consulting
+12	job	Digital marketing	digital-marketing		digital marketing|digital marketing services|freelance digital marketing
+12	job	Marketing services	marketing-services		freelance marketing|marketing|marketing services
+12	job	Social media management	social-media-management		freelance social media management|managing social media|social media handling|social media management|social media management per month
+12	job	Excel work	excel-work		excel work
+12	job	Errands	errands		errand services
+12	job	Tarot readings	tarot-readings		a tarot reading|tarot readings
+12	review	BPO		Confirm whether this means a broker price opinion or an outsourced process.	a bpo
+12	review	Unspecified services		No occupation or deliverable is named.	a project|a service|contract work|freelance|freelance work|my services|my services calculator|my time
+12	review	Unidentified item		The item is missing from the wording.	my product|these|this
+12	job	Reiki session	reiki-session		a reiki session
+12	review	Credit repair		Confirm the service, fee structure and jurisdiction.	credit repair
+12	job	Tax planning	tax-planning		tax planning
+12	review	Video calls		The wording does not specify the work taking place on the call.	a video call|video call|video calls
+12	job	CAD drawings	cad-drawings		autocad drawing|cad drawings
+12	job	Architectural drawings	architectural-drawings		architectural drawings
+12	job	Instagram management	instagram-management		managing an instagram account
+12	job	Property management	property-management		property management
+12	job	Consultation fee	consultation-fee		a 1 hour consultation|a consultation|a consultation fee
+12	review	Family therapy		Check practitioner, payer and setting.	family therapy
+12	job	Social media marketing	social-media-marketing		social media marketing
+12	review	Social media		Clarify account management, advertising or content creation.	social media
+12	job	Personal shopping	personal-shopping		personal shopper
+12	review	Private speech therapy		Check practitioner, setting and payer.	private speech therapy
+12	job	Facebook ads	facebook-ads		facebook ads
+12	job	Marketing consulting	marketing-consulting		marketing consulting
+12	job	Data entry	data-entry		data entry
+12	job	Restaurant consulting	restaurant-consulting		restaurant consulting
+12	job	Airbnb management	airbnb-management		managing an airbnb
+13	review	Tax to collect		Identify the jurisdiction and transaction before calculating tax.	gst|sales tax|taxes
+13	review	GST registration		Distinguish the fee for filing a registration from a tax amount.	gst registration
+13	other	National insurance			how much do i pay for national insurance|how much do i pay for ni|how much should i pay for national insurance|how much should i pay for ni
+13	other	Quarterly taxes			how much do i pay for quarterly taxes|how much should i pay for quarterly taxes
+13	other	Child maintenance			how much should i pay for child maintenance uk
+13	other	Tax owed			how much tax should i pay uk
+13	other	Zakat			how much do i pay for zakat|how much should i pay for zakat|how much should you pay for zakat
+14	other	Buyer’s price for nail services			how much should i pay for gel x nails
+14	other	Car purchase			how much should i pay for new car|how much should i pay for used car
+14	other	Internet subscription			how much should i pay for xfinity internet
+14	other	Radio subscription			how much should i pay for sirius xm
+14	other	Game console purchase			how much should i pay for 3ds xl|how much should i pay for an xbox 360|how much should i pay for used xbox series s
+15	other	Junk removal cost			how much do companies charge for junk removal|how much does it cost for junk removal
+15	other	Jury duty pay			how much do they pay for jury duty|how much does california pay for jury duty
+15	other	Surgery cost			how much does it cost for jaw surgery
+15	other	Bath remodel cost			how much does it cost for jacuzzi bath remodel
+15	other	Trip cost			how much does it cost for japan trip
+15	other	Jewelry appraisal cost			how much does it cost for jewelry appraisal
+15	other	Key cutting cost			how much do timpsons charge for key cutting|how much does timpsons charge for key cutting
+15	other	Streaming subscription			how much do i pay for netflix|how much do i pay for youtube|how much does it cost for youtube|how much does it cost for youtube premium|how much does it cost for youtube tv
+15	other	Menu price			how much does chipotle charge for queso
+15	other	Accounting software cost			how much does it cost for quickbooks|how much does it cost for quickbooks desktop|how much does it cost for quickbooks online
+15	other	Countertop cost			how much does it cost for quartz countertops
+15	other	Airline membership or lounge fee			how much does it cost for qantas frequent flyer|how much does it cost for qantas lounge
+15	other	Visa cost			how much does cost for visa|how much does it cost for qatar visa
+15	other	Foreign card fees			how much do monzo charge for using card abroad|how much does nationwide charge for using card abroad
+15	other	ULEZ charge			how much do i need to pay for ulez
+15	other	Vaccination cost			how much does petco charge for vaccines
+15	other	Game subscription			how much do i pay for xbox game pass
+16	other	Prescription cost			how much does costco charge for zepbound|how much does hers charge for zepbound|how much does ro charge for zepbound|how much does ro charge for zepbound without insurance|how much does weight watchers charge for zepbound|how much will i pay for zepbound with insurance
+17	other	Platform payouts			how much does facebook pay for views|how much does instagram pay for views|how much does tiktok pay for views|how much does youtube pay for views
+18	other	Charging a device			how much should i charge my kindle|how much should you charge your iphone|how much should you charge your phone
+18	other	Other people’s fees or payments			how much do i pay for you|how much do players pay for yellow cards|how much does amitabh charge for kbc|how much should i pay the zen master
+18	other	Card payment			how much should you pay for your credit card
+18	review	Unfinished wording		This fragment does not identify a service.	100|of|overnight
+18	review	Hosting		Could refer to web hosting or live events.	hosting
+19	job	Website build	website-build	Page count is an input. Confirm features, content and launch support.	a 4 page website|a 5 page website|a basic website|a one page website|a simple website|a website|a website build|a website in india|a website in south africa|building a website|building someone a website|creating a website|making a website|making a website in india|website|website building|website creation|website development
+19	job	WordPress website	wordpress-website	Include theme, plugins, customization and handover.	building a wordpress website|wordpress website|wordpress website in india
+19	job	Website design	website-design	Clarify whether the deliverable is a design or a working site.	a website design|designing a website|freelance web design|web design|website design|website design as a beginner
+19	job	Landing page	landing-page		a landing page design|landing page
+19	job	Website maintenance	website-maintenance	Specify monthly support, included hours and response times.	website maintenance|website management
+19	job	App development	app-development		app development|building an app
+19	job	UI and UX design	ui-and-ux-design		ui design|ui ux design
+19	job	PC build	pc-build	Separate components, assembly, testing and setup.	a pc build|building a pc|pc building
+19	job	Ecommerce website	ecommerce-website		an ecommerce website
+19	job	Website hosting	website-hosting		hosting a website|website hosting
+19	job	Computer repair	computer-repair		computer repair
+19	review	IT project		Identify the deliverable and support commitment.	it project as individual creator
+19	job	Software development	software-development		software development
+19	job	Software licensing	software-licensing		my software
+19	job	AI automation	ai-automation		ai automation
+19	job	SEO services	seo-services		seo|seo optimization|seo services|seo services in india
+19	job	Local SEO	local-seo		local seo
+19	job	Website redesign	website-redesign		a website redesign
+20	job	DJ gig	dj-gig	Include performance time, sound system, travel, setup and pack-down.	a dj gig|a dj set|djing|my first dj gig
+20	job	Karaoke services	karaoke-services		karaoke services
+20	job	Private bartending	private-bartending		a private bartending gig|bartending|bartending a wedding|bartending service|private bartending
+20	job	Balloon arch	balloon-arch		a balloon arch|balloon arch
+20	review	Wedding booking		The wedding service is unspecified.	a 2 hour wedding
+20	job	Event hosting	event-hosting		hosting an event
+20	job	Event planning	event-planning		event planning|party planning
+20	job	Wedding planning	wedding-planning		wedding planning
+20	job	Wedding singing	wedding-singing		singing at a wedding
+20	job	Event decorating	event-decorating		decorating a party|decorating services|party decorating services
+20	job	Balloon decorations	balloon-decorations		balloon columns|balloon decorations|balloon garland|helium balloons
+20	job	Christmas tree decorating	christmas-tree-decorating		christmas tree decorating
+20	job	Photo booth	photo-booth		a 360 photo booth|a photo booth|photo booth
+20	job	Live music	live-music		live music
+20	job	Wedding pianist	wedding-pianist		playing piano at a wedding
+20	job	Balloon animals	balloon-animals		balloon animals
+20	job	Public speaking	public-speaking		a talk|public speaking|speaking engagements
+20	job	Piano accompaniment	piano-accompaniment		piano accompaniment
+21	job	Bulk Pokémon cards	bulk-pokemon-cards		bulk pokemon cards
+21	job	Used clothes	used-clothes		clothes at a yard sale|used clothes
+21	job	Garage sale DVDs	garage-sale-dvds		dvds at a garage sale
+21	review	Used socks		Confirm the resale market and type of transaction.	used socks
+21	review	Breast milk		Clarify who is supplying the product and the terms of the transaction.	breast milk
+21	job	Used golf balls	used-golf-balls		used golf balls
+21	job	Used furniture	used-furniture		used furniture
+21	job	Used tires	used-tires		used tires
+21	job	Used baby clothes	used-baby-clothes		used baby clothes
+21	job	Used PC	used-pc		my pc
+22	job	Rush fee	rush-fee	Compare the standard turnaround with the requested deadline and work displaced.	a rush fee|a rush order|rush fee
+22	job	Cancellation fee	cancellation-fee	Check notice, committed costs, booking terms and whether the time can be resold.	a cancellation fee|cancellation fee
+22	review	Late fee		Check whether this covers late payment, arrival or return.	a late fee
+22	review	Deposit		Check whether this secures a booking, covers a purchase or serves as a refundable guarantee.	a deposit
+23	job	Equipment rental	equipment-rental	Set the rental period, maintenance costs, delivery and return terms.	equipment rental
+23	job	Storage rental	storage-rental		storage
+23	job	Parking space	parking-space		parking space
+24	job	Turkey	turkey		a fried turkey|a smoked turkey
+24	job	Mac and cheese	mac-and-cheese		a full pan of mac and cheese
+24	job	Grazing table	grazing-table		a grazing table
+24	job	Meal prep	meal-prep	Count portions and menus, and check who buys the groceries.	a meal prep|cooking|cooking meals|meal prep|meal prep services
+24	job	Deviled eggs	deviled-eggs		a dozen deviled eggs|deviled eggs
+24	job	Charcuterie cups	charcuterie-cups		charcuterie cups
+24	job	Walking tacos	walking-tacos		a walking taco
+24	job	Catering	catering		catering
+24	job	Wedding catering	wedding-catering		catering a wedding
+24	job	Dessert table	dessert-table		a dessert table
+24	job	Lemonade stand	lemonade-stand		a lemonade stand
+24	job	Charcuterie board	charcuterie-board		charcuterie board
+24	job	Spam musubi	spam-musubi		spam musubi
+25	review	Rehoming fee		Identify the animal and circumstances first.	a rehoming fee
+25	job	Dog training	dog-training		dog training
+25	job	Dog grooming	dog-grooming		dog grooming
+26	job	Writing commissions	writing-commissions		writing commissions
+26	job	Scriptwriting	scriptwriting		writing a script
+26	job	Writing a book	writing-a-book		writing a book
+26	job	Proposal writing	proposal-writing		writing a proposal
+26	job	Article writing	article-writing		writing an article
+26	review	Academic writing		Distinguish permitted editorial support from doing someone’s coursework.	writing a research paper|writing a thesis|writing an essay
+26	job	Book editing	book-editing		editing a book
+26	job	Resume writing	resume-writing		a cv|a resume|making a cv|making a resume|making resume|resume|resume writing|writing a resume
+26	job	Translation services	translation-services		translating|translating a document|translation per hour|translation per word|translation services
+26	job	Copywriting	copywriting		copywriting|freelance copywriting
+26	job	Freelance writing	freelance-writing		freelance writing
+26	job	Proofreading	proofreading		editing and proofreading|proofreading|proofreading per hour|proofreading per page|proofreading per word
+26	job	Email copywriting	email-copywriting		email copywriting
+26	job	Ghostwriting	ghostwriting		ghostwriting
+26	job	Book ghostwriting	book-ghostwriting		ghostwriting a book
+26	job	Blog posts	blog-posts		a 500 word blog post|a blog post|blog writing|writing a blog post
+26	job	Newsletter	newsletter		a monthly newsletter|a newsletter
+26	job	Subtitling	subtitling		subtitling
+26	job	Transcription	transcription		transcription
+26	job	Typing per page	typing-per-page		typing|typing per page|typing per page in india
+26	job	Resume review	resume-review		resume review
+26	review	Drafting a contract		Clarify the service and jurisdiction first.	drafting a contract
+27	job	Music beats	music-beats		a beat|a beat pack|a custom beat|beats|custom beats|exclusive beats|my beats|my first beat
+27	job	Song mixing	song-mixing		mixing|mixing a song|mixing vocals
+27	job	Mixing and mastering	mixing-and-mastering		mixing and mastering|mixing and mastering a song
+27	job	Songwriting	songwriting		writing a song
+27	job	Podcast editing	podcast-editing		editing a podcast|podcast editing
+27	job	Recording studio time	recording-studio-time		recording studio time
+27	job	Voice acting	voice-acting		3 hours of voice acting|voice acting
+27	job	Voice-over	voice-over		voice over|voice over work|voiceover work
+27	job	Music arrangement	music-arrangement		arranging music
+27	job	Podcast production	podcast-production		a podcast|podcast production
+27	job	Music production	music-production		music commissions|music production
+27	review	Feature		Check whether this means a guest appearance, a music collaboration or another feature.	a feature
+27	job	Mastering	mastering		mastering|mastering a song
+27	job	Mixtape	mixtape		a mixtape
+28	job	Instagram post	instagram-post	Handle post format, audience, deliverables and licensing separately.	an instagram post|instagram post|instagram post calculator
+28	job	Instagram reel	instagram-reel		a 30 second reel|a reel|a reel as an influencer|a reel calculator|a reel in india|a reel on instagram|an instagram reel|instagram reel|making a reel|one reel
+28	job	Instagram promotion	instagram-promotion		collaboration on instagram|instagram promotion|paid promotion on instagram in india|promotion on instagram
+28	job	TikTok video	tiktok-video		a brand deal on tiktok|a sponsored post on tiktok|a tiktok video|a video on tiktok|collaboration tiktok|tiktok video
+28	job	YouTube sponsorship	youtube-sponsorship		a sponsored youtube video|a sponsorship on youtube|a youtube sponsorship|youtube sponsorship
+28	job	Brand deals	brand-deals		a brand deal|a sponsorship|brand collaboration|brand deals|sponsored posts
+28	job	User-generated content	user-generated-content	Check whether the creator also needs to publish to their audience.	ugc|ugc content|ugc content in india
+28	job	UGC video	ugc-video	Count videos, hooks, revisions and formats. Separate production from usage.	1 ugc video|a ugc video|ugc video
+28	job	Raw footage	raw-footage	Check file volume, transfer work and permission to re-edit.	raw footage|raw footage ugc|raw video footage
+28	job	Usage rights	usage-rights	Ask about media, territory, term, exclusivity and the base creation fee.	commercial rights|commercial use|content usage rights|copyright permission|image rights|usage rights|usage rights ugc
+28	job	Perpetual usage rights	perpetual-usage-rights	Compare an indefinite term with an initial term and renewal.	perpetual usage rights
+28	job	Ad rights	ad-rights	Identify the paid channels and term before quoting.	ad rights|ad rights in india|boosting rights|paid usage rights
+28	job	Commercial art licensing	commercial-art-licensing		commercial art commissions|commercial use art|licensing my art
+28	job	Social media content creation	social-media-content-creation		social media content|social media content creation|social media posts
+28	review	Content creation		Identify the format, who publishes and the buyer’s rights.	content|content creation
+28	job	Substack subscription	substack-subscription		my substack|my substack subscription
+28	job	Social media videos	social-media-videos		social media videos
+28	job	Podcast sponsorship	podcast-sponsorship		a podcast sponsorship
+28	job	UGC photos	ugc-photos		ugc photos
+28	job	Creator account advertising	creator-account-advertising	Clarify who runs ads under whose handle and for how long.	spark ads|whitelisting ugc
+28	review	OnlyFans subscription		Check the billing period and what access the subscription includes.	my onlyfans subscription|onlyfans|onlyfans reddit
+28	review	OnlyFans content		Separate custom work, individual purchases and recurring access before designing a tool.	a custom onlyfans video|customs on onlyfans|onlyfans content|pictures on onlyfans|ppv on onlyfans|sexting on onlyfans|videos on onlyfans
+28	job	Website ad space	website-ad-space		advertising on my website
+28	review	Advertising		Check whether this covers production, placement or management.	an ad
+28	job	YouTube membership	youtube-membership		youtube membership
+28	review	Subscription		The product and billing period are unspecified.	a subscription
+28	job	Instagram subscription	instagram-subscription		instagram subscription
+29	job	Private home care	private-home-care	Separate companionship, daily tasks and skilled care. Check qualifications and overnight requirements.	private home care|taking care of an elderly person
+30	job	50/50 raffle	50-50-raffle	Separate the prize pool from the proceeds available for the cause.	50/50 raffle tickets|a 50 50 raffle
+30	job	Pancake breakfast fundraiser	pancake-breakfast-fundraiser		a pancake breakfast fundraiser
+30	job	Wine at a fundraiser	wine-at-a-fundraiser		a glass of wine at a fundraiser
+30	job	Raffle tickets	raffle-tickets		a raffle ticket|raffle tickets

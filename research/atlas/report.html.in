@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What comes after “for”? · Search fieldbook</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152f33;--paper:#fbfaf4;--muted:#50666a;--rule:#d8ddd6;--cool:#007561;--pale:#e1efe9;--rust:#b74426;--gold:#d69930;--serif:Georgia,'Times New Roman',serif;--sans:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 var(--sans);font-variant-numeric:tabular-nums}
+a{color:var(--cool);text-underline-offset:3px}button,input,select{font:inherit;color:inherit}button,select,summary{cursor:pointer}button{border:0;background:transparent;padding:0;text-align:left}button:hover,a:hover{color:var(--rust)}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+p{margin:0 0 13px}h1,h2,h3,h4{margin:0;text-wrap:balance;line-height:1.09}h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.035em}h1{font-size:clamp(42px,6.2vw,82px);margin:24px 0 18px}h2{font-size:clamp(32px,3.5vw,50px);margin:12px 0 15px}h3{font-size:clamp(23px,2.1vw,32px);margin-bottom:12px}h4{font-size:17px;margin-bottom:8px}
+main,header,nav,footer{width:min(1240px,93%);margin:auto}header{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:24px 0 18px;border-bottom:2px solid var(--ink);font-size:14px}header b{letter-spacing:-.03em}header span{color:var(--muted)}
+nav{display:flex;gap:24px;flex-wrap:wrap;border-block:1px solid var(--rule);padding:0}nav button{font-size:15px;font-weight:650;padding:13px 0;border-bottom:3px solid transparent}nav button.on{border-bottom-color:var(--rust);color:var(--rust)}
+main{padding:28px 0 38px;min-height:65vh}section{margin:20px 0 30px}footer{padding:20px 0 35px;border-top:1px solid var(--rule);font-size:14px;color:var(--muted)}
+em{font-family:var(--serif);font-weight:400;color:var(--rust)}.lead{font-size:clamp(17px,1.6vw,21px);line-height:1.43;max-width:840px}.muted,small{color:var(--muted);font-size:14px}.tag{display:block;font-weight:700;letter-spacing:.12em;font-size:11px;text-transform:uppercase;color:var(--cool);margin-bottom:9px}.hero{margin:0 auto 30px;width:min(1240px,93%)}.hero h1 i{color:var(--rust);font-weight:400}
+.growth{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:21px}.growth>div{padding:0 16px 0 0}.growth>div+div{padding-left:20px;border-left:1px solid var(--rule)}.growth strong{display:block;font:500 38px/1 var(--serif);margin:2px 0 5px}.growth strong span{font:600 14px var(--sans);color:var(--cool)}.growth p{font-size:14px;margin:0;color:var(--muted)}.growth div:last-child strong{color:var(--rust)}
+.split{display:grid;grid-template-columns:minmax(320px,38%) 1fr;gap:clamp(24px,4vw,62px);align-items:start}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 15px}input,select,.btn{min-width:0;border:1px solid #a6b4ae;border-radius:6px;background:white;padding:9px 12px;max-width:100%}input[type=search]{width:100%;flex:1 1 240px}.btn{display:inline-block;color:white;background:var(--ink);border-color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}.btn:hover{background:var(--cool);color:white}
+.rail{max-height:80vh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:6px}.sel{width:100%;padding:11px 12px;display:grid;grid-template-columns:1fr auto;gap:7px 10px;align-items:center;font-size:15px;border-top:1px solid var(--rule);line-height:1.3}.sel.on{background:var(--pale);box-shadow:inset 3px 0 var(--cool)}.sel i{font-size:11px;font-weight:650;font-style:normal;color:var(--rust)}.track{height:5px;background:#e6e9e1;grid-column:1/-1;display:flex;overflow:hidden;border-radius:1px}.track span{height:100%}.s0{background:#526b8a}.s1{background:var(--gold)}.s2{background:var(--cool)}.legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 15px;margin:9px 0 13px;font-size:13px;color:var(--muted)}.legend i{display:inline-block;width:10px;height:10px;margin-right:5px}
+.story{max-width:780px}.story>h2{margin-top:3px}.story .person{font:400 clamp(19px,1.7vw,24px)/1.32 var(--serif)}.note{margin:16px 0;padding:16px 20px;border-left:3px solid var(--cool);background:var(--pale)}.note p:last-child,.sheet p:last-child{margin-bottom:0}.note .tag{margin-bottom:6px}
+details{border-top:1px solid var(--rule);padding:0}summary{padding:13px 0;font-weight:620;overflow-wrap:anywhere}summary:hover{color:var(--cool)}details[open]{padding-bottom:10px}details[open]>summary{color:var(--cool)}.right{float:right;color:var(--muted);margin-left:12px;font-weight:400;font-size:14px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:15px}th,td{vertical-align:top;border-bottom:1px solid var(--rule);padding:11px 8px;overflow-wrap:anywhere}th{font-weight:600;font-size:13px;color:var(--muted)}td:first-child,th:first-child{padding-left:0}td:last-child,th:last-child{padding-right:0}td b{font-weight:620}.num{font-variant-numeric:tabular-nums;text-align:right}td a,.url,.route{word-break:break-word}.route{color:var(--rust);font-family:ui-monospace,monospace;font-size:14px}.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:21px}.sheet{border-top:2px solid var(--ink);padding:19px 0 13px}.cells .sheet{margin-right:12px}.textlink{color:var(--cool);text-decoration:underline;text-underline-offset:3px}.mark{display:inline-block;font-weight:640;font-size:12px;background:var(--pale);color:#155846;border-radius:3px;padding:3px 6px}.quiet{color:var(--muted);background:#eeeee7}.source{border-top:1px solid var(--rule);padding-top:15px;margin-top:25px}.strip{display:flex;height:12px;margin:14px 0 2px}.strip>span{border-right:2px solid var(--paper)}.scroll{overflow:auto}.example{font:400 19px/1.5 var(--serif);overflow-wrap:anywhere}.twocol{columns:2;column-gap:34px}.twocol p{break-inside:avoid}
+@media(max-width:760px){.split,.cells{grid-template-columns:1fr}.split{gap:20px}.twocol{columns:1}.rail{max-height:300px}.growth>div{padding-right:8px}.growth>div+div{padding-left:10px}.growth strong{font-size:30px}.growth strong span{display:block;font-size:12px}.growth p,header{font-size:12px}nav{gap:0 16px}nav button{font-size:14px;padding:9px 0}main{padding-top:20px}header{padding:15px 0 11px;flex-wrap:wrap;gap:4px 12px}.hero{margin-bottom:20px}td,th{font-size:13px;padding:9px 5px}.hideSmall{display:none}.story{min-width:0}.cells .sheet{margin-right:0}.route{font-size:12px}h1{font-size:41px}.note{padding:14px 15px}.sel{font-size:14px}.route{overflow-wrap:anywhere}.tools select{max-width:100%}}
+
+.drawing{display:block;width:100%;margin:15px 0 8px;font-weight:650;color:var(--cool)}
+.drawing svg{display:block;width:100%;border-radius:4px;margin-bottom:9px}
+.drawing span{font-size:15px;border-bottom:1px solid currentColor}
+.drawing:hover svg{box-shadow:0 0 0 2px var(--paper),0 0 0 4px currentColor}
+</style>
+<header><b>howmuchshouldichargefor.com</b><span>Search fieldbook　/　18 December 2026</span></header>
+<div class="hero" id="hero"></div>
+<nav aria-label="Explore the research" id="nav"></nav>
+<main id="main"></main>
+<footer>US English · Google suggestions and search results, 17–18 December 2026　 /　 <button class="textlink" onclick="go('method')">Sources and limits</button></footer>
+<script>
+const D=/*RESEARCH*/;
+const {jobs:J,briefs:B,summary:S,results:R,field:F}=D;
+const $=s=>document.getElementById(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),num=n=>n.toLocaleString('en-US');
+const P='how much should i charge for ',suffix=q=>q.startsWith(P)?q.slice(P.length):q;
+const link=(url,title)=>/^https?:\/\//.test(url)&&!url.endsWith('youtube.com/watch')&&!url.includes('…')?'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(title)+' ↗</a>':esc(title);
+const unique=a=>[...new Set(a)],count=(a,fn)=>a.filter(fn).length;
+const waves=['Original map','Deeper pass','Fresh pass'],labs={job:'Proposed tool',review:'Check intent',other:'Outside scope'};
+const family=i=>J.filter(j=>j.family===i);
+const fmtBand=b=>!b||b==='Not tested'||b==='No separate row'||b==='Unknown'?'<span class="muted">'+esc(b||'Not tested')+'</span>':'<b>'+esc(b)+'</b>';
+const legend='<div class="legend">'+waves.map((w,i)=>'<span><i class="s'+i+'"></i>'+w+'</span>').join('')+'</div>';
+const routes=[['atlas','Families'],['terms','All questions'],['market','Google volume'],['results','First pages'],['field','Five new cases'],['plan','Launch plan'],['method','Method']];
+const navTo=(a,b)=>'<button class="textlink" onclick="go(\''+a+'\')">'+esc(b)+'</button>';
+function go(id){if(location.hash==='#'+id)draw();else location.hash=id}
+
+const ranked=['1K–10K','100–1K','10–100','0–10'],byQ=new Map(J.map(j=>[j.q,j]));
+const ids=B.map((_,i)=>i),pathCount=a=>unique(a.map(r=>r.path).filter(Boolean)).length;
+const starts=q=>q.startsWith(P),cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const match=(x,k)=>!k||[x.q,x.job,x.path,B[x.family].title].join(' ').toLowerCase().includes(k.toLowerCase().trim());
+const qLink=q=>'https://www.google.com/search?q='+encodeURIComponent(q);
+const fLink=i=>navTo('atlas/'+i,B[i].title),see=j=>R.find(r=>r.q===j.q)||F.find(r=>P+r.suffix===j.q);
+function explore(j){
+ let r=see(j);
+ return r?navTo(r.id?'results/'+r.id:'field/'+F.indexOf(r),'Read check'):link(qLink(j.q),'Search');
+}
+function stamp(j){return '<span class="mark '+(j.wave===2?'':'quiet')+'">'+waves[j.wave]+'</span>'}
+const options=(a)=>a.map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+'</option>').join('');
+function title(k,h,p){return '<span class="tag">'+k+'</span><h2>'+h+'</h2><p class="lead">'+p+'</p>'}
+function draw(){
+ let [name,id]=location.hash.slice(1).split('/'); if(!routes.some(([r])=>r===name))name='atlas';
+ $('nav').innerHTML=routes.map(([r,t])=>'<button class="'+(r===name?'on':'')+'" '+(r===name?'aria-current="page"':'')+' onclick="go(\''+r+'\')">'+t+'</button>').join('');
+ $('hero').innerHTML=name==='atlas'?'<h1>What comes after <i>“for”?</i></h1><p class="lead">Across three passes Google suggested '+num(S.exact)+' different endings. Some describe the same job. Others change the entire calculation. Explore what the seller already knows and what each tool could do for them.</p><div class="growth"><div><strong>191 <span>of 259</span></strong><p>Original suggestions with the exact opening</p></div><div><strong>646 <span>+455</span></strong><p>After searching two letters deeper</p></div><div><strong>'+num(S.exact)+' <span>+'+num(S.added)+'</span></strong><p>After '+S.probes+' more lookups on December 18</p></div></div>':'';
+ const views={atlas,terms,market,results,field,plan,method};
+ $('main').innerHTML='';views[name](id);window.scrollTo(0,0)
+}
+const summaryHead=(a)=>num(a.length)+' phrases · '+pathCount(a)+' proposed tools';
+function atlas(id){
+ $('main').innerHTML='<div class="split"><div><div class="tools"><input type="search" id="needle" placeholder="Find a job or phrase" aria-label="Search families and questions"></div><div class="tools"><select aria-label="Choose families" id="mix"><option value="all">All '+B.length+' families</option><option value="added">12 added families</option><option value="sell">25 with proposed tools</option><option value="old">Original 19 groups as captured</option></select><button class="textlink" onclick="go(\'terms\')">All wordings →</button></div><div id="railnote"></div><div class="rail" id="rail"></div></div><div class="story" id="detail"></div></div>';
+ let selected=id!==undefined&&ids.includes(+id)?+id:6;
+ function filter(){
+  const mode=$('mix').value,query=$('needle').value.trim().toLowerCase(),old=mode==='old';
+  const sections=ids.filter(i=>old?i<19:mode==='added'?i>=19:mode==='sell'?pathCount(family(i))>0:true).map(i=>({i,rows:J.filter(j=>(old?j.original:j.family)===i &&(match(j,query)||(old&&D.original[i].toLowerCase().includes(query))))})).filter(s=>s.rows.length).sort((a,b)=>b.rows.length-a.rows.length);
+  const max=sections[0]?.rows.length||1;
+  $('railnote').innerHTML=(old?'<p class="muted">Original placement before the additional research. Select a family to see where each question went.</p>':legend)+'<p class="muted">'+sections.length+' families · '+num(sections.reduce((n,s)=>n+s.rows.length,0))+' suggestions</p>';
+  if(!sections.some(s=>s.i===selected))selected=sections[0]?.i;
+  $('rail').innerHTML=sections.map(({i,rows})=>'<button class="sel '+(selected===i?'on':'')+'" aria-pressed="'+(i===selected)+'" data-i="'+i+'"><span>'+esc(old?D.original[i]:B[i].title)+(i>=19?' <i>NEW</i>':'')+'</span><b>'+rows.length+'</b><span class="track">'+waves.map((w,z)=>'<span class="s'+z+'" style="width:'+100*count(rows,r=>r.wave===z)/max+'%"></span>').join('')+'</span></button>').join('');
+  function show(){
+   if(selected===undefined){$('detail').innerHTML='<h3>No results for this filter.</h3><p>Try a shorter phrase or choose all families.</p>';return}
+   let a=sections.find(s=>s.i===selected).rows;
+   if(old)$('detail').innerHTML=title('December 17 · original grouping',esc(D.original[selected]),a.length+' suggestions in this selection.')+wordTable(a,true);
+   else $('detail').innerHTML=brief(selected,query,a);
+   document.querySelectorAll('#rail button').forEach(b=>{b.classList.toggle('on',+b.dataset.i===selected);b.setAttribute('aria-pressed',+b.dataset.i===selected)});
+  }
+  document.querySelectorAll('#rail button').forEach(b=>b.onclick=()=>{selected=+b.dataset.i;show();if(!old)history.replaceState(null,'','#atlas/'+selected);if(innerWidth<761)$('detail').scrollIntoView()});
+  show()
+ }
+ $('mix').onchange=filter;$('needle').oninput=filter;filter();
+}
+function brief(i,q='',a=family(i)){
+ let b=B[i],all=family(i),first=all.filter(r=>r.wave===0),measured=all.filter(r=>ranked.includes(r.band)),cases=[...R,...F].filter(r=>byQ.get(r.q||P+r.suffix)?.family===i);
+ const groups=new Map;
+ for(const r of a){const z=r.status+r.job;if(!groups.has(z))groups.set(z,[]);groups.get(z).push(r)}
+ let out='<span class="tag">'+(i>=19?'New family':'Reassessed family')+'　/　'+summaryHead(all)+'</span><h2>'+esc(b.title)+'</h2><p class="person">'+esc(b.person)+'</p><p>'+esc(b.missing)+'</p><div class="note"><span class="tag">'+(pathCount(all)?'A first screen to try':'What to check')+'</span><p>'+esc(b.idea)+'</p><p><b>'+ (pathCount(all)?'Takeaway':'Decision')+'</b>　'+esc(b.next)+'</p></div><p class="muted">'+link(b.url,b.evidence)+'</p>';
+ if(cases.length)out+='<div class="tools"><b>Search checks</b> '+cases.map(r=>navTo(r.id?'results/'+r.id:'field/'+F.indexOf(r),r.suffix||suffix(r.q))).join(' · ')+'</div>';
+ out+='<p class="muted">'+first.length+' from the first map · '+(all.length-first.length)+' additional phrases · '+measured.length+' with US volume bands</p><h3>'+(q?'Matching questions':'Inside this family')+'</h3><p class="muted">Open a job for its exact wording, evidence and proposed path. Groupings are editorial judgments.</p>';
+ return out+[...groups.values()].sort((x,y)=>y.length-x.length||x[0].job.localeCompare(y[0].job)).map(g=>'<details '+(q&&g.length<30?'open':'')+'><summary><span class="right">'+(g[0].path?'':labs[g[0].status]+' · ')+g.length+'</span>'+esc(g[0].job)+'</summary>'+(g[0].path?'<p class="route">/'+esc(g[0].path)+'</p>':'')+'<p>'+esc(g[0].note)+'</p>'+wordTable(g,false)+'</details>').join('');
+}
+function wordTable(a,withFamily){
+ return '<table><thead><tr><th>Google wording</th><th>US monthly</th><th>'+(withFamily?'Assignment':'Check')+'</th></tr></thead><tbody>'+a.map(r=>'<tr><td>'+esc(r.q)+'<br>'+stamp(r)+(r.probe!==undefined?' <small>Prompt ended in “'+esc(r.probe||'for')+'”</small>':'')+'</td><td>'+fmtBand(r.band)+'</td><td>'+(withFamily?fLink(r.family)+'<br><small>'+esc(r.job)+'</small><br>':'')+explore(r)+'</td></tr>').join('')+'</tbody></table>';
+}
+function terms(){
+ $('main').innerHTML=title('Evidence ledger','Every observed wording','Filter the original 259 suggestions and the new exact completions. A phrase can suggest a useful setting for an existing tool, a separate job or a question outside the project.')+
+ '<section><div class="tools"><input id="find" aria-label="Filter terms" type="search" placeholder="Search words, jobs or paths"><select aria-label="Family" id="fam"><option value="">Every family</option>'+options(B.map((b,i)=>[i,b.title]))+'</select><select aria-label="Source" id="wave">'+options([['','All waves'],['exact','Exact opening'],['0','Original 259'],['1','Added in second pass'],['2','Fresh additions'],['new','12 added families'],['rewrite','Different opening']])+'</select><select aria-label="Status" id="status"><option value="">All decisions</option>'+options(Object.entries(labs))+'</select><select aria-label="Planner band" id="band"><option value="">Any range</option>'+options(['Any measured',...ranked,'Unknown','No separate row','Not tested'].map(b=>[b,b]))+'</select><button class="btn" id="export">Download CSV</button></div><div id="page"></div><div id="words"></div></section>';
+ let filtered=[],at=0;
+ function paint(){
+  $('page').innerHTML='<div class="tools"><b>'+summaryHead(filtered)+'</b>　'+(filtered.length?num(at+1)+'–'+num(Math.min(at+50,filtered.length)):'')+(at?'<button id="prev" class="textlink">← Previous</button>':'')+(filtered.length>at+50?'<button id="next" class="textlink">Next 50 →</button>':'')+'</div>';
+  if($('prev'))$('prev').onclick=()=>{at-=50;paint()};
+  if($('next'))$('next').onclick=()=>{at+=50;paint()};
+  $('words').innerHTML=filtered.length?wordTable(filtered.slice(at,at+50),true):'<p>No match. Try relaxing a filter.</p>';
+ }
+ function apply(){let w=$('wave').value,f=$('fam').value,b=$('band').value,t=$('status').value;
+ filtered=J.filter(x=>match(x,$('find').value)&&(f===''||x.family===+f)&&(!t||x.status===t)&&(!b||(b==='Any measured'?ranked.includes(x.band):x.band===b))&&(!w||(w==='new'?x.family>=19:w==='exact'?starts(x.q):w==='rewrite'?!starts(x.q):x.wave===+w)));at=0;paint()}
+ for(let key of ['find','fam','wave','status','band'])$(key).oninput=apply;
+ $('export').onclick=()=>csv('questions',[['Google suggestion','First observed','Original family','Family','Job','Status','Proposed path','US band','Reason'],...filtered.map(x=>[x.q,waves[x.wave],D.original[x.original]||'',B[x.family].title,x.job,x.status,x.path?'/'+x.path:'',x.band,x.note])]);apply()
+}
+function csv(name,rows){
+ const blob=new Blob(['\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+
+
+function market(){
+ const measured=J.filter(j=>starts(j.q)&&ranked.includes(j.band)),a=measured.filter(j=>ranked.indexOf(j.band)<2);
+ const sample=['babysitting','dog walking','this','pressure washing a driveway','a dozen homemade cookies','a dozen cookies','a logo design','a logo as a beginner','editing a video','family photos','a balloon arch','a full pan of mac and cheese'];
+ const controls=Object.keys(D.bands).filter(q=>!byQ.has(q));
+ $('main').innerHTML=title('Keyword Planner · US · Google · All languages · Dec 2025 – Nov 2026','Which phrases have a measurable audience?',num(S.tested)+' exact-prefix phrases fit this check. Google reported ranges for '+measured.length+' of them. The rest have no separate row or no usable estimate.')+
+ '<div class="cells"><article class="sheet"><h3>How to read the range</h3><p>Google estimates average searches per month and groups close variants. Counts below are distinct wordings. Adding their ranges would double count some searches. These figures cannot predict visits.</p><table><tr><th>Average searches per month</th><th class="num">Phrases</th></tr>'+[...ranked,'Unknown','No separate row','Not tested'].map(b=>'<tr><td>'+({Unknown:'Dash in Planner', 'Not tested':'Outside this input'}[b]||b)+'</td><td class="num">'+num(count(J,r=>starts(r.q)&&r.band===b))+'</td></tr>').join('')+'</table><small>Excluded from the input were 131 long questions and three punctuation cases. Open Method for the exact rules.</small></article>'+
+ '<article class="sheet"><h3>Demand and detail can pull apart</h3><p>“This” is in the same band as “dog walking.” The former could refer to almost anything. A dog walker has already told us what to draw.</p><p>For “babysitting,” the detailed versions name the hours, children and time of day. Those are inputs for one calendar. A sitter following a link for three children should see three already on it.</p><p>A less obvious signal is the contrast between cookies and homemade cookies. That extra word changes the observed band. Treat this as a reason to test the wording, never as proof of a multiplier.</p><button class="btn" id="volcsv">Download 1,591 Planner comparisons</button></article></div>'+
+ '<section><h3>Change the opening, keep the job</h3><p>Each column finishes with the words at left. A shorter phrase can fit the ten-word limit even when the original does not. Each cell belongs only to its own wording.</p><div class="scroll"><table><thead><tr><th>Ending</th><th>How much should I charge for…</th><th>How much to charge for…</th><th>What to charge for…</th></tr></thead><tbody>'+
+ unique([...sample,...R.map(r=>suffix(r.q)),...F.map(r=>r.suffix)]).map(s=>'<tr><td>'+esc(s)+'</td>'+[P,'how much to charge for ','what to charge for '].map(pre=>'<td>'+fmtBand(D.bands[pre+s])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>'+
+ '<details><summary>All '+a.length+' exact-prefix phrases in the two highest observed bands</summary>'+wordTable(a.sort((x,y)=>ranked.indexOf(x.band)-ranked.indexOf(y.band)),true)+'</details>'+
+ '<details><summary>Other comparison phrases</summary><table>'+controls.filter(q=>!q.startsWith('how much to charge for ')&&!q.startsWith('what to charge for ')).map(q=>'<tr><td>'+esc(q)+'</td><td>'+fmtBand(D.bands[q])+'</td></tr>').join('')+'</table></details>';
+ $('volcsv').onclick=()=>csv('us-planner',[['Query','US monthly search band','Market','Period'],...Object.entries(D.bands).map(([q,v])=>[q,v,'Google · US · all languages','Dec 2025 – Nov 2026'])])
+}
+const roles={customer:'Buyer',asker:'Seller',both:'Both'},steps=['Thread','Advice','Numbers','Graphic','Form','Interactive','Next step'];
+function results(id){
+ const entries=R.flatMap(r=>r.rows),sellers=r=>r.rows.filter(v=>v.step>=4&&['asker','both'].includes(v.side)).length;
+ $('main').innerHTML=title('17 December · Lincoln, Nebraska · Signed-in Chrome','What did the first page leave undone?','All 25 searches opened with an AI Overview. Of the 198 ordinary results recorded below them, '+count(entries,x=>x.step>=4)+' were classified as interactive. In '+count(R,r=>sellers(r)===0)+' searches, no result was identified as interactive for the seller.')+
+ '<p class="muted">This is one local snapshot. 104 results were examined on the page or in its markup, 77 classified by type alone and 17 unavailable. The assessments predate the later visual design standard.</p>'+
+ '<section class="split"><div><div class="tools"><select id="rs" aria-label="Select search"><option value="all">All 25 searches</option><option value="none">No identified seller tool</option><option value="some">At least one seller tool</option></select></div><p class="muted">Interactive for sellers / ordinary results</p><div class="rail" id="rl"></div></div><div class="story" id="focus"></div></section>';
+ let active=R.find(r=>r.id===id)||R[0];
+ function select(r){
+  active=r;
+  let j=byQ.get(r.q),near=r.rival;
+  $('focus').innerHTML='<span class="tag">'+esc(r.id)+' · '+esc(B[j.family].title)+' · '+esc(j.band)+'</span><h2>'+esc(cap(r.q))+'?</h2><p class="person">'+esc(r.gap)+'</p>'+
+  '<p><b>Compare with '+link(near.url,near.name)+'</b></p><p>'+esc(near.lesson)+'</p><div class="note"><span class="tag">One interaction to prototype</span><p>'+esc(r.try)+'</p><b>Leave with</b>　'+esc(r.output)+'</div><p>'+fLink(j.family)+'　'+link(qLink(r.q),'Repeat this search')+'</p>'+
+  '<h3>The recorded page</h3><p class="muted">Expand any result for how it was assessed. Comparisons above can also come from the separate 75-page review. Incomplete addresses stay as titles.</p>'+
+  r.rows.map((x,i)=>'<details><summary>'+String(i+1).padStart(2,'0')+'　'+esc(x.title)+'<br><small>'+(roles[x.side]||'Unclear')+' · '+(steps[x.step]||'Unscored')+'</small></summary><p>'+esc(x.left||'Unverified')+'</p><p class="muted">'+esc(x.how||'No check recorded')+'</p>'+(/…|\.{3}|youtube\.com\/watch$/.test(x.url)?'Incomplete capture':link(x.url,new URL(x.url).hostname))+'</details>').join('');
+  document.querySelectorAll('#rl button').forEach(b=>{b.classList.toggle('on',b.dataset.id===r.id);b.setAttribute('aria-pressed',b.dataset.id===r.id)})
+ }
+ function list(){
+  let mode=$('rs').value,a=R.filter(r=>mode==='all'||(sellers(r)>0)===(mode==='some'));
+  $('rl').innerHTML=a.map(r=>'<button class="sel" data-id="'+r.id+'"><span>'+esc(cap(suffix(r.q)))+'</span><b>'+sellers(r)+' / '+r.rows.length+'</b></button>').join('');
+  document.querySelectorAll('#rl button').forEach(b=>b.onclick=()=>{select(R.find(r=>r.id===b.dataset.id));history.replaceState(null,'','#results/'+active.id);if(innerWidth<761)$('focus').scrollIntoView()});
+  select(a.includes(active)?active:a[0])
+ }
+ $('rs').onchange=list;list()
+}
+function field(id){
+ $('main').innerHTML=title('18 December · Five additional Google searches','Five jobs outside the original examples','I opened these results from the signed-in Mac and inspected one relevant page per question. These selected comparisons show what a seller could do next. They do not measure how often people use the page.')+
+ '<div class="tools">'+F.map((r,i)=>'<button class="textlink" data-id="'+i+'">'+esc(r.suffix)+'</button>').join('')+'</div>'+
+ F.map((r,i)=>{let j=byQ.get(P+r.suffix);return '<section class="sheet" id="field'+i+'"><span class="tag">0'+(i+1)+' · '+esc(B[j.family].title)+' · '+esc(j.band)+'</span><h3>How much should I charge for '+esc(r.suffix)+'?</h3><div class="cells"><div><h4>On Google</h4><p>'+esc(r.seen)+'</p><p>'+link(r.url,r.rival)+'　'+esc(r.observed)+'</p></div><div><h4>What I would build</h4><p>'+esc(r.test)+'</p><p><b>Leave with</b>　'+esc(r.output)+'</p><p>'+fLink(j.family)+'　'+link(qLink(j.q),'Repeat this search')+'</p></div></div></section>'}).join('');
+ document.querySelectorAll('#main button[data-id]').forEach(b=>b.onclick=()=>$('field'+b.dataset.id).scrollIntoView());
+ if(id&&$('field'+id))requestAnimationFrame(()=>$('field'+id).scrollIntoView())
+}
+// Two states of each proposed interaction, with illustrative inputs only.
+function sketch(i,more){
+ const svg=(body,bg,fg)=>'<svg viewBox="0 0 520 198" aria-hidden="true" style="background:'+bg+';color:'+fg+'" fill="currentColor" font-family="Helvetica Neue,Arial,sans-serif">'+body+'</svg>';
+ const t=(x,y,n,w,label,attr='')=>'<text x="'+x+'" y="'+y+'" font-size="'+n+'" font-weight="'+w+'" '+attr+'>'+label+'</text>';
+ const repeat=(n,f)=>Array.from({length:n},(_,k)=>f(k)).join('');
+ let picture,action,result;
+ if(i===0){
+  const edits=more?30:20,hrs=2+edits*6/60;
+  const frame=(k)=>`<g transform="translate(${17+51*(k%5)} ${34+46*Math.floor(k/5)})">
+   <rect width="46" height="39" rx="2" fill="${['#eee0b9','#ffce93','#e5bd86','#ffdfb6'][k%4]}"/>
+   <path d="M0 26Q17 ${9+k%8} 46 24V39H0Z" fill="#70805b"/><circle cx="${10+k%12}" cy="9" r="5" fill="#fff4cf"/>
+   <g transform="translate(${k%3-1} 0)"><circle cx="19" cy="16" r="5" fill="#5a382c"/><path d="M12 33Q12 19 19 20Q26 19 26 33Z" fill="#273a41"/><circle cx="29" cy="19" r="4" fill="#744738"/><path d="M22 35Q23 22 29 22Q35 23 36 35Z" fill="#bd5831"/></g>
+   ${k>=10&&!more?'<rect width="46" height="39" fill="#162629" opacity=".8"/>':'<path d="M32 7l4 4 7-8" fill="none" stroke="#fff" stroke-width="2"/>'}
+  </g>`;
+  picture=svg(t(17,21,11,700,'IN PAIRS　/　'+edits+' EDITS','letter-spacing="1"')+repeat(15,frame)+
+    t(294,49,16,500,'$120 session')+t(292,102,48,600,'$'+(120/hrs)+'/h','fill="#fac381"')+
+    repeat(5,k=>`<rect x="${295+k*41}" y="121" width="37" height="13" rx="1" fill="${k<2?'#d7e7dc':k<hrs?'#fac381':'#42514c'}"/>`)+
+    t(295,161,16,500,'2 h on site + '+(hrs-2)+' h editing'),'#162827','#f8f8ed');
+  action=more?'Drop the last 10 edits':'Keep 10 more photos';
+  result=edits+' edits at 6 minutes each. The same $120 pays $'+120/hrs+' per working hour before expenses.';
+ }else if(i===1){
+  const mark=(x,y,kind,color)=>`<g transform="translate(${x} ${y})"><rect width="83" height="78" fill="#fffdf6" stroke="#c4c3b6"/><g transform="translate(41 39)" fill="${color}">${kind===2?'<path d="M-26 19L-5 -25L9 5L18 -11L31 19Z"/>':'<path d="M-26 0Q-7 -30 24 -9Q9 19 -26 0M-14 11Q2 4 17 10Q-1 31 -14 11" transform="rotate('+(kind?'-27':'0')+')"/>'}</g></g>`;
+  picture=svg(t(21,26,13,600,'ONE BRIEF','letter-spacing="2"')+
+   `<path d="M103 98H129V60H165M129 98V144H165" fill="none" stroke="#4f5151" stroke-width="1.6"/>`+
+   mark(20,59,0,'#1f3235')+mark(165,19,1,'#1b6758')+
+   (more?mark(165,105,2,'#ce542d'):'<rect x="165" y="105" width="83" height="78" stroke="#b2a58c" stroke-dasharray="5 4" fill="none"/>'+t(195,153,32,400,'+'))+
+   t(264,50,17,600,'One revision')+t(264,73,15,400,'Included in $180')+
+   t(264,136,17,600,'Another direction')+t(264,160,15,400,more?'Add 2 h × $40':'Outside this quote')+
+   t(495,102,37,600,more?'$260':'$180','text-anchor="end" fill="#b34021" font-family="Georgia"'),'#f2efdf','#193739');
+  action=more?'Stay with one direction':'Sketch a second direction';
+  result=more?'Both directions are included. The customer chooses one for the final revision.':'A change to the chosen mark is included. A second idea would take two more hours.';
+ }else if(i===2){
+  const bars=repeat(38,k=>{let h=6+Math.abs(Math.round(17*Math.cos(k*1.54)*Math.sin(k*.64)));return `<rect x="${135+7*k}" y="${63-h/2}" width="4" height="${h}" fill="#9d94fb"/>`});
+  picture=svg(t(19,29,14,600,'60 MIN OF FOOTAGE','letter-spacing="1"')+
+    t(501,31,22,600,more?'4 h 30 m':'3 h','text-anchor="end"')+t(18,69,15,500,'Review')+bars+
+    t(18,114,15,500,'60 s master')+repeat(4,k=>`<rect x="${135+[0,82,132,197][k]}" y="90" width="${[78,46,61,69][k]}" height="36" rx="3" fill="${['#6ccbbe','#a0e3d7','#6ccbbe','#8fd6ca'][k]}"/>`)+
+    t(18,162,15,500,'Vertical cut')+`<rect x="135" y="138" width="266" height="36" rx="3" fill="${more?'#f9ab7a':'none'}" stroke="#f9ab7a" stroke-dasharray="4 3"/><path d="M217 41V183" stroke="white"/><path d="M211 40h12l-6 7Z" fill="white"/>`+
+    t(501,69,15,500,'1 h','text-anchor="end"')+t(501,114,15,500,'2 h','text-anchor="end"')+t(501,162,15,500,more?'+ 1 h 30':'Optional','text-anchor="end"'),'#222339','#fafafd');
+  action=more?'Remove the vertical cut':'Make a vertical cut';
+  result=more?'Reuse the edit. Reframing adds 90 minutes. At $40 per hour the two versions cost $180.':'One review and one edit take 3 hours. At $40 per hour the master costs $120.';
+ }else{
+  const area=more?920:800;
+  picture=svg(`<defs><pattern id="mesh" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M0 15V0H15" stroke="#2d687f" fill="none"/></pattern></defs><rect width="100%" height="100%" fill="url(#mesh)"/>
+    <path d="M21 29H261V149H21Z" fill="#bfe3ec" stroke="#dbf6fc"/><path d="M81 29V149M141 29V149M201 29V149M21 89H261" stroke="#38728d" fill="none"/>
+    <path d="M21 161H261M21 156v10M261 156v10" stroke="#fff"/><rect x="273" y="9" width="24" height="180" stroke="#fff" stroke-dasharray="5 3" fill="${more?'#ffb876':'none'}"/>
+    `+repeat(6,k=>`<path d="M${34+38*k} 48v80l-5-7m5 7 5-7" stroke="#186287" stroke-width="2" fill="none"/>`)+
+    t(141,183,15,500,'40 × 20 ft','text-anchor="middle"')+t(322,45,14,600,more?'DRIVE + WALK':'DRIVE ONLY','letter-spacing="1"')+
+    t(321,94,39,600,area+' ft²')+t(322,131,17,500,'$60 trip + setup')+t(322,162,20,600,'$'+(60+area*.2)+' total','fill="#ffca91"'),'#164663','#f3fbff');
+  action=more?'Exclude the walk':'Include a 4 × 30 ft walk';
+  result=more?'The walk adds $24 at $0.20 per square foot. The trip and setup are already covered.':'At $0.20 per square foot, the drive costs $160 to wash. The customer can see where the job ends.';
+ }
+ return '<button type="button" class="drawing" onclick="swapSketch('+i+')" aria-label="'+esc(action)+'">'+picture+'<span>'+esc(action)+' ↻</span></button><p class="muted" aria-live="polite">'+esc(result)+'</p>';
+}
+function swapSketch(i){
+ const box=$('drawing'+i);
+ box.dataset.more=box.dataset.more==='1'?'0':'1';
+ box.innerHTML=sketch(i,box.dataset.more==='1');
+ box.querySelector('button').focus({preventScroll:true})
+}
+
+
+function plan(){
+ const concept=[
+ ['A camera that prices a session','A camera maker, a photographer and a designer','Turn the ring. The estimated pay for an hour in the park changes as editing and travel come into view. The shutter produces an editable message with dates, price and deliverables.','If a second family joins or the deadline moves up, can the photographer change the quote without repricing the whole shoot?','Q01'],
+ ['A sheet of possible logos','A working identity designer and a first-time freelancer','Open on one proposed mark. Add another direction, duplicate it into revisions and flip the files over to see which rights the client expects. Price the extra work as it appears.','Can a beginner tell the customer what another concept costs, which files are included and when a round ends?','Q02'],
+ ['An editing timeline','An editor and a motion designer','Start from the footage on hand. Trim it, pull off vertical and horizontal versions, then add captions or a revision. Show which work repeats and which carries over.','Do sixty minutes of raw material and sixty seconds of final footage stay separate in the quote?','Q03'],
+ ['A driveway measured in passes','A pressure washer operator and an illustrator','Draw the drive in slabs. Time one pass, account for access to water and let the operator add the path or exclude the walls. The estimate separates travel, setup and washing.','Can the operator hand over a diagram of exactly what is included and defend the price of an extra section?','Q15']];
+ $('main').innerHTML=title('Proposal for approval · No launch yet','Four questions, four independent starts','Start family photos and driveway washing in parallel. They have different inputs, different trades and different ways to explain the answer. Develop the logo and video concepts alongside them. Tap any sketch to change the job. The numbers here illustrate the arithmetic and carry no price recommendation.')+
+ '<div class="cells">'+[0,3,1,2].map(i=>{const [name,who,scene,test,ref]=concept[i];return '<article class="sheet"><p class="route">/'+D.examples[i]+'</p><h3>'+name+'</h3><p class="muted">'+who+'</p><div id="drawing'+i+'">'+sketch(i,false)+'</div><p>'+scene+'</p><p><b>Try it</b>　'+test+'</p><p>'+navTo('results/'+ref,'Compare with Google')+(i===2?' · related wording “video editing”':'')+'</p></article>'}).join('')+
+ '</div><section class="sheet"><h3>What approval would start</h3><div class="cells">'+[
+ ['01　Reconstruct the moment','Read the domain and path together as the question. Use the destination to set the scene. The exact words typed into Google may differ. For each route, pair the wording with first-hand accounts and a real quote request. Work through the best competing tool and Google’s own answer. Write down what the seller can provide, what the tool must bring and what the waiting customer needs.'],
+ ['02　Open on the work','Give each team a blank screen. Design, engineering and a practitioner choose what to draw and what moving it means. Start with a credible editable example and disclose the sources and assumptions beside the numbers. No universal form, shared header or forced tour.'],
+ ['03　Try the handoff','Give someone on a phone a real job to price, then show only the resulting message to the customer. Verify that they understand what they are buying. Change the scope and repeat. Check arithmetic independently and distinguish simulations from observed human use.'],
+ ['04　Publish each ready address','Stage only finished tools. Test each short path by opening it directly on a phone. Connect the domain, verify HTTPS and check the rendered page in Search Console. The bare domain can be one optional sentence with a searchable ending and links to live tools. Nothing routes through it. Include a sitemap, canonical URLs and useful links to the seller’s next action. Keep the research and prototypes out of the deployed package.'],
+ ['05　Learn from real visits','Use Search Console to compare page and query impressions, clicks and wording. Separately observe quote handoffs and voluntary returns with willing testers. Search clicks alone cannot show whether anyone sent a quote. No ad spend or outreach is included.'],
+ ['06　Expand in both directions','Build a new experience when the person, calculation or deliverable changes. When only a quantity changes, use a preset in the same tool. Test a sitter’s calendar and a dog walker’s route next. Both questions reached the highest observed search band. After quoting, offer a useful next task. For example, let a photographer assemble samples, price a change or send a bill.']
+ ].map(([k,t])=>'<div><h4>'+k+'</h4><p>'+t+'</p></div>').join('')+'</div></section><p>'+link('https://developers.google.com/search/docs/crawling-indexing/links-crawlable','Google on crawlable links')+' · '+link('https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview','Sitemaps')+' · '+link('https://developers.google.com/search/docs/monitor-debug/google-analytics-search-console','Search Console measurement')+'</p>';
+}
+
+
+function method(){
+ const desc={base:'Opening alone',character:'Letter or number',article:'A, an, my, one, the + letter',context:'Contexts, quantities and actions',occupation:'Handpicked jobs and situations',gap:'Two earlier missing letter pairs',branch:'Frequent three-character beginnings'};
+ $('main').innerHTML=title('Collection notes','How far does the evidence go?','This is a growing sample. Google changes suggestions with the prompt, location and date. Even the last 117 branches added 62 exact wordings. No finite sweep can certify that every job is here.')+
+ '<section class="cells"><article class="sheet"><h3>The original 259</h3><p>The December 17 US English collection queried 80 openings. The selected opening returned 260 distinct strings. The broader map had already assigned the babysitting question to an earlier opening. Its 19 groups therefore contained 259 entries, including 68 that began differently.</p><p>Only 191 started with all six words and continued. The deeper survey found 638 exact completions under this opening. Eight more appeared under other openings, taking the union to 646. The previous count of 618 removed modifiers such as “as a beginner” from the 638 before deduplicating.</p></article>'+
+ '<article class="sheet"><h3>The fresh sweep</h3><p>We collected autocomplete predictions via Google’s suggestion service with US and English parameters. We kept the complete returned question when it began with the six words followed by a space. Words typed to prompt Google never count by themselves.</p><p>The new sample added '+num(S.added)+' unique endings. The 68 original alternate wordings remain searchable, giving '+num(J.length)+' total records. The expanded grouping includes '+B.length+' families, of which '+ids.filter(i=>pathCount(family(i))).length+' have a proposed tool. Twelve are new editorial groupings. Some include work split off from broader groups.</p></article></section>'+
+ '<h3>How each pass contributed</h3><table><thead><tr><th>Prompt group</th><th class="num">Lookups</th><th class="num">Distinct exact phrases</th><th class="num">First seen here</th></tr></thead><tbody>'+D.counts.map(r=>'<tr><td>'+desc[r.group]+'</td><td class="num">'+r.n+'</td><td class="num">'+r.unique+'</td><td class="num">'+r.added+'</td></tr>').join('')+'</tbody></table><p class="muted">Distinct phrases overlap across prompt groups. The last column removes earlier matches, in the order shown. A timed-out lookup was retried. Different prompts would change the mix.</p>'+
+ '<section class="cells"><article class="sheet"><h3>Interpreting intent</h3><p>'+num(S.job)+' wordings fit '+S.jobs+' candidate jobs. '+S.review+' need more context and '+S.other+' were set aside. These are research judgments. Similar wording can still mean different work. The proposed paths group examples for investigation. They are neither a page count nor published routes.</p><p>We preserved all 19 original family assignments in the original view. The default view reassigns phrases by the work involved. The 68 alternate openings include two seller questions about mileage and notary fees.</p></article>'+
+ '<article class="sheet"><h3>Interpreting demand</h3><p>The Google Ads historical table covered the United States, Google, all languages, December 2025 through November 2026. It was read on December 18. Three exact strings were excluded by a punctuation filter. Planner rejected 132 phrases over ten words including one comparison. The final input included 1,520 exact completions and 71 comparisons.</p><p>Of 1,573 visible rows, 1,572 matched the submitted spelling. Google displayed “at shirt design” in place of a possible “a t shirt design” match. We left it unassigned. Nineteen supplied phrases had no exact row. A dash is unknown. Neither implies zero. The 0–10 band is a separate observation.</p></article>'+
+ '<article class="sheet"><h3>Reading the competition</h3><p>The 25 earlier result lists reflect one signed-in Chrome in Lincoln. A separate review looked for strong tools beyond those results. The five additional searches on December 18 inspected one relevant page per case. They are qualitative checks and are separate from the 198 earlier positions.</p><p>The wider study also coded 558 posts, including 494 relevant seller questions. Those writers are a different population from Google searchers. Example situations and proposed screens are design hypotheses.</p></article>'+
+ '<article class="sheet"><h3>Reproduce or extend it</h3><p>'+link('https://support.google.com/websearch/answer/7368877','How Google selects predictions')+'<br>'+link('https://support.google.com/google-ads/answer/3022575','Historical metrics and close variants')+'<br>'+link('https://github.com/derekbreden/howmuchshouldichargefor.com/tree/main/research/atlas','Data, grouping decisions and scripts')+'</p><p>To look further, sample job-specific terms beyond the current prompts. Compare independent regions and dates. After launch, use real queries per page to discover missing situations. Keep the original wording when the evidence changes.</p></article></section>';
+}
+window.addEventListener('hashchange',draw);draw()
+</script>
+</html>
