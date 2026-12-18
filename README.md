@@ -6,10 +6,10 @@
 
 | Open a calculator | Try this in the example |
 | --- | --- |
-| [Family photos](https://howmuchshouldichargefor.derekbreden.com/family-photos) | Switch from 25 to 30 edits. See what an extra 25 minutes does to a $100 session. |
-| [A logo as a beginner](https://howmuchshouldichargefor.derekbreden.com/a-logo-as-a-beginner) | Add a second concept, a second revision and a print PDF. See what fits a $250 budget. |
-| [Editing a video](https://howmuchshouldichargefor.derekbreden.com/editing-a-video) | Keep the minute-long promo. Add a vertical version and captions. Check which work carries over. |
-| [Pressure washing a driveway](https://howmuchshouldichargefor.derekbreden.com/pressure-washing-a-driveway) | Add the walkway. Mark one slab for a second pass. Compare the drawing with the scope of the quote. |
+| [Family photos](https://howmuchshouldichargefor.com/family-photos) | Switch from 25 to 30 edits. See what an extra 25 minutes does to a $100 session. |
+| [A logo as a beginner](https://howmuchshouldichargefor.com/a-logo-as-a-beginner) | Add a second concept, a second revision and a print PDF. See what fits a $250 budget. |
+| [Editing a video](https://howmuchshouldichargefor.com/editing-a-video) | Keep the minute-long promo. Add a vertical version and captions. Check which work carries over. |
+| [Pressure washing a driveway](https://howmuchshouldichargefor.com/pressure-washing-a-driveway) | Add the walkway. Mark one slab for a second pass. Compare the drawing with the scope of the quote. |
 
 Run `python3 preview/pricing.py` and open [all four together](http://127.0.0.1:8080/review) to compare local changes. Each calculator also opens independently at its short path. Only `live/` is served on the pricing site. Customer details and quotes stay in the browser unless you share them.
 
