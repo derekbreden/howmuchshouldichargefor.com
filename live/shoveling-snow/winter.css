@@ -1,0 +1,426 @@
+@font-face {
+  font-family: Sign;
+  src: url(/family-photos/fonts/barlow-condensed-latin-600-normal.woff2);
+  font-weight: 600 900;
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  --sky: #14204b;
+  --ice: #caedff;
+  --light: #eff8ff;
+  --gold: #ffd062;
+}
+body {
+  margin: 0;
+  color: var(--light);
+  background: linear-gradient(#111938, #1b305c 520px, #14254b);
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+main {
+  width: min(94%, 1050px);
+  margin: auto;
+}
+a,
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--gold);
+  min-width: 0;
+}
+button,
+select,
+input[type='checkbox'],
+input[type='range'],
+summary,
+.toggle,
+.tag {
+  cursor: pointer;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+header,
+footer,
+.weather div,
+.inline,
+#tasks div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header,
+footer {
+  padding: 24px 0;
+}
+h1,
+h2,
+#price {
+  margin: 0;
+  font:
+    650 clamp(42px, 5vw, 66px) / 0.98 Sign,
+    Impact,
+    sans-serif;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+h1 small,
+#per {
+  display: block;
+  font:
+    720 13px/2 system-ui,
+    sans-serif;
+  letter-spacing: 0.12em;
+  color: var(--ice);
+}
+#reset {
+  padding: 10px 0;
+}
+.block,
+.more {
+  display: grid;
+  grid-template-columns: 1.28fr 1fr;
+  gap: 40px;
+}
+.block {
+  background: var(--sky);
+  border: 1px solid #627eae;
+  border-radius: 15px;
+  overflow: hidden;
+  gap: 0;
+  align-items: center;
+}
+.property {
+  background: #23417a;
+}
+.scene {
+  position: relative;
+}
+#scene {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tag,
+#cars {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-size: clamp(12px, 1.5vw, 16px);
+  font-weight: 700;
+}
+.tag {
+  padding: 9px 0;
+}
+.tag input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  margin: 0;
+}
+.tag span,
+#cars {
+  display: block;
+  color: var(--sky);
+  border-radius: 6px;
+  padding: 5px 9px;
+}
+.tag span {
+  background: var(--light);
+  box-shadow: 0 2px 4px #14204b77;
+}
+.tag span:before {
+  content: '+ ';
+  font-weight: 850;
+}
+.tag input:checked + span {
+  background: var(--gold);
+}
+.tag input:checked + span:before {
+  content: '✓ ';
+}
+.tag input:focus-visible + span {
+  outline: 3px solid #0074df;
+  outline-offset: 2px;
+}
+#path {
+  left: 31%;
+  top: 62%;
+}
+#street {
+  left: 16%;
+  top: 78%;
+}
+#edge {
+  left: 61%;
+  top: 91%;
+}
+#cars {
+  left: 61%;
+  top: 68%;
+  background: #16244cdb;
+  color: white;
+  pointer-events: none;
+}
+.size {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+}
+.size,
+.weather {
+  padding: 18px 26px;
+  font-weight: 560;
+}
+.size label {
+  display: grid;
+  grid-template-columns: auto 26px;
+  align-items: center;
+}
+.size input {
+  grid-row: 2;
+  grid-column: 1/-1;
+}
+.size b {
+  text-align: right;
+}
+.size b,
+.weather b {
+  color: var(--gold);
+  font-size: 21px;
+}
+.weather {
+  padding-top: 6px;
+}
+.weather b {
+  margin-left: 4px;
+}
+input[type='range'] {
+  width: 100%;
+  height: 30px;
+  padding: 0;
+  margin: 0;
+  vertical-align: middle;
+}
+select {
+  background: var(--sky);
+  border: 1px solid #829cd5;
+  border-radius: 5px;
+  padding: 6px 8px;
+}
+.estimate {
+  padding: 25px 34px;
+  overflow-wrap: anywhere;
+}
+#per {
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+#price {
+  color: var(--gold);
+  font-size: clamp(76px, 9.5vw, 122px);
+  letter-spacing: -0.04em;
+  margin-bottom: 10px;
+  font-variant-numeric: tabular-nums;
+}
+#duration {
+  font-weight: 600;
+}
+#tasks {
+  margin-top: 16px;
+}
+#tasks div {
+  border-top: 1px solid #6587ac88;
+  padding: 6px 0;
+  text-transform: capitalize;
+}
+#tasks b {
+  white-space: nowrap;
+  text-transform: none;
+}
+p {
+  margin: 8px 0 14px;
+  color: var(--ice);
+  font-size: 15px;
+}
+.toggle {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+}
+.toggle input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+#toReply,
+.send,
+#reduce {
+  display: block;
+  padding: 13px 18px;
+  margin-top: 16px;
+  text-align: center;
+  border-radius: 8px;
+  background: var(--gold);
+  color: var(--sky);
+  text-decoration: none;
+  font-weight: 700;
+}
+#reduce {
+  background: var(--ice);
+  margin: 0;
+}
+#accept {
+  display: block;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 12px 0;
+}
+#toReply:hover,
+.send:hover,
+.tag:hover span {
+  background: white;
+}
+.more {
+  padding: 36px 0;
+}
+h2 {
+  font-size: 34px;
+  margin-bottom: 18px;
+}
+.settings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 10px 0;
+}
+.settings label,
+#timing {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.settings small {
+  display: block;
+  color: var(--ice);
+  font-size: 14px;
+}
+input:not([type='range'], [type='checkbox']),
+textarea {
+  background: #101d42;
+  border-radius: 6px;
+  border: 1px solid #829ed7;
+  padding: 9px;
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+}
+input::placeholder {
+  color: #a6b6d2;
+}
+.inline input[type='number'] {
+  width: 100px;
+  flex: none;
+}
+textarea {
+  margin-top: 14px;
+  resize: vertical;
+}
+summary {
+  font-weight: 680;
+  padding: 14px 0;
+}
+details {
+  border-top: 1px solid #8197bd77;
+  margin-top: 12px;
+}
+footer {
+  border-top: 1px solid #8197bd77;
+  font-size: 14px;
+}
+@media (max-width: 800px) {
+  main {
+    width: min(100%, 520px);
+  }
+  .block,
+  .more {
+    grid-template-columns: 1fr;
+  }
+  .block {
+    border: 0;
+    border-radius: 0;
+  }
+  header,
+  footer,
+  .more {
+    padding: 16px 18px;
+  }
+  .size,
+  .weather {
+    padding: 9px 18px 7px;
+  }
+  .weather {
+    padding-top: 0;
+  }
+  .estimate {
+    padding: 17px 19px;
+  }
+  #per,
+  h1 small {
+    font-size: 11px;
+  }
+  #price {
+    font-size: 75px;
+    margin-bottom: 4px;
+  }
+  #tasks {
+    font-size: 15px;
+  }
+  .tag span,
+  #cars {
+    padding: 5px 7px;
+  }
+  .tag,
+  #cars {
+    font-size: clamp(11px, 3.35vw, 15px);
+  }
+  h1 {
+    font-size: clamp(34px, 10vw, 50px);
+  }
+  .more {
+    gap: 25px;
+  }
+  #duration {
+    font-size: 15px;
+  }
+}
+@media (max-width: 349px) {
+  .size {
+    gap: 13px;
+  }
+  .size,
+  .weather,
+  .weather select {
+    font-size: 14px;
+  }
+  .size b,
+  .weather b {
+    font-size: 18px;
+  }
+}

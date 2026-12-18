@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kitchen and yard · Six ways to price a job</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #1d2424;
+        color: #fbf6e9;
+        font: 500 16px/1.4 system-ui;
+        margin: 0;
+        padding: 18px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px 16px;
+        max-width: 1270px;
+        margin: auto;
+      }
+      section {
+        min-width: 0;
+      }
+      a {
+        color: inherit;
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: clamp(16px, 1.54vw, 20px);
+        letter-spacing: -0.03em;
+        margin: 0 2px 10px;
+      }
+      a:after {
+        content: '↗';
+        margin-left: auto;
+        color: #f5bc90;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      div {
+        width: 100%;
+        aspect-ratio: 390/656;
+        overflow: hidden;
+        background: #101411;
+        border-radius: 8px;
+      }
+      iframe {
+        display: block;
+        border: 0;
+        width: 390px;
+        height: 656px;
+        transform-origin: left top;
+      }
+      @media (max-width: 920px) {
+        main {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          max-width: 820px;
+        }
+      }
+      @media (max-width: 620px) {
+        main {
+          grid-template-columns: 1fr;
+          max-width: 420px;
+        }
+        body {
+          padding: 10px;
+        }
+        a {
+          font-size: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main></main>
+    <script>
+      const jobs = [
+        ['a-dozen-homemade-cookies', 'Who gets the extra six?'],
+        ['a-loaf-of-sourdough', 'Can I do two for $16?'],
+        ['brownies', 'What if only eight sell?'],
+        ['raking-leaves-as-a-kid', 'Does that include bags?'],
+        ['lawn-mowing', 'What about every other week?'],
+        ['shoveling-snow', 'What if it keeps snowing?'],
+      ]
+      const host =
+        location.pathname === '/six' && ['localhost', '127.0.0.1'].includes(location.hostname)
+          ? ''
+          : 'https://howmuchshouldichargefor.com'
+      for (const [path, prompt] of jobs) {
+        const section = document.createElement('section')
+        const url = host + '/' + path
+        section.innerHTML =
+          '<a target="_blank" rel="noopener" href="' +
+          url +
+          '">' +
+          prompt +
+          '</a><div><iframe src="' +
+          url +
+          '" allow="clipboard-write" title="' +
+          prompt +
+          '"></iframe></div>'
+        document.querySelector('main').append(section)
+        const wrap = section.querySelector('div')
+        new ResizeObserver(() => {
+          wrap.firstChild.style.transform = 'scale(' + wrap.clientWidth / 390 + ')'
+        }).observe(wrap)
+      }
+    </script>
+  </body>
+</html>

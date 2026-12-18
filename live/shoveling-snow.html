@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>How much should I charge for shoveling snow? | Driveway and walks</title>
+    <meta
+      name="description"
+      content="Tap the walks, count car spaces, and set the snow depth. Get a per-visit shoveling price, check a neighbor's offer and agree on a return trip."
+    />
+    <meta name="theme-color" content="#14204b" />
+    <link rel="canonical" href="https://howmuchshouldichargefor.com/shoveling-snow" />
+    <link rel="stylesheet" href="/shoveling-snow/winter.css" />
+    <script defer src="/worksheet.js"></script>
+    <script defer src="/shoveling-snow/visit.js"></script>
+    <script defer src="/shoveling-snow/street.js"></script>
+    <script defer src="/shoveling-snow/quote.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1><small>What to charge for</small>Shoveling snow</h1>
+        <button id="reset">↺ Reset</button>
+      </header>
+      <noscript
+        >Clear a two-car wide, two-car long driveway and a front path in 58 minutes at $30 an hour plus $2 for
+        supplies. That example rounds up to $35. Turn on JavaScript to change the job.</noscript
+      >
+      <div class="block">
+        <section class="property" aria-label="Choose what to clear">
+          <div class="scene">
+            <svg viewBox="0 0 600 380" aria-hidden="true" id="scene"></svg>
+            <label class="tag" id="path"
+              ><input type="checkbox" data-field="walk" /><span>Front path</span></label
+            >
+            <label class="tag" id="street"
+              ><input type="checkbox" data-field="sidewalk" /><span>Sidewalk</span></label
+            >
+            <label class="tag" id="edge"
+              ><input type="checkbox" data-field="bank" /><span>Plow ridge</span></label
+            >
+            <span id="cars"></span>
+          </div>
+          <div class="size">
+            <label
+              >Cars across<input type="range" data-field="wide" min="1" max="3" step="1" /><b id="across"></b
+            ></label>
+            <label
+              >Cars deep<input type="range" data-field="long" min="1" max="6" step="1" /><b id="deep"></b
+            ></label>
+          </div>
+          <div class="weather">
+            <div>
+              <label for="inches">Snow depth <b id="level"></b></label
+              ><select aria-label="Snow conditions" data-field="kind">
+                <option>Fresh</option>
+                <option>Wet &amp; heavy</option>
+              </select>
+            </div>
+            <input type="range" id="inches" data-field="depth" min="1" max="18" step="1" />
+          </div>
+        </section>
+        <section class="estimate">
+          <div id="per"></div>
+          <div id="price" aria-live="polite"></div>
+          <div id="duration"></div>
+          <div id="tasks"></div>
+          <p id="rate"></p>
+          <label class="toggle"><input type="checkbox" data-field="check" />Check a price I have</label>
+          <div id="bid" hidden>
+            <label class="inline"
+              >Total offer ($)<input
+                type="number"
+                data-field="budget"
+                min="0"
+                max="99999"
+                step=".01"
+                inputmode="decimal"
+            /></label>
+            <p id="offer"></p>
+            <button id="reduce"></button> <input type="checkbox" data-field="accepted" hidden /><button
+              id="accept"
+            ></button>
+          </div>
+          <a href="#replyBox" id="toReply"></a>
+        </section>
+      </div>
+      <div class="more">
+        <section>
+          <h2>On this visit</h2>
+          <label class="toggle"><input type="checkbox" data-field="done" />I already shoveled it</label>
+          <label id="record" class="inline" hidden
+            >Actual minutes, including travel<input
+              type="number"
+              data-field="actual"
+              inputmode="numeric"
+              step="1"
+              min="1"
+              max="1440"
+          /></label>
+          <div id="again">
+            <label class="toggle"
+              ><input type="checkbox" data-field="repeat" />Include a second clearing</label
+            >
+            <div id="second" hidden>
+              <label class="inline"
+                >New snow for return (in)<input
+                  type="number"
+                  data-field="returnDepth"
+                  min="1"
+                  max="18"
+                  step="1"
+                  inputmode="numeric"
+              /></label>
+              <p id="return"></p>
+            </div>
+          </div>
+          <details open>
+            <summary>Set my pace &amp; pay</summary>
+            <div class="settings">
+              <label
+                >Min per car space <small>4″ of fresh snow</small
+                ><input type="number" data-field="pace" min="1" max="180" step="1" inputmode="numeric"
+              /></label>
+              <label
+                >Getting there &amp; back <small>Minutes per visit</small
+                ><input type="number" data-field="approach" min="0" max="720" step="1" inputmode="numeric"
+              /></label>
+              <label
+                >Pay per hour ($)<input
+                  type="number"
+                  data-field="rate"
+                  min="1"
+                  max="500"
+                  step=".01"
+                  inputmode="decimal"
+              /></label>
+              <label
+                >Expenses per trip ($)<input
+                  type="number"
+                  data-field="supply"
+                  min="0"
+                  max="999"
+                  step=".01"
+                  inputmode="decimal"
+              /></label>
+              <label
+                >Minimum per visit ($)<input
+                  type="number"
+                  data-field="minimum"
+                  min="0"
+                  max="999"
+                  step=".01"
+                  inputmode="decimal"
+              /></label>
+            </div>
+            <p id="formula"></p>
+          </details>
+          <details>
+            <summary>How close is this estimate?</summary>
+            <p>
+              Time one parking space and use your own pace. The example assumes 11 minutes per space at 4″, a
+              44-minute driveway for four spaces. Half the time scales with depth. Wet snow adds half again. A
+              short front path counts as 0.65 spaces, a single lot of sidewalk as 1.25. A packed ridge adds
+              0.66 of your baseline time per car width. Each task rounds up to a minute. These are planning
+              assumptions. Check the site for ice, slopes and unusually deep drifts before agreeing.
+            </p>
+            <p>
+              Our US example uses six minutes round trip on foot, $2 for wear and supplies and a $15 minimum.
+              The $30 hourly goal is near the low end of
+              <a href="https://www.housecallpro.com/resources/snow-removal-prices/"
+                >Housecall Pro’s $25–$75 guide for shoveling or blowing</a
+              >. For comparison,
+              <a href="https://schmidtlawncareinc.com/snow-faq">Schmidt Lawn Care</a> quotes a $75 minimum for
+              1–4″ with paths extra. Both are professional references checked December 2026. They don’t
+              establish a rate for your neighborhood.
+            </p>
+          </details>
+        </section>
+        <section id="replyBox">
+          <h2 id="heading">To the neighbor</h2>
+          <label id="timing"
+            >When can you come?<input
+              type="text"
+              data-field="when"
+              maxlength="72"
+              placeholder="e.g. by 8 tomorrow morning"
+          /></label>
+          <textarea id="reply" rows="8" aria-label="Editable text to your neighbor"></textarea>
+          <button class="send" data-label="Copy message" id="copy">Copy message</button>
+          <p>Changing the job resets this draft.</p>
+        </section>
+      </div>
+      <footer><span id="memory"></span><a href="/raking-leaves-as-a-kid">Price leaf raking ↗</a></footer>
+    </main>
+  </body>
+</html>

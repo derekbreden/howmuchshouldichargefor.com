@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>How much should I charge for brownies? | Cut and price a pan</title>
+    <meta
+      name="description"
+      content="Pick a pan and cut your brownies to size. Price a whole order or individual squares, check a bake sale price, print a sign and take a cutting guide."
+    />
+    <link rel="canonical" href="https://howmuchshouldichargefor.com/brownies" />
+    <link rel="stylesheet" href="/brownies/stand.css" />
+    <script defer src="/worksheet.js"></script>
+    <script defer src="/brownies/pan.js"></script>
+    <script defer src="/brownies/art.js"></script>
+    <script defer src="/brownies/squares.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1><small>How much should I charge for</small>Brownies?</h1>
+        <button id="reset">Reset</button>
+      </header>
+      <noscript
+        >A $24 pan cut into 12 costs $2 a piece if they all sell. Turn on JavaScript to price your own pan and
+        account for leftovers.</noscript
+      >
+      <div class="top">
+        <section class="board">
+          <div class="row tools">
+            <select data-field="size" aria-label="Pan dimensions in inches">
+              <option>9 × 13</option>
+              <option>9 × 9</option>
+              <option>8 × 8</option>
+            </select>
+            <div id="cuts" role="group" aria-label="Preset number of brownies"></div>
+          </div>
+          <div id="tin">
+            <div id="cake" aria-label="Brownie pan"></div>
+          </div>
+          <div class="row controls">
+            <label
+              >Across<input type="range" data-field="across" min="1" max="10" step="1" /><b id="cols"></b
+            ></label>
+            <label
+              >Down<input type="range" data-field="down" min="1" max="8" step="1" /><b id="rows"></b
+            ></label>
+          </div>
+          <div class="row caption"><strong id="pieces"></strong><span id="dims"></span></div>
+        </section>
+        <section class="ticket">
+          <div class="tabs">
+            <button id="slices">By the piece</button><button id="whole">Whole pan</button>
+          </div>
+          <input type="checkbox" hidden data-field="sale" />
+          <h2><span id="price" aria-live="polite"></span> <em id="unit"></em></h2>
+          <div id="sales">
+            <label for="sell" class="row">If I sell <strong id="amount"></strong></label>
+            <input type="range" min="1" max="80" step="1" id="sell" data-field="sell" />
+            <div id="guide">Tap any piece to stop sales there.</div>
+          </div>
+          <div class="row"><span id="taking">Sales</span><b id="total"></b></div>
+          <div class="row"><a href="#recipe">Costs for the pan ↓</a><b id="costs"></b></div>
+          <div class="row under"><span id="duration"></span><b id="keep"></b></div>
+          <div id="worth"></div>
+          <label class="try"><input type="checkbox" data-field="own" />Set my own price</label>
+          <div id="testing" hidden>
+            <label class="row" id="each"
+              >Per brownie ($)<input
+                type="number"
+                min="0"
+                max="999"
+                step=".01"
+                inputmode="decimal"
+                data-field="each"
+            /></label>
+            <label class="row" id="pan"
+              >Per pan ($)<input
+                type="number"
+                min="0"
+                max="9999"
+                step=".01"
+                inputmode="decimal"
+                data-field="pan"
+            /></label>
+            <div id="vs"></div>
+            <button id="recut" hidden></button>
+          </div>
+          <a href="#sign" id="jump"></a>
+        </section>
+      </div>
+      <div class="bottom">
+        <section id="recipe">
+          <h3>One pan</h3>
+          <p id="basis"></p>
+          <div class="fields">
+            <label
+              >Ingredients ($)<input
+                type="number"
+                data-field="ingredients"
+                step=".01"
+                min="0"
+                max="999"
+                inputmode="decimal"
+            /></label>
+            <label
+              >Power &amp; extras ($)<input
+                type="number"
+                data-field="oven"
+                step=".01"
+                min="0"
+                max="999"
+                inputmode="decimal"
+            /></label>
+            <label id="box"
+              >Box per pan ($)<input
+                type="number"
+                data-field="box"
+                step=".01"
+                min="0"
+                max="100"
+                inputmode="decimal"
+            /></label>
+            <label id="wrap"
+              >Wrap per piece ($)<input
+                type="number"
+                data-field="wrap"
+                step=".01"
+                min="0"
+                max="100"
+                inputmode="decimal"
+            /></label>
+            <label id="pack"
+              >Seconds to wrap each<input
+                type="number"
+                data-field="pack"
+                step="1"
+                min="0"
+                max="600"
+                inputmode="numeric"
+            /></label>
+            <label
+              >Active minutes per pan<input
+                type="number"
+                data-field="prep"
+                step="1"
+                min="0"
+                max="720"
+                inputmode="numeric"
+            /></label>
+            <label
+              >My hourly goal ($)<input
+                type="number"
+                data-field="rate"
+                step=".01"
+                min="0"
+                max="500"
+                inputmode="decimal"
+            /></label>
+          </div>
+          <p id="math"></p>
+          <details>
+            <summary>How do other bakers price them?</summary>
+            <p>
+              <a href="https://bakemehappy.me/">Bake Me Happy</a> lists $2 a brownie and $20 a 9 × 13 pan.
+              <a href="https://www.wakenbakebakery.com/graduation-2026">Wake &amp; Bake’s graduation menu</a>
+              lists a classic 8 × 8 pan at $24 and a 9 × 13 at $42. These US menus were checked December 2026.
+              Your cut size and costs may differ.
+            </p>
+            <p>
+              Our 9 × 13 example budgets $4 for chocolate, $2 for butter, $2 for cocoa, $1 for eggs and $2 for
+              everything else. Compare
+              <a href="https://www.kingarthurbaking.com/recipes/fudge-brownies-recipe"
+                >King Arthur’s fudge brownies</a
+              >. We’ve allowed their 12 minutes of prep plus 18 to cut and clean, $1 for power, $1.25 for a
+              pan box or 15¢ and 30 seconds per wrapper, and $18 per active hour. These are editable US
+              examples. Add any selling time to your minutes.
+            </p>
+          </details>
+        </section>
+        <section id="sign">
+          <h3 id="output">For the table</h3>
+          <label
+            >What do you call them?<input
+              type="text"
+              maxlength="40"
+              data-field="small"
+              placeholder="Brownies"
+          /></label>
+          <div id="placard"><strong id="name"></strong><span id="tag"></span></div>
+          <button class="dark" id="print">Print price sign</button>
+          <label id="pickup"
+            >Pickup<input type="text" data-field="when" maxlength="68" placeholder="e.g. Friday at noon"
+          /></label>
+          <textarea id="reply" rows="4" aria-label="Editable customer message"></textarea>
+          <button class="dark" id="copy" data-label="Copy message">Copy message</button>
+          <small>Changing the order resets the draft.</small>
+        </section>
+      </div>
+      <section id="guideSheet">
+        <h3 id="knife"></h3>
+        <div id="cutView"></div>
+        <div>
+          <p id="widths"></p>
+          <p id="heights"></p>
+          <p>Measure from the same edge each time. Allow for any trim before marking.</p>
+          <button class="dark" id="printGuide">Print cutting guide</button>
+        </div>
+      </section>
+      <footer>
+        <span id="memory"></span><a href="/a-dozen-homemade-cookies">Price a box of cookies ↗</a>
+      </footer>
+    </main>
+  </body>
+</html>

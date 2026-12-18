@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>How much should I charge for a loaf of sourdough?</title>
+    <meta
+      name="description"
+      content="Price plain sourdough and loaves with mix-ins in one bake. Check a friend's offer, split the oven cost and make a pickup note."
+    />
+    <link rel="canonical" href="https://howmuchshouldichargefor.com/a-loaf-of-sourdough" />
+    <link rel="stylesheet" href="/a-loaf-of-sourdough/bakery.css" />
+    <script defer src="/worksheet.js"></script>
+    <script defer src="/a-loaf-of-sourdough/bake.js"></script>
+    <script defer src="/a-loaf-of-sourdough/loaves.js"></script>
+    <script defer src="/a-loaf-of-sourdough/counter.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>What to charge for <em>sourdough</em></h1>
+        <button id="reset">Reset</button>
+      </header>
+      <noscript
+        >For a single large loaf, $3.14 for supplies and power plus 24 minutes at $20 an hour comes to $11.14.
+        Round up to $12. Turn on JavaScript to price your recipe.</noscript
+      >
+      <div class="shop">
+        <section class="menu" aria-label="Loaf prices">
+          <div class="tabs">
+            <input type="checkbox" hidden data-field="favor" /><button id="standard">Pay for my time</button
+            ><button id="friends">Just cover costs</button>
+          </div>
+          <p class="kicker">Tap a loaf to add it to this bake</p>
+          <div class="loaves">
+            <div>
+              <button class="bread" id="plainLoaf" aria-label="Add a plain loaf">
+                <span id="roundArt"></span><b id="plainPrice">$12</b>
+              </button>
+              <strong>Plain</strong>
+              <div class="step">
+                <button id="lessPlain" aria-label="Remove a plain loaf">−</button
+                ><input
+                  type="number"
+                  data-field="plain"
+                  aria-label="Plain loaves"
+                  step="1"
+                  min="0"
+                  max="96"
+                  inputmode="numeric"
+                /><button id="addPlain" aria-label="One more plain loaf">+</button>
+              </div>
+            </div>
+            <div>
+              <button class="bread" id="flavorLoaf" aria-label="Add a loaf with mix-ins">
+                <span id="flavorArt"></span><b id="flavorPrice"></b>
+              </button>
+              <select data-field="flavor" aria-label="Choose mix-ins">
+                <option>Jalapeño cheddar</option>
+                <option>Cinnamon raisin</option>
+                <option>Olive rosemary</option>
+                <option>With mix-ins</option>
+              </select>
+              <div class="step">
+                <button id="lessFlavor" aria-label="Remove a loaf with mix-ins">−</button
+                ><input
+                  type="number"
+                  data-field="special"
+                  aria-label="Loaves with mix-ins"
+                  step="1"
+                  min="0"
+                  max="96"
+                  inputmode="numeric"
+                /><button id="addFlavor" aria-label="One more with mix-ins">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="oven">
+            <div id="rack" aria-hidden="true"></div>
+            <div><strong id="next"></strong><button id="pair"></button></div>
+          </div>
+        </section>
+        <section class="bill">
+          <div class="kicker" id="howmany"></div>
+          <div class="total" id="total" aria-live="polite"></div>
+          <div id="lines"></div>
+          <p id="pay"></p>
+          <label class="switch"
+            ><input type="checkbox" data-field="test" id="test" />Check my own prices</label
+          >
+          <div id="trials" hidden>
+            <div class="fields">
+              <label
+                >Plain ($)<input
+                  type="number"
+                  min="0"
+                  max="999"
+                  step=".01"
+                  data-field="simple"
+                  inputmode="decimal" /></label
+              ><label
+                >Mix-ins ($)<input
+                  type="number"
+                  min="0"
+                  max="999"
+                  step=".01"
+                  data-field="loaded"
+                  inputmode="decimal"
+              /></label>
+            </div>
+            <div id="compare"></div>
+            <p id="shared"></p>
+            <input type="checkbox" data-field="accepted" hidden /><button id="apply"></button>
+          </div>
+          <a class="action" href="#note" id="go">Write pickup note ↓</a>
+        </section>
+      </div>
+      <section class="below">
+        <div>
+          <h2>What goes into it</h2>
+          <details open>
+            <summary id="cash"></summary>
+            <p id="ingredients"></p>
+            <div class="fields" id="dough"></div>
+          </details>
+          <details>
+            <summary id="time"></summary>
+            <p id="clock"></p>
+            <div class="fields" id="work"></div>
+          </details>
+          <details>
+            <summary>Where the numbers come from</summary>
+            <p>
+              Start with one large loaf from
+              <a href="https://www.kingarthurbaking.com/recipes/no-knead-sourdough-bread-recipe"
+                >King Arthur Baking</a
+              >. Their example takes 20 minutes to prep and 12 hours 35 minutes start to finish. Here the
+              first mix and shaping take 21 minutes, plus 3 to load and unload. Resting and baking add no paid
+              minutes here.
+            </p>
+            <p>
+              At equal weights of flour and water, half the starter is flour. Salt, water, paper and extra
+              feed share one allowance. Prices for groceries, oven use, work pace, bowl size and the $20
+              hourly goal are editable examples in US dollars. Include any overhead in your allowances. Mix-in
+              choices change the name on your order. Set what your mix-ins cost above.
+            </p>
+            <p>
+              Compare two menus checked December 2026.
+              <a href="https://www.warmcornerbakery.com/shop">Warm Corner, Kirkland, WA</a> lists an 850 g
+              classic from $10 and a 960 g cheddar jalapeño from $12.
+              <a href="https://www.sourdoughhousebakery.com/">Sourdough House</a> listed $12 and $13 for those
+              flavors. Sizes and markets differ.
+            </p>
+          </details>
+        </div>
+        <div id="note">
+          <h2>Ready for pickup</h2>
+          <label
+            >When <input type="text" maxlength="70" data-field="pickup" placeholder="e.g. Saturday after 10"
+          /></label>
+          <textarea id="reply" aria-label="Editable pickup message" rows="5"></textarea>
+          <button class="action" id="copy" data-label="Copy pickup note">Copy pickup note</button>
+          <small>Changing the bake rewrites this draft.</small>
+        </div>
+      </section>
+      <footer><span id="memory"></span><a href="/a-dozen-homemade-cookies">Price cookies ↗</a></footer>
+    </main>
+  </body>
+</html>

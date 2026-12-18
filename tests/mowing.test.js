@@ -1,0 +1,94 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {defaults,profiles,machines,estimate,reply,withinBudget,clamp,acre}=require('../live/lawn-mowing/price.js');
+const scenario=updates=>({...defaults,...updates});
+const quote=updates=>estimate(scenario(updates));
+const message=updates=>reply(scenario(updates),quote(updates));
+
+test('yards, deck width and overlap determine pass time, with one trip and one minimum',()=>{
+  const p=quote();
+  assert.equal(p.area,5000);
+  assert.equal(p.perMinute,385);
+  assert.equal(p.first.mow,13);
+  assert.equal(p.first.time,13+9+4+21);
+  assert.equal(p.first.running,3.03);
+  assert.equal(p.first.price,41);
+  assert.equal(quote({front:false}).area,3000);
+  assert.equal(quote({back:false}).area,2000);
+  assert.equal(quote({minimum:70}).first.price,70);
+  assert.equal(quote({back:false,minimum:70}).first.price,70);
+  assert.equal(quote({front:false,minimum:70}).first.price,70);
+  assert.match(message({front:false}),/back lawn only/);
+});
+
+test('first visit growth is independent of a biweekly schedule and skipped cuts',()=>{
+  const s={interval:2,firstExtra:100,regularExtra:25,weeks:11,skips:1};
+  const {first,regular,season}=quote(s);
+  assert.equal(first.mow,26);
+  assert.equal(regular.mow,17);
+  assert.equal(season.visits,6);
+  assert.equal(season.cuts,5);
+  assert.equal(season.billed,first.price+4*regular.price);
+  assert.equal(season.time,first.time+4*regular.time);
+  assert.match(message(s),/first cut, then .* every two weeks/);
+  assert.match(message(s),/skip a cut/);
+  assert.doesNotMatch(message({...s,weeks:2}),/every two weeks/);
+  assert.equal(quote({...s,interval:0}).season.cuts,1);
+  assert.equal(quote({...s,skips:51}).season.cuts,1);
+});
+
+test('first-cut offer changes the first payment alone and shows what a budget buys',()=>{
+  const s={offer:35};
+  const p=quote(s);
+  assert.equal(p.first.price,41);
+  assert.equal(p.offer.difference,-6);
+  const fit=withinBudget(scenario(s),p);
+  assert.equal(fit.price,35);
+  assert.equal(fit.patch.trim,false);
+  assert.equal(quote({...s,...fit.patch}).first.price,fit.price);
+  assert.match(message({...s,...fit.patch}),/You’d handle edge trimming/);
+  assert.equal(withinBudget(scenario({offer:30}),quote({offer:30})),null);
+  const paid=quote({...s,accept:true});
+  assert.equal(paid.first.price,35);
+  assert.equal(paid.regular.price,41);
+  assert.equal(paid.season.billed,35+25*41);
+  assert.equal(paid.first.hourly,p.offer.hourly);
+  assert.equal(quote({offer:0,accept:true,reserve:25}).first.kept,-8.03);
+});
+
+test('completed overgrown yard, 75 minutes for $80, uses only actual payment and costs',()=>{
+  const s={stage:'done',actual:75,offer:80,accept:true,spent:10,firstExtra:100,reserve:20};
+  const p=quote(s);
+  assert.equal(p.season.cuts,1);
+  assert.equal(p.first.price,80);
+  assert.equal(p.first.time,75);
+  assert.equal(p.first.recommended,63);
+  assert.equal(p.first.hourly,56);
+  assert.equal(p.season.kept,56);
+  assert.match(message(s),/received \$80/);
+  assert.doesNotMatch(message(s),/weekly|Shall we|costs|hourly|goal|\$63/);
+});
+
+test('neighbor supplies the mower for two acres and the operator brings bags',()=>{
+  const s={...profiles.neighbor,...machines.rider,frontArea:acre,backArea:acre,theirs:true,bag:true,bags:7,bagCost:0.50};
+  const p=quote(s);
+  assert.equal(p.first.running,0);
+  assert.equal(p.first.expenses,3.5);
+  assert.match(message(s),/supply the equipment/);
+  assert.match(message(s),/curbside/);
+});
+
+test('commercial half-acre with 3,800 feet of trimming uses the measured edge',()=>{
+  const p=quote({frontArea:acre/2,back:false,trimFeet:3800,trimSpeed:50,interval:2});
+  assert.equal(p.trim,76);
+  assert.equal(p.regular.time,p.regular.mow+76+4+21);
+});
+
+test('input limits preserve empty overrides and a deliberate zero',()=>{
+  assert.equal(clamp('offer',''),'');
+  assert.equal(clamp('spent',0),0);
+  assert.equal(clamp('weeks',999),52);
+  assert.equal(clamp('speed',0),0.1);
+  assert.equal(clamp('frontArea',Infinity),defaults.frontArea);
+});

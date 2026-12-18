@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How much should I charge for a dozen homemade cookies? | Cookie pricing calculator</title>
+<meta name="description" content="Pack a box, price whole batches from your recipe and see what happens to the extras. Check an offer and copy your own quote for homemade cookies.">
+<link rel="canonical" href="https://howmuchshouldichargefor.com/a-dozen-homemade-cookies">
+<link rel="icon" href="/a-dozen-homemade-cookies/bite.svg">
+<link rel="stylesheet" href="/a-dozen-homemade-cookies/bakery.css">
+<script defer src="/a-dozen-homemade-cookies/batch.js"></script>
+<script defer src="/a-dozen-homemade-cookies/oven.js"></script>
+<script defer src="/a-dozen-homemade-cookies/counter.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <h1><span>How much should I charge for</span> <em>a dozen</em> homemade cookies?</h1>
+  <a href="#ticket-head" id="stamp"><strong></strong><span></span></a>
+  <div class="memory"><span id="status">Example recipe · USD</span><button class="plain" id="reset">Reset</button></div>
+</header>
+<noscript>
+  <style>.workspace,.memory,#stamp{display:none}</style>
+  <p>This example comes to $24 for 12 chocolate chip cookies. The batch makes 18. Ingredients and oven use cost $5.25, the box costs $1 and 43 minutes at $20 an hour adds $14.33. That leaves $3.42 after paying for your time.</p>
+  <p>Enable JavaScript to change the recipe and work out your own order.</p>
+</noscript>
+<div id="dock" hidden><a href="#order" id="quick"></a><a href="#send">Reply ↓</a></div>
+<div class="workspace">
+  <section id="order" aria-label="Pack your order">
+    <div class="row order">
+      <label class="type">
+        <select id="kind" aria-label="Type of cookie">
+          <option value="chip">Chocolate chip</option>
+          <option value="sugar">Sugar</option>
+          <option value="iced">Iced sugar</option>
+        </select>
+      </label>
+      <div class="pick">
+        <div class="stepper">
+          <button id="minus" aria-label="Remove one cookie">−</button>
+          <input id="count" type="number" min="1" max="1200" inputmode="numeric" value="12" aria-label="Cookies in the order">
+          <button id="plus" aria-label="Add one cookie">+</button>
+        </div>
+        <button draggable="true" id="dozen">+ dozen</button>
+      </div>
+    </div>
+    <div class="cloth">
+      <div class="order-side">
+        <button id="box" class="container" aria-label="Remove one cookie from the order">
+          <canvas id="boxed" aria-hidden="true"></canvas>
+        </button>
+        <span id="boxLabel" class="label"></span>
+      </div>
+      <div class="spares">
+        <span id="extraLabel"></span>
+        <svg viewBox="0 0 75 58" fill="none" aria-hidden="true"><path d="M7 5Q54 2 57 50M40 35L58 51L69 30" stroke="currentColor" stroke-linecap="round" stroke-width="4"/></svg>
+        <button draggable="true" id="sheet" class="container" aria-label="Add one spare cookie to the order">
+          <canvas id="extras" aria-hidden="true"></canvas>
+          <span id="empty" hidden>All packed!</span>
+        </button>
+        <button id="include"></button>
+      </div>
+    </div>
+    <div class="batch row">
+      <label>My batch makes <input type="number" min="1" max="240" value="18" id="yield" inputmode="numeric"></label>
+      <strong id="made"></strong>
+    </div>
+    <div id="decision">
+      <div class="row"><b id="spareTitle"></b><span class="small" id="perLabel">Per dozen</span></div>
+      <div id="splitChoices">
+        <button id="alone" aria-pressed="true">No other buyer <strong></strong></button>
+        <button id="share" aria-pressed="false">Extras sold <strong></strong></button>
+      </div>
+      <p id="explain"></p>
+    </div>
+    <div id="filled" hidden></div>
+    <p class="hint">Tap a spare to pack one. Tap the box to take one out. Drag in a dozen to add a box.</p>
+    <button id="more"></button>
+  </section>
+  <aside>
+    <div class="ticket">
+      <div id="ticket-head">
+        <div class="caps" id="label">Quote for 12 cookies</div>
+        <output id="answer" aria-live="polite"></output>
+        <p id="each"></p>
+      </div>
+      <dl>
+        <div><dt><a href="#pantry" data-open="pantry" id="bakeLabel"></a></dt><dd id="food"></dd></div>
+        <div><dt><a href="#time" data-open="time" id="boxes"></a></dt><dd id="boxCost"></dd></div>
+        <div id="drive"><dt><a href="#time" data-open="time">Delivery expenses</a></dt><dd id="travelCost"></dd></div>
+        <div><dt><a href="#time" data-open="time" id="duration"></a></dt><dd id="labor"></dd></div>
+        <div id="markup"><dt><a href="#time" data-open="time">Profit &amp; rounding</a></dt><dd id="profit"></dd></div>
+        <div id="difference"><dt id="discount"></dt><dd id="change"></dd></div>
+      </dl>
+      <p id="earning"></p>
+      <a class="primary" href="#send">See my reply <span>↓</span></a>
+      <a class="link" href="#offerPanel">I have a price in mind</a>
+    </div>
+  </aside>
+  <div class="detail">
+    <section id="offerPanel">
+      <h2>Is it enough?</h2>
+      <div class="offer">
+        <label>Try $ <input type="number" id="offer" min="0" max="999999" step="0.01" inputmode="decimal" placeholder="20"></label>
+        <select id="basis" aria-label="Offer is for"><option value="order">for this order</option><option value="dozen">per dozen</option></select>
+      </div>
+      <p id="comparison"></p>
+      <div class="row" id="useOffer">
+        <button id="take"></button>
+        <button id="reduce" hidden></button>
+      </div>
+      <div id="benchmarks">
+        <div class="small">Two menus in Lincoln, NE · Dec 18, 2026</div>
+        <p>For a dozen chocolate chip cookies, <a href="https://hkbakes.wixsite.com/hkbakes/menu" target="_blank" rel="noopener noreferrer">HK Bakes</a> lists $18. <a href="https://sunflowerhousecookies.com/products/chocolate-chip-cookies?variant=43324081701063" target="_blank" rel="noopener noreferrer">Sunflower House</a> lists $36 for big, sea-salted cookies. Size and service vary. Try a similar baker’s price near you.</p>
+        <button data-price="18">Test $18 a dozen</button> <button data-price="36">Test $36 a dozen</button>
+      </div>
+    </section>
+    <h2>Make it your recipe</h2>
+    <p>These are editable US dollar examples. Switching cookie type changes the mix-in and prep time. The rest of your recipe stays put.</p>
+    <details id="pantry">
+      <summary>Ingredients &amp; oven <span id="pantryCost"></span></summary>
+      <div class="body">
+        <label class="row">I know my ingredient cost per batch <span>$ <input type="number" id="cost" min="0" max="9999" step=".01" inputmode="decimal" placeholder="Auto"></span></label>
+        <p class="small" id="costHelp"></p>
+        <div class="ingredients">
+          <p>Enter the amount used and the package size in matching units. For half a stick from a box of four, use 0.5 and 4.</p>
+          <div class="recipe line"><span>Ingredient &amp; unit</span><span>Used</span><span>Pack</span><span>Pack $</span><span>Cost</span></div>
+          <div id="rows"></div>
+          <div class="row"><button id="add">+ Ingredient</button><strong id="recipeCost"></strong></div>
+        </div>
+        <label class="row">Oven &amp; supplies per batch <span>$ <input id="overhead" type="number" inputmode="decimal" min="0" max="9999" step=".01"></span></label>
+        <p class="small">The example sets aside 60¢ per batch for power and parchment. The grocery numbers are sample receipts. Replace them with yours.</p>
+
+      </div>
+    </details>
+    <details id="time">
+      <summary>Time, boxes &amp; delivery <span id="hours"></span></summary>
+      <div class="body">
+        <label class="row">Mix, scoop &amp; bake per batch <span><input id="work" type="number" min="0" max="1440" inputmode="numeric"> min</span></label>
+        <label class="row">Decorate each ordered cookie <span><input id="decorate" type="number" min="0" max="120" inputmode="decimal" step=".01"> min</span></label>
+        <label class="row">Set up &amp; clean up once <span><input id="cleanup" type="number" min="0" max="1440" inputmode="numeric"> min</span></label>
+        <label class="row">Pack each box of up to 12 <span><input id="pack" type="number" min="0" max="120" inputmode="numeric"> min</span></label>
+        <p class="small">For chocolate chip we’ve allowed 10 minutes to mix, 8 to scoop and 10 to tend the oven. Count only the time you want to be paid for.</p>
+        <label class="row">Box &amp; label, each <span>$ <input id="boxPrice" type="number" min="0" max="9999" step=".01" inputmode="decimal"></span></label>
+        <label class="row">Pay for your time <span>$ <input id="wage" type="number" min="0" max="9999" step=".01" inputmode="decimal"> / hr</span></label>
+        <label class="row">Profit beyond wages per cookie <span>$ <input id="keep" type="number" min="0" max="999" step=".01" inputmode="decimal"></span></label>
+        <p class="small">The example aims for $20 an hour and $3 more per dozen, then rounds the order up to a whole dollar. Set either target to zero if you like.</p>
+        <label class="check"><input id="trip" type="checkbox"> I’ll deliver this order</label>
+        <div id="journey">
+          <label class="row">Round trip <span><input id="travel" type="number" min="0" max="1440" inputmode="numeric"> min</span></label>
+          <label class="row">Gas &amp; parking <span>$ <input id="gas" type="number" min="0" max="9999" step=".01" inputmode="decimal"></span></label>
+        </div>
+      </div>
+    </details>
+    <details id="routine">
+      <summary>A week of orders <span id="weekly"></span></summary>
+      <div class="body">
+        <label class="row">Orders like this per week <input id="orders" type="number" min="1" max="1000" inputmode="numeric"></label>
+        <label class="row">Weeks baking per year <input id="weeks" type="number" min="1" max="52" inputmode="numeric"></label>
+        <label class="row">Set aside from earnings <span><input id="reserve" type="number" min="0" max="100" inputmode="numeric"> %</span></label>
+        <p id="projection"></p>
+      </div>
+    </details>
+    <details id="list">
+      <summary>My prep list <span id="bakeCount"></span></summary>
+      <div class="body">
+        <p>The whole bake, including spares. Check the amounts against your own recipe before shopping.</p>
+        <p id="shopping" class="letter"></p>
+        <button id="printList">Print prep list</button>
+      </div>
+    </details>
+    <section id="send">
+      <div class="row">
+        <h2>Your reply</h2>
+        <select id="stage" aria-label="Order status"><option value="quote">New order</option><option value="done">Already made</option></select>
+      </div>
+      <label class="row">Charge
+        <select id="choice">
+          <option value="ask">Suggested price</option>
+          <option value="gift">Gift my time</option>
+          <option value="offer">My own price</option>
+        </select>
+      </label>
+      <p class="small" id="choiceHelp"></p>
+      <a id="custom" href="#offerPanel">Check a different price ↑</a>
+      <label class="row"><span id="handoff">Pickup details</span> <input type="text" id="note" maxlength="160" placeholder="e.g. Saturday at 10"></label>
+      <label class="check" id="option"><input type="checkbox" id="alt"> Offer the extras too</label>
+      <p class="letter" id="reply"></p>
+      <div class="row">
+        <button class="primary" id="copy">Copy reply</button>
+        <button id="print">Print quote</button>
+      </div>
+      <p id="copyStatus" role="status"></p>
+    </section>
+    <footer>
+      <span id="storage">Changes stay in this browser. Pickup and delivery notes aren’t saved.</span>
+    </footer>
+  </div>
+</div>
+</main>
+</body>
+</html>

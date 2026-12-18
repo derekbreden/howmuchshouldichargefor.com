@@ -7,7 +7,7 @@
 <meta name="description" content="Choose the job to price. Work out your time, see where the money goes and leave with a quote that fits.">
 <link rel="canonical" href="https://howmuchshouldichargefor.com/">
 <style>
-*{box-sizing:border-box}body{margin:0;color:#192e2b;background:#fbfaf5;font:18px/1.4 system-ui}main{width:min(90%,860px);margin:clamp(50px,17vh,200px) auto}h1{font:normal clamp(40px,6.8vw,78px)/1.06 Georgia;letter-spacing:-.048em;text-wrap:balance;margin:0 0 .45em}a{color:inherit;display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid #d3d8cf;text-decoration:none;font:italic clamp(24px,4.1vw,43px)/1.25 Georgia;padding:.38em 0}a:after{content:'↗';font:400 .68em/1.7 system-ui;color:#914528}a:is(:hover,:focus){color:#a23b12}input{font:inherit;border:0;border-bottom:2px solid #20312c;color:inherit;padding:12px 0;background:none;width:100%;outline-offset:4px}a[hidden]{display:none}p{font-size:16px;color:#565953}
+*{box-sizing:border-box}body{margin:0;color:#192e2b;background:#fbfaf5;font:18px/1.4 system-ui}main{width:min(90%,860px);margin:clamp(26px,6vh,80px) auto}h1{font:normal clamp(40px,6.8vw,78px)/1.06 Georgia;letter-spacing:-.048em;text-wrap:balance;margin:0 0 .45em}a{color:inherit;display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid #d3d8cf;text-decoration:none;font:italic clamp(22px,3.1vw,34px)/1.25 Georgia;padding:.31em 0}a:after{content:'↗';font:400 .68em/1.7 system-ui;color:#914528}a:is(:hover,:focus){color:#a23b12}input{font:inherit;border:0;border-bottom:2px solid #20312c;color:inherit;padding:12px 0;background:none;width:100%;outline-offset:4px}a[hidden]{display:none}p{font-size:16px;color:#565953}
 </style>
 </head>
 <body>
@@ -15,12 +15,18 @@
 <h1>How much should I charge for…</h1>
 <input type="search" aria-label="Filter jobs" autocomplete="off" placeholder="Find a job" hidden>
 <nav aria-label="Choose a question">
+<a href="/a-dozen-homemade-cookies" data-words="sugar iced chocolate chip dozens batch baking bake goods 12">a dozen homemade cookies?</a>
+<a href="/a-loaf-of-sourdough" data-words="bread loaves plain jalapeno cheddar homemade baking bake goods">a loaf of sourdough?</a>
+<a href="/brownies" data-words="baking bake sale pan batch homemade fudge bars goods">brownies?</a>
+<a href="/raking-leaves-as-a-kid" data-words="rake lawn front back yard work cleanup fall leaf bagging teen neighbor">raking leaves as a kid?</a>
+<a href="/lawn-mowing" data-words="grass cutting cut mowing lawns yard work neighbor teen kid acre weekly">lawn mowing?</a>
+<a href="/shoveling-snow" data-words="shovelling driveway driveways sidewalk walks snow removal neighbor">shoveling snow?</a>
+<a href="/pressure-washing-a-driveway" data-words="power wash cleaning concrete paving pressure washer">pressure washing a driveway?</a>
 <a href="/family-photos" data-words="photographer photography portrait shoot pictures session">family photos?</a>
 <a href="/a-logo-as-a-beginner" data-words="design brand freelance beginner">a logo as a beginner?</a>
 <a href="/editing-a-video" data-words="video editing edit reels promotion youtube">editing a video?</a>
-<a href="/pressure-washing-a-driveway" data-words="power wash cleaning concrete paving pressure washer">pressure washing a driveway?</a>
 </nav>
-<p hidden>No matching calculator yet. Clear the search to see all four.</p>
+<p hidden>No matching calculator yet. Clear the search to see every job.</p>
 </main>
 <script>
 const jobs=Array.from(document.links), search=document.querySelector('input')

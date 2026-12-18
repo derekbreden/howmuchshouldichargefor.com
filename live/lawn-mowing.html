@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How much should I charge for lawn mowing? | Price a yard by the cut</title>
+<meta name="description" content="Tap the front or back yard, pace off the grass or use acres. Price a first cut, compare weekly and biweekly mowing, check an offer and copy a quote.">
+<link rel="canonical" href="https://howmuchshouldichargefor.com/lawn-mowing">
+<meta name="theme-color" content="#faf5e4">
+<link rel="stylesheet" href="/lawn-mowing/field.css">
+<script defer src="/lawn-mowing/price.js"></script>
+<script defer src="/lawn-mowing/lot.js"></script>
+<script defer src="/lawn-mowing/field.js"></script>
+</head>
+<body>
+<noscript>Enable JavaScript to change the lawn and calculate your quote on this device.</noscript>
+<main>
+  <section class="lot" aria-labelledby="title">
+    <header>
+      <h1 id="title"><small>How much should I charge for</small>Lawn mowing?</h1>
+      <div class="state"><span id="state">US example</span><button id="reset">↺ Reset</button></div>
+    </header>
+    <div class="choose">
+      <div class="seg" role="group" aria-label="My setup">
+        <button data-profile="neighbor">For a neighbor</button>
+        <button data-profile="route">On my route</button>
+      </div>
+      <a id="profileNote" href="#gear"></a>
+    </div>
+    <div id="plot">
+      <svg id="lot" viewBox="-9 -7 719 365" aria-hidden="true"></svg>
+      <button id="back" class="pin" aria-pressed="true">Back <span></span></button>
+      <button id="front" class="pin" aria-pressed="true">Front <span></span></button>
+    </div>
+    <div class="instruction">Tap a lawn to add or remove it.</div>
+    <div class="area">
+      <div class="between"><b id="totalArea">5,000 ft² of grass</b><button id="measure" aria-controls="sizing" aria-expanded="false">Use steps or exact size ↗</button></div>
+      <div class="seg sizes" role="group" aria-label="Total grass area of the selected lawns">
+        <button data-area="2000">Small<small>2,000 ft²</small></button>
+        <button data-area="5000">Medium<small>5,000 ft²</small></button>
+        <button data-area="10890">¼ acre<small>10,890 ft²</small></button>
+        <button data-area="21780">½ acre<small>21,780 ft²</small></button>
+        <button data-area="43560">1 acre<small>43,560 ft²</small></button>
+      </div>
+      <div id="sizing" hidden>
+        <div class="seg" role="group" aria-label="Measure in">
+          <button data-unit="steps">Steps</button><button data-unit="feet">Feet</button><button data-unit="area">ft²</button><button data-unit="acres">Acres</button>
+        </div>
+        <p id="measureHint"></p>
+        <div id="sides">
+          <div class="pair" id="frontSides">
+            <label>Front width<input id="frontW"></label><label>Front length<input id="frontD"></label>
+          </div>
+          <div class="pair" id="backSides">
+            <label>Back width<input id="backW"></label><label>Back length<input id="backD"></label>
+          </div>
+          <label id="stride">Feet per step <input id="pace"></label>
+          <button class="outline" id="measureApply">Use these dimensions</button>
+        </div>
+        <div id="direct" class="pair">
+          <label id="wholeExact">Both lawns<input id="wholeArea" type="number" step="any" inputmode="decimal"></label>
+          <label id="frontExact">Front<input id="frontArea"></label>
+          <label id="backExact">Back<input id="backArea"></label>
+        </div>
+        <button id="closeSize">Done measuring ↑</button>
+      </div>
+    </div>
+    <div class="seg growth" role="group" aria-label="First cut mowing time">
+      <button data-extra="0">Regular grass</button><button data-extra="50">Tall · +50%</button><button data-extra="100">Double pass</button>
+    </div>
+    <span class="assist" role="status" id="yardNotice"></span>
+  </section>
+
+  <section class="board" aria-label="Mowing estimate" id="score">
+    <div class="between">
+      <div class="eyebrow" id="boardName">Your quote</div>
+      <div class="seg stage" role="group" aria-label="Job status">
+        <button data-stage="bid">Planned</button><button data-stage="done">Already cut</button>
+      </div>
+    </div>
+    <div class="seg frequency" id="frequency" role="group" aria-label="Schedule">
+      <button data-interval="0">Once <strong></strong></button><button data-interval="1">Weekly <strong></strong></button><button data-interval="2">Every 2 wks <strong></strong></button>
+    </div>
+    <div class="pair" id="worked" hidden>
+      <label>Total minutes incl. trip<input id="actual" placeholder="Estimate"></label>
+      <label>All costs ($)<input id="spent" placeholder="Estimate"></label>
+    </div>
+    <div class="amount" aria-live="polite" aria-atomic="true">
+      <strong id="ask"></strong>
+      <div><b id="per"></b><span id="then"></span></div>
+    </div>
+    <div class="between"><b id="duration"></b><a href="#gear" id="take"></a></div>
+    <div class="split" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div id="key"></div>
+    <a class="market" id="benchmark" href="#market"></a>
+    <div class="offer">
+      <label for="offer" id="offerLabel">Check a first-cut offer</label>
+      <div class="cash">$<input id="offer" placeholder="40"></div>
+    </div>
+    <div id="offerResult" hidden>
+      <p id="verdict"></p><button id="fit" class="outline" hidden></button>
+      <button id="accept" class="outline">Use this offer</button>
+    </div>
+    <p id="teaser"></p>
+    <div class="actions">
+      <button class="cta" data-copy>Copy quote</button>
+      <a id="read" href="#reply">Edit reply ↓</a>
+    </div>
+    <div class="copyStatus" role="status"></div>
+  </section>
+
+  <div class="settings">
+    <section id="gear" class="page">
+      <span class="eyebrow">01 / What’s included</span>
+      <h2>Walk the yard</h2>
+      <div class="checks">
+        <label><input type="checkbox" id="trim">Trim edges <b id="trimDelta"></b></label>
+        <label><input type="checkbox" id="blow">Clear hard surfaces <b id="blowDelta"></b></label>
+        <label><input type="checkbox" id="bag">Bag for curbside pickup <b id="bagDelta"></b></label>
+      </div>
+      <p>Each amount is the difference that task makes to the first cut, including your minimum. Bagged clippings stay at the curb.</p>
+      <div class="pair" id="trimSettings">
+        <label>Edge length (ft)<input id="trimFeet"></label>
+        <label>Trimming (ft/min)<input id="trimSpeed"></label>
+      </div>
+      <p id="trimNote"></p>
+      <div class="pair">
+        <label id="clearLabel">Clearing (min)<input id="clearMin"></label>
+        <label>Gates, trees, hills (extra min)<input id="obstacles"></label>
+      </div>
+      <div class="trio" id="bagSettings" hidden>
+        <label>Bagging (min)<input id="bagMin"></label><label>Bags<input id="bags"></label><label>Each ($)<input id="bagCost"></label>
+      </div>
+      <h3>Mower &amp; pace</h3>
+      <div class="seg machine" role="group" aria-label="Mower presets">
+        <button data-machine="push">Push · 21″</button><button data-machine="walk">Walk · 30″</button><button data-machine="rider">Ride · 48″</button>
+      </div>
+      <p id="paceNote"></p>
+      <div class="trio">
+        <label>Cut width (in)<input id="width"></label>
+        <label>Speed (mph)<input id="speed"></label>
+        <label>Efficiency (%)<input id="efficiency"></label>
+      </div>
+      <p>Start at 70% to allow 30% for turns and overlap. Width in feet × mph × 88 × efficiency gives square feet per minute.</p>
+      <details>
+        <summary>Know how long you take? Match your pace.</summary>
+        <p>Time a regular cut with this mower, excluding trims and travel. We’ll tune your speed to that example.</p>
+        <div class="pair">
+          <label>Test lawn (ft²)<input id="testArea" type="number" min="1" inputmode="decimal"></label>
+          <label>Minutes mowing<input id="testTime" type="number" min="0.01" inputmode="decimal"></label>
+        </div>
+        <button class="outline" id="calibrate">Use my pace</button>
+        <p id="calibration" role="status"></p>
+      </details>
+      <div class="pair">
+        <label>First cut extra mowing (%)<input id="firstExtra"></label>
+        <label>Extra every 2 weeks (%)<input id="regularExtra"></label>
+      </div>
+      <p>Extra time for longer growth affects mowing alone. The first cut uses today’s grass. A two-week gap adds your second allowance on later visits.</p>
+    </section>
+
+    <section class="page" id="costs">
+      <span class="eyebrow">02 / The numbers</span>
+      <h2>Pay yourself</h2>
+      <div class="pair">
+        <label>Pay goal ($/hr)<input id="target"></label>
+        <label>Visit minimum ($)<input id="minimum"></label>
+        <label>Round trip (min)<input id="travel"></label>
+        <label>Load &amp; set up (min)<input id="setup"></label>
+        <label>Trip &amp; overhead ($)<input id="overhead"></label>
+        <label>Fuel &amp; wear ($/hr)<input id="running"></label>
+      </div>
+      <label class="switch"><input id="theirs" type="checkbox">They supply the equipment and fuel</label>
+      <p>These are example budgets for one person. The neighbor preset assumes you walk over. The route preset allows for driving and a share of business costs. Changing preset resets these costs and mower specs.</p>
+      <div id="work"></div>
+      <p id="why"></p>
+      <div id="market">
+        <h3>Check against pro prices</h3>
+        <p id="range"></p>
+        <p><a href="https://www.lawnstarter.com/blog/cost/lawn-mowing-price/" target="_blank" rel="noopener noreferrer">LawnStarter’s US size table ↗</a> · December 2026. Their guide groups by property size. We use the grass selected here as a rough match. Their sample count by size is unpublished. For a closer check, put a nearby quote for the same work in the <a href="#offer">offer box</a>.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="outcomes">
+    <section class="page" id="season">
+      <span class="eyebrow">03 / After costs</span>
+      <h2 id="runTitle">Over the season</h2>
+      <div class="pair" id="calendar">
+        <label>Weeks including this one<input id="weeks"></label>
+        <label>Later visits skipped<input id="skips"></label>
+      </div>
+      <div id="tally" aria-hidden="true"></div>
+      <p id="seasonDetail"></p>
+      <div id="results"></div>
+      <label class="setAside">Set aside from earnings (%) <input id="reserve"></label>
+      <p id="leave"></p>
+    </section>
+    <section class="page" id="reply">
+      <span class="eyebrow">04 / For the customer</span>
+      <h2 id="messageTitle">Your quote</h2>
+      <label for="message" class="assist">Editable customer message</label>
+      <textarea id="message" rows="7"></textarea>
+      <p id="editWarning">Changing the job rewrites the message. Your costs stay private.</p>
+      <div class="actions">
+        <button class="cta" data-copy>Copy quote</button>
+        <button id="print">Print</button><button id="restore">Rewrite</button>
+      </div>
+      <div class="copyStatus" role="status"></div>
+      <div id="paper"></div>
+    </section>
+    <p class="storage" id="storage">Changes stay in this browser. No address or sign-in needed.</p>
+  </div>
+</main>
+<aside id="follow" hidden><div><a id="followPrice" href="#score"></a><a href="#reply">See message ↓</a></div></aside>
+</body>
+</html>

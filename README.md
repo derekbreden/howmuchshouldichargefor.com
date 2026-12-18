@@ -1,6 +1,17 @@
 # How much should I charge for…
 
-**The address finishes the question.** Open any one of the four tools and try a change. The examples are editable. Each tool produces a reply you can check before sharing.
+**The address finishes the question.** Start with the work in front of you, change the example and review the reply before sharing it.
+
+![Six questions from the kitchen and yard](research/launch/six.jpg)
+
+| Open a calculator | Try this in the example |
+| --- | --- |
+| [A dozen homemade cookies](https://howmuchshouldichargefor.com/a-dozen-homemade-cookies) | A batch makes 18. Sell the spare six to another buyer or offer all 18 to the first one. Check the prep list. |
+| [A loaf of sourdough](https://howmuchshouldichargefor.com/a-loaf-of-sourdough) | Check $10 for a plain loaf. See how many confirmed orders would cover the work in one bake. |
+| [Brownies](https://howmuchshouldichargefor.com/brownies) | Set a $2 price. Try the smaller cut, then print the cutting guide and a sign for the table. |
+| [Raking leaves as a kid](https://howmuchshouldichargefor.com/raking-leaves-as-a-kid) | Take a $15 offer for a yard with a thick layer of leaves. Agree on a time limit or offer a smaller job. Save the neighborhood price card. |
+| [Lawn mowing](https://howmuchshouldichargefor.com/lawn-mowing) | Price an overgrown first cut with regular visits every two weeks. Skip a week and check the season total. |
+| [Shoveling snow](https://howmuchshouldichargefor.com/shoveling-snow) | A neighbor offers $30. Take the front path off the job or quote a second clearing if it keeps snowing. |
 
 ![Four working quotes side by side](research/launch/four.jpg)
 
@@ -11,7 +22,7 @@
 | [Editing a video](https://howmuchshouldichargefor.com/editing-a-video) | Keep the minute-long promo. Add a vertical version and captions. Check which work carries over. |
 | [Pressure washing a driveway](https://howmuchshouldichargefor.com/pressure-washing-a-driveway) | Add the walkway. Mark one slab for a second pass. Compare the drawing with the scope of the quote. |
 
-Run `python3 preview/pricing.py` and open [all four together](http://127.0.0.1:8080/review) to compare local changes. Each calculator also opens independently at its short path. Only `live/` is served on the pricing site. Customer details and quotes stay in the browser unless you share them.
+Run `python3 preview/pricing.py` to compare [the kitchen and yard tools](http://127.0.0.1:8080/six) or [the first four tools](http://127.0.0.1:8080/review). Each calculator also opens independently at its short path. Only `live/` is served on the pricing site. Customer details and quotes stay in the browser unless you share them.
 
 ## Research
 

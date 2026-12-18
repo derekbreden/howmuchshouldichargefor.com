@@ -1,4 +1,4 @@
-"""Serve the four short addresses at http://127.0.0.1:8080/ and their comparison at /review."""
+"""Serve the pricing tools at http://127.0.0.1:8080/ with comparisons at /review and /six."""
 
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -7,8 +7,9 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "live"
-ROUTES = {"/" + p.stem: p for p in PUBLIC.glob("*.html") if "-" in p.stem}
+ROUTES = {"/" + p.stem: p for p in PUBLIC.glob("*.html") if p.with_suffix("").is_dir()}
 ROUTES["/review"] = ROOT / "research/launch/index.html"
+ROUTES["/six"] = ROOT / "research/launch/six.html"
 
 
 class Pricing(SimpleHTTPRequestHandler):
