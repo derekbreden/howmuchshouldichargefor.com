@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Top of the pole: the standard</title>
-<meta name="claude:search" content="The standard a small team holds its free browser tools to, written from 118 unmet needs of people who ask Google what to charge for their work. One sentence, seven ways it is raised, each opened to show the needs under it, what meeting it looks like and where today's best tools stop. It also shows the three-reader check, what the standard does not yet answer and twenty real situations for readers to play. A design bar or quality standard for pricing calculators.">
+<meta name="claude:search" content="The standard a small team holds its free browser tools to, written from 118 unmet needs of people who ask Google what to charge for their work. One sentence, seven ways it is raised, each opened to show the needs under it, what meeting it looks like and where today's best tools stop. It also shows the independent visits, what the standard does not yet answer and twenty real situations for readers to play. A design bar or quality standard for pricing calculators.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -109,6 +109,7 @@ details.fold[open] > summary { margin-bottom: 12px; }
 .needs .ev { grid-column: 2; color: var(--ink-3); font-size: 14px; }
 
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#readers .card:first-child { grid-column: 1 / -1; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
 .card p { color: var(--ink-2); font-size: 15px; }
 .open-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -177,6 +178,7 @@ footer { color: var(--ink-3); font-size: 14px; display: flex; flex-direction: co
     <h2 id="check-title">How to tell</h2>
     <p class="sub" id="check-judging"></p>
     <p class="sub" id="check-intro"></p>
+    <p class="sub">Explore what the search leaves out in <a href="../../research/intent/index.html">the prompt experiment</a> and <a href="../../research/intent/study/index.html">the study for real searchers</a>.</p>
     <div class="cards" id="readers"></div>
     <p class="sub" id="check-fail"></p>
     <details class="fold"><summary>Which cases to run, and what counts are for</summary><div id="check-more" style="display:flex;flex-direction:column;gap:12px"></div></details>
@@ -297,7 +299,7 @@ function renderGround() {
 }
 
 function renderCases() {
-  $("cases-sub").textContent = `${S.cases.length} real situations retold from posts, spread across kinds of work, first-timers and professionals, strangers and family. A reader playing one gets only the card. None has an answer here.`;
+  $("cases-sub").textContent = `${S.cases.length} real situations retold from posts, spread across kinds of work, first-timers and professionals, strangers and family. Give the case reader only what the person would know. Keep the expected outcome with the team. The first visitor from Google gets no case.`;
   $("cases-summary").textContent = `Show the ${S.cases.length} situations`;
   const groups = [...new Set(S.cases.map(c => c.group))];
   $("cases").innerHTML = groups.map(g => `<span class="group">${esc(g)}</span><div class="cases">${S.cases.filter(c => c.group === g).map(c => `<div class="card case"><h3>${esc(c.title)}</h3><dl>

@@ -56,6 +56,7 @@ r.append("## How new work arrives\n")
 r += [p + "\n" for p in ARRIVES]
 r.append("## Where to start\n")
 r += [p + "\n" for p in START]
+r.append("See [how to look for missing needs](checks/README.md#what-the-search-leaves-out), [the prompt experiment](../../research/intent/index.html) and [the study for real searchers](../../research/intent/study/index.html).\n")
 r.append("## What it asks\n")
 r.append(f"Seven ways the bar is raised. Each comes from needs in the evidence; together they hold all but {len(none)} of the {n_entries} entries in [the ledger](needs.md). Examples marked as illustration show what meeting a way looks like for one real person. They are not a list of features, and closing them does not meet the bar.\n")
 for w in WAYS:

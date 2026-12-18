@@ -40,6 +40,12 @@ Someone is waiting. In the 494 posts the price was for a customer or stranger 23
 
 Before designing anything, answer four questions for one real person from the posts. What happened five minutes ago? What is in their hands? Who is waiting, and what will that person read? How long do they have? If you would have picked a different person without knowing the tool you have in mind, start with that one.
 
+Try the same search with a different decision waiting. For illustration, someone asking “how much should I charge for brownies” might have a $20 offer for the pan. Another might need to clear $300 for a trip. The second baker could know the price already and need to find out how many brownies must sell. The search alone tells us neither story nor how often either happens.
+
+Before design and again after independent visits, ask three questions about each person. What did this person need that we never discovered they needed? What would they search for next? What might they confidently walk away believing that is wrong?
+
+See [how to look for missing needs](checks/README.md#what-the-search-leaves-out), [the prompt experiment](../../research/intent/index.html) and [the study for real searchers](../../research/intent/study/index.html).
+
 ## What it asks
 
 Seven ways the bar is raised. Each comes from needs in the evidence; together they hold all but 6 of the 86 entries in [the ledger](needs.md). Examples marked as illustration show what meeting a way looks like for one real person. They are not a list of features, and closing them does not meet the bar.
@@ -250,7 +256,9 @@ Start with distinct people responsible for research, design, engineering and the
 
 [Team procedure and briefs for independent readers](checks/README.md)
 
-**The asker.** Give them just a situation and the page on a phone. Before they touch it, save their own reading of the picture, what the price covers and leaves out, and where they would touch and why. Then let them try, stop or leave. Keep the first surprise. From memory, can they explain the price and their earnings, produce what they would send, and say whether they would search again?
+**From Google.** Give the first phone reader only the search and the page. Save their spontaneous reaction before asking anything specific. Record what they expect before the first touch. Let them try, stop or leave without help. With the page closed, what would they do now? Keep their exact next search if there is one.
+
+**The asker.** Give a different reader just a situation and the page on a phone. After their own first reading, record what they think the price covers and leaves out, where they would touch and why. Then let them try, stop or leave. Keep the first surprise. From memory, can they explain the price and their earnings and produce what they would send?
 
 **The visual critic.** Independently, give them only the situation and the working page. Can they trace the job through the picture at phone and desktop sizes? Have them choose changes that could make the picture lie. Look for obscured work, unfamiliar words, misleading boundaries, controls that promise the wrong action and different jobs that look the same. Compare the result with what the buyer would get.
 
@@ -258,7 +266,7 @@ Start with distinct people responsible for research, design, engineering and the
 
 **The return.** Next day, hand a fresh reader the same case with one change from the evidence (a second child joins, the brand wants raw files, the site was worse than the photos) and whatever the asker kept, such as a link. It passes when they reach their own numbers and re-price the change without starting over and without an account.
 
-A consequential misunderstanding on first sight or first touch fails the visit, even when the reader recovers. So do a demand for identity or payment, a gate before the result, having to translate the job into the tool’s terms, an unexplained figure, a buyer unable to act or a return to search. Lead with the first wrong expectation or stop and its consequence. The team fixes the cause and sends the revision to new readers with an unseen situation. Keep the first reading beside the result. Say which readers were simulations and which were people.
+Compare the first prediction and the reader’s memory with what happened, what the buyer understood and what the evidence supports. A consequential misunderstanding on first sight or first touch fails the visit, even when the reader recovers. So do a demand for identity or payment, a gate before the result, having to translate the job into the tool’s terms, an unexplained figure, a buyer unable to act or a return to search. Lead with the first wrong expectation or stop and its consequence. The team fixes the cause and sends the revision to new readers for both a visit from Google and an unseen situation. Keep the first reading beside the result. Say which readers were simulations and which were people.
 
 Run each tool on cases that differ in the ways the evidence differs: a first-timer and a working professional, a stranger and a family member paying, a job before it starts, one that changed, and one already done. A tool for one trade uses that trade's cases and at least two from neighboring work its search would also bring. Every round includes situations the builders have not seen: a tool fixed against the cards it failed passes those cards and fails the next ones. One reader has only a few minutes, and one sits past the edge of what the tool knows, to see whether it says so.
 

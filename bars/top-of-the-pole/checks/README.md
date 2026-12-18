@@ -9,19 +9,49 @@ Use [the standard](../README.md#how-to-tell) on an experience before publishing 
 - **Specialist.** Pick the discipline most likely to expose a bad assumption. For illustration, enlist someone who explains spatial tasks to children for a neighborhood snow job, or someone who plans batch production for a small bakery.
 - **Engineer.** Make the representation, inputs, accounting and outgoing work agree. Exercise independent choices in combination, boundaries, previous jobs, and changes that leave the total the same. Verify a phone and a wide view. Automated checks can establish arithmetic and geometry. Only a reader can tell us what the work looks like it means.
 
+## What the search leaves out
+
+“How much should I charge for brownies?” Imagine a baker trying to clear $300 for a trip. They could already know the price their classmates will pay. Will enough pieces sell? A calculation that quietly assumes every piece sells could send them away happy and short of money.
+
+Before designing, take each real account and write down what we think the person would do. After independent visits, answer again from what the readers actually said and did. Keep both answers. These are questions for the team. Leave them out of the opening brief.
+
+1. **What did this person need that we never discovered they needed?** Look for the decision they made outside the page, the detail they guessed or a job our cases left out. Say what evidence would change our minds.
+2. **What would they search for next?** Keep the exact words or “no search” and why. Separate our prediction, their stated intention and any search actually made. Leave unknowns open.
+3. **What might they confidently walk away believing that is wrong?** Check their remembered answer against the visit and the facts behind it. Someone who stops looking can still be wrong.
+
+### How to improve the questions we ask a model
+
+1. Set aside two disjoint groups of firsthand accounts. Keep the same person, thread and retellings together. Before seeing predictions, have someone identify each person's decision and the detail that changes the answer. Keep both groups and these notes away from the prompt writers and models.
+2. Try different prompts in fresh sessions with only the same exact search as evidence. For example, ask one to imagine ordinary searchers and another to work backward to different events five minutes earlier. Hold the model, effort, number of runs and number of ideas fixed. One decision per idea. Save the lists before opening the first group.
+3. Shuffle the ideas and hide which prompt produced them. Have an independent reader match them to the first group. Count each decision once per method. “Wants a fair price” misses “has an offer and needs to know how much work it buys.” Show the matched decisions out of all those checked, unsupported guesses and surprising misses. Silence in a post leaves a guess unconfirmed.
+4. Revise from those misses. Freeze the revision and compare it with the original under equal conditions on the untouched group. If a case or clue slipped through, replace it with fresh evidence. Keep the prompts, limits, disagreements and losses alongside gains. [See the experiment](../../../research/intent/index.html).
+
+### Which needs deserve room?
+
+Separate four claims. A model, related search or competing tool suggests a **hypothesis**. A firsthand account can show a need **observed** for that person. To say how **representative** it is, name the searchers sampled, who was left out and the denominator. Search volume, posts and simulated visits cannot give the share of Google arrivals with that need. [Ask real searchers](../../../research/intent/study/index.html) before showing ideas and keep volunteered answers separate from prompted ones. To find out whether a change is **useful**, watch someone try to make that decision with and without it.
+
+Weigh the evidence for prevalence (often unknown), the consequence of missing it, how many other situations the same change helps and the burden on everyone else. For the baker, try solving for price, quantity or earnings from the other two. Can someone with a $20 offer still check it just as easily? Record the tradeoff and what to try next.
+
 ## Independent review
 
-Start each reader in a separate, fresh session. Fill in just their brief. Supply the address and a clean browser for the first visit. Preserve that browser for the return. Keep design intent, source, the named defects, the grading rubric and other people's findings out of the four visits. Keep a separate reader for a buyer receiving only the actual message.
+Start each reader in a separate, fresh session with no inherited discussion. Supply a clean browser for each first visit. Preserve the case reader's browser for the return. Keep hypotheses, design intent, source, expected answers, named defects, critiques and other people's findings out of the visits. Send only the brief for the current step.
 
 | File | Reader | Given |
 | --- | --- | --- |
-| [asker.md](asker.md) | The asker | A card and the page's address. Uses the page on a phone-sized browser as that person, then answers from memory. |
+| [arrival.md](arrival.md) | First visit from Google | Just the search and the page on a phone. No card, assigned goal or checklist. |
+| [asker.md](asker.md) | A different asker | A specific situation and the page on a phone. Hold back the [report form](after.md) until after their unaided recollection. |
 | [visual.md](visual.md) | A visual critic | A situation and the page. Tries to make the representation contradict the promise. |
 | [waiting.md](waiting.md) | The person waiting | Who they are and the exact words the asker would send. |
 | [return.md](return.md) | The return | Who they are, the phone the asker used, anything the asker kept, and one change to the job. |
 | [judge.md](judge.md) | A judge | A list of tools to operate and grade way by way. Use to compare tools only. A score cannot pass one. |
 
-Record the predictions before the first touch. Then compare what happened and what the buyer understood. Send their pushback back to the seller. Reopen the saved job with a change the next day. If testing restoration immediately, call it a reopen and leave next-day retention unverified.
+On both phone visits, keep the opening view and the reader's free reaction verbatim. Only then ask “What would you do first? What do you expect to happen?” Ask the reader with a case what the price covers and leaves out. Record that before a touch or scroll. Let them go as far as they want, including straight back to Google. Give no hints. Save the views behind their choices. Readers use only what they can see and operate in the browser.
+
+Once they leave, put the page and screenshots away. Ask “What would you do now?” Let them answer freely. Then ask what they took away, how sure they are, what remains unresolved and what they would type into Google, if anything. Keep any actual draft or saved link separately from memory.
+
+Set the prediction, action, result, recollection and buyer's reading side by side. Check each claim against what the person supplied, what the tool assumed, the arithmetic and any outside evidence. A correct total at an assumed rate cannot establish the local going rate. Revisit [the three questions](#what-the-search-leaves-out) even if everyone says they are done.
+
+Give the buyer only the actual message and their role. Send their pushback back to the seller. Reopen the saved job with a change the next day. If testing restoration immediately, call it a reopen and leave next-day retention unverified.
 
 A wrong promise about the work, the price or the effect of a gesture is a failure even if the reader figures it out later. Save the first wrong expectation, the actual result and what was at stake. Reproduce it before deciding how to address it. Reconsider the underlying representation. Use new readers and a different case on the revised version until consequential misunderstandings are resolved. Keep a short record with the work, including the limits of the evidence. Label simulated readings as simulations. Never count them as interviews.
 
@@ -29,9 +59,7 @@ A wrong promise about the work, the price or the effect of a gesture is a failur
 
 `tally.py` puts comparison verdicts side by side and writes `../checked.json` for the page.
 
-A card is a real situation from a post, in the form of [cases.md](../cases.md), with the details
-a reader needs to play it filled in where the post gave none. Cards for one tool sit in its
-folder, with one folder of reports for each build that was checked.
+Build specific cases separately from [real accounts](../cases.md). Mark invented details in the team's notes. Give the asker only what they would know at that moment. Keep “Must leave with” and our inferences to ourselves. Cards for one tool sit in its folder, with one folder of reports for each build that was checked.
 
 - [existing-tools](existing-tools): three judges on twelve existing tools and Google's own answer, 17 December 2026.
 - [family-photos](family-photos): five cards, and the askers' and waiting readers' reports on the first and second builds of `site/charge/family-photos/`.

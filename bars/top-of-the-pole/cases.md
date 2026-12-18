@@ -2,7 +2,7 @@
 
 Twenty real situations from the posts read for the study, for readers to play when judging a tool against [the standard](README.md). Each is retold in plain words from the post's coded row in `research/charge/evidence/askers-*.tsv`; the post opens at reddit.com/comments/ID. They cover care, creative work, goods and trade work, first-timers and working professionals, strangers and family paying, and jobs before, during and after.
 
-A reader playing a case gets only the card. No case has an answer here. What a good answer would be is for the tool to show, and for the readers to judge.
+Give a reader playing a case only the facts the person would know at that moment. Keep our inferences and “Must leave with” out of their brief. The [first visitor from Google](checks/README.md#independent-review) gets no case.
 
 ## Care
 
