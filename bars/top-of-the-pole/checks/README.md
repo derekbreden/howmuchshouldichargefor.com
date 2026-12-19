@@ -2,6 +2,14 @@
 
 Use [the standard](../README.md#how-to-tell) on an experience before publishing it. The lead owns the cycle through the next independent reading. The person asking for the work should never have to run it.
 
+## Begin with the seller’s search
+
+Use the [shared search procedure](https://github.com/derekbreden/browser-tools/blob/main/studio/search.md) for discovery through release judgment. Pull the exact words and neighbors from the atlas and search collections. Keep a reason for every wording in the chosen sample. Group by what the seller must promise, then separate by unit, buyer, occasion and the first thing that would prove the result fits. Keep alternate interpretations alive. For instance, a buyer wanting a whole batch may need a single quote where a fundraiser needs a sign, expected sales and a margin.
+
+Open the proposed ad from **Search to landing** in the shared viewer. For each phrase, read it as this seller. Before the click, record what they could reasonably expect. Check that the ad’s precise action, units and geographic coverage work. Give a fresh reader that clean visit and a separate reader the search-only control below. Keep private seller calculations out of the buyer's handoff. Try the neighboring ad against this screen before reusing it.
+
+Use the [pricing entries](../../../research/studio/pricing.json) and [per-search cases](../../../research/studio/terms.json) as the working brief. The scan records design observations. Preserve each independent response separately. Follow one change through the quote, reply, revised scope and return, then carry the winning design through the same two visits before naming a candidate for publication. The lead decides separately for each search.
+
 ## Build a team around this job
 
 - **Researcher.** Bring the search, the event that prompted it, the words people actually use, and the real decision and deadline. Distinguish posts, search suggestions and assumptions. Reserve unfamiliar situations for review.

@@ -43,7 +43,7 @@
     [
       "family-photos",
       "Family Photos | Check Your Session Price",
-      "Count time at the shoot and at your desk. Compare local packages and draft a reply.",
+      "Count time at the shoot and at your desk. Compare packages by US state and draft a reply.",
       "Keep $100, promise 30 edits instead of 25. Look at time, hourly pay and the reply."
     ],
     [
@@ -79,7 +79,7 @@
     [
       "shoveling-snow",
       "Snow Shoveling | Price a Path or Driveway",
-      "Trace the part you’ll clear and see what the neighbor would get for that price.",
+      "Pick a path or lane and see what the neighbor would get for that price.",
       "Connect the door to one car without agreeing to clear the whole sidewalk. Hand over just the text."
     ]
   ],
@@ -134,5 +134,6 @@
     "family-photos": {
       "Three earlier directions": "research/charge/first-screens/designed/index.html"
     }
-  }
+  },
+  "theme": "theme.json"
 }

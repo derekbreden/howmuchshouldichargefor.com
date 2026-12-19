@@ -1,0 +1,182 @@
+[
+  {
+    "id": "brownies",
+    "words": "how much should i charge for brownies",
+    "group": "Bake for sale",
+    "need": "What price should I put on the sign to raise $30 if some brownies go unsold?",
+    "alternative": "One buyer wants the whole pan. A box replaces individual wrappers.",
+    "promise": "Count the sales needed at a chosen price to reach a goal after costs.",
+    "scan": [
+      "“By the piece” opens beside “Whole pan”.",
+      "The $2.25 suggestion assumes all 12 sell. “Edit price” lets me test my own.",
+      "“Set a $ goal” includes pay by default. A fundraiser might donate that time.",
+      "The 9 × 13 pan shows 12 pieces. Tapping a square changes expected sales."
+    ],
+    "change": "Tap the eighth brownie. Four go unsold. Sales fall to $18, leaving $4.20 after the full $13.80 cost.",
+    "leave": "Print a sign for shoppers and a cutting guide for the baker. Reserve two for $4, reopen and change the sign. Are those two still $4?",
+    "swap": "Try the cookie ad. A boxed dozen has a buyer. Twelve pieces in a pan still need buyers.",
+    "next": "Try 20 pieces at $2.50 with $8 in costs. Can a fundraiser find “After costs” and see that 15 sales miss $30 by 50¢?"
+  },
+  {
+    "id": "a-dozen-homemade-cookies",
+    "words": "how much should i charge for a dozen homemade cookies",
+    "group": "Bake for sale",
+    "need": "My batch makes 18. What can I quote for 12 while someone considers the spare six?",
+    "alternative": "The first buyer might take all 18. “Pack all” offers them the whole batch.",
+    "promise": "Price a dozen against the whole bake and account for a second pickup.",
+    "scan": [
+      "The $24 stamp covers 12 chocolate chip cookies.",
+      "The box holds a dozen. Six sit on a separate sheet, still available.",
+      "“Pack all” offers 18 for $28. The yield field sets how many the recipe makes.",
+      "The $24 quote sits above a possible $18 and $10 split. The checkbox confirms it."
+    ],
+    "change": "Check that the second buyer agreed to six for $10. The dozen drops to $18 and the six change from spare to sold.",
+    "leave": "Copy separate pickup messages. Reopen the baker’s prep list and check for two boxes, 12 for $18 and six for $10.",
+    "swap": "Try the brownie ad. One sign price misses the second box and three minutes to pack it.",
+    "next": "Someone asks about the six. Can the baker invite them while keeping the first reply at $24?"
+  },
+  {
+    "id": "a-loaf-of-sourdough",
+    "words": "how much should i charge for a loaf of sourdough",
+    "group": "Bake for sale",
+    "need": "Can I take $10 for one plain loaf, or do I need a second order?",
+    "alternative": "A friend wants to cover ingredients. “Costs only” includes wrap and power until I choose “Ingredients only”.",
+    "promise": "Test one price and count the matching orders needed to cover the work.",
+    "scan": [
+      "A dotted outline beside the loaf marks room for one more.",
+      "The plain option previews two at $8 each. The jalapeño cheddar option shows $19 for the mixed pair.",
+      "“Costs + time” shows $12 for one. “Costs only” shows $3.25.",
+      "The receipt counts 24 active minutes. The dough also needs time to rise."
+    ],
+    "change": "Choose “My own prices” and enter $10 for plain. One order misses the pay goal by $1.14. Two cover it in one load.",
+    "leave": "Copy the pickup note. Reopen and check that the buyer sees $12 alone or $10 if another order comes in.",
+    "swap": "Try the cookie ad. Spare cookies come with the batch. Another loaf adds six minutes of work.",
+    "next": "Ask for ingredients alone on one plain loaf. Can the baker explain the $2.29 note and who covers the other 85¢?"
+  },
+  {
+    "id": "family-photos",
+    "words": "how much should i charge for family photos",
+    "group": "Quote creative work",
+    "need": "Can I offer 30 finished photos for $100 once I count the work at home?",
+    "alternative": "I might want to know what photographers earned nearby. Published US packages show asking prices by state.",
+    "promise": "Count all the work, compare packages by US state and draft a reply to the family.",
+    "scan": [
+      "The viewfinder frames four people, a 60-minute shoot and 25 edited files within 14 days.",
+      "The $100 quote sits beside $18 per hour. The time bar spans five hours.",
+      "The price dial and $10 travel deduction explain what the photographer keeps.",
+      "“Compare by state” opens packages. The orange shutter previews the reply."
+    ],
+    "change": "Hold the quote, change 25 edits to 30, then choose “Keep $100 budget”. Hours rise to 5h 25m and pay falls to $16.62 per hour.",
+    "leave": "Preview the $100 reply for 30 files. Reopen and check that the original 25 are still available to offer the family.",
+    "swap": "Try the logo ad. A revision round gives no clue how many pictures the family can print or when.",
+    "next": "Compare a sitting fee and a package with files in the same state. Can the photographer pick the offer closest to theirs?"
+  },
+  {
+    "id": "a-logo-as-a-beginner",
+    "words": "how much should i charge for a logo as a beginner",
+    "group": "Quote creative work",
+    "need": "For my first $250 logo, can I show two ideas and include changes to the one they pick?",
+    "alternative": "The client might want editable artwork or ownership. Both sit outside the standard PNG and SVG.",
+    "promise": "Price concepts, revisions and files separately and see what fits the budget.",
+    "scan": [
+      "The first logo comes to $180 for 4½ hours at an example $40 per hour.",
+      "“Check an offer” takes a budget. The worldwide rate buttons test hourly pay.",
+      "The sketch, marked proof and folder split ideas, edits and files into three charges.",
+      "“What leaves the studio” shows how one business can use the logo."
+    ],
+    "change": "Tap + above the sketch. A second concept lifts $180 to $260. “Choose one” appears and the revision count stays at one.",
+    "leave": "Copy a quote for two ideas and one finished logo. Reopen the saved link and add a revision. Check the $40 increase.",
+    "swap": "Try the photo ad. Two photos mean two finished images. Two sketches still lead to one chosen logo.",
+    "next": "Show both options for a $250 budget. Can the client say how many logos they get and what another idea costs?"
+  },
+  {
+    "id": "editing-a-video",
+    "words": "how much should i charge for editing a video",
+    "group": "Quote creative work",
+    "need": "What do I charge to cut an hour of footage to one minute and add a vertical version?",
+    "alternative": "The client might want a new 30-second edit. A matching vertical export keeps the full minute.",
+    "promise": "See how footage, versions and captions affect editing hours and the total.",
+    "scan": [
+      "One-minute promo shows $120 total for three hours at $40 per hour.",
+      "Rate buttons set pay. “Check an offer” tests the client’s budget.",
+      "The cycling strips look equally long. The bright portions represent 60 minutes above and 60 seconds below.",
+      "“First cut” sets timing. “Also deliver” and “Extra vertical clips” create different files."
+    ],
+    "change": "Under “Also deliver”, add 9:16. The same cut gains a second export. Work rises to 4½ hours and the quote reaches $180.",
+    "leave": "Save the original $120 agreement, reopen and add a matching vertical version. Check the client reply for the $60 addition and both exports.",
+    "swap": "Try the logo ad. A folder of files hides the hour of footage behind one finished minute.",
+    "next": "Request a shorter vertical edit with captions only on that clip. Can the client identify the captioned file from the reply?"
+  },
+  {
+    "id": "pressure-washing-a-driveway",
+    "words": "how much should i charge for pressure washing a driveway",
+    "group": "Price outdoor work",
+    "need": "What should I add for the walkway while I’m already there to wash the drive?",
+    "alternative": "The owner might expect oil removal. An extra pass buys more washing time. Treatment needs its own estimate.",
+    "promise": "Mark extra work on the plan and see how it changes one visit’s price.",
+    "scan": [
+      "The 40 × 20 ft plan leaves the dashed walkway outside the 800 ft² drive.",
+      "Yellow handles resize the drive. Tapping a slab marks another pass.",
+      "“Full passes” covers every slab. “Extra pass” targets a spot.",
+      "The $220 estimate separates 20¢ per square foot per pass from $60 for travel and setup."
+    ],
+    "change": "Tap “+ Walkway”. A 30 × 4 ft strip adds 120 ft² and $24. The fresh quote reaches $244 with one trip.",
+    "leave": "Print the homeowner’s plan and quote. Reopen a $150 driveway agreement, choose “Scope changed” and add the walk. Check for $174 and a $24 increase.",
+    "swap": "Try the snow ad. A route to one car cannot say which slab gets a second wash.",
+    "next": "Give the buyer the plan and message. Can they point to the repeat pass and tell whether stain removal is guaranteed?"
+  },
+  {
+    "id": "raking-leaves-as-a-kid",
+    "words": "how much should i charge for raking leaves as a kid",
+    "group": "Price outdoor work",
+    "need": "My neighbor offered $15. How much yard can I finish, and do I have to carry bags?",
+    "alternative": "I might want to know what kids nearby earn. The $20 hourly goal is an example.",
+    "promise": "Match an offer to a patch or time limit and agree where the leaves go.",
+    "scan": [
+      "Checks mark both sides of the front walk in the autumn yard. The back is optional.",
+      "The $20 sign covers the whole front in piles, including travel and setup.",
+      "“Front left” shows $15 for 40 minutes. “Time a test patch” checks the pace.",
+      "“Where do they go?” separates piles, bags on the lawn and bags at the curb."
+    ],
+    "change": "Choose “Front left” below the picture. Only that side stays checked. The quote drops from $20 to $15 for piles.",
+    "leave": "Show the neighbor the price card. Reopen the left side and choose “Bags to curb”. The $25 reply asks them to supply three bags.",
+    "swap": "Try the mowing ad. A weekly cut leaves out who supplies and carries the bags today.",
+    "next": "Offer $15 for the whole front. Can both sides agree whether to stop after 35 minutes of raking if leaves remain?"
+  },
+  {
+    "id": "lawn-mowing",
+    "words": "how much should i charge for lawn mowing",
+    "group": "Price outdoor work",
+    "need": "What should I charge for tall grass today and for each weekly cut afterward?",
+    "alternative": "I may need a receipt. “Already cut” uses actual time and payment for one visit.",
+    "promise": "Separate the overgrown first cut from regular visits and total the season.",
+    "scan": [
+      "“Business” sets a $35 minimum. “Drive” sets a 15-minute trip.",
+      "The illustrated lot labels 2,000 ft² in front and 3,000 behind. Only grass counts.",
+      "“First cut” and “Then weekly” both show $41. They can change independently.",
+      "“Tall” changes first-visit mowing time. Trimming, clearing paving and bagging have separate boxes."
+    ],
+    "change": "Tap “Tall”. Mowing goes from 13 to 20 minutes. The first cut rises to $47 and weekly cuts stay at $41.",
+    "leave": "Copy both rates and the skip policy for the owner. Reopen and skip one later visit. The 26-week total drops from $1,072 to $1,031.",
+    "swap": "Try the leaf-raking ad. A single yard visit leaves open whether the tall-grass price repeats.",
+    "next": "Accept $45 for the first cut only. Can the owner tell from the message what they owe after one skipped week and one regular cut?"
+  },
+  {
+    "id": "shoveling-snow",
+    "words": "how much should i charge for shoveling snow",
+    "group": "Price outdoor work",
+    "need": "What can I charge to get my neighbor from the door to one car and out to the street?",
+    "alternative": "My neighbor may expect me back after the plow. A return to clear the new pile needs separate confirmation.",
+    "promise": "Pick the areas to clear and show the neighbor what one visit covers.",
+    "scan": [
+      "The header pairs $30 with 58 minutes and one visit.",
+      "The snowy house shows a checked path to four parking spaces. A plus marks the optional sidewalk.",
+      "“Whole driveway”, “One lane” and “Walks only” change the route. The plow pile is separate.",
+      "Sliders size the drive in parking spaces. The estimate assumes four inches of fresh snow."
+    ],
+    "change": "Tap “One lane”. The path meets the lane nearest the door. The quote drops to $20 for 36 minutes and excludes the street sidewalk.",
+    "leave": "Copy the message naming the lane and depth. Reopen and add a return for the pile only. Does the neighbor see the conditional $15 charge?",
+    "swap": "Try the driveway washing ad. Square footage alone cannot tell the neighbor which car can get out.",
+    "next": "Switch to “Far side”. Can the neighbor point to the new route from the message even though four extra minutes leave the price at $20?"
+  }
+]

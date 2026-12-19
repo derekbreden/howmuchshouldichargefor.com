@@ -1,0 +1,24 @@
+{
+  "title": "Quote work you can stand behind",
+  "pattern": "^how much should i charge for (.*brownies|a dozen homemade cookies|a loaf of sourdough|raking leaves as a kid|shoveling snow|pressure washing a driveway|family photos|a logo as a beginner|editing a video|lawn mowing)$",
+  "scope": "Start with ten selected jobs from the pricing atlas and include every wording ending in brownies under this opening. This is a worked slice of the archive.",
+  "shared": "A seller needs to name what is included, what they keep, and what they can send to the buyer. The unit being priced changes across jobs.",
+  "split": "Even with the same opening words, a pan, a session and a driveway have different costs and risks. Keep each person’s work visible at the first click.",
+  "rival": "Compare with the seller’s own calculator and a text message. Keep the simple route if the customer understands the unit and a changed request stays priced correctly.",
+  "groups": {
+    "Bake for sale": "Start with yield, units and the orders a single bake can cover.",
+    "Quote creative work": "Find the editing, revisions and deliverables behind a quoted price.",
+    "Price outdoor work": "Draw the boundary of the job and test an extra task or repeat visit."
+  },
+  "outside": {
+    "how much should i charge for a batch of brownies": [
+      "Hold",
+      "Batch could mean selling a whole pan to one person. The current ad promises a price per piece. Test an opening on a single order."
+    ],
+    "how much should i charge for homemade brownies": [
+      "Hold",
+      "Labor and packaging may matter more than a fundraising goal. Test the maker’s pay before assuming a bake sale."
+    ]
+  },
+  "terms": "terms.json"
+}
