@@ -112,6 +112,13 @@ const Driveway = (() => {
       walkDelta,margin,reserve,net,perHour,week,season,billBalance,minimumThreshold};
   }
 
+  function unitBid(s, rate, plusTrip) {
+    const p=price(s);
+    const total=cents(p.totalArea*rate+(plusTrip?p.fixed:0));
+    const offer=price({...s,override:total});
+    return {total,hourly:offer.perHour,difference:cents(total-p.recommended)};
+  }
+
   function format(s) {
     const n = (x, decimals=2) => x.toLocaleString('en-US',{maximumFractionDigits:decimals});
     const money = (x, places=2) => {
@@ -143,13 +150,13 @@ const Driveway = (() => {
     const scope=['Driveway · '+n(p.area)+' sq ft'+(s.sizeMode==='sides'?' ('+n(p.length)+' × '+n(p.width)+' ft)':'')+', '+s.passes+(s.passes===1?' pass':' passes')];
     if(p.marked)scope.push('Extra pass over about '+n(p.stainArea,3)+' sq ft of marked areas');
     if(s.walk)scope.push('Walkway · '+n(s.walkLength)+' × '+n(s.walkWidth)+' ft, one pass');
-    if(s.block)scope.push('Extra prep · '+(s.prepReason.trim()||'Clearing access to the wash area'));
+    if(s.block)scope.push('Extra prep'+(s.prepReason.trim()?' · '+s.prepReason.trim():''));
     scope.push((s.bring?'Water supplied by me':'Water from your outdoor tap')+', setup and rinse');
     const exceptions=(s.walk?'Walls':'Walkway and walls')+' excluded. '+(done?'':'Some marks may remain. I’ll check with you before adding any work.');
     const bill=p.billBalance<0?'Credit of '+money(-p.billBalance)+'.':p.billBalance===0?'Paid in full.':'Balance due '+money(p.billBalance)+'.';
     const end=proposal?(s.deposit?'Received '+money(s.deposit)+'. ':'')+'Please confirm this price before we settle up.':done?(s.deposit?'Received '+money(s.deposit)+'. ':'')+bill+' Thank you!':change?'Please confirm the revised scope and total before I proceed.':neighbor?'Would that work for you? Tell me what day suits you.':'If this looks good, please confirm the scope and a day that works.';
     return hi+lead+compare+'\n\n• '+scope.join('\n• ')+'\n\n'+exceptions.trim()+'\n'+end;
   }
-  return {defaults,ranges,cents,dimensions,price,format,letter,scopeKeys,stage,selectPricing};
+  return {defaults,ranges,cents,dimensions,price,unitBid,format,letter,scopeKeys,stage,selectPricing};
 })();
 if (typeof module === 'object' && module.exports) module.exports=Driveway;

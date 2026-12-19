@@ -76,3 +76,11 @@ test('Shared prices are practical to collect, including orders that divide uneve
   assert.equal(order.p * 2 + order.q, order.total)
   assert.equal(order.p % 25, 0)
 })
+
+test('Two buyers can each receive just their share of a confirmed mixed bake',()=>{
+  const s={...recipe, special:1,flavor:'Cheddar'}
+  const q=quote(s)
+  assert.match(pickupNote(s,q),/\$19 total/)
+  assert.match(pickupNote(s,q,false,'plain'),/1 plain sourdough loaf for \$8 total as part of this shared bake/)
+  assert.match(pickupNote(s,q,false,'special'),/1 cheddar sourdough loaf for \$11 total/)
+})

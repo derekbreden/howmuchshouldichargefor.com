@@ -9,7 +9,7 @@ const steps = {
   assembly: ['Cut (min per final min)', 0, 6000, 'Select shots and set the pace'],
   finishing: ['Finish (min)', 0, 6000, 'Mix, balance, check and export'],
   reframe: ['Extra format (min each)', 0, 6000, 'Reposition shots and graphics'],
-  trimming: ['Cutdown (min each)', 0, 6000, 'Resequence and export a short'],
+  trimming: ['Vertical edit (min each)', 0, 6000, 'Resequence and export a short'],
   subtitling: ['Captions (min per min)', 0, 6000, 'Transcribe, time and check'],
   revision: ['Revision (min per round)', 0, 6000, 'Apply one batch of notes'],
   packaging: ['Handoff (min)', 0, 6000, 'Collect media and relink']
@@ -20,13 +20,13 @@ const presets = {
   youtube: {raw:80,duration:600,rounds:2,finishing:60,revision:45,deadline:7},
   interview: {raw:120,duration:1200,captions:true,count:3,short:30,finishing:90,revision:60,deadline:10}
 };
-const defaults = { 'First paid edit': 20, Independent:40, Established:60 };
 const fresh = id => ({...Cut.initial, ...presets[id],preset:id,changed:false});
 let state = fresh('promo'), draft = null, original = '', firstLoad = true, saved = true;
 try {
   const existing = JSON.parse(localStorage.getItem(key));
   if (existing && presets[existing.state?.preset]) {
     state = {...state,...existing.state};
+    if(existing.state.exampleRate===undefined)state.exampleRate=!state.changed && state.rate===Cut.sampleRates[state.person];
     if(state.agreed && !state.agreed.scope) {
       const fixed = state.price ?? state.agreed.total/100;
       state.agreed = Cut.agreement({...state,agreed:null,price:fixed});
@@ -163,8 +163,40 @@ function stepper(id,word,max) {
     down.disabled=state[id]<=0;up.disabled=state[id]>=max;put(id,state[id]);
   };
 }
-const countControl=stepper('count','a vertical cutdown',30);
+const countControl=stepper('count','a separate vertical edit',30);
 const roundControl=stepper('rounds','a revision round',20);
+function previews(s,r) {
+  const signature=[s.format,...r.variants,s.count,r.shorts===s.duration,s.captions,r.shortCaptions].join('|');
+  if($('outputs').dataset.signature===signature)return;
+  $('outputs').dataset.signature=signature;
+  const figure=(ratio,kind,caption,index,count=1)=>{
+    const captioned=kind==='short'?r.shortCaptions:s.captions;
+    const figure=document.createElement('figure');
+    figure.dataset.kind=kind;
+    const frames=document.createElement('div');
+    frames.className='frames';
+    const [w,h]=ratio.split(':').map(Number);
+    for(let i=0;i<Math.min(count,3);i++){
+      const holder=document.createElement('div');
+      holder.innerHTML=scenery(index+i,'export'+ratio.replace(':','x')+kind);
+      const frame=holder.firstElementChild;
+      const width=Math.min(180,116*w/h);
+      const height=width*h/w;
+      frame.setAttribute('viewBox',[(180-width)/2,(116-height)/2,width,height].join(' '));
+      frame.style.aspectRatio=w+' / '+h;
+      if(captioned)frame.insertAdjacentHTML('beforeend','<rect x="68" y="91" width="44" height="10" fill="#17171e"/><path d="M71 96h17m3 0h14" stroke="#fff" stroke-width="3"/>');
+      frames.append(frame);
+    }
+    const title=document.createElement('figcaption');
+    title.textContent=caption+' · '+ratio+(captioned?' · CC':'');
+    figure.append(frames,title);
+    return figure;
+  };
+  put('outputCount','· '+units(r.files,'video'));
+  $('outputs').replaceChildren(figure(s.format,'master','Master',1),
+    ...r.variants.map(f=>figure(f,'copy','Same cut',1)),
+    ...(s.count?[figure('9:16','short',units(s.count,r.shorts===s.duration?'alternate':'cutdown'),2,s.count)]:[]));
+}
 function next() {
   const s=state, r=result;
   const checklist = s.invoice ?
@@ -172,7 +204,8 @@ function next() {
     ['Collect '+s.raw+' min of source footage and confirm the client can use the supplied assets.',
      'Book '+time(r.mins).trim()+' for the edit and agree on a first cut within '+units(s.deadline,'business day')+'.',
      ...(s.rounds?['Ask for one timecoded list per round. Keep '+units(s.rounds,'round')+' in scope.']:['Get approval before starting any extra changes.']),
-     'Check '+units(r.files,'export')+' for framing, sound'+(s.captions?', captions':'')+' and playback.' ];
+     'Check '+units(r.files,'export')+' for framing, sound and playback.' ];
+  checklist.push(r.captionText);
   if(s.project)checklist.push('Open the packaged project from its new location to check for missing assets.');
   $('handoff').replaceChildren(...checklist.map(t=>{const li=document.createElement('li');li.textContent=t;return li;}));
 }
@@ -192,8 +225,9 @@ function budget() {
   if(r.offer < r.estimate && (!s.already || s.agreed)) {
     const options = [
       ...r.variants.map(f=>['Remove '+f,{versions:r.variants.filter(a=>a!==f)}]),
-      ...(s.count?[['Drop one cutdown',{count:s.count-1}]]:[]),
-      ...(s.captions?[['Remove captions',{captions:false}]]:[]),
+      ...(s.count?[['Drop one edit',{count:s.count-1}]]:[]),
+      ...(s.captions?[['Remove master captions',{captions:false,shortCaptions:r.shortCaptions}]]:[]),
+      ...(r.shortCaptions?[['Remove separate edit captions',{shortCaptions:false}]]:[]),
       ...(s.rounds?[['Remove one round',{rounds:s.rounds-1}]]:[]),
       ...(s.project?[['Keep project files',{project:false}]]:[])
     ];
@@ -219,7 +253,7 @@ function payment() {
   });
   $('lines').replaceChildren(...lineList);
   put('quoteCurrency',s.currency);
-  put('quoteLabel',s.invoice?'Completed edit':s.price!==null?'Fixed quote':s.agreed?(r.extra?'Revised quote':'Agreed price'):'Editing estimate');
+  put('quoteLabel',s.invoice?'Completed edit':s.price!==null?'Fixed quote':s.agreed?(r.extra?'Revised quote':'Agreed price'):s.exampleRate?'Example rate':'Editing estimate');
   for(const id of ['total','dockPrice']){
     put(id,money(r.total));
     $(id).classList.toggle('long',money(r.total).length>7);
@@ -228,7 +262,7 @@ function payment() {
   const hours=time(r.payMinutes).trim()+(s.already!==null?' worked':'');
   const fixed=s.price!==null?'Fixed':s.agreed?(r.extra?'Revised':'Agreed'):'';
   const adjusted=fixed || s.cost || s.fee || s.discount || s.rush;
-  const detail=[fixed,r.files>1?units(r.files,'file'):''].filter(Boolean).join(' · ');
+  const detail=[fixed|| (s.exampleRate?'Example rate':'Your rate'),r.files>1?units(r.files,'file'):''].filter(Boolean).join(' · ');
   put('dockHours',hours+(adjusted?' ·':' ×'));
   put('dockRate',(adjusted?'base ':'')+rate);
   put('dockDetail',detail);
@@ -238,7 +272,7 @@ function payment() {
     time(r.mins).trim()+(adjusted?' · base ':' × ')+rate+' · '+units(r.files,'video'));
   put('pay','You keep '+hourly(r.hourly)+(s.agreed && s.already!==null?' for recorded time':'')+(s.reserve?' after costs, fees and reserve.':' after costs and fees, before tax.')+
     (s.price!==null?' Timeline estimate '+money(r.estimate)+'.':''));
-  put('delta', s.agreed?'Agreed '+money(s.agreed.total)+' · '+signed(r.extra)+' change.':s.already!==null?'Using recorded hours. Scope changes won’t add hours.':s.changed?'':'Example edit. All times and prices are adjustable.');
+  put('delta', s.agreed?'Agreed '+money(s.agreed.total)+' · '+signed(r.extra)+' change.':s.already!==null?'Using recorded hours. Scope changes won’t add hours.':'');
   $('rebill').hidden = !s.agreed || s.already===null;
   if (!$('rebill').hidden) {
     const amount=calculate({...s,agreed:null,price:null}).total;
@@ -259,7 +293,18 @@ function restoreText() {
 }
 function letter() {
   const s=state,r=result;
-  $('promise').hidden=s.invoice;
+  const plan=Cut.schedule(s);
+  $('promise').hidden=$('delivery').hidden=s.invoice;
+  $('perRound').hidden=!s.rounds;
+  $('timeline').style.setProperty('--first',100*plan.first/plan.days+'%');
+  $('timeline').style.setProperty('--rounds',Math.max(1,s.rounds));
+  const delivery=units(plan.days,'business day')+(s.rounds?' + feedback time':' after files and approval');
+  put('deliveryPlan',s.rounds?units(s.rounds,'round')+' · '+delivery:delivery);
+  put('delivery',delivery+' · Edit timing ↑');
+  put('roundUnit',(s.roundDays===1?'day':'days')+' / round');
+  put('firstUnit',s.deadline===1?'day':'days');
+  const daily=Math.ceil((r.mins-s.rounds*s.revision)/s.deadline);
+  put('checkHours',s.already!==null?'':daily>1440?'That first cut needs more than 24 hours of work per day. Extend the deadline.':daily>240?'Book '+time(daily).trim()+' a day to make that first cut.':'');
   $('itemize').checked=s.itemize;
   $('itemizeLabel').hidden=!!s.agreed;
   const latest=Cut.message(s,r,money);
@@ -308,6 +353,10 @@ function redraw(active='',edited=true){
   $('shortLength').hidden=!s.count;
   $('short').max=Math.min(3600,s.duration);
   $('captions').setAttribute('aria-pressed',s.captions);
+  $('editCaptionLane').hidden=!s.count;
+  $('shortCaptions').setAttribute('aria-pressed',r.shortCaptions);
+  put('masterCaptionsLabel',r.variants.length?'Captions on master + matching versions':'Captions on master');
+  put('editCaptionLabel','Captions on separate vertical '+(s.count===1?'edit':'edits'));
   $('masterArt').classList.toggle('subtitles',s.captions);
   function change(d) {
     if(s.already!==null && !s.agreed) return 'In recorded time';
@@ -315,31 +364,55 @@ function redraw(active='',edited=true){
     return signed(diff)+' to estimate';
   }
   put('versionNote',s.already!==null && !s.agreed?'Matching length':time(s.reframe).trim()+' each · same cut');
-  put('cutsNote',s.count?'Taken from the master':change({count:1}));
-  put('captionsNote',s.captions?'Across '+units(r.files,'video')+' · shared transcript':change({captions:true}));
+  put('cutsNote',s.count?(r.shorts===s.duration?'Different edit, same length':'Shorter edit from the master'):change({count:1}));
+  put('captionsNote',(s.captions?'Turn off · ':'Burn in · ')+change({captions:!s.captions,shortCaptions:r.shortCaptions}));
+  put('editCaptionNote',(r.shortCaptions?'Turn off · ':'Burn in · ')+change({shortCaptions:!r.shortCaptions}));
   put('roundsNote',s.rounds?'One list of changes per round':change({rounds:1}));
+  previews(s,r);
   put('summary',s.raw+' min in → '+runtime(s.duration).trim()+' '+label[s.format]+' master'+
     r.variants.map(f=>' + '+label[f]).join('')+
-    (s.count?' + '+s.count+' × '+runtime(r.shorts).trim()+' shorts':'')+
+    (s.count?' + '+s.count+' × '+runtime(r.shorts).trim()+(r.shorts===s.duration?' alternate vertical edit':' vertical cutdown')+(s.count===1?'':'s'):'')+
     (s.duration>s.raw*60?'. Longer than the footage. Allow for added material.':'')+
     (s.already!==null && !s.agreed?' Using actual hours.':s.price!==null?' Fixed price. Track changes affect the estimate only.':''));
-  put('rateHint', (s.currency==='USD'?
-    (s.person==='First paid edit'?'For a first job, mark exactly how many revisions are included.':s.person==='Established'?'Use your own billable rate for repeat work.':'Set your own rate or start with the example.') :
-    'Enter your local hourly rate. Switching currency changes units only. No exchange rate or local market data is applied.')+
-    (s.client==='Friend'?' To offer a friend price, add a labor discount below.':s.client==='Business'?' Confirm usage and supplied asset rights separately.':''));
-  $('source').hidden=s.currency!=='USD';
+  const local=s.currency!=='USD';
+  put('rateLabel',s.exampleRate?'Example / h':'My rate / h');
+  put('rateHint', (s.person==='First paid edit'?'For a first edit, time a sample before you commit to the full cut.':s.person==='Established'?'Use your last comparable project to check the hours.':'Count the time to organize footage and review each export.')+
+    (s.client==='Friend'?' See what you give up with a labor discount below.':s.client==='Business'?' Agree on who supplies music and other licensed assets.':''));
+  $('rates').hidden=local;
+  $('localHint').hidden=!local;
+  $('source').hidden=local || $('rates').getAttribute('aria-expanded')!=='true';
+  if(!$('source').hidden){
+    put('trialLabel',s.agreed?'Try a rate for scope changes. The agreed amount stays fixed.':s.price!==null?'Try a rate on the estimate. Your fixed quote stays in place.':'Try these rates on the same '+time(r.mins).trim()+' edit with your costs and extras.');
+    for(const b of $('source').querySelectorAll('button')){
+      const rate=Number(b.dataset.rate);
+      const trial=calculate({...s,rate,price:null});
+      b.setAttribute('aria-pressed',rate===s.rate);
+      b.innerHTML='Try $'+rate+'/h <b>'+money(trial.total)+'</b>';
+    }
+  }
   payment();budget();letter();next();
   if(!firstLoad||s.changed)save();
   else if(!saved)put('savedNote','This browser may block local saving. Copy your reply before leaving.');
   firstLoad=false;
 }
-$('source').innerHTML='<a href="https://www.upwork.com/hire/video-editors/cost/" target="_blank" rel="noreferrer">Upwork ↗</a> showed $6–$25/h for certain past contracts worldwide and a $40/h median within its $31–$60 active tier. Checked Dec 18, 2026. No sample size given. We use $20, $40 and $60 as editable examples. Check your local market.';
+$('rates').onclick=()=>{
+  $('rates').setAttribute('aria-expanded',$('source').hidden);
+  redraw('',false);
+};
+$('source').onclick=e=>{
+  const b=e.target.closest('[data-rate]');
+  if(!b)return;
+  state.rate=Number(b.dataset.rate);
+  state.exampleRate=false;
+  redraw();
+};
 for(const field of fields) {
   const k=field.id;
   const update=()=>{
     const empty=field.value==='';
     if(empty&&Cut.initial[k]===null&&!field.validity.badInput) {state[k]=null;redraw();return;}
     if(empty) return;
+    if(k==='rate')state.exampleRate=false;
     const step=Number(field.step)||1;
     const n=Math.max(Number(field.min),Math.min(Number(field.max),Number(field.value)));
     const adjusted=Number((Math.round(n/step)*step).toFixed(2));
@@ -360,13 +433,20 @@ for(const field of fields) {
 }
 $('rawSlide').oninput=()=>{state.raw=Number($('rawSlide').value);redraw();};
 $('cutSlide').oninput=()=>{state.duration=Number($('cutSlide').value);redraw();};
-$('captions').onclick=()=>{state.captions=!state.captions;redraw();};
+$('captions').onclick=()=>{
+  state.shortCaptions=result.shortCaptions;
+  state.captions=!state.captions;
+  redraw();
+};
+$('shortCaptions').onclick=()=>{state.shortCaptions=!result.shortCaptions;redraw();};
 $('itemize').onchange=e=>{state.itemize=e.target.checked;redraw();};
 $('project').onchange=e=>{state.project=e.target.checked;redraw();};
 $('mode').onchange=e=>{state.invoice=e.target.value==='done';redraw();};
 for(const id of names)$(id).onchange=()=>{
-  if(id==='person'&&state.currency==='USD'&&state.rate===defaults[state.person])state.rate=defaults[$('person').value];
-  state[id]=$(id).value;redraw();
+  if(id==='person')state=Cut.experience(state,$(id).value);
+  else state[id]=$(id).value;
+  if(id==='currency')state.exampleRate=false;
+  redraw();
 };
 function reset(id) {
   if((state.changed||draft!==null) && !window.confirm('Replace this edit and any saved agreement with the example?')) {
@@ -394,6 +474,7 @@ $('rebill').onclick=()=>{
   redraw();
 };
 $('dockTime').onclick=$('rateButton').onclick=()=>$('rate').focus();
+$('workButton').onclick=()=>{$('paceBox').open=true;$('paceBox').scrollIntoView();};
 $('offerButton').onclick=()=>{$('budgetBox').open=true;$('budget').focus();};
 $('message').oninput=()=>{
   draft=$('message').value;letter();save();

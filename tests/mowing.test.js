@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {defaults,profiles,machines,estimate,reply,withinBudget,clamp,acre}=require('../live/lawn-mowing/price.js');
+const {defaults,fromLot,profiles,machines,estimate,reply,withinBudget,clamp,acre}=require('../live/lawn-mowing/price.js');
 const scenario=updates=>({...defaults,...updates});
 const quote=updates=>estimate(scenario(updates));
 const message=updates=>reply(scenario(updates),quote(updates));
@@ -133,4 +133,23 @@ test('ten-day visits include the first cut in week one',()=>{
   assert.equal(quote(s).season.cuts,6);
   assert.equal(quote(s).regular.mow,15);
   assert.match(message(s),/every ten days/);
+});
+
+test('Price the grass after removing the house, drive and planting beds',()=>{
+  const lot=fromLot(scenario({property:.25,house:1800,paving:800,beds:290}));
+  assert.deepEqual(lot,{lot:10890,excluded:2890,grass:8000,frontArea:3200,backArea:4800});
+  assert.equal(quote(lot).area,8000);
+  assert.equal(quote({...lot,front:false}).area,4800);
+  assert.equal(fromLot(scenario({property:.5})).grass,21780);
+  assert.equal(clamp('property',.125),.125);
+});
+
+test('With the homeowner’s mower the operator can price just the other tools',()=>{
+  const s={theirs:true,myTools:true,myBlower:true};
+  assert.equal(quote(s).first.running,1.52);
+  const trimOnly={...s,myBlower:false}
+  assert.equal(quote(trimOnly).first.running,1.05);
+  assert.doesNotMatch(message(trimOnly),/a blower/);
+  assert.equal(quote({...s,trim:false,blow:false}).first.running,0);
+  assert.match(message(s),/provide the mower and fuel.*trimmer and a blower/);
 });

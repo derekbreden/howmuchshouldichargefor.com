@@ -8,7 +8,7 @@
   const choices = ['yard', 'depth', 'finish']
   const modes = ['quote','take','cap','both']
   let mode = 'quote', imageKey = '', saved = false
-  const numberFields = Object.keys(defaults).filter(id => !choices.includes(id) && id !== 'own')
+  const numberFields = Object.keys(defaults).filter(id => !choices.includes(id) && id !== 'own' && id !== 'offerMore' && id !== 'yardScale')
   const row = (left, right) => `<div class="line"><span>${left}</span><b>${right}</b></div>`
   const timeRate = (s, job, price) => money(pay(s,job,price).hourly) + '/hr'
 
@@ -18,7 +18,8 @@
     const n = Number(value)
     if (!Number.isFinite(n)) return defaults[id]
     if (id === 'round') return n === 1 ? 1 : 5
-    if (id === 'own') return value === true
+    if (id === 'yardScale') return n > 0 && n <= 25000 ? n : 1
+    if (id === 'own' || id === 'offerMore') return value === true
     if (id === 'yard') return sections[n] ? n : defaults.yard
     if (choices.includes(id) || id === 'person') return [0,1,2].includes(n) ? n : defaults[id]
     const precision = input.step === '0.01' ? 100 : 1
@@ -45,7 +46,39 @@
   const tasks = ['Piles', 'Bags on lawn', 'Bags at curb']
   const task = j => j.timed ? duration(j.rake) + ' max · piles only' : tasks[j.finish]
   const supplied = j => j.bags ? (state.own ? 'I bring ' : 'They supply ') + plural(j.bags) : ''
+  function showSample() {
+    const mins = el('sampleMinutes').valueAsNumber, strips = el('strips').valueAsNumber
+    const ready = el('sampleMinutes').validity.valid && el('strips').validity.valid && mins > 0 && strips > 0 && mins * strips <= 600
+    el('useSample').hidden = !ready
+    const graphic = el('stripPicture')
+    graphic.replaceChildren()
+    if (ready) {
+      const size = Raking.timedYard(state,mins,strips)
+      const preview = estimate({...state, yardScale:size})
+      for(let i=0;i<strips;i++) graphic.append(document.createElement('span'))
+      text('useSample', 'Use ' + duration(preview.rake) + ' · ' + money(preview.price) + ' total')
+    } else if (mins && strips) {
+      graphic.textContent = 'Enter 1 to 100 strips and whole minutes, up to 600 minutes in all.'
+    }
+  }
+  function clearInputs() {
+    el('sampleMinutes').value = el('strips').value = ''
+    showSample()
+  }
+  el('sampleMinutes').oninput = el('strips').oninput = showSample
+  el('useSample').onclick = () => {
+    update('yardScale',Raking.timedYard(state, +el('sampleMinutes').value, +el('strips').value))
+    el('timing').open = false
+    clearInputs()
+    el('timing').scrollIntoView({block:'nearest'})
+  }
+  el('clearSample').onclick = () => { update('yardScale',1); clearInputs() }
+  document.querySelector('a[href="#timing"]').onclick = () => {el('timing').open=true}
   function draw(job, current) {
+    text('yardTime', duration(job.rake) + ' of raking' + (state.yardScale===1 ? '' : ' · ' + money(job.price)))
+    el('clearSample').hidden = state.yardScale===1
+    text('fillGuide', state.count===null ? 'Estimate for this part of the yard. Change it to the number you can fill.' : 'Leave any extra leaves in piles.')
+    showSample()
     const id = [state.yard,state.depth,current.finish,current.bags].join('-')
     if (id !== imageKey) {
       el('picture').innerHTML = street(state.yard,state.depth,current.finish,current.bags)
@@ -62,7 +95,7 @@
     text('alternative',mode === 'both' ? ['Or ' + money(job.price) + ' · ' + yards[state.yard],tasks[state.finish],supplied(job)].filter(Boolean).join(' · ') : '')
     const custom = mode === 'take'
     text('finishTitle',['quote','take'].includes(mode) ? 'Where do they go?' : 'Regular prices by cleanup')
-    text('status',custom ? 'Your offer · ' + money(current.price) : saved ? 'Regular prices · saved here' : 'Full jobs · US example')
+    text('status',custom ? 'Your offer · ' + money(current.price) : state.yardScale!==1 ? 'Your yard · ' + money(state.rate) + '/hr' : 'Example yard · ' + money(state.rate) + '/hr')
     buttons('yard', ['quote','take'].includes(mode) ? state.yard : -1,(button,i) => {
       const other = custom && i === state.yard ? current : estimate(state,i)
       button.querySelector('strong').textContent = money(other.price)
@@ -80,6 +113,8 @@
     buttons('provider',Number(state.own))
     el('provider').lastElementChild.textContent = 'I bring bags · ' + money(state.cost * job.bags)
     el('auto').hidden = state.count === null
+    el('offerMore').checked=state.offerMore
+    text('moreRate','Offer extra bags at '+money(Raking.extraBag(state))+' each')
     text('auto', 'Use yard estimate · ' + plural(suggested))
     el('result').innerHTML = (mode === 'quote' ? '' : '<b>Regular price · ' + money(job.price) + '</b> · ') +
       job.rake + ' min raking' + (job.bags ? ' + ' + (job.fill + job.carry) + ' min for ' + plural(job.bags) : '') +
@@ -141,7 +176,10 @@
     text('rounding',`${basis} ${timeRate(state,job)} after supplies, before tax.`)
     text('scale', `${yards[state.yard]} with ${cover[state.depth]} takes ${job.rake} minutes of raking in this estimate. Walk and setup count once per visit.`)
     const bagJob = estimate(state,state.yard,1)
-    text('bagsNote', `For this yard, allow ${plural(bagJob.bags)}. If you supply them, that’s ${money(bagJob.bags * state.cost)}. Pick a bagging option above to include the work.`)
+    text('bagsNote', job.bags
+      ? state.own ? `You bring ${plural(job.bags)}. That adds ${money(job.supplies)} to your costs.`
+        : `Ask the neighbor to have ${plural(job.bags)} ready.`
+      : `For piles you won’t need bags. To bag this yard, plan on ${plural(bagJob.bags)}.`)
   }
   function project(job) {
     const price = job.price
@@ -149,7 +187,7 @@
     text('projection',`At ${money(price)} per ${job.timed ? 'timed visit' : 'yard'} in your reply, ${state.jobs} ${state.jobs === 1 ? 'visit takes' : 'visits take'} about ${duration(job.time * state.jobs)} a week, walks included.`)
     el('takehome').innerHTML = row('Per visit', money(p.keep)) + row('Per hour', money(p.keep * 60 / job.time)) +
       row('Per week', money(p.week)) + row('This fall', money(p.season))
-    text('loss',`After ${money(job.supplies)} per visit for bags and ${state.aside}% set aside from positive earnings. Assumes the same job each time.`)
+    text('loss',`After ${money(job.supplies)} per visit for bags and ${state.aside}% set aside from positive earnings.`)
   }
   function render() {
     const job = estimate(state)
@@ -162,8 +200,10 @@
   function update(id,value) {
     if (value === state[id]) return
     if (id === 'bags') state.count = null
+    if (id === 'rake') state.yardScale = 1
+    if (['depth','yard'].includes(id)) clearInputs()
     state[id] = value
-    if (!['jobs','weeks','aside','person'].includes(id)) mode = 'quote'
+    if (!['jobs','weeks','aside','person','offerMore'].includes(id)) mode = 'quote'
     persist()
     render()
   }
@@ -279,6 +319,7 @@
     if (next !== state.yard) update('yard',next)
   })
   el('provider').querySelectorAll('button').forEach((b,i) => b.onclick = () => update('own',!!i))
+  el('offerMore').onchange=()=>update('offerMore',el('offerMore').checked)
   el('auto').onclick = () => update('count',null)
   numberFields.forEach(id => {
     const input = el(id)
@@ -291,6 +332,8 @@
     Object.assign(state,defaults)
     mode = 'quote'
     saved = false
+    clearInputs()
+    el('timing').open=false
     try {localStorage.removeItem(key)} catch {}
     sync()
     render()

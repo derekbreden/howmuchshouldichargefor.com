@@ -3,15 +3,53 @@
 const $=id=>document.getElementById(id);
 const {parse,price,cents,money,plural,time,listing,income,message,delta,trim}=Identity;
 let job=parse(), pinned=null, focused=0, beforeTrim=null, touched=false, lastText='', alertTimer;
-try {
-  const data=JSON.parse(decodeURIComponent(location.hash.slice(1)));
-  if(data.job) {
-    job=parse(data.job);
-    if(data.pinned)pinned=parse(data.pinned);
-    if(Number.isInteger(data.mark)&&data.mark>=0&&data.mark<job.concepts)focused=data.mark;
-    touched=true;
+const draftKey='logo-quote.v1';
+let loading=true;
+function readDraft(raw) {
+  try {
+    const data=JSON.parse(raw);
+    if(data?.job && typeof data.job==='object' && !Array.isArray(data.job))return data;
+  } catch {}
+  return null;
+}
+const incomingHash=location.hash;
+let linked=null, localDraft=null;
+try {linked=readDraft(decodeURIComponent(incomingHash.slice(1)))} catch {}
+if(!linked){
+  try {localDraft=readDraft(localStorage.getItem(draftKey))} catch {}
+}
+const initial=linked||localDraft;
+if(initial){
+  job=parse(initial.job);
+  if(initial.pinned)pinned=parse(initial.pinned);
+  if(initial.beforeTrim)beforeTrim=parse(initial.beforeTrim);
+  if(Number.isInteger(initial.mark)&&initial.mark>=0&&initial.mark<job.concepts)focused=initial.mark;
+  if(initial.format==='text'){
+    $('format').value='text';
+    $('message').rows=8;
   }
-} catch {}
+  touched=true;
+}
+function snapshot(){
+  return {job,pinned,beforeTrim,mark:focused,format:$('format').value};
+}
+function saveDraft(){
+  if(loading)return;
+  const edited=$('message').value!==lastText;
+  const empty=!touched && !edited && $('format').value==='full';
+  try {
+    if(empty)localStorage.removeItem(draftKey);
+    else localStorage.setItem(draftKey,JSON.stringify({...snapshot(),draft:edited?$('message').value:null}));
+    $('draftNote').textContent=empty?'Changes save in this browser.':'Draft saved in this browser.';
+  } catch {
+    $('draftNote').textContent='Browser storage unavailable. Copy your reply before leaving.';
+    return;
+  }
+  if(linked){
+    if(location.hash===incomingHash)history.replaceState(null,'',location.pathname+location.search);
+    linked=null;
+  }
+}
 const fmt=n=>money(job,n);
 const ink='#22251f', blue='#243fae', orange='#f3481e', cream='#fffdf3';
 const draw=(w,h,content)=>'<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'+content+'</svg>';
@@ -67,6 +105,12 @@ function board(){
     line('M7 53H175','#ffdb8b',1.7)+at(52,66,.75,fruit(focused,ink,'#f9c052'))+at(127,116,.42,word(ink),-5),-3));
   $('selectMark').hidden=concepts<2;
   $('selectMark').innerHTML='<b>Choose one</b>'+repeat(concepts,i=>'<button type="button" aria-label="Choose concept '+(i+1)+'" data-mark="'+i+'" aria-pressed="'+(focused===i)+'">'+draw(110,110,at(5,5,1,fruit(i)))+'</button>');
+  const tint=swatches[Math.max(0,rounds-1)%6];
+  const imprint=fruit(focused,tint);
+  $('mockups').innerHTML=draw(164,89,
+    at(4,7,1,rect(0,0,44,78,ink,6)+rect(3,5,38,65,cream,3)+at(7,15,.3,imprint)+at(9,50,.3,word(ink)), -4)+
+    at(58,22,1,line('M10 8V-4C10-21 36-21 36-4V8',ink,2.4)+path('M0 0H44L51 60H-6Z','#f1be5b')+at(4,10,.37,fruit(focused,ink,'#f1be5b')),5)+
+    at(107,8,1,line('M2 77V0H53M14 0V13M45 0V13',ink,2.4)+rect(5,11,48,42,cream,3,'stroke="'+ink+'"')+at(12,15,.34,imprint)));
   const sample=[
     at(25,13,.8,rect(0,0,68,82,cream,0,'stroke="#ccc7bd"')+at(10,8,.49,fruit(focused))+at(15,65,.45,word(ink)),-9),
     at(19,7,.75,fruit(focused,blue))+at(23,5,.74,rect(0,0,94,104,'none',0,'stroke="'+ink+'" stroke-dasharray="3 2"')+
@@ -107,13 +151,26 @@ function updateQuote(force=false){
   $('editNote').textContent=stale?'You edited this draft. Review the '+fmt(price(job,pinned).total)+' fee and scope, or use updated text to replace your edits.':'Edit the wording here before you send it.';
   $('preview').firstChild.textContent=stale?'Check edited reply ':'Read & copy quote ';
   $('printText').textContent=$('message').value;
+  saveDraft();
 }
 function refresh(){
   const q=price(job,pinned);
   board();
   const net=income(job,q.total,q.hours);
   $('status').textContent=touched?(job.done?'Completed logo':pinned?'Revising your quote':'One business logo'):'Sample · one business logo';
-  $('feeHeading').textContent=job.done?'Proposed fee':touched?'Your quote':'Example fee';
+  $('feeHeading').textContent=job.sampleRate?'Example fee':job.done?'Proposed fee':'Your quote';
+  $('rateKind').textContent=pinned?'Pinned rate':job.sampleRate?'Example rate':'Your rate';
+  $('rate').disabled=!!pinned;
+  $('examples').hidden=job.currency!=='USD'||!!pinned;
+  for(const button of $('rateChoices').children){
+    const rate=Number(button.dataset.rate);
+    const preview=price(Identity.rateTrial(job,rate));
+    button.innerHTML='Try $'+rate+'/h <strong>'+fmt(preview.total)+'</strong>';
+    button.setAttribute('aria-pressed',rate===job.rate);
+  }
+  const afterDiscount=cents(job.rate*(1-job.discount/100)/2);
+  $('halfWeek').textContent='Bill half your week → '+fmt(afterDiscount)+'/h overall '+(job.discount?'after discount, ':'')+'before costs';
+  $('rateBasis').textContent='If half your week goes to finding work and admin, '+fmt(cents(job.rate))+' per design hour'+(job.discount?' with a '+job.discount+'% discount':'')+' averages '+fmt(afterDiscount)+' per hour across the week before expenses.';
   $('ideasLabel').textContent=plural(job.concepts,'concept');
   $('roundsLabel').textContent=plural(job.rounds,'revision');
   const part=k=>q.lines.find(x=>x.key===k)?.amount||0;
@@ -121,12 +178,14 @@ function refresh(){
   $('roundCost').textContent=fmt(part('rounds'));
   $('exportCost').textContent=fmt(part('finish')+part('source')+part('print'));
   $('fileSummary').textContent='PNG + SVG'+(job.print?' + PDF':'')+(job.source?' + source':'');
-  $('tip').textContent=job.done?'Use your actual hours below if you tracked the work.':'Another idea adds '+fmt(cents(job.rate*job.conceptTime))+'. One more round adds '+fmt(cents(job.rate*job.roundTime))+' before discounts.';
-  $('rights').textContent=(job.transfer?'Propose a separate written transfer of the chosen logo.':'Includes use for one business online, in print, on packaging and in ads. Discuss ownership separately.')+' '+(job.private?'Keep this work out of your portfolio.':'Ask to show it in your portfolio after launch.')+(job.source?' Include the organized design file.':' Keep the working file.');
+  $('tip').textContent=job.done?'Use your actual hours below if you tracked the work.':'Another idea adds '+fmt(cents(job.rate*job.conceptTime))+'. One more round adds '+fmt(cents(job.rate*job.roundTime))+(job.discount?' before discounts.':'.');
+  $('ownership').textContent=job.transfer?'Include a separate written transfer for the chosen logo only. Unused ideas stay yours.':'You keep ownership. If they want to own the chosen logo too, add a written transfer.';
+  $('feeNote').textContent=(job.customTransfer?'Ownership fee fixed. ':'The ownership example uses two hours of pay. ')+(job.customPrivacy?'Privacy fee fixed. ':'The privacy example uses one hour of pay. ')+(job.customTransfer && job.customPrivacy?'':'Change either fee to hold it steady when testing rates.');
+  $('rights').textContent=(job.private?'Keep the work out of your portfolio.':'Ask before showing the logo in your portfolio.')+(job.source?' Deliver the organized layers.':' Keep the layered working file.');
   $('total').textContent=fmt(q.total);
   $('runningFee').textContent=fmt(q.total)+' · '+time(q.hours);
   $('total').style.setProperty('--digits',Math.max(5,$('total').textContent.length));
-  $('basis').textContent=pinned&&job.done&&job.actual!==null?time(q.hours)+' worked · '+fmt(net.hourly)+'/h kept':time(q.hours)+' at '+fmt(cents(job.rate))+'/h'+(q.total!==cents(job.rate*q.hours)?' + adjustments':'');
+  $('basis').textContent=pinned&&job.done&&job.actual!==null?time(q.hours)+' worked · '+fmt(net.hourly)+'/h kept':time(q.hours)+' at '+fmt(cents(job.rate))+'/h'+(q.total!==cents(job.rate*q.hours)?' + adjustments':' · Edit time');
   $('items').innerHTML=q.lines.map(x=>'<div><span>'+x.name+'</span><span>'+(x.hours?time(x.hours):'')+'</span><b>'+fmt(x.amount)+'</b></div>').join('');
   $('paceNote').textContent='At this pace, '+time(q.hours)+' of work and '+fmt(cents(job.expenses))+' in costs. '+(q.cut?'Your discount gives up '+fmt(q.cut)+'. ':'')+(job.client==='friend'?'Check what a friend discount would cost before deciding.':'');
   $('pay').innerHTML='<strong>'+fmt(net.hourly)+'/h</strong><p>After '+fmt(cents(job.expenses))+' in costs and '+fmt(net.saved)+' set aside, you keep '+fmt(net.keep)+'. '+(net.busy?'That many jobs would take more hours than a week has.':fmt(net.week)+' per working week and '+fmt(net.year)+' per year at this pace.')+'</p>';
@@ -143,13 +202,24 @@ function refresh(){
     if(fit.source!==job.source)changes.push('no working file');
     $('trim').textContent='Try '+listing(changes)+' for '+fmt(price(fit,pinned).total)+' ↗';
   }
+  const canOffer=!!fit && !pinned && cap!==null && cap<q.total;
+  $('bothOption').hidden=!canOffer;
+  if(!canOffer)job.offerBoth=false;
+  else $('bothLabel').textContent='Offer both '+fmt(q.total)+' and '+fmt(price(fit).total)+' in my reply';
+  $('offerBoth').checked=job.offerBoth;
   $('restore').hidden=!beforeTrim;
   $('pin').textContent=pinned?'Release original quote':'Keep '+fmt(q.total)+' as my original quote';
   $('changes').textContent=pinned?'Original '+fmt(price(pinned).total)+'. '+(delta(job,pinned).schedule||'Change the scope to see each difference in the reply.')+' '+(q.total!==price(pinned).total?'Net change '+fmt(delta(job,pinned).difference)+'.':''):'';
   $('actualLine').hidden=!job.done;
   $('actual').placeholder=String(q.estimate);
   $('finishedNote').textContent=job.done?(pinned?'The fee uses '+time(q.estimate)+' of planned work. Actual hours show your effective pay. Confirm changes in scope before billing.':'The actual time replaces our '+time(q.estimate)+' estimate. If you already quoted a fee, pin the original before entering actual hours.'):'';
-  $('market').innerHTML=job.currency==='USD'?'<p>Your '+fmt(cents(job.rate))+' hourly rate '+(job.rate>30?'is above':job.rate<15?'is below':'falls inside')+' the $15–$30 band <a href="https://www.upwork.com/hire/logo-designers/cost/">Upwork</a> reports for some past logo contracts worldwide. It gives no local beginner sample here.</p><p>One studio, <a href="https://www.softriver.co/services/logo-design">Softriver</a>, listed $280 for one concept, two revisions, SVG, PNG, PDF, EPS and copyright. '+(q.total===28000?'That equals your fee.':('Your fee is '+fmt(Math.abs(q.total-28000))+(q.total>28000?' above':' below')+' that package.'))+' Compare what each includes. Both pages checked December 18, 2026.</p>':'<p>For '+job.currency+', enter your own hourly rate, expenses and usage fees. Only US dollar references were checked. The currency selector keeps numbers unchanged.</p>';
+  const scope=plural(job.concepts,'concept')+', '+plural(job.rounds,'revision')+', '+$('fileSummary').textContent+
+    (job.transfer?', ownership transfer':', business use')+(job.private?', kept private':'');
+  $('market').innerHTML='<p><b>'+fmt(q.total)+' · This logo</b><br>'+scope+'.</p>'+
+    (job.currency==='USD'?
+    '<p><b>$280 · <a href="https://www.softriver.co/services/logo-design">Softriver</a></b><br>1 concept, 2 revisions, PNG + SVG + PDF + EPS, copyright. One studio’s advertised package.</p>'+
+    '<p><a href="https://www.upwork.com/hire/logo-designers/cost/">Upwork</a> reports $15–$30/h for past logo contracts worldwide. Try both rates on your hours to see what you’d earn.</p>':
+    '<p>Enter comparable prices in '+job.currency+'. When you switch currencies, replace the rate, fees and costs with local amounts.</p>');
   $('comparison').textContent=job.local===null?'Use the same number of ideas, revisions and deliverables to compare.':q.total===cents(job.local)?'Same price as your comparison.':fmt(Math.abs(q.total-cents(job.local)))+(q.total>cents(job.local)?' above':' below')+' your comparison.';
   $('roundPrice').textContent=job.done?'Confirm final scope and payment before delivering the files.':'Another round after approval? At your full rate, ask '+fmt(cents(job.roundTime*job.rate))+' more for '+time(job.roundTime)+'. A new direction starts at '+fmt(cents(job.conceptTime*job.rate))+'.';
   $('replyHeading').textContent=job.done?'Confirm the fee':pinned?'Updated reply':'Your reply';
@@ -159,12 +229,24 @@ function refresh(){
 function sync(){
   for(const [k,x] of Object.entries(job)){
     if(!$(k) || $(k).tagName==='BUTTON') continue;
-    if(k==='done') $(k).checked=x;
+    if($(k).type==='checkbox') $(k).checked=x;
     else $(k).value=x??'';
   }
 }
 function change(key,x){
-  if(job[key]===x)return;
+  if(key==='transferFee'||key==='privateFee'){
+    const flag=key==='transferFee'?'customTransfer':'customPrivacy';
+    job[flag]=true;
+    if(beforeTrim)beforeTrim[flag]=true;
+  }
+  if(job[key]===x && !(key==='rate' && job.sampleRate) && key!=='transferFee' && key!=='privateFee')return;
+  if(key==='rate'){
+    job=Identity.rateTrial(job,x);
+    if(beforeTrim)beforeTrim=Identity.rateTrial(beforeTrim,x);
+    $('transferFee').value=job.transferFee;
+    $('privateFee').value=job.privateFee;
+  }
+  if(key==='currency')notify('Currency changed. Enter local amounts for the rate, costs and fees.');
   if(key==='currency'&&pinned){
     pinned=null;
     notify('Currency changed. The old quote is no longer a comparison.');
@@ -191,8 +273,20 @@ for(const [k,[min,max,step]] of Object.entries(Identity.limits)){
     }
   });
 }
+$('rateChoices').onclick=e=>{
+  const b=e.target.closest('[data-rate]');
+  if(b){change('rate',Number(b.dataset.rate));sync()}
+};
 for(const k of ['currency','client'])$(k).onchange=()=>change(k,$(k).value);
 $('done').onchange=()=>change('done',$('done').checked);
+$('offerBoth').onchange=()=>{
+  if($('message').value!==lastText && !confirm('Replace your edited wording with the new draft?')){
+    $('offerBoth').checked=job.offerBoth;
+    return;
+  }
+  change('offerBoth',$('offerBoth').checked);
+  updateQuote(true);
+};
 function adjust(k,by){
   change(k,job[k]+by);
 }
@@ -205,7 +299,7 @@ $('rough').onclick=()=>adjust('concepts',1);
 $('proof').onclick=()=>adjust('rounds',1);
 $('selectMark').onclick=e=>{
   const b=e.target.closest('[data-mark]');
-  if(b){focused=+b.dataset.mark;board();$('selectMark').querySelector('[aria-pressed="true"]').focus({preventScroll:true})}
+  if(b){focused=+b.dataset.mark;board();saveDraft();$('selectMark').querySelector('[aria-pressed="true"]').focus({preventScroll:true})}
 };
 $('folder').onclick=()=>{$('delivery').scrollIntoView({block:'center'});$('print').focus({preventScroll:true})};
 $('trim').onclick=()=>{
@@ -215,7 +309,10 @@ $('trim').onclick=()=>{
   job=smaller;focused=0;touched=true;sync();refresh();
   notify('Smaller quote · '+fmt(price(job,pinned).total));
 };
-$('restore').onclick=()=>{job=beforeTrim;beforeTrim=null;focused=0;sync();refresh()};
+$('restore').onclick=()=>{
+  job=beforeTrim;beforeTrim=null;focused=0;
+  sync();refresh();notify('Full quote · '+fmt(price(job,pinned).total));
+};
 $('pin').onclick=()=>{pinned=pinned?null:{...job};touched=true;refresh()};
 $('format').onchange=()=>{
   if($('message').value!==lastText && !confirm('Replace your edited wording with another draft?')){
@@ -238,18 +335,27 @@ $('copy').onclick=async()=>{
   catch{$('message').focus();$('message').select();$('replyFeedback').textContent='Text selected. Use Copy on your device.'}
 };
 $('save').onclick=$('saveBottom').onclick=async()=>{
-  const url=location.href.split('#')[0]+'#'+encodeURIComponent(JSON.stringify({job,pinned,mark:focused}));
-  try{await navigator.clipboard.writeText(url);notify('Working link copied. Save edited wording separately.')}
-  catch{window.prompt('Copy your working link. Edited text stays here.',url)}
+  const url=location.href.split('#')[0]+'#'+encodeURIComponent(JSON.stringify(snapshot()));
+  try{await navigator.clipboard.writeText(url);notify('Link copied. Edited wording stays out of the link.')}
+  catch{window.prompt('Copy your working link. It excludes edited wording.',url)}
 };
 $('reset').onclick=()=>{
-  if((touched||$('message').value!==lastText)&&!confirm('Start over with the example? This replaces your numbers and reply.'))return;
+  if((touched||$('message').value!==lastText||$('format').value==='text')&&!confirm('Start over with the example and clear the saved draft in this browser?'))return;
   job=parse();pinned=null;focused=0;beforeTrim=null;touched=false;
   $('format').value='full';$('message').rows=13;
   $('message').value=lastText;
   sync();refresh()
 };
 sync();refresh();
+if(localDraft){
+  if(typeof localDraft.draft==='string'){
+    $('message').value=localDraft.draft;
+    updateQuote();
+  }
+  $('draftNote').textContent='Draft saved in this browser.';
+  $('status').textContent=pinned?'Saved · revising quote':job.done?'Saved · completed logo':'Saved logo draft';
+}
+loading=false;
 if('IntersectionObserver' in window){
   const visible=new Set(['total']);
   const observer=new IntersectionObserver(entries=>{

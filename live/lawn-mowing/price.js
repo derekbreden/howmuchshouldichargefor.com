@@ -12,8 +12,9 @@ const Mowing = (() => {
     rider: {width: 48, speed: 4, running: 12}
   };
   const defaults = {
-    ...profiles.route, ...machines.walk, profile: 'route', stage: 'bid',
+    ...profiles.route, ...machines.walk, myTools:false, myBlower:false, profile: 'route', stage: 'bid',
     front: true, back: true, frontArea: 2000, backArea: 3000,
+    property: '', house: '', paving: '', beds: '',
     pace: 2.5, unit: 'steps', frontW: 20, frontD: 16, backW: 24, backD: 20,
     interval: 1, weeks: 26, skips: 0, regularExtra: 25, firstExtra: 0,
     efficiency: 70, obstacles: 0, trim: true, trimFeet: '', trimSpeed: 35,
@@ -21,7 +22,8 @@ const Mowing = (() => {
     reserve: 0, actual: '', spent: '', paid: '', offer: '', offerFor: 'each', accept: false
   };
   const ranges = {
-    frontArea:[0,acre*50], backArea:[0,acre*50], pace:[1,5], frontW:[0,10000], frontD:[0,10000],
+    property:[0,50], house:[0,acre*50], paving:[0,acre*50], beds:[0,acre*50],
+    frontArea:[1,acre*50], backArea:[1,acre*50], pace:[1,5], frontW:[0,10000], frontD:[0,10000],
     backW:[0,10000], backD:[0,10000], weeks:[1,52], skips:[0,51],
     regularExtra:[0,200], firstExtra:[0,300], width:[6,180], speed:[0.1,20], efficiency:[5,100],
     running:[0,1000], obstacles:[0,600], trimFeet:[0,100000], trimSpeed:[1,500],
@@ -35,8 +37,15 @@ const Mowing = (() => {
     if (value === '' || !Number.isFinite(+value)) return defaults[key];
     const [lo,hi] = ranges[key];
     const x = Math.min(Math.max(lo, +value), hi);
+    if (key==='property') return Math.round(x*1000000)/1000000;
     return ['weeks','skips','bags','frontArea','backArea'].includes(key) ? Math.round(x) : cents(x);
   };
+  function fromLot(s) {
+    const lot=Math.round(s.property*acre);
+    const excluded=Math.round(+s.house + +s.paving + +s.beds);
+    const grass=lot-excluded;
+    return {lot,excluded,grass,frontArea:Math.round(grass*.4),backArea:grass-Math.round(grass*.4)};
+  }
   function estimate(s) {
     const done = s.stage === 'done';
     const interval = done ? 0 : s.interval;
@@ -57,7 +66,8 @@ const Mowing = (() => {
     function visit(extra, first) {
       const mow = Math.ceil(area/perMinute * (1+extra/100));
       const time = done && s.actual !== '' ? s.actual : fixed + mow;
-      const running = s.theirs ? 0 : cents(s.running*(done && s.actual !== '' ? Math.max(0, time-s.travel-s.setup) : mow+trim+blow)/60);
+      const tools = (s.myTools ? trim : 0) + (s.myBlower ? blow : 0);
+      const running = s.theirs ? (tools ? cents(s.running*tools/60) : 0) : cents(s.running*(done && s.actual !== '' ? Math.max(0, time-s.travel-s.setup) : mow+trim+blow)/60);
       const materials = s.bag ? cents(s.bags*s.bagCost) : 0;
       const expenses = done && s.spent !== '' ? s.spent : cents(running+materials+s.overhead);
       const labor = cents(time*s.target/60);
@@ -116,10 +126,13 @@ const Mowing = (() => {
     const scope = (included.length ? ' That includes '+list.format(included)+'.':'')+
       (excluded.length ? (done?' This excludes ':' You’d handle ')+list.format(excluded)+'.':'')+
       (s.bag?'':done?' I left the clippings on the lawn.':' Clippings stay on the lawn.');
-    const hello = s.profile === 'neighbor' ? 'Hi! ' : '';
+    const hello = 'Hi! ';
     const price = money(first.price);
     const recurring = interval && season.cuts > 1;
-    const equipment = s.theirs ? (done?' You supplied the equipment and fuel.':' You supply the equipment and fuel.') : '';
+    const equipment = s.theirs && ((s.myTools && s.trim) || (s.myBlower && s.blow))
+      ? (done ? ' You provided the mower and fuel. I brought ' : ' You provide the mower and fuel. I’ll bring ') +
+          list.format([s.trim && s.myTools && 'a trimmer', s.blow && s.myBlower && 'a blower'].filter(Boolean)) + '.'
+      : s.theirs ? (done?' You supplied the equipment and fuel.':' You supply the equipment and fuel.') : '';
     if (p.paid) return hello + 'Thanks! I received ' + price + ' for mowing the ' + lawn + '.' + scope + equipment;
     if (done) return hello + 'For mowing the ' + lawn + ', I’d put this visit at ' + price + '.' + scope + equipment + ' Does that work for you?';
     const regularPrice = recurring && first.price !== regular.price ?
@@ -130,6 +143,6 @@ const Mowing = (() => {
     const rain = recurring ? ' If we skip a cut, there’s no charge. I’ll check with you before any extra work.' : '';
     return hello + offer + 'To mow the ' + lawn + ', I’d charge ' + regularPrice + '.' + scope + equipment + rain + ' Shall we pick a day?';
   }
-  return {acre, defaults, profiles, machines, ranges, clamp, estimate, money, cadence, reply, withinBudget};
+  return {acre, fromLot, defaults, profiles, machines, ranges, clamp, estimate, money, cadence, reply, withinBudget};
 })();
 if (typeof module !== 'undefined') module.exports = Mowing;

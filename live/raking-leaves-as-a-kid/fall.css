@@ -137,3 +137,14 @@ dialog .actions{border-top:1px dashed var(--ink);padding:1em;gap:1em;justify-con
 }
 
 .sign strong,#yard strong{font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.045em;line-height:1.08}
+.yardClock {padding:.75rem .9rem;background:#f2e4bf;border-radius:10px;margin:.75rem 0 1.2rem}
+.yardClock summary {display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:1rem;font-weight:700;cursor:pointer}
+.yardClock summary span+span {text-decoration:underline;color:var(--rust);text-underline-offset:3px}
+.yardClock p {margin:.8em 0}
+.yardClock button {width:100%;margin-top:.6rem}
+#stripPicture:not(:empty){display:flex;gap:2px;margin-top:12px}
+#stripPicture span{flex:1;border-radius:3px;background:#a9bb78;height:26px}
+#stripPicture span:first-child{background:var(--ink)}
+
+#bagDeal{display:flex;align-items:center;gap:9px;cursor:pointer;margin-top:12px}
+#offerMore{width:21px;height:21px;accent-color:var(--ink);margin:0}

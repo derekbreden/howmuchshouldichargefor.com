@@ -257,3 +257,16 @@ summary{font-weight:600;cursor:pointer;text-decoration:underline;text-underline-
   main,#paper{display:block}
   #paper{white-space:pre-wrap;overflow-wrap:anywhere}
 }
+
+.choose{display:grid;grid-template-columns:1.3fr 1fr;gap:6px}
+.choose a{grid-column:1/-1;max-width:none;text-align:left;color:var(--muted);font-size:15px}
+.choose small{font-size:clamp(12px,1.2vw,15px)}
+.choose button{padding:6px 2px}
+#lotShare{margin:14px 0 6px;height:16px;border-radius:4px;background:linear-gradient(to right,#498446 var(--grass),#c3b39f var(--grass))}
+#applyLot{width:100%}
+#lotBands{margin-top:14px}
+#lotBands button:disabled{opacity:.45}
+@media(max-width:480px){.choose .seg button{padding:4px 1px}.choose a{font-size:14px}}
+
+@media(max-width:580px){.choose{grid-template-columns:1.5fr 1fr}.choose [data-budget] small{font-size:12px}.choose .seg{min-width:0}}
+@media(max-width:415px){.choose [data-budget] small{max-width:76px;margin:3px auto 0;text-wrap:balance}}

@@ -173,11 +173,70 @@ test('Each quote balances across tiny, partial and many-batch orders', () => {
 });
 
 test('A separate pickup invitation never promises the order prematurely or shares the first buyer’s terms', () => {
-  const {pickupReply} = require('../live/a-dozen-homemade-cookies/batch.js');
-  const s = {...starter, count:25, trip:true};
-  const other=secondOrder(s, price({...s,split:true}));
-  const text=pickupReply(s,other);
-  assert.match(text,/pick up 11 homemade chocolate chip cookies for \$15 total/);
-  assert.doesNotMatch(text,/delivery|\$46|25 homemade/);
-  assert.match(pickupReply({...s,split:true},other),/got you down/);
+  const { pickupReply } = require('../live/a-dozen-homemade-cookies/batch.js');
+  const s = { ...starter, count: 25, trip: true };
+  const other = secondOrder(s, price({ ...s, split: true }));
+  const text = pickupReply(s, other);
+  assert.match(text, /pick up 11 homemade chocolate chip cookies for \$15 total/);
+  assert.doesNotMatch(text, /delivery|\$46|25 homemade/);
+  assert.match(pickupReply({ ...s, split: true }, other), /got you down/);
 });
+
+test('One dozen sold alone earns a fresh quote independent of a larger or shared order', () => {
+  const { oneDozen } = require('../live/a-dozen-homemade-cookies/batch.js');
+  const larger = { ...starter, count: 18 };
+  assert.equal(order(larger).total, 2800);
+  assert.equal(oneDozen(larger).total, 2400);
+  const shared = { ...starter, split: true, agreement: terms(starter) };
+  assert.equal(order(shared).total, 1800);
+  assert.equal(oneDozen(shared).total, 2400);
+  assert.equal(shared.split, true);
+  assert.equal(oneDozen({ ...larger, trip: true, choice: 'offer', offer: 15 }).total, 3400);
+});
+
+test('A friend can cover only the ingredients and both buyers get the measured size', () => {
+  const { pickupReply } = require('../live/a-dozen-homemade-cookies/batch.js');
+  const solo = { ...starter, inches: 3.25, choice: 'ingredients' };
+  const r = order(solo);
+  assert.deepEqual([r.total, r.left], [465, -160]);
+  assert.match(reply(solo, r), /3.25 in.*\$4.65 for ingredients/);
+  assert.match(reply(solo, r, { stage: 'done' }), /3.25 in.*\$4.65.*ingredients/);
+  const confirmed = { ...solo, split: true, agreement: terms(solo) };
+  const other = secondOrder(confirmed, order(confirmed));
+  assert.equal(order(confirmed).total, 310);
+  assert.match(pickupReply(confirmed, other), /3.25 in.*\$10 total/);
+  confirmed.inches = 2;
+  resolveAgreement(confirmed);
+  assert.equal(confirmed.split, false);
+});
+
+test('The savings plan earns from booked orders after reserve and never from unclaimed spares', () => {
+  const { plan } = require('../live/a-dozen-homemade-cookies/batch.js');
+  const solo = { ...starter, goal: 300 };
+  assert.deepEqual(plan(solo), { minutes: 43, saved: 0, left: 1775, net: 1775, repeats: 17 });
+  assert.deepEqual(plan({ ...solo, split: true }), {
+    minutes: 46,
+    saved: 0,
+    left: 2075,
+    net: 2075,
+    repeats: 15,
+  });
+  assert.equal(plan({ ...solo, choice: 'ingredients' }).repeats, null);
+  assert.equal(plan({ ...solo, reserve: 100 }).repeats, null);
+  for (const reserve of [0, 8, 36, 77, 99]) {
+    const { net, repeats } = plan({ ...solo, reserve });
+    assert.ok(repeats * net >= 30000);
+    assert.ok((repeats - 1) * net < 30000);
+  }
+});
+
+test('Splitting a gift into two boxes leaves the second pickup intact',()=>{
+  const s={...starter,split:true}
+  s.agreement=terms(s)
+  s.sixes=true
+  resolveAgreement(s)
+  const r=price(s)
+  assert.equal(s.split,true)
+  assert.deepEqual([r.boxes,r.total,secondOrder(s,r).total],[2,2000,1000])
+  assert.match(reply(s,r),/2 boxes of six/)
+})

@@ -2,12 +2,12 @@
 
 const Cut = (() => {
   const initial = {
-    raw: 60, duration: 60, format: '16:9', versions: [], captions: false,
+    raw: 60, duration: 60, format: '16:9', versions: [], captions: false, shortCaptions:null,
     count: 0, short: 30, rounds: 1, project: false,
     speed: 1, setup: 35, assembly: 25, finishing: 30, revision: 30,
     reframe: 90, subtitling: 15, trimming: 45, packaging: 30,
     rate: 40, currency: 'USD', person: 'Independent', client: 'Creator',
-    deadline: 5, cost: 0, rush: 0, discount: 0, fee: 0, reserve: 0, weekly: 1,
+    deadline: 5, roundDays: 2, exampleRate: true, cost: 0, rush: 0, discount: 0, fee: 0, reserve: 0, weekly: 1,
     already: null, price: null, budget: null, agreed: null, invoice: false, itemize: false
   };
 
@@ -18,10 +18,21 @@ const Cut = (() => {
   const time = n => (n >= 60 ? Math.floor(n / 60) + 'h ' : '') + (n % 60 || !n ? (n % 60) + 'm' : '');
   const cents = n => Math.round((n + Number.EPSILON) * 100);
 
+  const sampleRates = {'First paid edit':20,Independent:40,Established:60};
+  function experience(s,person) {
+    const rate=s.exampleRate && s.currency==='USD' && !s.agreed ? sampleRates[person] : s.rate;
+    return {...s,person,rate};
+  }
+  function schedule(s) {
+    const revisions=s.rounds*s.roundDays;
+    return {first:s.deadline,revisions,days:s.deadline+revisions};
+  }
+
   function agreement(s) {
     const { raw, duration, format, versions, captions, count, short, rounds, project } = s;
     return {
-      scope: { raw, duration, format, versions: [...versions], captions, count, short, rounds, project },
+      scope: { raw, duration, format, versions: [...versions], captions, shortCaptions:s.shortCaptions ?? captions, count, short, rounds, project },
+      schedule:schedule(s),
       total: calculate(s).total
     };
   }
@@ -36,6 +47,12 @@ const Cut = (() => {
     const shorts = Math.min(s.short, s.duration);
     const variants = formats.filter(f => f !== s.format && s.versions.includes(f));
     const files = 1 + variants.length + s.count;
+    const shortCaptions=s.count>0 && (s.shortCaptions ?? s.captions);
+    const masterName=variants.length?'the master and matching versions':'the master';
+    const editName='the separate vertical '+(s.count===1?'edit':'edits');
+    const captionText=s.captions && (!s.count || shortCaptions)?'Burned-in captions on every video.':
+      s.captions?'Burned-in captions on '+masterName+' only.':
+      shortCaptions?'Burned-in captions on '+editName+' only.':'No captions.';
     if (s.already !== null && !s.agreed) {
       task('actual', 'Hours worked', s.already * 60);
     } else {
@@ -43,8 +60,9 @@ const Cut = (() => {
       task('edit', 'Build the cut', s.setup + minutes * s.assembly);
       task('finish', 'Sound, color & export', s.finishing);
       for (const variant of variants) task(variant, 'Reframe ' + variant, s.reframe);
-      if (s.count) task('shorts', units(s.count, 'vertical cutdown'), s.trimming * s.count);
-      if (s.captions) task('captions', 'Captions', s.subtitling * (s.duration + s.count * shorts) / 60);
+      if (s.count) task('shorts', units(s.count, shorts === s.duration ? 'alternate vertical edit' : 'vertical cutdown'), s.trimming * s.count);
+      if (s.captions) task('captions', variants.length?'Captions for master + matching versions':'Master captions', s.subtitling * minutes);
+      if (shortCaptions) task('shortCaptions','Separate vertical edit captions',s.subtitling * s.count * shorts / 60);
       if (s.rounds) task('revisions', units(s.rounds, 'revision round'), s.revision * s.rounds);
       if (s.project) task('project', 'Package source project', s.packaging);
     }
@@ -64,7 +82,7 @@ const Cut = (() => {
     adjustment('fee','Platform fee allowance', original - subtotal);
     // Compare the two scopes on the same terms. A slower edit or a new rate
     // cannot retroactively change the agreed price.
-    const basis = s.agreed ? calculate({...s,...s.agreed.scope,agreed:null,already:null,price:null}) : null;
+    const basis = s.agreed ? calculate({...s,...s.agreed.scope,shortCaptions:s.agreed.scope.shortCaptions ?? s.agreed.scope.captions,agreed:null,already:null,price:null}) : null;
     const carried = basis ? s.agreed.total - basis.original : 0;
     const estimate = Math.max(0,original + carried);
     adjustment('agreed','Agreed adjustment',estimate - original);
@@ -82,7 +100,7 @@ const Cut = (() => {
     const gross = Math.round(costs / (1 - s.fee / 100));
     const offer = s.budget === null ? null : cents(s.budget);
     return {
-      mins, payMinutes, basis, lines, labour, total, original, standard, estimate, files, variants, shorts, gross,
+      mins, payMinutes, basis, lines, labour, total, original, standard, estimate, files, variants, shorts, shortCaptions, captionText, gross,
       ...take(total), offer, offerPay: offer === null ? null : take(offer),
       offerMinutes: offer === null ? null : Math.max(0, Math.floor(((offer - Math.round(offer*s.fee/100) - costs) * 60) / (s.rate * (100+s.rush-s.discount)))),
       extra: s.agreed ? total - s.agreed.total : null
@@ -92,7 +110,7 @@ const Cut = (() => {
   function describe(s,r) {
     const outputs = [length(s.duration).trim() + ' ' + label[s.format] + ' master (' + s.format + ')'];
     if (r.variants.length) outputs.push(...r.variants.map(f => 'a matching ' + label[f] + ' version (' + f + ')'));
-    if (s.count) outputs.push(units(s.count,'vertical cutdown') + ' of ' + length(r.shorts) + (s.count > 1 ? ' each' : ''));
+    if (s.count) outputs.push(units(s.count,r.shorts === s.duration ? 'alternate vertical edit' : 'vertical cutdown') + ' of ' + length(r.shorts) + (s.count > 1 ? ' each' : ''));
     if (s.project) outputs.push('the editable project with linked footage');
     return outputs;
   }
@@ -110,7 +128,8 @@ const Cut = (() => {
       if (id === 'shorts' || id === 'revisions') {
         const prop = id === 'shorts' ? 'count' : 'rounds';
         const n = s[prop] - s.agreed.scope[prop];
-        name = (n > 0 ? 'Added ' : 'Removed ') + units(Math.abs(n), id === 'shorts' ? 'vertical cutdown' : 'revision round');
+        const alternate=n>0?r.shorts===s.duration:r.basis.shorts===s.agreed.scope.duration;
+        name = (n > 0 ? 'Added ' : 'Removed ') + units(Math.abs(n), id === 'shorts' ? (alternate ? 'alternate vertical edit' : 'vertical cutdown') : 'revision round');
       } else if (id === 'agreed') {
         name = 'Limit credit to the agreed price';
       }
@@ -134,7 +153,7 @@ const Cut = (() => {
     }
     text += '\n\n' + (s.invoice ? 'Edited from ' : 'For up to ') + s.raw + ' min of supplied footage' + (s.invoice ? '.' : ', I’ll deliver the following.') +
       '\n• ' + describe(s,r).join('\n• ') + '\n';
-    text += (s.captions ? 'Burned-in captions on every video.' : 'No captions.') +
+    text += r.captionText +
       (s.rounds ? ' Includes ' + units(s.rounds,'round') + ' of consolidated feedback across the edit.' : ' No revisions included.');
     if (!s.project) text += ' Exported videos only.';
     if (brand) text += ' Filming, posting and third-party licenses are separate.';
@@ -143,10 +162,14 @@ const Cut = (() => {
       for (const row of r.lines) text += '\n' + row.name + '  ' + money(row.amount);
     }
     if (s.invoice) return text + '\n\nPlease confirm receipt and let me know if you need a purchase order reference.';
+    const plan=schedule(s);
+    const prior=s.agreed?.schedule;
+    if(prior && plan.days!==prior.days) text += '\n\nThe schedule changes from '+units(prior.days,'business day')+' to '+units(plan.days,'business day')+' of editing time.';
     text += '\n\nThe ' + (s.agreed ? 'updated' : 'first') + ' cut will be ready within ' + units(s.deadline,'business day') + ' of approval and receipt of the files. ';
+    if(s.rounds)text+='Allow '+units(s.roundDays,'business day')+' after each set of notes, so '+units(plan.days,'business day')+' in all plus your feedback time. ';
     text += friend ? 'Does that work for you?' : 'Please confirm the scope and date. I’ll price any extras before starting them.';
     return text;
   }
-  return {initial, formats, label, units, length, time, calculate, agreement, describe, message, comparison};
+  return {initial, schedule, experience, sampleRates, formats, label, units, length, time, calculate, agreement, describe, message, comparison};
 })();
 if (typeof module === 'object') module.exports = Cut;

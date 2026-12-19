@@ -18,7 +18,7 @@ const Raking = (() => {
   const cover = ['scattered leaves', 'one layer of leaves', 'a thick layer of leaves']
   const defaults = {
     yard: 1, depth: 1, finish: 0, own: false, person: 0,
-    rate: 20, walk: 10, rake: 50, bags: 4, fill: 5, carry: 3, cost: 0.6,
+    offerMore: false, yardScale: 1, rate: 20, walk: 10, rake: 50, bags: 4, fill: 5, carry: 3, cost: 0.6,
     round: 5, count: null, offer: null, jobs: 3, weeks: 4, aside: 0
   }
 
@@ -31,10 +31,16 @@ const Raking = (() => {
   const duration = n => [n >= 60 && Math.floor(n / 60) + ' hr', (n % 60 || n === 0) && n % 60 + ' min'].filter(Boolean).join(' ')
   const plural = n => n + (n === 1 ? ' bag' : ' bags')
 
+  function timedYard(s, minutes, strips) {
+    const base = size[s.yard] * pace[s.depth] * s.rake
+    return minutes * strips / base
+  }
+
   function estimate(s, yard = s.yard, finish = s.finish) {
-    const rake = Math.max(1, Math.round(size[yard] * pace[s.depth] * s.rake))
+    const area = size[yard] * (s.yardScale ?? 1)
+    const rake = Math.max(1, Math.round(area * pace[s.depth] * s.rake))
     const count = s.count
-    const bags = finish ? (count ?? Math.ceil(size[yard] * volume[s.depth] * s.bags)) : 0
+    const bags = finish ? (count ?? Math.min(999,Math.ceil(size[yard] * volume[s.depth] * s.bags))) : 0
     const fill = bags * s.fill
     const carry = finish === 2 ? bags * s.carry : 0
     const supplies = s.own ? bags * cents(s.cost) : 0
@@ -103,13 +109,17 @@ const Raking = (() => {
     return ['Hi! I’m raking leaves in the neighborhood.', 'Hey! I’d be happy to help with the leaves.', 'Thanks for asking about leaf raking.'][s.person]
   }
 
+  function extraBag(s) {
+    const minutes = s.fill + (s.finish === 2 ? s.carry : 0)
+    return Math.ceil((minutes * cents(s.rate) + (s.own ? cents(s.cost) * 60 : 0)) / 6000)
+  }
   function terms(s, job, sameArea = false) {
     if (job.timed) return 'I can take ' + money(job.price) + ' to rake for up to ' + duration(job.rake) + ' and leave piles. I’ll stop when time’s up, even if there are leaves left. No bagging.'
     const price = job.price ? money(job.price) : 'free'
     if (!job.finish) return 'I can do it for ' + price + ' and leave piles. No bagging.'
     return (sameArea ? 'I can rake the same area for ' : 'I can rake that area for ') + price + ' and leave the bags ' + (job.finish === 1 ? 'on the lawn' : 'at the curb') +
       '. ' + (s.own ? 'I’ll bring ' + plural(job.bags) + ' at that price.' : 'Please have ' + plural(job.bags) + ' ready.') +
-      ' Extra leaves stay in piles unless we agree on more bags.'
+      (s.offerMore ? ' I’ll ask before filling any extra bags at ' + money(extraBag(s)) + ' each. Otherwise I’ll leave the rest in piles.' : ' Extra leaves stay in piles unless we agree on more bags.')
   }
 
   function reply(s, mode = 'quote') {
@@ -120,6 +130,6 @@ const Raking = (() => {
       ' No haul-away. ' + (both ? 'Which works better?' : job.timed ? 'Where should I start?' : 'Does that work for you?')
   }
 
-  return {yards, sections, toggle, cover, defaults, estimate, plan, pay, counter, fromOffer, reply, money, duration, plural}
+  return {yards, extraBag, timedYard, sections, toggle, cover, defaults, estimate, plan, pay, counter, fromOffer, reply, money, duration, plural}
 })()
 if (typeof module !== 'undefined') module.exports = Raking

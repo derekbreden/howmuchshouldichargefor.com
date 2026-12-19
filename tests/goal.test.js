@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { tray, cut } = require('../live/brownies/pan.js')
+const { tray, cut, addOffer } = require('../live/brownies/pan.js')
 
 const stand = {
   ...tray,
@@ -82,4 +82,25 @@ test('At the minimum price or quantity, one smaller increment misses the goal', 
               assert.ok((b.salesNeeded - 1) * b.ask - b.pans * cost < b.target)
             } else assert.ok(b.perPan <= 0)
           }
+})
+
+test('Honor a two-for-five promise while pricing the rest of the pan', () => {
+  const job={...tray,hasGoal:true,own:true,target:24,sell:11,pieceCosts:6,each:2.75,reserved:2,promised:5}
+  const b=cut(job)
+  assert.deepEqual([b.cleared,b.paid,b.gap,b.open,b.suggested,b.atSuggested],[2375,12,-25,9,300,2600])
+  assert.equal(cut({...job,each:3}).cleared,2600)
+  assert.equal(cut({...job,sell:1}).revenue,500)
+  assert.equal(cut({...job,sell:1}).sold,2)
+  const last=cut({...job,reserved:12,promised:22})
+  assert.deepEqual([last.open,last.revenue,last.pans,last.salesNeeded],[0,2200,2,18])
+  assert.equal(cut({...job,sale:false}).booked,0)
+})
+
+test('A second buyer can take four for ten without disturbing the first agreement or sign',()=>{
+  const s={...tray,hasGoal:true,target:24,pieceCosts:6,sell:11,reserved:2,promised:5,own:true,each:3}
+  const b=cut({...s,...addOffer(s,4,10)})
+  assert.deepEqual([b.reserved,b.booked,b.open,b.ask,b.cleared,b.gap],[6,1500,5,300,2400,0])
+  assert.equal(addOffer(s,11,30),null)
+  assert.equal(addOffer(s,1.5,3),null)
+  assert.equal(addOffer(s,1,-1),null)
 })

@@ -47,6 +47,7 @@
               <button>Door to driveway</button><button>Street sidewalk</button><button>Both</button>
             </div>
             <div id="additions">
+              <div id="firstround" hidden>First visit</div>
               <label
                 ><input type="checkbox" data-field="walk" /><span id="walkLabel">Front door to driveway</span
                 ><b id="pathTime"></b
@@ -59,18 +60,19 @@
             </div>
             <label id="pile"
               ><input type="checkbox" data-field="bank" /><span id="bankLabel"
-                >Clear pile at end of driveway</span
+                >Pile the plow left at the street</span
               ><b id="pileTime"></b
             ></label>
+            <button id="bothExtras"></button>
           </div>
         </section>
         <section class="conditions" aria-label="Driveway size and snow">
           <div class="size" id="parking">
             <label
-              >Cars across<input type="range" data-field="wide" min="1" max="3" step="1" /><b id="across"></b
+              >Spaces across<input type="range" data-field="wide" min="1" max="3" step="1" /><b id="across"></b
             ></label>
             <label
-              >Cars deep<input type="range" data-field="long" min="1" max="6" step="1" /><b id="deep"></b
+              >Spaces deep<input type="range" data-field="long" min="1" max="6" step="1" /><b id="deep"></b
             ></label>
           </div>
           <div class="weather">
@@ -92,6 +94,7 @@
           <p id="notice" hidden></p>
           <div id="tasks"></div>
           <p id="rate"></p>
+          <a id="paceLink" href="#myPace"></a>
           <label class="toggle"><input type="checkbox" data-field="check" />Check a price I have</label>
           <div id="bid" hidden>
             <label class="inline"
@@ -126,10 +129,11 @@
           /></label>
           <div id="again">
             <label class="toggle"
-              ><input type="checkbox" data-field="repeat" />Price a return if it snows again</label
+              ><input type="checkbox" data-field="repeat" />Price a second visit</label
             >
             <div id="second" hidden>
-              <label class="inline"
+              <label id="plowChoice" class="toggle"><input type="checkbox" data-field="pileOnly" />Just the pile if the plow comes back</label>
+              <label class="inline" id="moreDepth"
                 >New snow for return (in)<input
                   type="number"
                   data-field="returnDepth"
@@ -141,10 +145,18 @@
               <p id="return"></p>
             </div>
           </div>
-          <details open>
+          <details id="myPace" open>
             <summary>Set my pace &amp; pay</summary>
+            <label id="timedChoice" class="toggle"><input type="checkbox" data-field="timed" />I timed one parking space</label>
+            <div id="measured" hidden>
+              <div class="settings">
+                <label>Minutes it took<input type="number" data-field="timedSpace" min="1" max="300" step="1" inputmode="numeric" /></label>
+                <label>Inches when I timed it<input type="number" data-field="timedDepth" min="1" max="18" step="1" inputmode="numeric" /></label>
+              </div>
+              <label class="toggle"><input type="checkbox" data-field="timedHeavy" />It was wet &amp; heavy</label>
+            </div>
             <div class="settings">
-              <label
+              <label id="baseline"
                 >Min per car space <small>4″ of fresh snow</small
                 ><input type="number" data-field="pace" min="1" max="180" step="1" inputmode="numeric"
               /></label>
@@ -183,26 +195,22 @@
             <p id="formula"></p>
           </details>
           <details>
-            <summary>How close is this estimate?</summary>
-            <p>
-              Time one parking space and use your own pace. The example assumes 11 minutes per space at 4″, a
-              44-minute driveway for four spaces. Half the time scales with depth. Wet snow adds half again. A
-              short walk to the driveway counts as 0.65 spaces, a lot of sidewalk as 1.25. The snowplow pile
-              adds 0.66 of your baseline time per lane cleared on the first visit. To reach a farther lane
-              from the door, add 0.4 spaces of walking path per lane crossed. Each task rounds up to a minute.
-              These are planning assumptions. Check the site for ice, slopes and unusually deep drifts before
-              agreeing.
-            </p>
-            <p>
-              Our US example uses six minutes round trip on foot, $2 for wear and supplies and a $15 minimum.
-              The $30 hourly goal is near the low end of
-              <a href="https://www.housecallpro.com/resources/snow-removal-prices/"
-                >Housecall Pro’s $25–$75 guide for shoveling or blowing</a
-              >. For comparison,
-              <a href="https://schmidtlawncareinc.com/snow-faq">Schmidt Lawn Care</a> quotes a $75 minimum for
-              1–4″ with paths extra. Both are professional references checked December 2026. They don’t
-              establish a rate for your neighborhood.
-            </p>
+            <summary>How long would this take me?</summary>
+            <p id="myDrive"></p>
+            <p>Time one space from start to finish, including moving the snow out of the way.
+              <a href="#myPace" id="trySpace">Use my time</a> to price the rest.
+              Check the length of the walks and the size of the pile with your neighbor.</p>
+            <p>For the same space, the estimate adds half the time for wet snow. Going from 4″ to 8″
+              of snow also adds half. Each part of the job rounds up to a whole minute.</p>
+          </details>
+          <details>
+            <summary>What do snow crews charge?</summary>
+            <p><a href="https://www.housecallpro.com/resources/snow-removal-prices/">Housecall Pro</a>
+              puts professional shoveling or snow blowing at $25–$75 an hour.
+              The $30 goal in this example is near the low end.</p>
+            <p><a href="https://schmidtlawncareinc.com/snow-faq">Schmidt Lawn Care</a> starts at
+              $75 for 1–4″ of snow and charges extra for paths.
+              <a href="#myPace">Set your own minimum</a> for making the trip.</p>
           </details>
         </section>
         <section id="replyBox">

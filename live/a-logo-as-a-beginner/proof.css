@@ -127,3 +127,30 @@ footer{border-top:1px solid var(--ink);padding:20px 0 40px;margin-top:34px;font-
  input{scroll-margin-bottom:85px}
  #feedback:not(:empty){bottom:85px}
 }
+#halfWeek{grid-area:half;font-size:13px;color:var(--grey);margin-top:5px}
+#examples{margin-bottom:14px}
+#ratePlan,#ratePlan label,#examples>div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#ratePlan{margin-top:12px;font-size:14px}
+#ratePlan input{background:var(--paper);font-size:16px;width:5em}
+#examples{margin-top:12px;font-size:13px;color:var(--grey)}
+#rateChoices{margin-top:7px}
+#rateChoices button{flex:1;padding:9px 4px;min-width:100px;border:1px solid var(--edge);background:#f9f6ed;border-radius:3px;overflow-wrap:anywhere}
+#rateChoices button[aria-pressed=true]{border-color:var(--mark);background:#e0e5fe}
+#rateChoices strong{display:inline-block;color:var(--ink);font-size:15px;margin-left:3px}
+.usage{display:flex;align-items:center;gap:12px;margin-top:12px}
+#mockups{width:34%;max-width:190px;flex-shrink:0}
+.usage strong{color:var(--ink)}
+#ownership{color:var(--ink);font-size:15px}
+#offer,#references{scroll-margin-top:22px}
+@media(max-width:800px){
+ .sum{grid-template-areas:"price label" "price cta" "basis basis" "plan plan" "half half" "examples examples";padding-bottom:12px}
+ #ratePlan{grid-area:plan;margin-top:7px}
+ #ratePlan input{background:var(--white)}
+ #examples{grid-area:examples;margin:6px 0 0}
+ #rateChoices button{background:var(--white)}
+ #ratePlan label{flex-wrap:nowrap}
+ #ownership{font-size:14px}
+}
+
+.offer #bothOption{justify-content:flex-start;font-size:15px;color:var(--mark);gap:9px;margin-top:12px;padding-block:6px;cursor:pointer}
+#offerBoth{width:18px;height:18px;flex:none;accent-color:var(--mark);margin:0}

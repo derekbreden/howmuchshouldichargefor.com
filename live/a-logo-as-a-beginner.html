@@ -47,12 +47,16 @@
   <div id="tip"></div>
   <div class="deliver" id="delivery">
     <h2>What leaves the studio</h2>
-    <p>One logo in PNG + SVG. Tap to add extras.</p>
+    <div class="usage">
+      <div id="mockups" aria-hidden="true"></div>
+      <p><strong>Included with PNG + SVG</strong><br>One business can use the logo online, in print, on packaging and in ads.</p>
+    </div>
+    <p id="ownership"></p>
     <div id="samples">
       <button id="print" type="button"><span class="swatch"></span><span>Print PDF</span><b></b></button>
       <button id="source" type="button"><span class="swatch"></span><span>Working file</span><b></b></button>
-      <button id="transfer" type="button"><span class="swatch"></span><span>Ownership</span><b></b></button>
-      <button id="private" type="button"><span class="swatch"></span><span>Keep private</span><b></b></button>
+      <button id="transfer" type="button"><span class="swatch"></span><span>Transfer ownership</span><b></b></button>
+      <button id="private" type="button"><span class="swatch"></span><span>No portfolio</span><b></b></button>
     </div>
     <p id="rights"></p>
   </div>
@@ -60,19 +64,33 @@
 <aside>
   <div class="sum">
     <div class="kicker"><span id="feeHeading">Example fee</span><select id="currency" aria-label="Quote currency"></select></div>
-    <output id="total" aria-live="polite">$180</output>
-    <a id="basis" href="#pace" title="Change hours, costs and rate"></a>
+    <output id="total" aria-live="polite"></output>
+    <a id="basis" href="#pace" title="Change hours, costs and schedule"></a>
+    <div id="ratePlan">
+      <label><span id="rateKind">Example rate</span> <input type="number" id="rate" aria-label="Hourly rate"> /h</label>
+      <a href="#offer">Check an offer ↓</a>
+    </div>
+    <div id="halfWeek"></div>
+    <div id="examples">
+      <div><a href="#references">Upwork logo contracts ↘</a> <span>Worldwide</span></div>
+      <div id="rateChoices">
+        <button data-rate="15"></button>
+        <button data-rate="30"></button>
+      </div>
+    </div>
+
     <a class="action" href="#reply" id="preview">Read &amp; copy quote <span>↘</span></a>
   </div>
   <div class="breakdown">
     <h2>Inside the fee</h2>
     <div id="items"></div>
-    <a href="#pace">Change hours, costs &amp; rate ↓</a>
+    <a href="#pace">Change hours, costs &amp; timing ↓</a>
   </div>
-  <div class="offer">
+  <div class="offer" id="offer">
     <label>They offered <input id="budget" type="number" placeholder="amount" aria-label="Their budget"></label>
     <p id="check"></p>
     <button id="trim" hidden></button>
+    <label id="bothOption" hidden><input type="checkbox" id="offerBoth"><span id="bothLabel"></span></label>
     <button id="restore" hidden>Restore the full quote</button>
   </div>
 </aside>
@@ -87,9 +105,9 @@
 </section>
 <section id="pace" class="settings">
   <h2>Price it at your pace</h2>
-  <p>These starting figures are an example. Try your own hours. A round is one combined list of changes to the same idea.</p>
+  <p>Plan one combined list of changes per round. Count time to present the options and test the final logo at small sizes.</p>
   <div class="pairs">
-   <label>Hourly rate <input type="number" id="rate"></label>
+   <label>Business days <input type="number" id="days"></label>
    <label>Expenses <input type="number" id="expenses"></label>
    <label>Brief &amp; research, h <input type="number" id="briefTime"></label>
    <label>Each idea, h <input type="number" id="conceptTime"></label>
@@ -100,8 +118,8 @@
    <label>Ownership fee <input type="number" id="transferFee"></label>
    <label>Privacy fee <input type="number" id="privateFee"></label>
    <label>Discount, % <input type="number" id="discount"></label>
-   <label>Business days <input type="number" id="days"></label>
   </div>
+  <p id="feeNote"></p>
   <p id="paceNote"></p>
   <button class="dark" id="pin">Keep this as my original quote</button>
   <div id="changes"></div>
@@ -110,14 +128,15 @@
   <div id="finishedNote"></div>
 </section>
 <section class="reference">
-  <h2>Would I be charging enough?</h2>
+  <h2 id="references">What else could they buy?</h2>
   <div id="market"></div>
   <label>Similar quote near you <input id="local" type="number" placeholder="optional"></label>
   <p id="comparison"></p>
   <details><summary>Where the estimates come from</summary>
     <p>Our sample budgets half an hour to read a short brief and look at competitors, two hours to explore and present each idea, an hour per set of edits, then an hour for final drawing, testing and export. Print preparation and organizing editable layers each get another half hour.</p>
-    <p>The example rate of $40 bills for both design and time between jobs. If half of a working week is billable, $40 for each billed hour works out to $20 across the whole week before costs. A separate ownership proposal and giving up a portfolio piece are your choices. The sample fees put two hours of pay on the first and one on the second. They are negotiable.</p>
-    <p>For the method, see <a href="https://millo.co/how-much-to-charge-for-a-logo">Millo’s design process</a> and <a href="https://absurd.design/tools/illustration-pricing-calculator">Absurd Design’s separate fees for artwork and usage</a>. Our time and fee assumptions are illustrative. Switching currency keeps the numbers for you to replace.</p>
+    <p id="rateBasis"></p>
+    <p>The example allows a week to design and two more working days to finish. Ownership and privacy are negotiable. Their starting fees match two hours of pay to give up ownership and one for giving up a portfolio piece. Set either to zero to include it free.</p>
+    <p>For the method, see <a href="https://millo.co/how-much-to-charge-for-a-logo">Millo’s design process</a> and <a href="https://absurd.design/tools/illustration-pricing-calculator">Absurd Design’s separate fees for artwork and usage</a>.</p>
   </details>
 </section>
 <section class="income">
@@ -132,7 +151,7 @@
   <a href="#reply">Back to your reply ↑</a>
 </section>
 </div>
-<footer>Save link keeps the numbers and choices in the link. Edited text stays on this page. <button id="saveBottom">Copy working link</button></footer>
+<footer><span id="draftNote">Changes save in this browser.</span> Links include your numbers and choices. Edited wording stays in this browser. <button id="saveBottom">Copy working link</button></footer>
 <div id="carry" hidden><a href="#total" id="runningFee"></a><a href="#reply">Your reply ↘</a></div>
 <div id="feedback" role="status"></div>
 </main>

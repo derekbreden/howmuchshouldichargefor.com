@@ -110,3 +110,22 @@ test('The walk reaches whichever lane the driver needs, with time for the extra 
     assert.match(plan(s, v), [/nearest/, /in the middle/, /farthest/][position])
   }
 })
+
+test('Time a space once in actual snow, then use that pace for a lighter return',()=>{
+  const s={...snow,timed:true,timedSpace:18,timedDepth:8,timedHeavy:true,kind:'Wet & heavy',depth:8,repeat:true,returnDepth:4}
+  const v=visit(s)
+  assert.deepEqual([v.first.work.drive,v.back.work.drive],[72,48])
+  assert.equal(visit({...s,kind:'Fresh',depth:4}).first.work.drive,32)
+  const path={...s,driveway:false,bank:true}
+  assert.doesNotMatch(require('../live/shoveling-snow/visit.js').plan(path,visit(path)),/plow pile/)
+})
+
+test('A plow coming back needs just the pile, a new trip and a fresh minimum',()=>{
+  const s={...snow,sidewalk:true,bank:true,repeat:true,pileOnly:true}
+  const v=visit(s)
+  assert.deepEqual([v.now,v.later,v.ask,v.back.time],[5000,1500,6500,21])
+  assert.match(plan(s,v),/just to clear the new pile.*\$15/)
+  const paths=visit({...s,driveway:false})
+  assert.equal(paths.pileReturn,false)
+  assert.equal(paths.back.work.bank,0)
+})

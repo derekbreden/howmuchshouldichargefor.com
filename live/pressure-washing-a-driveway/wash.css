@@ -177,3 +177,10 @@ footer a{white-space:nowrap}
  #paperNote{white-space:pre-wrap;overflow-wrap:anywhere}
  #paperKey{font-size:10pt}
 }
+
+#perFoot{white-space:pre-line;text-align:right;line-height:1.45;font-size:.9rem;text-underline-offset:3px}
+#unitBid {scroll-margin-top:65px}
+#unitBid summary{font-weight:700}
+#useUnit{margin:.6em 0}
+
+#oil {color:var(--yellow);min-height:40px}

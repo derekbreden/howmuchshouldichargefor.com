@@ -21,9 +21,13 @@
       <div class="state"><span id="state">US example</span><button id="reset">↺ Reset</button></div>
     </header>
     <div class="choose">
-      <div class="seg" role="group" aria-label="Customer and round trip">
-        <button data-profile="neighbor">Neighbor<small>4 min trip</small></button>
-        <button data-profile="route">Route<small>15 min trip</small></button>
+      <div class="seg" role="group" aria-label="Pay examples">
+        <button data-budget="neighbor">Starting out<small>$24/hr · $15 minimum</small></button>
+        <button data-budget="route">Business<small>$42/hr · $35 minimum</small></button>
+      </div>
+      <div class="seg" role="group" aria-label="Travel time there and back">
+        <button data-profile="neighbor">Walk<small>4 min trip</small></button>
+        <button data-profile="route">Drive<small>15 min trip</small></button>
       </div>
       <a id="profileNote" href="#costs"></a>
     </div>
@@ -39,7 +43,7 @@
     <div role="status" id="yardNotice"></div>
     <a id="smallQuote" href="#score"></a>
     <div class="area">
-      <div class="between"><b id="totalArea">5,000 ft² of grass</b><button id="measure" aria-controls="sizing" aria-expanded="false">Use steps or exact size ↗</button></div>
+      <div class="between"><b id="totalArea">5,000 ft² of grass</b><button id="measure" aria-controls="sizing" aria-expanded="false">Measure the grass ↗</button></div>
       <div class="seg sizes" role="group" aria-label="Total grass area of the selected lawns">
         <button data-area="2000">Small<small>2,000 ft²</small></button>
         <button data-area="5000">Medium<small>5,000 ft²</small></button>
@@ -49,9 +53,20 @@
       </div>
       <div id="sizing" hidden>
         <div class="seg" role="group" aria-label="Measure in">
-          <button data-unit="steps">Steps</button><button data-unit="feet">Feet</button><button data-unit="area">ft²</button><button data-unit="acres">Acres</button>
+          <button data-unit="steps">Steps</button><button data-unit="feet">Feet</button><button data-unit="area">ft²</button><button data-unit="acres">Acres</button><button data-unit="lot">Lot</button>
         </div>
         <p id="measureHint"></p>
+        <div id="fromLot" hidden>
+          <div class="pair">
+            <label>Lot in acres<input id="property" placeholder="e.g. 0.25"></label>
+            <label>House footprint (ft²)<input id="house" placeholder="e.g. 1800"></label>
+            <label>Paving (ft²)<input id="paving" placeholder="e.g. 800"></label>
+            <label>Other (ft²)<input id="beds" placeholder="Beds, shed…"></label>
+          </div>
+          <div id="lotShare" aria-hidden="true"></div>
+          <p id="lotMath"></p>
+          <button class="outline" id="applyLot"></button>
+        </div>
         <div id="sides">
           <div class="pair" id="frontSides">
             <label>Front width<input id="frontW"></label><label>Front length<input id="frontD"></label>
@@ -142,7 +157,9 @@
         <label>Bagging (min)<input id="bagMin"></label><label>Bags<input id="bags"></label><label>Each ($)<input id="bagCost"></label>
       </div>
       <h3 id="mower">Mower &amp; pace</h3>
-      <label class="switch"><input id="theirs" type="checkbox">They supply the equipment and fuel</label>
+      <label class="switch"><input id="theirs" type="checkbox">They supply the mower and fuel</label>
+      <label id="toolsChoice" class="switch" hidden><input id="myTools" type="checkbox">I bring my trimmer</label>
+      <label id="blowerChoice" class="switch" hidden><input id="myBlower" type="checkbox">I bring my blower</label>
       <div class="seg machine" role="group" aria-label="Mower presets">
         <button data-machine="push">Push · 21″<small>2 mph · $4/hr</small></button><button data-machine="walk">Walk · 30″<small>2.5 mph · $7/hr</small></button><button data-machine="rider">Ride · 48″<small>4 mph · $12/hr</small></button>
       </div>
@@ -167,31 +184,32 @@
         <label>First cut extra mowing (%)<input id="firstExtra"></label>
         <label>Extra every 2 weeks (%)<input id="regularExtra"></label>
       </div>
-      <p>Extra time for longer growth affects mowing alone. The first cut uses today’s grass. A two-week gap adds your second allowance on later visits. A ten-day gap adds 3/7 of it, for three extra days of growth.</p>
+      <p>Set the first cut for today’s grass. If you come back every ten days, we allow a little extra mowing time for three more days of growth. Every two weeks uses the full allowance.</p>
     </section>
 
     <section class="page" id="costs">
       <span class="eyebrow">02 / The numbers</span>
       <h2>Pay yourself</h2>
-      <div class="seg" role="group" aria-label="Pay, minimum and overhead examples">
-        <button data-budget="neighbor">Starting out<small>$24/hr · $15 min · $0 overhead</small></button>
-        <button data-budget="route">Business<small>$42/hr · $35 min · $5 overhead</small></button>
-      </div>
+
       <div class="pair">
         <label>Pay goal ($/hr)<input id="target"></label>
         <label>Visit minimum ($)<input id="minimum"></label>
         <label>Round trip (min)<input id="travel"></label>
         <label>Load &amp; set up (min)<input id="setup"></label>
         <label>Trip &amp; overhead ($)<input id="overhead"></label>
-        <label>Fuel &amp; wear ($/hr)<input id="running"></label>
+        <label><span id="wearLabel">Fuel &amp; wear ($/hr)</span><input id="running"></label>
       </div>
-      <p>These examples set pay, minimum and trip overhead for one person. Try your own hourly goal, the least you’d go out for and your travel costs. The neighbor and route buttons above set only the customer and round-trip minutes.</p>
+      <p>Include the drive home in the round trip. If the customer provides the mower and fuel, choose <a href="#theirs">their equipment</a>.</p>
       <div id="work"></div>
       <p id="why"></p>
       <div id="market">
         <h3>Check against pro prices</h3>
         <p id="range"></p>
-        <p><a href="https://www.lawnstarter.com/blog/cost/lawn-mowing-price/" target="_blank" rel="noopener noreferrer">LawnStarter’s US size table ↗</a> · December 2026. Their guide groups by property size. We use the grass selected here as a rough match. Their sample count by size is unpublished. For a closer check, put a nearby quote for the same work in the <a href="#score">planned quote</a>.</p>
+        <p><a href="https://www.lawnstarter.com/blog/cost/lawn-mowing-price/" target="_blank" rel="noopener noreferrer">LawnStarter’s US professional prices ↗</a> group visits by the size of the whole property. Choose the lot size to compare.</p>
+        <div class="seg" id="lotBands" role="group" aria-label="Whole property in acres">
+          <button data-band="0">Up to ¼</button><button data-band="1">¼–½</button><button data-band="2">½–1</button><button data-band="3">1–2</button>
+        </div>
+        <p id="proRange"></p>
       </div>
     </section>
   </div>

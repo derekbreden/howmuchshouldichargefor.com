@@ -78,3 +78,20 @@ test('The sign price stays put as expected sales change. A second price would co
   const whole = cut({ ...s, sale: false, own: true, each: 2, fees: 4, selling: 15 })
   assert.deepEqual([whole.ask, whole.expenses, whole.seconds], [2300, 1325, 1800])
 })
+
+test('Friend can pay for ingredients alone without contributing to wrapping or power', () => {
+  const { quote, pickupNote } = require('../live/a-loaf-of-sourdough/bake.js')
+  const s = { ...recipe, favor: true, groceries: true, special: 1, plainSize: 850, mixedSize: 950 }
+  const r = quote(s)
+  assert.deepEqual([r.order.total, r.order.expenses, r.order.gap, r.order.left], [618, 728, 0, -110])
+  const note = pickupNote(s, r)
+  assert.match(note, /850 g.*950 g.*\$6.18 total.*covers the ingredients/)
+  assert.doesNotMatch(note, /each|matching order/)
+  const paid = { ...s, favor: false }
+  const pair = pickupNote(paid, quote(paid))
+  assert.match(pair, /\$19 total/)
+  assert.doesNotMatch(pair, /\$8|\$11/)
+  const done = { ...recipe, ready: true, useMine: true }
+  assert.match(pickupNote(done, quote(done)), /I’ve baked.*\$10 total/)
+  assert.doesNotMatch(pickupNote(done, quote(done)), /matching/)
+})

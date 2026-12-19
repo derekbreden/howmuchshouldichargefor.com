@@ -6,7 +6,8 @@ const recipe = {
   starter: 227,
   bagPrice: 6.5,
   bagSize: 5,
-  supplies: 0.5,
+  supplies: 0.25,
+  wrap: 0.25,
   oven: 0.6,
   additions: 1.6,
   fold: 3,
@@ -17,6 +18,10 @@ const recipe = {
   bowl: 4,
   rate: 20,
   favor: false,
+  groceries: false,
+  ready: false,
+  plainSize: 0,
+  mixedSize: 0,
   simple: 10,
   loaded: 12,
   pickup: '',
@@ -30,7 +35,9 @@ function bake(s) {
   const bowls = Math.ceil(loaves / s.bowl)
   const loads = Math.ceil(loaves / s.capacity)
   const flour = Math.round((100 * (s.flour + s.starter / 2) * s.bagPrice) / (453.59237 * s.bagSize))
-  const base = (flour + cents(s.supplies)) * loaves + cents(s.oven) * loads
+  const ingredient = flour + cents(s.supplies)
+  const overhead = cents(s.wrap) * loaves + cents(s.oven) * loads
+  const base = ingredient * loaves + overhead
   const extra = cents(s.additions)
   const expenses = base + extra * s.special
   const minutes = bowls * s.setup + s.shape * loaves + loads * s.load
@@ -41,8 +48,9 @@ function bake(s) {
     Math.ceil((60 * cash + (s.favor ? 0 : time * cents(s.rate))) / (60 * step)) * step
   const plain = loaves ? Math.ceil(target(base, minutes) / (25 * loaves)) * 25 : 0
   const loaded = plain + target(extra, s.fold)
-  const p = s.test && s.accepted ? cents(s.simple) : plain
-  const q = s.test && s.accepted ? cents(s.loaded) : loaded
+  const gift = s.favor && s.groceries
+  const p = gift ? ingredient : s.test && s.accepted ? cents(s.simple) : plain
+  const q = gift ? ingredient + extra : s.test && s.accepted ? cents(s.loaded) : loaded
   const total = s.plain * p + s.special * q
   const left = total - expenses
   return {
@@ -52,6 +60,8 @@ function bake(s) {
     flour,
     base,
     expenses,
+    ingredients: expenses - overhead,
+    overhead,
     hands,
     wages,
     plain,
@@ -61,7 +71,7 @@ function bake(s) {
     total,
     left,
     hourly: hands ? Math.round((left * 60) / hands) : null,
-    gap: left - (s.favor ? 0 : wages),
+    gap: gift ? left + overhead : left - (s.favor ? 0 : wages),
   }
 }
 
@@ -96,7 +106,7 @@ function quote(state) {
   const costs = bake({ ...s, favor: true, accepted: false })
   const own = bake({ ...s, favor: false, accepted: true })
   const order = s.useMine ? own : s.favor ? costs : paid
-  const shared = s.useMine ? sharedBake({ ...s, favor: false }) : null
+  const shared = s.useMine && !s.ready ? sharedBake({ ...s, favor: false }) : null
   const space = order.loads * s.capacity - order.loaves
   const full = space
     ? bake({
@@ -110,28 +120,45 @@ function quote(state) {
   return { order, paid, costs, own, shared, space, full }
 }
 
-function pickupNote(s, { order, paid, shared }, absorb = false) {
+function pickupNote(s, { order, paid, shared }, absorb = false, forBuyer = 'both') {
   if (!order.loaves) return ''
-  const short = order.gap < 0 && !absorb
+  const short = order.gap < 0 && !absorb && !s.ready
   const counter = short && !shared
   const b = counter ? paid : order
+  const size = (grams) => (grams ? ' (~' + grams + ' g)' : '')
+  const plain = 'plain' + size(s.plainSize)
+  const mixed = s.flavor.toLowerCase() + size(s.mixedSize)
+  if (forBuyer !== 'both' && s.plain && s.special && !short) {
+    const first = forBuyer === 'plain'
+    const quantity = first ? s.plain : s.special
+    const amount = quantity * (first ? b.p : b.q)
+    const timing = s.pickup.trim() ? ' Does pickup ' + s.pickup.trim() + ' work for you?' : ' What time works for pickup?'
+    return `${s.ready ? 'I’ve baked' : 'I can bake'} ${quantity} ${first ? plain : mixed} sourdough ${quantity === 1 ? 'loaf' : 'loaves'} for ${money(amount)} total${s.ready ? '.' : ' as part of this shared bake.'}${timing}`
+  }
+  const fixed = s.useMine && !counter && b.loaves > 1
   const items = [
-    s.plain && `${s.plain} plain${b.loaves > 1 ? ' at ' + money(b.p) + ' each' : ''}`,
-    s.special && `${s.special} ${s.flavor.toLowerCase()}${b.loaves > 1 ? ' at ' + money(b.q) + ' each' : ''}`,
+    s.plain && `${s.plain} ${plain}${fixed ? ' at ' + money(b.p) + ' each' : ''}`,
+    s.special && `${s.special} ${mixed}${fixed ? ' at ' + money(b.q) + ' each' : ''}`,
   ]
     .filter(Boolean)
     .join(' and ')
   const description =
     b.loaves === 1
-      ? `a sourdough loaf (${s.plain ? 'plain' : s.flavor.toLowerCase()})`
+      ? `a ${s.plain ? 'plain' : s.flavor.toLowerCase()} sourdough loaf${size(s.plain ? s.plainSize : s.mixedSize)}`
       : `${count(b.loaves)} of sourdough (${items})`
   const pickup = s.pickup.trim()
   if (short && shared) {
     const more = shared.orders - 1
-    return `I can do ${description} for ${money(b.total)} total if I get ${more} more matching order${more === 1 ? '' : 's'} for the same bake. I’ll confirm ${pickup ? 'pickup ' + pickup : 'a pickup time'} once the orders are in. Would that work for you?`
+    return `I can do ${description} for ${money(b.total)} total if I get ${more} more matching order${more === 1 ? '' : 's'} for the same bake. For your order alone it’s ${money(paid.total)}. I’ll confirm ${pickup ? 'pickup ' + pickup : 'a pickup time'} once the orders are in. Would that work for you?`
   }
   const offer = counter ? `I can’t do ${money(order.total)} for this bake. I can offer` : 'I can bake'
-  const favor = s.favor && !s.useMine ? ' I’m happy to give my time if you cover the costs.' : ''
-  return `${offer} ${description} for ${money(b.total)} total.${favor}${pickup ? ' Does pickup ' + pickup + ' work for you?' : ' What time works for pickup?'}`
+  const favor =
+    s.favor && !s.useMine
+      ? s.groceries
+        ? ' That covers the ingredients. The rest is on me.'
+        : ' I’m happy to give my time if you cover the costs.'
+      : ''
+  const opener = s.ready ? 'I’ve baked' : offer
+  return `${opener} ${description} for ${money(b.total)} total.${favor}${pickup ? ' Does pickup ' + pickup + ' work for you?' : ' What time works for pickup?'}`
 }
 if (typeof module === 'object') module.exports = { recipe, bake, sharedBake, racks, quote, pickupNote }

@@ -1,14 +1,13 @@
 'use strict'
 const el=id=>document.getElementById(id)
-const {usd,duration,pricing,draft}=Portrait
+const {usd,duration,pricing,draft,comparePackages}=Portrait
 const E=photoEvidence
 const all=document.querySelectorAll.bind(document)
-const fields=Array.from(all('.fields input,.fields select:not(#where),#count,#region'))
+const fields=Array.from(all('.fields input,.fields select,#count,#region'))
 const clean=(v,min,max)=>Math.min(max,Math.max(min,v))
-let j={stage:0,offer:null}, r, held=null, previousRegion
+let j={stage:0,offer:null}, r, held=null, previousComparison
 const blank=fields.map(f=>f.value)
 for(const [k,name] of Object.entries(E.names))el('region').add(new Option(name,k))
-el('where').innerHTML=el('region').innerHTML
 
 function getJob(){
  for(const f of fields){
@@ -19,8 +18,8 @@ function getJob(){
  }
 }
 function setJob(values){
- fields.forEach((f,i)=>f.value=values?values[f.id==='clientName'?'client':f.id]??'':blank[i])
- j={stage:values?.stage??0,offer:values?.offer??null}
+ fields.forEach((f,i)=>f.value=values?values[f.id==='clientName'?'client':f.id]??blank[i]:blank[i])
+ j={stage:values?.stage??0,offer:values?.offer??null,businessRegion:values?.businessRegion??values?.region??''}
  getJob()
  render()
 }
@@ -28,36 +27,47 @@ const line=(x,y,z,t,color,w=1)=>'<path d="M'+x+' '+y+'L'+z+' '+t+'" stroke="'+co
 function chart(){
  const x=v=>7+Math.min(1000,v)*.386
  const bins=Array(41).fill(0)
- r.pages.forEach(a=>bins[Math.min(40,Math.floor(a[1]/25))]++)
+ r.whole.forEach(a=>bins[Math.min(40,Math.floor(a[1]/25))]++)
  const scale=31/Math.max(...bins,1)
  let graph=''
  bins.forEach((n,i)=>{if(n)graph+=line(x(i*25),40,x(i*25),40-n*scale,'#fff8',8)})
- const stack={}
- for(const {price} of E.posts){
-  stack[price]=(stack[price]||0)+1
-  graph+='<circle cx="'+x(price)+'" cy="'+(42-6*stack[price])+'" r="2.6" fill="white"/>'
- }
  for(let n=0;n<=1000;n+=200){
   graph+='<text x="'+x(n)+'" y="55" font-size="10" font-family="Condensed" fill="#fff" text-anchor="'+(!n?'start':n===1000?'end':'middle')+'">'+(n===1000?'1k+':n)+'</text>'
  }
  const at=x(r.price)
  el('graph').innerHTML=graph+line(5,41,395,41,'#fffa')+line(at,5,at,45,'#ff8945',2)+'<path fill="#ff8945" d="M'+at+' 10l-6 -8h12Z"/>'
 }
+function packageRow([state,price,from,city,minutes,images,included,fee,url,terms,note,high]){
+ const a=document.createElement('a')
+ a.href=url;a.target='_blank';a.rel='noopener noreferrer'
+ const label=document.createElement('b')
+ label.textContent=city+', '+state+' · '+(from?'from ':'')+usd(price)+(high?'–'+usd(high):'')
+ const kind=included?(images?images+' digital photos':'digitals included'):fee?'sitting fee':'files unclear'
+ const detail=document.createElement('small')
+ detail.textContent=[terms,note].filter(Boolean).join(' · ')
+ a.append(label,(minutes?minutes+' min':'Time unspecified')+' · '+kind,detail)
+ return a
+}
 function sources(){
- if(j.region===previousRegion)return
- previousRegion=j.region
- el('where').value=j.region
- el('total').textContent=r.pages.length+' price pages'
- el('market').textContent=r.whole.length+' with files'
- const local=j.region?E.names[j.region]:'the US'
- el('context').textContent=(r.whole.length?'The middle price among '+r.whole.length+' packages with digital photos in '+local+' is '+usd(r.market)+'.':'No complete digital packages here. We used the US middle price of '+usd(r.market)+'.')+' Use these as comparisons, especially when your job is shorter or larger.'
- const refs=r.pages.slice().sort((a,b)=>a[1]-b[1]).map(([state,price,from,city,minutes,images,included,fee,url])=>{
-  const a=document.createElement('a')
-  a.href=url;a.target='_blank';a.rel='noopener noreferrer'
-  a.textContent=[city+', '+state,(from?'from ':'')+usd(price),minutes?minutes+' min':'',included?images?images+' images':'files included':fee?'sitting only':'files unclear'].filter(Boolean).join(' · ')
-  return a
- })
- el('studios').replaceChildren(...refs)
+ const {region,shoot,count}=j
+ const n=r.whole.length
+ const local=E.names[region]||'US'
+ el('useMarket').hidden=j.stage!==2||region===j.businessRegion||j.hour!==null
+ el('useMarket').textContent='Use '+usd(r.market)+' for the five-hour example'
+ el('marker').textContent='Set quote · '+usd(r.price)
+ el('comparison').textContent='Your '+duration(shoot)+' shoot · '+count+(count===1?' edited file · ':' edited files · ')+usd(r.price)+'. Listings with both numbers come first, closest by length and photo count.'
+ const key=[region,shoot,count].join('-')
+ if(previousComparison===key)return
+ previousComparison=key
+ el('total').textContent=n+' packages · last bar $1k+'
+ el('market').textContent=local+' · '+n+' with files'
+ el('context').textContent='Median '+usd(r.market)+' among '+n+' '+local+' listings including digital photos.'+' Asking prices collected Dec 17, 2026, six pages per state and DC.'
+ el('studios').replaceChildren(...comparePackages(j,r.whole).map(packageRow))
+ el('studios').scrollTop=0
+ const extra=r.pages.filter(a=>!a[6])
+ el('others').textContent=extra.length+(extra.length===1?' sitting fee or unclear package':' sitting fees or unclear packages')
+ el('others').parentElement.hidden=!extra.length
+ el('separate').replaceChildren(...extra.map(packageRow))
 }
 function reference(container,url,name){
  const a=document.createElement('a')
@@ -65,8 +75,42 @@ function reference(container,url,name){
  a.target='_blank';a.rel='noopener noreferrer';a.textContent=name
  el(container).append(a)
 }
-for(const post of E.posts)reference('posts',post.id,usd(post.price)+' · '+post.said.replaceAll('_',' '))
-E.work.sources.forEach((u,i)=>reference('timing',u,'Account '+(i+1)))
+for(const [type,title] of [['plans','Considering'],['charges','Asking'],['was_paid','Paid'],['was_told','Advice']]){
+ const h=document.createElement('h3')
+ h.textContent=title
+ el('posts').append(h)
+ for(const post of E.posts.filter(a=>a.said===type)){
+  reference('posts',post.id,usd(post.price)+(post.high?'–'+usd(post.high):'')+' '+post.note+' · '+post.month)
+ }
+}
+for(const a of E.editing)reference('timing',a.source,a.value+(a.value_high?'–'+a.value_high:'')+'h · '+a.kind+' · '+a.note)
+
+let portraitCount
+function portrait(people){
+ if(portraitCount===people)return
+ portraitCount=people
+ let group=''
+ if(people>5){
+  const cols=people<=7?people:Math.ceil(Math.sqrt(people*2.2))
+  const rows=Math.ceil(people/cols)
+  const width=Math.min(51,223/cols,136/(rows+1.3))
+  const colors=['#d4553a','#448190','#db9d3d','#e5cf9a','#566295']
+  for(let i=0;i<people;i++){
+   const row=Math.floor(i/cols)
+   const size=Math.min(cols,people-row*cols)
+   const x=195+(i%cols-(size-1)/2)*width
+   const y=288-(rows-row-1)*width*.8
+   const skin=['#bc7652','#e5ac86','#995a3b'][i%3]
+   const h=(i%3===2?.83:1)*(rows===1?1.49:1.05)
+   group+='<g transform="translate('+x+' '+y+') scale('+width/35+' '+width*h/35+')"><ellipse cx="-10" cy="1" rx="19" ry="3" opacity=".22"/><path d="M-7 0v-28H7V0" stroke="#333d50" stroke-width="9" fill="none"/><path d="M-9 -46Q-16 -39 -14 -23M9 -46Q16 -40 15 -23" stroke="'+skin+'" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="-11" y="-52" width="22" height="30" rx="6" fill="'+colors[i%5]+'"/><circle cy="-62" r="11" fill="'+skin+'"/><path d="M-11 -62a11 11 0 0 1 22 0Q3 -72 -11 -62" fill="#493124"/></g>'
+  }
+ }
+ const hide=[['family',people>5],['mom',people<2],['baby',people<3],['child',people<4],['runner',people<5]].filter(a=>a[1]).map(([name])=>'--'+name+':none').join(';')
+ const svg='<svg viewBox="-20 55 405 318" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="'+hide+'"><use href="sunset.svg#sceneroot" transform="translate(0 -7)"/>'+group+'</svg>'
+ el('scene').innerHTML=svg
+ el('proof').innerHTML=svg
+ for(const frame of all('#film i'))frame.innerHTML=svg
+}
 
 function setPrice(p){
  j.offer=clean(Math.round(p),0,99999)
@@ -103,7 +147,7 @@ el('less').onclick=()=>setPrice(r.price-5)
 el('ask').oninput=e=>{if(e.target.value!=='')setPrice(Number(e.target.value))}
 el('ask').onchange=el('ask').onblur=()=>el('ask').value=r.price
 el('auto').onclick=()=>{j.offer=null;render()}
-el('where').onchange=e=>{el('region').value=e.target.value;getJob();render()}
+
 for(const f of fields){
  f.addEventListener('input',()=>{
   if(f.type==='number'&&f.id!=='hour'&&!f.value)return
@@ -115,14 +159,13 @@ for(const f of fields){
  })
 }
 function stage(i){
- j.stage=i;j.offer=null
- el('hour').value='';getJob();render()
+ j.stage=i;if(i===2)j.businessRegion=j.region;render()
 }
 all('.stages button').forEach((b,i)=>b.onclick=()=>stage(i))
 el('knob').onclick=()=>stage((j.stage+1)%3)
 for(let n=5;n<=50;n+=5){
  const b=document.createElement('button')
- b.innerHTML='<img alt="" src="sunset.svg" style="transform:scale('+(1+((n/5)%4)*.23)+');transform-origin:'+(n%3?58:77)+'% 60%"><span>'+n+'</span>'
+ b.innerHTML='<i style="transform:scale('+(1+((n/5)%4)*.23)+');transform-origin:'+(n%3?58:77)+'% 60%"></i><span>'+n+'</span>'
  b.setAttribute('aria-label',n+' edited photos')
  b.onclick=()=>{el('count').value=n;getJob();render()}
  el('film').append(b)
@@ -130,17 +173,32 @@ for(let n=5;n<=50;n+=5){
 function openDetails(which){
  const d=el(which); d.open=true; d.scrollIntoView({block:'start'})
 }
-el('spec').onclick=()=>{
+el('party').onclick=el('spec').onclick=()=>{
  el('session').open=true
  el('gallery').scrollIntoView({block:'start'})
 }
+el('delivery').onclick=()=>{
+ el('session').open=true
+ el('gallery').scrollIntoView({block:'start'})
+}
+function evidence(id){
+ el('rates').open=true
+ el(id).scrollIntoView({block:'start'})
+}
+el('basis').onclick=()=>evidence('beginner')
+el('local').onclick=()=>evidence('packages')
+el('useMarket').onclick=()=>{j.businessRegion=j.region;render();el('backToPrice').click()}
+el('fullFee').onclick=()=>{el('gift').value=0;getJob();j.offer=held?r.full:null;render()}
+el('expenses').onclick=()=>setPrice(r.expenses)
+el('free').onclick=()=>setPrice(0)
+el('resize').onclick=()=>{el('count').value=r.maxImages;getJob();render()}
 el('backToPrice').onclick=()=>el('ask').scrollIntoView({block:'center'})
 new IntersectionObserver(([entry])=>{
  el('quick').hidden=entry.boundingClientRect.bottom>0
 }).observe(document.querySelector('.numbers'))
-el('labor').onclick=()=>openDetails('time')
+el('laborStrip').onclick=el('labor').onclick=()=>openDetails('time')
 el('reset').onclick=()=>{
- held=null;setJob(null);memo.clear()
+ held=null;memo.clear();setJob(null)
  try{localStorage.removeItem('portrait-session')}catch{}
  el('saved').textContent='Session cleared'
 }
@@ -164,28 +222,35 @@ function render(){
  r=pricing(j,E,held)
  const checking=j.offer!==null
  const diff=r.price-r.auto
- const gap=r.price-r.full
- const light=r.price<j.cash?'Out of pocket':gap===0?'On target':gap<0?'Below target':'Above target'
- el('light').textContent=light
- el('light').style.setProperty('--signal',gap===0?'#dcffad':gap<0?'#8ac1f8':'#ffe09c')
- el('spec').textContent=j.shoot+' min · '+j.count+' edits ↓'
- const ev=clean((r.price-r.full)/Math.max(r.full,20),-.8,1.5)
- el('scene').style.filter='brightness('+(1+.69*ev)+') saturate('+(1-.43*Math.abs(ev))+')'
- el('mode').textContent=checking?'Your price':'Session estimate'
+ portrait(j.people)
+ el('fileUnit').textContent=j.count===1?'file':'files'
+ el('party').textContent=j.people+(j.people===1?' person':' people')+' ↓'
+ el('spec').textContent=j.shoot+' min shoot ↓'
+ el('files').textContent=j.count+' edited digital '+(j.count===1?'photo':'photos')
+ el('deadline').textContent='Personal use · within '+j.days+(j.days===1?' day':' days')+' ↓'
+ el('mode').textContent=checking?'Your price':held?'Updated quote':j.hour===null?'Example quote':'Your estimate'
  el('pay').textContent=usd(Math.round(100*r.hourly)/100)
  if(document.activeElement!==el('ask')) el('ask').value=r.price
  const n=String(r.price).length
  el('ask').style.width=(Math.max(n,3)+.2)+'ch'
  el('ask').style.fontSize=n>5?'32px':n>3?'clamp(36px,'+(n>=5?'9vw':'12vw')+','+(n>=5?'52px':'67px')+')':''
- el('meter').innerHTML=r.work.map(([name,v])=>'<i title="'+name+'" style="flex:'+v+';background:'+(name==='Shoot'?'#ff994e':name==='Edit'?'#eae8d8':'#a5a69e')+'"></i>').join('')
+ const edit=j.count*j.edit
+ el('meter').innerHTML=[j.shoot,edit,r.minutes-j.shoot-edit].map(v=>'<i style="flex:'+v+'"></i>').join('')
+ el('parts').innerHTML='<span>Shoot '+duration(j.shoot)+'</span><span>Edit '+duration(edit)+'</span><span>Other '+duration(r.minutes-j.shoot-edit)+' ↓</span>'
  el('labor').textContent=duration(r.minutes)+' of work ↓'
- el('why').textContent=checking?
-   (diff===0?'At your estimate.':usd(Math.abs(diff))+(diff<0?' under':' over')+' the '+usd(r.auto)+' estimate.')+' '+(r.price<j.cash?'Costs alone exceed that price.':r.maxImages!==null&&r.maxImages<j.count?(r.maxImages<1?'Try a shorter shoot.':'Room for '+r.maxImages+' edits at your target.'):''):
-   (j.stage===2?'Based on packages with files.':j.hour===null?(j.stage===0?'Based on the middle of 13 beginner examples.':'Based on the upper quarter of 13 beginner examples.'):'Using your hourly target.')+' '+duration(j.shoot)+' shooting, '+duration(r.minutes-j.shoot)+' behind the scenes.'
- if(r.price<j.cash)el('why').textContent='You cover '+usd(j.cash-r.price)+' of expenses and give '+duration(r.minutes)+' of your time.'
- else if(held&&!checking)el('why').textContent='Original '+usd(held.price)+' plus changes at '+usd(held.rate)+'/hour. The full estimate today is '+usd(r.auto)+'.'
- else if(j.gift>0&&!checking)el('why').textContent='You’re giving '+usd(r.full-r.price)+' of the '+usd(r.full)+' session price.'
- else if(!checking&&j.hour!==null)el('why').textContent='Your '+usd(j.hour)+'/hour target over '+duration(r.minutes)+' plus costs and any rush premium.'
+ const basis=j.hour!==null?'Your target':j.stage===2?'Package example':'Example'
+ el('formula').textContent=basis+' · '+duration(r.minutes)+' × '+usd(r.rate)+'/h + '+usd(r.expenses)+' costs'+(j.rush?' + '+usd(j.rush)+' rush':'')
+ const fit=r.maxImages!==null&&r.maxImages<j.count
+ el('resize').hidden=!checking||!fit||r.maxImages<1
+ el('resize').textContent='Fit '+Math.max(0,r.maxImages)+' edits at '+usd(r.rate)+'/h'
+ let why=j.hour!==null?'':j.stage===2?usd(r.anchor)+' median asking price · '+r.business.length+' '+(j.businessRegion||'US')+' packages with files.':j.stage===0?'$100 was one beginner’s plan for 20 maternity photos for friends.':'One beginner asked $150 for graduation photos.'
+ if(checking)why=(diff===0?'Matches the estimate.':usd(Math.abs(diff))+(diff<0?' under':' over')+' the '+usd(r.auto)+' estimate.')+(fit&&r.maxImages<1?' Try a shorter shoot.':'')
+ else if(held)why='Original '+usd(held.price)+' with changes at '+usd(held.rate)+'/hour. Today’s estimate is '+usd(r.auto)+'.'
+ else if(j.gift)why='You’re giving '+usd(r.full-r.price)+' of the '+usd(r.full)+' session price.'
+ if(r.price<r.expenses)why='You cover '+usd(r.expenses-r.price)+' of expenses and give '+duration(r.minutes)+' of your time.'
+ el('why').textContent=why
+ el('basis').textContent='13 beginner posts ↓'
+ el('local').textContent=(j.region?j.region+' · '+r.whole.length+' with files':'Compare by state')+' ↓'
  el('auto').textContent=held?'Use '+usd(r.onOriginal)+' with changes':'Use '+usd(r.auto)+' estimate'
  el('auto').hidden=!checking
  el('nowPrice').textContent=el('priceTag').textContent=usd(r.price)
@@ -201,25 +266,35 @@ function render(){
   const difference=r.price-held.price
   el('delta').textContent='Include changes · '+usd(r.onOriginal)
   el('flat').textContent='Keep '+usd(held.price)+' budget'
-  el('change').textContent=usd(held.price)+' for '+held.job.count+' edits → '+usd(r.price)+' for '+j.count+'. '+(difference===0?'Same price.':usd(Math.abs(difference))+(difference>0?' more.':' less.'))+' '+duration(held.minutes)+' → '+duration(r.minutes)+'.'
+  el('card').hidden=held.job.place!==j.place||held.job.date!==j.date||held.job.people!==j.people||!['count','shoot','days'].some(k=>held.job[k]!==j[k])
+  el('change').textContent=usd(held.price)+' for '+held.job.shoot+' min and '+held.job.count+' edits → '+usd(r.price)+' for '+j.shoot+' min and '+j.count+' edits. '+(difference===0?'Same price.':usd(Math.abs(difference))+(difference>0?' more.':' less.'))+' '+duration(held.minutes)+' → '+duration(r.minutes)+'.'
  }
  el('sessionTitle').textContent=j.people+(j.people===1?' person':' people')+' · '+j.count+' edits'
  el('hours').textContent=duration(r.minutes)
  el('hour').placeholder=String(+r.rate.toFixed(2))
  const max=Math.max(...r.work.map(a=>a[1]))
  el('ledger').innerHTML=r.work.map(([name,v])=>'<div>'+duration(v)+'<i style="height:'+v*44/max+'px;'+(name==='Shoot'?'background:#ff994e':'')+'"></i>'+name+'</div>').join('')
- el('fit').textContent=(j.people>5?'For a larger group, add time for each grouping to your shoot and sorting. ':'')+(j.days<7?'For a short turnaround, include the cost of moving other work. ':'')+(j.gift>0&&checking?'Your typed price overrides the discount. ':j.gift>0?'Full price '+usd(r.full)+'. Discount requested '+usd(j.gift)+'. ':j.who!=='client'?'Set a discount to see what you’d give away. ':'')+'Group size and deadline appear in the reply. Adjust time and rush premium yourself.'
- el('math').textContent=duration(r.minutes)+' × '+usd(r.rate)+'/hour + '+usd(j.cash)+' expenses + '+usd(j.rush)+' rush, rounded up to $5 = '+usd(r.full)+'. '+(j.hour!==null?'Your own hourly target replaces the starting rate.':'The starting rate spreads '+usd(r.anchor)+' minus $10 of example costs over a five-hour job.')+' Hourly pay includes any rush premium and excludes expenses.'
+ el('fit').textContent=(j.people>5?'Allow time for each smaller group you’ll photograph. ':'')+(j.days<7?'Include any cost of moving other work in your rush premium. ':'')+(j.gift>0&&checking?'Your typed price overrides the discount. ':j.gift>0?'Full price '+usd(r.full)+' before your discount. ':'')+'Group size and deadline go in your reply. Add time or a rush fee here to change the estimate.'
+ el('favor').hidden=j.who==='client'
+ el('forWhom').textContent='What would you give '+({neighbor:'a neighbor',family:'family',friend:'a friend'}[j.who]||'')+'?'
+ el('fullFee').textContent='Full fee · '+usd(r.full)
+ el('expenses').textContent='Costs only · '+usd(r.expenses)
+ el('give').textContent='At '+usd(r.price)+' you keep '+usd(r.price-r.expenses)+' for '+duration(r.minutes)+' of work.'+(r.price<r.full?' That gives up '+usd(r.full-r.price)+' of the full fee.':'')
+ el('math').textContent=duration(r.minutes)+' × '+usd(r.rate)+'/hour + '+usd(r.expenses)+' expenses + '+usd(j.rush)+' rush, rounded up to $5 = '+usd(r.full)+'. '+(j.hour!==null?'Your target applies across experience levels.':'The example spreads '+usd(r.anchor)+' minus $10 in costs over a five-hour job.')+' Hourly pay includes any rush premium and excludes expenses.'
+ el('pace').textContent='At '+j.edit+' min each you’ll spend '+duration(edit)+' editing. An extra minute per photo would take '+duration(j.count)+' more and leave '+usd((r.price-r.expenses)*60/(r.minutes+j.count))+'/hour at this price.'
+ el('left').textContent=usd(r.keep)+' per session'
+ el('income').textContent='After '+usd(r.expenses)+' expenses and '+usd(r.price-r.expenses-r.keep)+' set aside per booking, you keep '+usd(r.keep/r.hours)+'/hour. '+duration(j.jobs*r.minutes)+' of work pays '+usd(r.weekly)+' a week or '+usd(r.yearly)+' over '+j.weeks+' booked '+(j.weeks===1?'week':'weeks')+' this year.'
  sources();drawRing();chart()
+ if (ready) saveSession()
 }
 const memo=new Map()
 let key='',invoice=false
-function openPrint(bill){
+function openPrint(bill,card=false){
  invoice=bill
- const text=draft(j,r,held,bill)
+ const text=card?Portrait.rateCard(held,{job:j,price:r.price}):draft(j,r,held,bill)
  key=text
- el('label').textContent=bill?'Invoice':'Your reply'
- el('stamp').textContent=usd(r.price)
+ el('label').textContent=bill?'Invoice':card?'Two options':'Your reply'
+ el('stamp').textContent=card?'':usd(r.price)
  el('copy').textContent=bill?'Copy invoice':'Copy reply'
  el('reply').value=memo.get(key)??text
  el('copyState').textContent='Edit the wording before you copy.'
@@ -228,7 +303,8 @@ function openPrint(bill){
 }
 el('release').onclick=el('quickReply').onclick=el('review').onclick=()=>openPrint(false)
 el('invoice').onclick=()=>openPrint(true)
-el('reply').oninput=()=>{memo.set(key,el('reply').value); el('copyState').textContent='Edited for this version.'}
+el('card').onclick=()=>openPrint(false,true)
+el('reply').oninput=()=>{memo.delete(key);memo.set(key,el('reply').value);saveSession(); el('copyState').textContent='Edited for this version.'}
 el('close').onclick=()=>el('print').close()
 el('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText(el('reply').value);el('copyState').textContent='Copied.'}
@@ -247,7 +323,8 @@ el('printBtn').onclick=()=>{
  window.print()
 }
 
-el('saveJob').onclick=()=>{
+let ready=false
+function saveSession(){
  try{
   localStorage.setItem('portrait-session',JSON.stringify({j,held,notes:[...memo].slice(-6)}))
   el('saved').textContent='Saved here. Start over clears this copy.'
@@ -259,6 +336,7 @@ try{
   held=saved.held
   setJob(saved.j)
   for(const [k,v] of saved.notes)memo.set(k,v)
-  el('saved').textContent='Session loaded. Save to keep changes.'
+  el('saved').textContent='Session restored. Changes save in this browser.'
  }else setJob(null)
 }catch{held=null;setJob(null)}
+ready=true

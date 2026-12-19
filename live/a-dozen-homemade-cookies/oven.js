@@ -173,13 +173,13 @@ const BakeryArt = (() => {
     const across = Math.ceil(Math.sqrt(shown));
     const down = Math.ceil(shown / across);
     const small = shown > 1;
-    const n = onTray ? 12 : r.extra;
-    const cols = onTray ? 4 : Math.ceil(Math.sqrt(n));
-    const rows = onTray ? 3 : Math.ceil(n / cols);
+    const n = onTray ? r.perBox : r.extra;
+    const cols = onTray ? (n===6 ? 3 : 4) : Math.ceil(Math.sqrt(n));
+    const rows = onTray ? (n===6 ? 2 : 3) : Math.ceil(n / cols);
     if (!n) return;
     const step = onTray ? (small ? 140 / across : 149) : Math.min((width - 18) / cols, (height - 16) / rows);
     for (let box = 0; box < shown; box++) {
-      const first = onTray ? (r.boxes - shown + box) * 12 : 0;
+      const first = onTray ? (r.boxes - shown + box) * n : 0;
       const count = onTray ? Math.min(n, r.count - first) : n;
       const row = Math.floor(box / across);
       const inRow = Math.min(across, shown - row * across);
@@ -219,5 +219,11 @@ const BakeryArt = (() => {
       }
     }
   }
-  return { draw };
+  function compare(canvas, inches, largest, index) {
+    canvas.width = canvas.height = 240;
+    const diameter = (240 * inches) / largest;
+    const pad = (240 - diameter) / 2;
+    canvas.getContext('2d').drawImage(bake('chip', index), pad, pad, diameter, diameter);
+  }
+  return { draw, compare };
 })();

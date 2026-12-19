@@ -94,24 +94,49 @@
               >Extra ingredients per loaf ($)
               <input type="number" min="0" max="100" step=".01" data-field="additions" inputmode="decimal"
             /></label>
-            <span>Same allowance for any flavor</span>
+            <span>Check this cost when changing flavor</span>
           </div>
+          <details id="market">
+            <summary>Compare loaf sizes &amp; bakery prices</summary>
+            <p>
+              Weigh a cooled loaf to compare prices per 100 g. The pickup note includes any weight you enter.
+              To change ingredient costs, <a href="#cash">edit your recipe</a>.
+            </p>
+            <div class="fields" id="sizes"></div>
+            <div id="mineWeights"></div>
+            <p>
+              <a href="https://www.warmcornerbakery.com/shop" target="_blank" rel="noopener">Warm Corner</a> ·
+              Kirkland, WA · Dec 18, 2026
+            </p>
+            <div id="rates"></div>
+            <p>
+              <a href="https://www.sourdoughhousebakery.com/menu" target="_blank" rel="noopener"
+                >Sourdough House</a
+              >
+              lists a $12 classic and a $5 cinnamon raisin mini without weights.
+            </p>
+          </details>
         </section>
         <section class="bill" aria-label="Pickup quote">
           <div class="tabs">
             <input type="checkbox" hidden data-field="favor" />
             <input type="checkbox" hidden data-field="useMine" />
             <button id="standard">Pay my time<b id="pricePaid"></b></button>
-            <button id="friends">Just costs<b id="priceCosts"></b></button>
-            <button id="mine">Try my prices<b id="priceOwn"></b></button>
+            <button id="friends">Friend · costs<b id="priceCosts"></b></button>
+            <input type="checkbox" hidden data-field="fixed" />
+            <button id="mine">My own prices<b id="priceOwn"></b></button>
           </div>
+          <label class="check" id="friendMode" hidden
+            ><input type="checkbox" data-field="groceries" /><span id="foodOnly"></span
+          ></label>
           <div id="trials" hidden>
+            <p>Set a fixed price per loaf. Start with the cost and time estimate or enter an offer.</p>
             <div class="fields">
               <label
                 >Plain loaf ($ each)<input
                   type="number"
                   min="0"
-                  max="999"
+                  max="99999"
                   step=".01"
                   data-field="simple"
                   inputmode="decimal"
@@ -120,7 +145,7 @@
                 >Flavored loaf ($ each)<input
                   type="number"
                   min="0"
-                  max="999"
+                  max="99999"
                   step=".01"
                   data-field="loaded"
                   inputmode="decimal"
@@ -135,6 +160,10 @@
             <div class="total" id="total"></div>
           </div>
           <div id="lines"></div>
+          <div class="edit">
+            <a href="#cash" id="editCash">Change costs</a
+            ><a href="#time" id="editTime">Change time &amp; pay</a>
+          </div>
           <p id="pay"></p>
           <div id="compare" hidden></div>
           <p id="shared" hidden></p>
@@ -159,33 +188,30 @@
           <details>
             <summary>Where the numbers come from</summary>
             <p>
-              Start with one large loaf from
+              The recipe starts with one large loaf from
               <a href="https://www.kingarthurbaking.com/recipes/no-knead-sourdough-bread-recipe"
                 >King Arthur Baking</a
-              >. Their example takes 20 minutes to prep and 12 hours 35 minutes start to finish. Here the
-              first mix and shaping take 21 minutes, plus 3 to load and unload. Resting and baking add no paid
-              minutes here.
+              >. Their example takes 20 minutes to prep and 12 hours 35 minutes start to finish. We allow 15
+              minutes for mixing and cleanup, 6 to shape and bag, 3 to handle the oven and 3 extra for mixing
+              in a flavor.
             </p>
             <p>
-              At equal weights of flour and water, half the starter is flour. Salt, water, paper and extra
-              feed share one allowance. Prices for groceries, oven use, work pace, bowl size and the $20
-              hourly goal are editable examples in US dollars. Include any overhead in your allowances. Set
-              your mix-in cost beside the loaf counts.
-            </p>
-            <p>
-              Compare two menus checked December 2026.
-              <a href="https://www.warmcornerbakery.com/shop">Warm Corner, Kirkland, WA</a> lists an 850 g
-              classic from $10 and a 960 g cheddar jalapeño from $12.
-              <a href="https://www.sourdoughhousebakery.com/">Sourdough House</a> listed $12 and $13 for those
-              flavors. Sizes and markets differ.
+              At equal weights of flour and water, half the starter is flour. We budget 25¢ for salt, water
+              and extra feed, 25¢ for wrapping and 60¢ for each oven load. The example uses a $6.50 bag of flour,
+              $1.60 for mix-ins per flavored loaf and $20 for each hour of hands-on work.
             </p>
           </details>
         </div>
         <div id="note">
           <h2>Pickup note</h2>
+          <label class="check"><input type="checkbox" data-field="ready" /> Already baked</label>
+          <p id="plan"></p>
           <label
             >When <input type="text" maxlength="70" data-field="pickup" placeholder="e.g. Saturday after 10"
           /></label>
+          <label id="buyerChoice" hidden>Who’s picking up?
+            <select id="recipient"><option value="both">One buyer for both kinds</option><option value="plain">Plain loaves only</option><option value="special">Flavored loaves only</option></select>
+          </label>
           <textarea id="reply" aria-label="Editable pickup message" rows="7"></textarea>
           <button class="action" id="copy" data-label="Copy pickup note">Copy pickup note</button>
           <small>Changing the bake rewrites this draft.</small>

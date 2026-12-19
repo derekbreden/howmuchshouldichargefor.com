@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const {defaults, estimate, sections, toggle, pay, plan, counter, fromOffer, reply, money} = require('../live/raking-leaves-as-a-kid/estimate.js')
+const {defaults, timedYard, estimate, sections, toggle, pay, plan, counter, fromOffer, reply, money} = require('../live/raking-leaves-as-a-kid/estimate.js')
 
 test('A new raker can compare three lawns in one visit each', () => {
   const jobs = [0,1,2].map(i => estimate(defaults,i))
@@ -147,4 +147,25 @@ test('A second finish option covers exactly the same patch, with a limit on bagg
   const text = reply({...defaults, yard:0, finish:2, count:2, own:true, offer:15}, 'both')
   assert.match(text,/left side.*\$15.*piles.*same area.*\$20.*curb.*2 bags.*Extra leaves stay in piles/)
   assert.doesNotMatch(text,/whole front|rake it all/)
+})
+
+test('Time a strip once, then change the work or the bag limit', () => {
+  const s = {...defaults, yardScale:timedYard(defaults, 5, 6)}
+  const job = estimate(s)
+  assert.deepEqual([job.rake,job.time,job.price],[30,40,15])
+  const curb = estimate({...s, finish:2,own:true})
+  assert.deepEqual([curb.bags,curb.supplies,curb.time],[4,2.4,72])
+  assert.equal(estimate({...s, finish:2,count:7}).bags,7)
+  assert.equal(estimate({...s, yard:0,depth:2}).rake,32)
+  const deep = {...s,yard:3,depth:2}
+  assert.equal(estimate({...deep,yardScale:timedYard(deep,7,5)}).rake,35)
+})
+
+test('Changing the raker’s speed does not change the bag count or optional overflow price',()=>{
+  const s={...defaults,finish:2,depth:2,offerMore:true}
+  const slower={...s,yardScale:timedYard(s,10,12)}
+  assert.equal(estimate(slower).bags,8)
+  assert.match(reply(slower),/extra bags at \$3 each/)
+  assert.match(reply({...slower,own:true}),/extra bags at \$4 each/)
+  assert.doesNotMatch(reply({...s,finish:0}),/extra bags/)
 })

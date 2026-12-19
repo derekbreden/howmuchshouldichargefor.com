@@ -1118,5 +1118,94 @@ footer {
   }
 }
 
-#pickupOffer summary {padding: 10px 0; color:var(--wine)}
-#pickupOffer p {margin: 0 0 10px}
+#pickupOffer summary {
+  padding: 10px 0;
+  color: var(--wine);
+}
+#pickupOffer p {
+  margin: 0 0 10px;
+}
+
+.jump {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  font-weight: 640;
+  font-size: 14px;
+}
+#single,
+.jump a {
+  text-decoration-style: dotted;
+}
+#single:disabled {
+  text-decoration: none;
+  color: var(--muted);
+}
+#combined {
+  margin: -6px 0 15px;
+  color: var(--wine);
+  font-weight: 680;
+}
+#sizes {
+  margin-block: 24px 12px;
+}
+#sizedMenus {
+  font-size: 15px;
+}
+#diameters {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 8px;
+  padding: 14px 6px;
+  background: var(--checks), #fff9eb;
+  background-size: 12px 12px;
+  border-radius: 12px;
+  margin-block: 10px;
+}
+#diameters > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--cream);
+  border-radius: 9px;
+  padding: 7px 4px;
+  font-size: 14px;
+  flex: 1;
+  max-width: 160px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#diameters canvas {
+  width: 100%;
+  max-width: 108px;
+}
+#diameters span {
+  font: 730 21px var(--serif);
+  color: var(--wine);
+}
+#diameters a {
+  color: var(--muted);
+}
+#ours {
+  border: 1px dashed var(--wine);
+}
+#sizedMenus button {
+  padding: 8px 10px;
+  font-size: 14px;
+}
+#needed {
+  font-weight: 640;
+  color: var(--wine);
+}
+@media (max-width: 370px) {
+  .jump,
+  #diameters > div {
+    font-size: 12px;
+  }
+  .jump {
+    gap: 6px;
+  }
+}

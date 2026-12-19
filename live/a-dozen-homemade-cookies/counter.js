@@ -7,6 +7,8 @@
     money,
     portion,
     price,
+    oneDozen,
+    plan,
     fits,
     reply,
     secondOrder,
@@ -21,7 +23,6 @@
   const visible = (id, yes) => ($(id).hidden = !yes);
   const plural = (n, unit) => n + ' ' + unit + (n === 1 ? '' : 's');
   const quote = (r) => r.count + ' for ' + money(r.total);
-  const perDozen = (r) => money(Math.round((r.total * 12) / r.count));
   const rate = (value) => (value === null ? 'no timed work' : money(value) + '/hr');
   const time = (t) => (t < 60 ? t + ' min' : Math.floor(t / 60) + 'h ' + Number((t % 60).toFixed(2)) + 'm');
   const key = 'cookie-counter.v1';
@@ -105,7 +106,13 @@
   function ticket(r) {
     show(
       'label',
-      (s.choice === 'gift' ? 'Expenses' : s.choice === 'offer' ? 'Your price' : 'Quote') +
+      (s.choice === 'ingredients'
+        ? 'Ingredients'
+        : s.choice === 'gift'
+          ? 'Expenses'
+          : s.choice === 'offer'
+            ? 'Your price'
+            : 'Quote') +
         ' for ' +
         plural(s.count, 'cookie'),
     );
@@ -115,16 +122,16 @@
       'for ' + r.count + (r.count > 99 ? ' pcs' : r.count === 1 ? ' cookie' : ' cookies');
     $('stamp').classList.toggle('wide', money(r.total).length > 4);
     $('answer').style.fontSize = r.total > 999999 ? 'clamp(30px,4vw,46px)' : r.total > 99999 ? '56px' : '';
+    show('each', 'Average ' + money(Math.round(r.total / r.count)) + ' each in this order');
+    visible('single', r.count !== 12 || s.split);
+    $('single').disabled = s.split;
     show(
-      'each',
-      (r.total % r.count ? '≈ ' : '') +
-        money(Math.round(r.total / r.count)) +
-        ' each · ' +
-        perDozen(r) +
-        ' per dozen',
+      'single',
+      (s.split ? 'One dozen alone would be ' : 'Switch to just 12 for ') + money(oneDozen(s).ask),
     );
-    show('bakeLabel', s.split ? 'Your share of the bake' : 'Ingredients & oven');
+    show('bakeLabel', s.split ? 'First order · food & oven' : 'Ingredients & oven');
     show('food', money(r.baking));
+    visible('halfPack',s.count>6 || s.sixes);
     show('boxes', r.boxes === 1 ? 'One box & label' : r.boxes + ' boxes & labels');
     show('boxCost', money(r.packaging));
     visible('drive', s.trip);
@@ -133,21 +140,33 @@
     show('labor', money(r.labor));
     show('profit', money(r.extraPay + r.rounding));
     visible('difference', r.ask !== r.total);
-    show('discount', s.choice === 'gift' ? 'Gift to buyer' : 'Price adjustment');
+    show(
+      'discount',
+      s.choice === 'gift' || s.choice === 'ingredients' ? 'Gift to buyer' : 'Price adjustment',
+    );
     show('change', money(r.total - r.ask));
     show(
       'earning',
-      r.left < 0
-        ? 'You’re short ' + money(-r.left) + ' on expenses.'
-        : r.left === 0
-          ? 'Expenses only. No pay for your time.'
-          : money(r.left) + ' for you · ' + rate(r.pay) + ' before tax',
+      (s.split ? 'First order · ' : '') +
+        (r.left < 0
+          ? 'You’re short ' + money(-r.left) + ' on expenses.'
+          : r.left === 0
+            ? 'Expenses only. No pay for your time.'
+            : money(r.left) + ' for you · ' + rate(r.pay) + ' before tax'),
     );
+    visible('combined', s.split);
+    if (s.split) {
+      const { left, minutes } = plan(s, r);
+      show(
+        'combined',
+        'Both orders · ' + money(left) + ' after expenses for ' + time(minutes) + ' before tax',
+      );
+    }
     show('quick', plural(r.count, 'cookie') + ' · ' + money(r.total));
   }
 
   function displayBatch(r) {
-    const signature = [s.kind, s.count, s.yield].join('-');
+    const signature = [s.kind, s.count, s.yield, r.perBox].join('-');
     if (signature !== previous) {
       BakeryArt.draw($('boxed'), r, s.kind);
       BakeryArt.draw($('extras'), r, s.kind);
@@ -190,7 +209,15 @@
     }
     show(
       'actual',
-      (s.choice === 'gift' ? 'At cost' : s.choice === 'offer' ? 'Your price' : 'Quote') + ' · ' + quote(r),
+      (s.choice === 'ingredients'
+        ? 'Ingredients'
+        : s.choice === 'gift'
+          ? 'At cost'
+          : s.choice === 'offer'
+            ? 'Your price'
+            : 'Quote') +
+        ' · ' +
+        quote(r),
     );
     const solo = price({ ...s, split: false });
     show(
@@ -208,7 +235,7 @@
     show('buyer', s.trip ? 'First buyer · delivery' : 'First buyer');
     show('first', quote(shared));
     show('second', quote(second));
-    show('secondTitle', s.split ? 'Confirm the second pickup' : 'Ask the second buyer');
+    show('secondTitle', s.split ? 'Message for the second buyer' : 'Ask the second buyer');
     show('otherReply', pickupReply(s, second));
     show('otherStatus', '');
     show(
@@ -227,6 +254,18 @@
   function budget(r) {
     visible('useOffer', r.offer !== null);
     visible('benchmarks', s.kind === 'chip');
+    visible('sizedMenus', s.kind === 'chip');
+    if (s.kind === 'chip') {
+      const largest = Math.max(s.inches || 0, 3.25);
+      visible('ours', !!s.inches);
+      if (s.inches) {
+        BakeryArt.compare($('mySize'), s.inches, largest, 2);
+        show('myDiameter', s.inches + ' in');
+        show('priceTwelve', money(oneDozen({ ...s, trip: false }).ask));
+      }
+      BakeryArt.compare($('standardSize'), 3, largest, 1);
+      BakeryArt.compare($('largeSize'), 3.25, largest, 3);
+    }
     if (r.offer === null) {
       show(
         'comparison',
@@ -239,7 +278,8 @@
       return;
     }
     const net = r.offer - r.outlay;
-    const fit = fits(s);
+    const fit = s.split ? null : fits(s);
+    const regularBox = s.split && s.sixes ? price({...s,sixes:false}) : null;
     const difference =
       net < 0
         ? 'You’d be ' + money(-net) + ' short on expenses.'
@@ -252,6 +292,8 @@
         ' ' +
         (r.offer >= r.ask
           ? 'That meets your target.'
+          : regularBox && regularBox.ask <= r.offer
+            ? 'Packing in '+(regularBox.boxes===1?'one box':regularBox.boxes+' boxes')+' instead would meet your target at '+money(regularBox.ask)+'.'
           : fit === 0
             ? 'Even one cookie needs a higher budget for a separate bake.'
             : fit
@@ -278,12 +320,33 @@
     );
     show('shopping', prepList(s, r));
     show('bakeCount', r.made + ' cookies');
-    const second = s.split ? secondOrder(s, r) : null;
-    const minutes = r.minutes + (second?.minutes ?? 0);
+    const { minutes, saved, net, repeats } = plan(s, r);
     show('hours', time(Number(minutes.toFixed(2))));
     visible('journey', s.trip);
-    const saved = r.saved + (second?.saved ?? 0);
-    const week = (r.left + (second?.left ?? 0) - saved) * s.orders;
+    const week = net * s.orders;
+    visible('needed', !!s.goal);
+    if (s.goal)
+      show(
+        'needed',
+        repeats
+          ? money(net) +
+              ' per bake after setting aside ' +
+              money(saved) +
+              '. To reach ' +
+              money(Math.round(100 * s.goal)) +
+              ', book ' +
+              plural(repeats, 'separate bake') +
+              ' with ' +
+              (s.split ? 'both orders' : quote(r)) +
+              ' each. That’s ' +
+              plural((r.count + (s.split ? r.extra : 0)) * repeats, 'cookie') +
+              ' sold and ' +
+              time(Number((minutes * repeats).toFixed(2))) +
+              ' of work. You’d keep ' +
+              money(net * repeats) +
+              ' before tax.'
+          : 'Nothing goes toward this goal at the current price and set-aside. Check your price or reduce the amount you set aside.',
+      );
     show('weekly', money(week));
     show(
       'projection',
@@ -304,11 +367,19 @@
     $('choice').querySelector('[value="offer"]').disabled = s.offer === null;
     show(
       'choiceHelp',
-      s.choice === 'gift'
-        ? 'You’re giving up ' + money(r.ask - r.outlay) + ' to cover a friend’s order at cost.'
-        : s.choice === 'offer'
-          ? 'Your own price replaces the suggestion of ' + money(r.ask) + '.'
-          : 'For a friend, you can charge just the expenses.',
+      s.choice === 'ingredients'
+        ? 'You pay ' +
+            money(r.outlay - r.total) +
+            ' for packaging, supplies, power and any travel. Your time is a gift.'
+        : s.choice === 'gift'
+          ? 'You’re giving up ' + money(r.ask - r.outlay) + ' to cover a friend’s order at cost.'
+          : s.choice === 'offer'
+            ? 'Your own price replaces the suggestion of ' + money(r.ask) + '.'
+            : 'For a friend · ' +
+              money(r.outlay) +
+              ' for expenses or ' +
+              money(r.groceries) +
+              ' for ingredients alone.',
     );
     visible(
       'option',
@@ -394,6 +465,12 @@
   $('plus').onclick = $('sheet').onclick = () => pack(s.count + 1);
   $('dozen').onclick = () => pack(s.count + 12);
   $('include').onclick = () => pack(price(s).made);
+  $('single').onclick = () => {
+    s.choice = 'ask';
+    s.split = false;
+    pack(12);
+    $('order').scrollIntoView();
+  };
   for (const [id, amount] of [
     ['sheet', 1],
     ['dozen', 12],
@@ -503,9 +580,9 @@
       data &&
       recipes[data.kind] &&
       Array.isArray(data.rows) &&
-      ids.every((id) => Object.hasOwn(data, id))
+      ids.every((id) => ['goal', 'inches', 'sixes'].includes(id) || Object.hasOwn(data, id))
     ) {
-      s = data;
+      s = { ...s, ...data };
       saved = true;
     }
   } catch {}

@@ -6,8 +6,8 @@ const Survey = (() => {
     const scale=Math.min(346/Math.max(40,p.length,s.walk?s.walkLength:0),
       210/Math.max(24,p.width+(s.walk?s.walkWidth:4)));
     // Prevent a ruler from disappearing when the other side is unusually long.
-    const width=Math.max(92,p.length*scale);
-    const height=Math.max(52,p.width*scale);
+    const width=Math.max(172,p.length*scale);
+    const height=Math.max(110,p.width*scale);
     const walkW=Math.max(47,Math.min(346,s.walkLength*scale));
     const walkH=Math.max(20,Math.min(104,s.walkWidth*scale));
     const x=94+Math.max(0,(346-Math.max(width,walkW))*.43);

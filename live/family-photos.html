@@ -16,38 +16,38 @@
 <body>
 <main>
 <header><h1>What to charge for family photos</h1><button class="link" id="reset">Start over</button></header>
-<noscript>For a first session, the middle price in 13 beginner examples was $100. With $10 in costs and five hours working, that leaves $18 per hour before tax. Enable JavaScript to work through your own session.</noscript>
+<noscript>For example, allowing five hours at $18 per hour plus $10 expenses gives a $100 quote. Enable JavaScript to work through your session.</noscript>
 <section class="camera">
 <div class="window">
 <div id="glass">
-<img id="scene" src="sunset.svg" alt="A family portrait in a park at sunset">
+<div id="scene" aria-hidden="true"></div>
 <div class="shade"></div>
-<svg class="sights" viewBox="0 0 100 80" aria-hidden="true"><path d="M38 28v-5h5M78 28v-5h-5M38 57v5h5M78 57v5h-5" stroke="white" fill="none" stroke-width=".42"/></svg>
-<div class="hud"><span id="light">First session</span><button id="spec">60 min · 25 edits ↓</button></div>
-<div class="hist">
-<div class="leg"><span>13 starting out</span><span id="total">306 price pages</span><label><select id="region" aria-label="Compare a US state"><option value="">US prices</option></select></label></div>
-<svg id="graph" viewBox="0 0 400 60" aria-hidden="true"></svg>
-<input id="spot" type="range" min="0" max="1000" step="5" value="100" aria-label="Set a price on the distribution in dollars">
+<div class="hud">
+<button id="party">4 people ↓</button>
+<button id="spec">60 min ↓</button>
 </div>
+<button id="delivery"><b id="files">25 edited digital photos</b><span id="deadline">Personal use · within 14 days ↓</span></button>
 </div>
 </div>
 <div class="controls">
 <div class="numbers">
-<div><div class="small" id="mode">Session price</div><label class="amount">$<input id="ask" aria-label="Price to check in US dollars" inputmode="numeric" type="number" value="100" min="0" max="99999"></label></div>
-<div class="hourly"><div class="small">After costs · before tax</div><div><b id="pay">$18</b> / hour</div><div id="meter"></div><button class="link" id="labor">5h of work ↓</button></div>
+<div><div class="small" id="mode">Example quote</div><label class="amount">$<input id="ask" aria-label="Price to check in US dollars" inputmode="numeric" type="number" value="100" min="0" max="99999"></label></div>
+<div class="hourly"><div class="small">After costs · before tax</div><div><b id="pay">$18</b> / hour</div><button class="link" id="labor">5h of work ↓</button></div>
 </div>
+<button id="laborStrip"><span id="meter"></span><span id="parts"></span></button>
 <div class="wheel">
 <button id="less" aria-label="Lower price by five dollars">−</button>
 <div id="dial"><div id="ticks"></div><input id="price" type="range" min="0" max="1000" value="100" step="5" aria-label="Turn the price ring in dollars"></div>
 <button id="more" aria-label="Raise price by five dollars">+</button>
 </div>
-<div id="position"><span id="why"></span> <button class="link" id="auto">Use estimate</button></div>
+<div id="position"><div id="formula"></div><span id="why"></span> <button class="link" id="auto">Use estimate</button> <button class="link" id="resize" hidden></button></div>
+<div id="samples"><button class="link" id="basis">Beginner posts ↓</button><button class="link" id="local">Local packages ↓</button></div>
 <div class="fire">
 <div class="profile">
 <button id="knob" aria-label="Change experience"><i></i></button>
 <div class="stages" aria-label="Your experience" role="group">
 <button aria-pressed="true">Just starting</button>
-<button aria-pressed="false">A few paid shoots</button>
+<button aria-pressed="false">A few paid jobs</button>
 <button aria-pressed="false">It’s my business</button>
 </div>
 </div>
@@ -56,26 +56,30 @@
 </div>
 </section>
 <section id="gallery">
-<div class="line"><h2>How many keepers?</h2><label><input id="count" type="number" value="25" min="1" max="2000" inputmode="numeric" aria-label="Edited photos"> edits</label></div>
+<div class="line"><h2>Edited digital photos</h2><label><input id="count" type="number" value="25" min="1" max="2000" inputmode="numeric" aria-label="Edited photos"> <span id="fileUnit">files</span></label></div>
 <div id="film" aria-label="Choose gallery size"></div>
 <p id="trade"></p>
 </section>
 <div class="line tools"><button class="link" id="pin">Hold this quote to compare changes</button><button class="link" id="restore" hidden>Restore it</button></div><section id="compare" hidden><p id="change"></p><div class="line choices">
-<button id="delta">Price changes</button><button id="flat">Keep original budget</button><button id="approve">Hold revised quote</button></div></section>
+<button id="delta">Price changes</button><button id="flat">Keep original budget</button><button id="approve">Hold revised quote</button><button id="card">Offer both options</button></div></section>
 <details id="session" open>
 <summary>The session <span id="sessionTitle"></span></summary>
 <div class="fields">
-<label>Who asked<select id="who"><option value="client">A client</option><option value="family">Family</option><option value="friend">A friend</option></select></label>
+<label>Who asked<select id="who"><option value="client">A client</option><option value="family">Family</option><option value="friend">A friend</option><option value="neighbor">A neighbor</option></select></label>
 <label>People<input type="number" id="people" min="1" max="250" value="4"></label>
 <label>Shoot · min<input type="number" id="shoot" min="5" max="1440" value="60"></label>
 <label>Drive each way · min<input type="number" id="drive" min="0" max="900" value="15"></label>
 <label>Editing · min per photo<input type="number" id="edit" min="1" max="300" value="5"></label>
 <label>Deliver within · days<input type="number" id="days" min="1" max="365" value="14"></label>
 <label>Travel &amp; other costs · $<input type="number" id="cash" min="0" max="99999" value="10"></label>
+<label>Venue fee · $<input type="number" id="venue" min="0" max="99999" value="0"></label>
 <label>Rush premium · $<input type="number" id="rush" min="0" max="99999" value="0"></label>
 <label>Discount · $<input type="number" id="gift" min="0" max="99999" value="0"></label>
 </div>
 <p id="fit"></p>
+<div id="favor" hidden><h2 id="forWhom"></h2>
+<div class="choices line"><button id="fullFee"></button><button id="expenses"></button><button id="free">Gift it · $0</button></div>
+<p id="give"></p></div>
 </details>
 <details id="time">
 <summary>Where the hours go <span id="hours"></span></summary>
@@ -86,23 +90,47 @@
 <label>Sorting · min<input type="number" id="cull" min="0" max="1000" value="20"></label>
 <label>Delivery · min<input type="number" id="send" min="0" max="1000" value="20"></label>
 <label>Target · $ per hour<input id="hour" type="number" step="0.1" min="0" max="9999" placeholder="18"></label>
-</div><p id="math"></p><p>Planning, setup, driving, sorting, editing, delivery and $10 of expenses are editable examples. Six accounts of a full job ranged from 2 to 12 hours, with a median of 5. The example fits 25 light edits into that day. Time a few of your own, especially for retouching.</p><div id="timing"></div>
+</div><p id="math"></p>
+<p id="pace"></p>
+<details><summary>How long can editing take?</summary>
+<p>For one hour behind the camera, two photographers budgeted very different amounts of time. One allowed two hours for sorting and light adjustments, another four to eight hours in Photoshop. Try timing five edits like the ones you’ll deliver.</p><div id="timing"></div></details>
 </details>
 <details id="rates">
-<summary>Compare real asking prices <span id="market"></span></summary>
-<p id="context"></p><p>These are posted US prices collected December 17, 2026. A starting price may go up. Sessions vary in length and inclusions. The bars count all published pages, including sitting fees. White dots show the beginner examples. The business estimate uses only packages with digital images. Prices above $1,000 share the last bar.</p>
-<div class="fields"><label>Compare prices in<select id="where"></select></label></div><div id="studios"></div>
-<details><summary>Where the starting points come from</summary><p>13 beginner portrait posts from 2026 mix prices charged, amounts people considered, payments and advice. The middle is $100. The upper quarter starts at $150. These are small-sample references, not a local rate survey. The “few paid shoots” position uses the upper quarter as an example.</p><div id="posts"></div></details>
+<summary>Compare prices <span id="market"></span></summary>
+<div id="beginner">
+<h2>What beginners said</h2>
+<p>13 Reddit posts from 2026. Three mention prices for family photos. Only one of the 13 figures below is a reported payment.</p>
+<div id="posts"></div></div>
+<div id="packages">
+<div class="line"><h2>Family packages</h2><select id="region" aria-label="Compare a US state"><option value="">All US</option></select></div>
+<p id="context"></p><button id="useMarket" class="link"></button>
+<div class="hist">
+<div class="leg"><span id="total"></span><span id="marker"></span></div>
+<svg id="graph" viewBox="0 0 400 60" aria-hidden="true"></svg>
+<input id="spot" type="range" min="0" max="1000" step="5" value="100" aria-label="Try a price on the distribution in dollars">
+</div>
+<p id="comparison"></p>
+<div id="studios"></div>
+<details><summary id="others"></summary><div id="separate"></div></details>
+</div>
+</details>
+<details id="bookings"><summary>What I keep <span id="left"></span></summary>
+<div class="fields">
+<label>Sessions each week<input type="number" id="jobs" min="1" max="100" value="1"></label>
+<label>Weeks booked a year<input type="number" id="weeks" min="1" max="52" value="1"></label>
+<label>Set aside for tax · %<input type="number" id="reserve" min="0" max="100" value="0"></label>
+</div>
+<p id="income"></p>
 </details>
 <details id="client"><summary>Dates, payment and invoice</summary>
 <div class="fields"><label>Customer<input id="clientName" maxlength="90" placeholder="Family name"></label><label>Where<input id="place" maxlength="100" placeholder="Location"></label><label>When<input id="date" maxlength="95" placeholder="Date and time"></label><label>Already paid · $<input id="paid" type="number" min="0" max="99999" value="0"></label><label>How to pay<input id="payment" maxlength="150" placeholder="Payment details"></label></div><button class="link" id="invoice">Prepare invoice →</button></details>
-<footer><button class="link" id="review">Review the reply</button><button class="link" id="saveJob">Save session here</button><span id="saved" role="status">USD · Private on this device</span></footer>
+<footer><button class="link" id="review">Review the reply</button><span id="saved" role="status">USD · Changes save in this browser</span></footer>
 <aside id="quick" hidden>
 <button id="backToPrice" aria-label="Return to price"><b id="nowPrice"></b> ↑ <span id="nowPay"></span></button>
 <button id="quickReply">Preview reply</button>
 </aside>
 </main>
-<dialog id="print" aria-labelledby="label"><div class="photo"><strong id="stamp"></strong></div><div class="paper"><div class="line"><h2 id="label">Your reply</h2><button id="close">Back ×</button></div>
+<dialog id="print" aria-labelledby="label"><div class="photo"><div id="proof"></div><strong id="stamp"></strong></div><div class="paper"><div class="line"><h2 id="label">Your reply</h2><button id="close">Back ×</button></div>
 <textarea id="reply" rows="7" aria-label="Edit before copying"></textarea>
 <div class="line"><button id="copy">Copy reply</button><button id="save">Save text</button><button id="printBtn">Print</button></div><small id="copyState" role="status"></small></div></dialog>
 <pre id="receipt"></pre>

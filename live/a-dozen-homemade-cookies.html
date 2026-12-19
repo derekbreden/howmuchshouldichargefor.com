@@ -54,7 +54,7 @@
         <span id="sold" hidden></span>
       </div>
     </div>
-    <p id="unsplit" hidden>New quantity? Check with the second buyer again. These prices assume one buyer.</p>
+    <p id="unsplit" hidden>Changing the quantity cancels the split. The buttons below show the price for one buyer.</p>
     <div class="actions">
       <button id="minus">− 1<strong></strong></button>
       <button id="plus">+ 1<strong></strong></button>
@@ -65,11 +65,17 @@
       <label>My batch makes <input type="number" min="1" max="240" value="18" id="yield" inputmode="numeric"></label>
       <strong id="made"></strong>
     </div>
+    <label class="check" id="halfPack"><input type="checkbox" id="sixes">Pack this order in boxes of six</label>
     <p id="filled" hidden></p>
     <div class="row current">
       <div><strong id="actual"></strong><p id="coverage"></p></div>
       <a href="#send">See reply ↓</a>
     </div>
+    <nav class="jump" aria-label="Pricing options">
+      <a href="#offerPanel">Check an offer</a>
+      <a href="#sizes">Compare sizes</a>
+      <a href="#routine" data-open="routine">Earnings goal</a>
+    </nav>
     <div id="decision">
       <h2 id="spareTitle"></h2>
       <div id="packages">
@@ -77,13 +83,13 @@
         <div><span>Second buyer</span><strong id="second"></strong></div>
       </div>
       <p id="explain"></p>
+      <label class="check"><input id="share" type="checkbox"><span id="agreement"></span></label>
       <details id="pickupOffer">
         <summary id="secondTitle">Ask the second buyer</summary>
         <p id="otherReply"></p>
         <button id="otherCopy" class="primary">Copy pickup message</button>
         <p id="otherStatus" role="status"></p>
       </details>
-      <label class="check"><input id="share" type="checkbox"><span id="agreement"></span></label>
     </div>
   </section>
   <aside>
@@ -92,6 +98,7 @@
         <div class="caps" id="label">Quote for 12 cookies</div>
         <output id="answer" aria-live="polite"></output>
         <p id="each"></p>
+        <button id="single" class="plain" hidden></button>
       </div>
       <dl>
         <div><dt><a href="#pantry" data-open="pantry" id="bakeLabel"></a></dt><dd id="food"></dd></div>
@@ -102,6 +109,7 @@
         <div id="difference"><dt id="discount"></dt><dd id="change"></dd></div>
       </dl>
       <p id="earning"></p>
+      <p id="combined" hidden></p>
       <a class="primary" href="#send">See my reply <span>↓</span></a>
       <a class="link" href="#offerPanel">I have a price in mind</a>
     </div>
@@ -110,7 +118,7 @@
     <section id="offerPanel">
       <h2>Is it enough?</h2>
       <div class="offer">
-        <label>Try $ <input type="number" id="offer" min="0" max="999999" step="0.01" inputmode="decimal" placeholder="20"></label>
+        <label>Try $ <input type="number" id="offer" min="0" max="999999" step="0.01" inputmode="decimal" placeholder="Offer"></label>
         <select id="basis" aria-label="Offer is for"><option value="order">for this order</option><option value="dozen">per dozen</option></select>
       </div>
       <p id="comparison"></p>
@@ -118,14 +126,29 @@
         <button id="take"></button>
         <button id="reduce" hidden></button>
       </div>
+      <section id="sizes">
+        <h2>How big are yours?</h2>
+        <label class="row">Baked width for the reply <span><input type="number" id="inches" min="0.1" max="20" inputmode="decimal" step=".01" placeholder="Size"> in</span></label>
+        <p class="small">Bigger scoops from the same recipe? <a href="#yield">Adjust how many your batch makes</a> to reprice the order.</p>
+        <div id="sizedMenus">
+          <div class="small">Chocolate chip · pickup for 12 · Dec 18, 2026</div>
+          <div id="diameters">
+            <div id="ours"><canvas id="mySize" aria-hidden="true"></canvas><b id="myDiameter"></b><span id="priceTwelve"></span>Your recipe</div>
+            <div><canvas id="standardSize" aria-hidden="true"></canvas><b>3 in</b><span>$15</span><a href="https://www.suzkascakesandcookies.com/menu" target="_blank" rel="noopener">Suzka’s</a></div>
+            <div><canvas id="largeSize" aria-hidden="true"></canvas><b>3¼ in</b><span>$38</span><a href="https://borderlandsbakery.com/products/brown-butter-chocolate-chip-cookies?variant=50742431776965" target="_blank" rel="noopener">Borderlands</a></div>
+          </div>
+          <p>Suzka’s in Lakeside, VA, adds $5 a dozen for individual wrapping. Borderlands in Orlando, FL, uses miso and brown butter. Each weighs about 2¾ oz.</p>
+          <button data-price="15">Test $15 a dozen</button> <button data-price="38">Test $38 a dozen</button>
+        </div>
+      </section>
       <div id="benchmarks">
         <div class="small">Two menus in Lincoln, NE · Dec 18, 2026</div>
-        <p>For a dozen chocolate chip cookies, <a href="https://hkbakes.wixsite.com/hkbakes/menu" target="_blank" rel="noopener noreferrer">HK Bakes</a> lists $18. <a href="https://sunflowerhousecookies.com/products/chocolate-chip-cookies?variant=43324081701063" target="_blank" rel="noopener noreferrer">Sunflower House</a> lists $36 for big, sea-salted cookies. Size and service vary. Try a similar baker’s price near you.</p>
+        <p>For a dozen chocolate chip cookies, <a href="https://hkbakes.wixsite.com/hkbakes/menu" target="_blank" rel="noopener noreferrer">HK Bakes</a> lists $18. <a href="https://sunflowerhousecookies.com/products/chocolate-chip-cookies?variant=43324081701063" target="_blank" rel="noopener noreferrer">Sunflower House</a> lists $36 for big, sea-salted cookies. HK adds $5 for delivery in Lincoln. Sunflower includes it.</p>
         <button data-price="18">Test $18 a dozen</button> <button data-price="36">Test $36 a dozen</button>
       </div>
     </section>
     <h2>Make it your recipe</h2>
-    <p>These are editable US dollar examples. Switching cookie type changes the mix-in and prep time. The rest of your recipe stays put.</p>
+    <p>Switching cookie type changes the mix-in and prep time. The rest of your recipe stays put.</p>
     <details id="pantry">
       <summary>Ingredients &amp; oven <span id="pantryCost"></span></summary>
       <div class="body">
@@ -148,7 +171,7 @@
         <label class="row">Mix, scoop &amp; bake per batch <span><input id="work" type="number" min="0" max="1440" inputmode="numeric"> min</span></label>
         <label class="row">Decorate each ordered cookie <span><input id="decorate" type="number" min="0" max="120" inputmode="decimal" step=".01"> min</span></label>
         <label class="row">Set up &amp; clean up once <span><input id="cleanup" type="number" min="0" max="1440" inputmode="numeric"> min</span></label>
-        <label class="row">Pack each box of up to 12 <span><input id="pack" type="number" min="0" max="120" inputmode="numeric"> min</span></label>
+        <label class="row">Pack each box <span><input id="pack" type="number" min="0" max="120" inputmode="numeric"> min</span></label>
         <p class="small">For chocolate chip we’ve allowed 10 minutes to mix, 8 to scoop and 10 to tend the oven. Count only the time you want to be paid for.</p>
         <label class="row">Box &amp; label, each <span>$ <input id="boxPrice" type="number" min="0" max="9999" step=".01" inputmode="decimal"></span></label>
         <label class="row">Pay for your time <span>$ <input id="wage" type="number" min="0" max="9999" step=".01" inputmode="decimal"> / hr</span></label>
@@ -162,9 +185,11 @@
       </div>
     </details>
     <details id="routine">
-      <summary>A week of orders <span id="weekly"></span></summary>
+      <summary>Weekly pay &amp; savings goal <span id="weekly"></span></summary>
       <div class="body">
-        <label class="row">Orders like this per week <input id="orders" type="number" min="1" max="1000" inputmode="numeric"></label>
+        <label class="row">I want to earn after expenses <span>$ <input type="number" id="goal" min=".01" max="999999" inputmode="decimal" step=".01" placeholder="Goal"></span></label>
+        <p id="needed" hidden></p>
+        <label class="row">Bakes like this per week <input id="orders" type="number" min="1" max="1000" inputmode="numeric"></label>
         <label class="row">Weeks baking per year <input id="weeks" type="number" min="1" max="52" inputmode="numeric"></label>
         <label class="row">Set aside from earnings <span><input id="reserve" type="number" min="0" max="100" inputmode="numeric"> %</span></label>
         <p id="projection"></p>
@@ -187,6 +212,7 @@
         <select id="choice">
           <option value="ask">Suggested price</option>
           <option value="gift">Gift my time</option>
+          <option value="ingredients">Ingredients only</option>
           <option value="offer">My own price</option>
         </select>
       </label>

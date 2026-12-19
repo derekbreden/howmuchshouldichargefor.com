@@ -46,10 +46,14 @@
             <ellipse cx="246" cy="291" rx="180" ry="7" fill="#F0DD80" opacity=".24"/>
             <ellipse cx="196" cy="318" rx="210" ry="9" fill="#E4D478" opacity=".12"/>
             <path d="M-120 284 C-20 272 110 284 178 316 C150 352 20 392 -120 388Z" fill="#20351D" opacity=".42" filter="url(#soft)"/>
-            <g id="famwrap" transform="translate(222 302) scale(1.38) translate(-208.500 -256)">
-              <path d="M175 256L105 275L115 275L190 256M209 256L155 278H174L224 256M238 256L200 277H214L257 256" fill="#303b20" opacity=".54" filter="url(#softer)"/>
+            <g style="display:var(--family,inline)" id="famwrap" transform="translate(222 302) scale(1.38) translate(-208.500 -256)">
+              <g fill="#303b20" opacity=".54" filter="url(#softer)">
+                <path d="M175 256L105 275L115 275L190 256"/>
+                <path style="display:var(--mom,inline)" d="M209 256L155 278H174L224 256"/>
+                <path style="display:var(--runner,inline)" d="M238 256L200 277H214L257 256"/>
+              </g>
               <g id="family" transform="translate(-6 0)">
-                <g class="fig">
+                <g style="display:var(--dad,inline)">
                   <g transform="rotate(3.500 184 255.500)">
                     <path d="M180.200 207.500 L179.600 250" fill="none" stroke="#33435C" stroke-width="8.600" stroke-linecap="round"/>
                     <path d="M188.200 207.500 Q190.600 229 190.800 250" fill="none" stroke="#33435C" stroke-width="8.600" stroke-linecap="round"/>
@@ -62,7 +66,7 @@
                     <path d="M175.500 158.800 C175.300 152.200 179.600 148.800 184.800 148.400 C188.800 146.200 196 149.600 194.700 159.200 C193 155.400 189.600 153.600 186 153.800 C182.400 154.200 178.400 156.400 175.500 158.800 Z" fill="#34261D" transform="rotate(11 185 159.200)"/>
                   </g>
                 </g>
-                <g class="fig">
+                <g style="display:var(--baby,inline)">
                   <g transform="rotate(12 172.500 197)">
                     <path d="M166.200 198.500 C165.600 192 166 187 167.400 184.600 Q169 182 172.500 182 Q176 182 177.600 184.600 C179 187 179.400 192 178.800 198.500 Z" fill="#7DB39B"/>
                     <circle cx="172.500" cy="174.600" r="6.700" fill="#D8A27C"/>
@@ -75,11 +79,11 @@
                   <ellipse cx="167.900" cy="210.400" rx="2.700" ry="2.100" fill="#EFE8D6"/>
                   <ellipse cx="176.700" cy="210.700" rx="2.700" ry="2.100" fill="#EFE8D6"/>
                 </g>
-                <g class="fig">
+                <g style="display:var(--hand,inline)">
                   <path d="M168.400 198 Q175 200.800 180.600 199.900" fill="none" stroke="#2B5A60" stroke-width="6.400" stroke-linecap="round"/>
                   <circle cx="182.800" cy="199.600" r="3.100" fill="#D8A27C"/>
                 </g>
-                <g class="fig">
+                <g style="display:var(--mom,inline)">
                   <g transform="rotate(-4.500 211 255.500)">
                     <path d="M208.600 231 L208.200 250.300" fill="none" stroke="#C48C68" stroke-width="5.200" stroke-linecap="round"/>
                     <path d="M214.600 231 Q216.800 241.500 213.800 250.300" fill="none" stroke="#C48C68" stroke-width="5.200" stroke-linecap="round"/>
@@ -92,14 +96,14 @@
                     <path d="M201.500 171.500 C201 164.200 205.100 161.500 210.400 161.600 C216.100 161.700 219.600 165.700 218.900 171.300 C217.100 167.500 213.100 166.100 209.100 167.100 C205.600 168 203.100 169.700 201.500 171.500 Z" fill="#5A3925" transform="rotate(-8 210.400 171)"/>
                   </g>
                 </g>
-                <g class="fig">
+                <g style="display:var(--mom,inline)">
                   <path d="M215.200 193.600 Q219.800 206.500 229 215" fill="none" stroke="#C48C68" stroke-width="4.800" stroke-linecap="round"/>
                 </g>
-                <g class="fig">
+                <g style="display:var(--mom,inline)">
                   <path d="M218.600 187.200 L216.600 189.200" fill="none" stroke="#2B5A60" stroke-width="5.600" stroke-linecap="round"/>
                   <circle cx="215.200" cy="190.600" r="3.100" fill="#D8A27C"/>
                 </g>
-                <g class="fig">
+                <g style="display:var(--child,inline)">
                   <g transform="rotate(-3 199 258)">
                     <path d="M196.400 239 L196 252.500" fill="none" stroke="#D8A27C" stroke-width="4.800" stroke-linecap="round"/>
                     <path d="M202.400 239 Q203.200 246 204.400 252.600" fill="none" stroke="#D8A27C" stroke-width="4.800" stroke-linecap="round"/>
@@ -119,10 +123,10 @@
                     </g>
                   </g>
                 </g>
-                <g class="fig">
+                <g style="display:var(--child,inline)">
                   <ellipse cx="204.400" cy="215.200" rx="3.300" ry="2.600" fill="#C48C68" transform="rotate(15 204.400 215.200)"/>
                 </g>
-                <g class="fig">
+                <g style="display:var(--runner,inline)">
                   <path d="M239.800 222.400 Q234.600 220.600 230.200 216.200" fill="none" stroke="#C48C68" stroke-width="3.800" stroke-linecap="round"/>
                   <circle cx="229.600" cy="215.600" r="2.900" fill="#C48C68"/>
                   <g transform="rotate(9 238.500 257)">

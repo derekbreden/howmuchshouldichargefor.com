@@ -74,10 +74,14 @@
     const selected=s.override!=='';
     const stage=done?'Completed wash':change?'Revised estimate':'Estimate';
     text('jobState',example?'Example · Two-car drive':'Your plan · '+n(p.totalArea)+' ft²');
-    text('priceKind',selected?'Your price':stage);
+    text('priceKind',selected?'Your price':stage+' · '+money(s.hourly)+'/hr goal');
     text('total',money(p.quote));
     $('total').className=money(p.quote).length>10?'longer':money(p.quote).length>5?'long':'';
-    text('perFoot',money(p.quote/p.totalArea,3)+' / ft²');
+    text('perFoot',p.customActual||selected||p.carry||p.minimumGap
+      ? money(p.quote/p.totalArea,3)+'/ft² avg. ↓'
+      : money(p.rate,4)+'/ft² per pass\n+ '+money(p.fixed)+' fixed ↓');
+    $('perFoot').onclick=()=>{$('unitBid').open=true};
+    showUnit(p);
     text('quick',elapsed(p.time)+' · '+money(p.perHour)+'/hr after costs'+(s.reserved?' & reserve':''));
     text('dockTotal',money(p.quote)+' · '+(selected?money(p.perHour)+'/hr':n(p.totalArea)+' ft²')+' ↑');
     text('dockMessage',done&&selected?'See bill ↗':'See quote ↗');
@@ -111,7 +115,7 @@
       const delta=p.changeAmount;
       text('floor','Agreed '+money(s.prior)+' · scope change '+(delta>0?'+':'')+money(delta)+' · new total '+money(p.quote)+'.');
     }
-    text('rateHint',example?'Example only. At $60/hr, 18 minutes plus $2 of supplies per 100 ft² comes to 20¢/ft² per pass.':s.currency!=='USD'?'The amounts use '+s.currency+' labels. Replace the US assumptions with local costs.':'The drawing uses '+money(p.rate,4)+'/ft² per pass before the trip fee.');
+    text('rateHint','This job averages '+money(p.quote/p.totalArea,3)+'/ft² including the trip.'+(p.customActual?'':' Each pass costs '+money(p.rate,4)+'/ft² at your pace, before '+money(p.fixed)+' in fixed charges.'));
     const g=drag?draggingBox():Survey.locate(s,p);
     geometry=g;
     $('ink').innerHTML=Survey.paint(s,p,g);
@@ -127,13 +131,19 @@
       (selected?'':' · '+money(otherWalk.quote)+' without it'));
     hide('marked',!expanded);
     $('spotsButton').setAttribute('aria-expanded',String(expanded));
-    text('spotsLabel',p.marked?p.marked+' marked':'Mark stains');
-    text('spotsPrice',selected?'Price held':(p.marked?'':'1 slab ')+'+'+money(spotChange));
+    text('spotsLabel',p.marked?p.marked+' marked':'Extra pass');
+    text('spotsPrice',selected?'Price held':p.marked?'+'+money(spotChange):'0 marked');
     $('slabCount').value=p.marked;
     const markedArea=p.marked?p.stainArea:otherSpots.stainArea;
     text('stainNote',(p.marked?'':'One slab · ')+n(markedArea,3)+' ft²'+(p.actualTime?'':' · +'+elapsed(markedArea*p.pace))+
       (selected?'':p.marked?' · '+money(otherSpots.quote)+' without marks':' · '+money(otherSpots.quote)+' with one mark'));
     hide('water',!s.bring);hide('prep',!s.block);hide('prepDetails',!s.block);
+    hide('prepTotal',!s.block)
+    if(s.block) {
+      const extra=cents(s.extraCost+s.extraTime*(s.hourly+s.helper)/60)
+      const diff=cents(p.quote-price({...s,block:false}).quote)
+      text('prepTotal',money(extra)+' in time and supplies beyond the wash. '+(selected?'Your price is fixed.':diff?'Adds '+money(diff)+' to the quote.':'Covered by your current total.'))
+    }
     text('paceText',n(60/p.pace,0)+' ft²/hr at this pace. Allow '+elapsed(p.washMin)+' for '+n(p.fullWork,3)+' ft² of passes, plus '+elapsed(p.fixedMin)+' for the trip and setup.');
     const grossHour=s.hourly+s.helper;
     $('ledger').innerHTML=line('Fixed expenses',money(p.fixedCost),'Travel, rental and selected extras')+
@@ -189,6 +199,26 @@
     text('letterTitle',done?(selected?'Settle the bill':'Agree on a price'):change?'Confirm the change':'Quote the work');
     updateMessage(p);
   }
+  function showUnit(p) {
+    const {money,n}=format(s);
+    const rate=$('unitRate').valueAsNumber;
+    const plus=$('tripMode').value==='plus';
+    const ready=Number.isFinite(rate)&&$('unitRate').validity.valid;
+    $('useUnit').hidden=true;
+    if (!ready) {
+      text('unitResult','Price all '+n(p.totalArea)+' ft² once, including any extra passes. Your trip and setup cost '+money(p.fixed)+'.');
+      return;
+    }
+    const bid=Driveway.unitBid(s,rate,plus);
+    text('unitResult',n(p.totalArea)+' ft² × '+money(rate,5)+(plus?' + '+money(p.fixed):'')+
+      ' = '+money(bid.total)+' for all passes. You keep '+money(bid.hourly)+'/hr after costs'+(s.reserved?' and reserve':'')+'. '+
+      (bid.difference===0?'That meets your target.':money(Math.abs(bid.difference))+(bid.difference<0?' below':' above')+' the calculated price.'));
+    if (bid.total>ranges.override[1] || bid.total===s.override) return;
+    $('useUnit').hidden=false;
+    text('useUnit','Use '+money(bid.total)+' as a flat price');
+    $('useUnit').onclick=()=>{s.override=bid.total; refreshValues();revise();$('override').focus()};
+  }
+  $('unitRate').oninput=$('tripMode').onchange=()=>showUnit(last);
   function revise(){
     example=false;render();save();
   }
@@ -256,6 +286,14 @@
     $(s.sizeMode==='area'?'area':'length').select();
   });
   $('spotsButton').onclick=()=>{expanded=!expanded;render()};
+  $('oil').onclick=()=>{
+    if(!s.block || !s.prepReason) {
+      s.block=true;
+      if(!s.prepReason) s.prepReason='Treat the oil spot before washing';
+      refreshValues();revise();
+    }
+    $('prep').scrollIntoView({block:'center'}); $('extraTime').select()
+  };
   $('clear').onclick=()=>{s.stains=0;expanded=false;revise()};
   $('slabCount').onchange=()=>{s.stains=(1<<Number($('slabCount').value))-1;revise()};
   $('walkButton').onclick=()=>{s.walk=!s.walk;revise()};
@@ -374,6 +412,7 @@
     if((!example||custom!==null)&&!confirm('Clear this drawing, prices and message and start the example again?'))return;
     try{localStorage.removeItem(key)}catch{}
     s={...defaults};example=true;expanded=false;custom=null;baseline='';
+    $('unitRate').value='';$('tripMode').value='all';$('unitBid').open=false;
     resetTimer();refreshValues();render();
     text('saved','Changes save in this browser.');
     $('title').scrollIntoView();

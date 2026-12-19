@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {defaults,price,letter,cents} = require('../live/pressure-washing-a-driveway/math.js');
+const {defaults,price,letter,cents,unitBid} = require('../live/pressure-washing-a-driveway/math.js');
 
 const job = changes => ({ ...defaults, ...changes });
 const estimate = changes => price(job(changes));
@@ -147,4 +147,25 @@ test('Blocked access adds an editable explanation and the net total, never indiv
   assert.match(letter(current),/Move the stacked patio chairs/);
   assert.doesNotMatch(letter(current),/\$20\b|\$45\b|\$60\b/);
   assert.doesNotMatch(letter({...current,block:false}),/patio chairs/);
+});
+
+test('A price per square foot can include one trip or add it once, regardless of extra passes',()=>{
+  const s=job({walk:true,stains:1});
+  const bid=unitBid(s,.2,false);
+  assert.equal(bid.total,184);
+  assert.equal(bid.difference,-76);
+  const trip=unitBid(s,.2,true);
+  assert.equal(trip.total,244);
+  assert.equal(trip.difference,-16);
+  assert.equal(trip.hourly,price({...s,override:244}).perHour);
+  assert.equal(unitBid(job({}),.275,false).difference,0);
+  assert.equal(unitBid(job({area:6400,sizeMode:'area'}),.275,false).difference,420);
+});
+
+test('An unnamed prep charge never promises unrelated access work',()=>{
+  const s=job({block:true,extraCost:5,extraTime:15});
+  assert.equal(price(s).quote,240);
+  assert.match(letter(s),/Extra prep/);
+  assert.doesNotMatch(letter(s),/Clearing access/);
+  assert.match(letter({...s,prepReason:'Treat the oil spot'}),/Treat the oil spot/);
 });

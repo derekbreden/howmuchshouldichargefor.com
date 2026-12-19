@@ -541,3 +541,14 @@ footer {
   color: var(--gold);
   margin-bottom: 8px;
 }
+
+#paceLink {display:block;color:var(--gold);margin:8px 0 16px;font-weight:700}
+#firstround {color:var(--gold);font-size:14px;font-weight:bold;margin:.4em 0}
+#myPace [hidden] {display:none}
+#myPace .toggle {margin:12px 0}
+#measured {background:#213a64;padding:12px;border-radius:10px;margin-bottom:12px}
+#measured .settings {margin:0}
+
+#bothExtras{color:var(--gold);text-align:center;width:100%;padding:9px 2px;border:1px solid #7893c3;border-radius:8px;margin-top:6px;font-size:.96em;font-weight:680}
+.routes b {flex:none}
+#bankLabel {line-height:1.2}

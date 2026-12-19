@@ -140,3 +140,72 @@ test('Accepting a revised scope carries the negotiated price into the next chang
   const third=agreement({...initial,...edit,rounds:2});
   assert.equal(quote({...edit,rounds:2,agreed:third,count:1}).total,19500);
 });
+
+test('The experience example changes the rate without overriding someone’s own choice',()=>{
+  const {experience}=require('../live/editing-a-video/estimate.js');
+  const first=experience(initial,'First paid edit');
+  assert.equal(quote(first).total,6000);
+  assert.equal(quote({...first,count:1}).total,7500);
+  assert.equal(quote(experience(initial,'Established')).total,18000);
+  for(const set of [{exampleRate:false},{currency:'CAD'},{agreed:agreement(initial)}]){
+    assert.equal(experience({...initial,...set},'First paid edit').rate,40);
+  }
+});
+test('Timing separates first cut, each set of comments and actual delivery',()=>{
+  const {schedule}=require('../live/editing-a-video/estimate.js');
+  assert.deepEqual(schedule(initial),{first:5,revisions:2,days:7});
+  const a=quote({deadline:4,rounds:2,roundDays:3});
+  assert.match(a.letter,/within 4 business days/);
+  assert.match(a.letter,/3 business days after each set of notes, so 10 business days in all plus your feedback time/);
+  assert.doesNotMatch(quote({rounds:0}).letter,/after each set/);
+  const b=quote({deadline:1,roundDays:1,agreed:agreement(initial)});
+  assert.match(b.letter,/from 7 business days to 2 business days/);
+  assert.match(b.letter,/Allow 1 business day after/);
+  assert.equal(b.extra,0);
+  assert.doesNotMatch(quote({invoice:true,deadline:2,agreed:agreement(initial)}).letter,/business day/);
+});
+
+test('An alternate edit as long as the master is distinct from a straight crop',()=>{
+  const alt=quote({duration:30,versions:['9:16'],count:1,short:30});
+  assert.equal(alt.files,3);
+  assert.match(alt.letter,/alternate vertical edit of 30 sec/);
+  assert.doesNotMatch(alt.letter,/cutdown/);
+});
+
+test('Master captions cover matching formats while separate edits are optional',()=>{
+  const edit={count:1,short:30,versions:['9:16','1:1']};
+  const bare=quote(edit);
+  const master=quote({...edit,captions:true,shortCaptions:false});
+  const short=quote({...edit,shortCaptions:true});
+  const both=quote({...edit,captions:true,shortCaptions:true});
+  assert.equal(master.mins-bare.mins,15);
+  assert.equal(short.mins-bare.mins,8);
+  assert.equal(both.mins-bare.mins,23);
+  assert.match(master.letter,/master and matching versions only/);
+  assert.match(short.letter,/separate vertical edit only/);
+  assert.match(both.letter,/Burned-in captions on every video/);
+  assert.match(quote({count:0,shortCaptions:true}).letter,/No captions/);
+  const teaser=quote({count:1,short:30,shortCaptions:true,rate:20,price:180});
+  assert.equal(teaser.estimate,7767);
+  assert.equal(teaser.total,18000);
+  assert.match(teaser.letter,/separate vertical edit only/);
+});
+test('Agreed caption locations survive a fixed fee, a scope change and an equal-length swap',()=>{
+  const original={...initial,count:1,shortCaptions:true,price:180};
+  const agreed=agreement(original);
+  const expanded=quote({agreed,count:1,shortCaptions:true,captions:true});
+  assert.equal(expanded.extra,1000);
+  assert.match(expanded.letter,/Master captions \+\$10/);
+  const removed=quote({agreed,count:1,shortCaptions:false});
+  assert.equal(removed.extra,-533);
+  assert.match(removed.letter,/Separate vertical edit captions −\$5.33/);
+  const sameLength=agreement({...original,short:60});
+  const swap=quote({agreed:sameLength,count:1,short:60,shortCaptions:false,captions:true});
+  assert.equal(swap.extra,0);
+  assert.match(swap.letter,/alternate vertical edit/);
+  assert.match(swap.letter,/master only/);
+  assert.match(swap.letter,/Separate vertical edit captions −\$10/);
+  const legacy=agreement({...initial,captions:true,count:1});
+  delete legacy.scope.shortCaptions;
+  assert.equal(quote({agreed:legacy,count:1,captions:true,shortCaptions:false}).extra,-533);
+});

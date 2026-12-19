@@ -45,6 +45,17 @@
      <button data-index="2">Thick</button>
     </div>
   </div>
+  <details class="yardClock" id="timing">
+    <summary><span id="yardTime"></span><span>Time a strip</span></summary>
+    <p>Rake one strip into a pile. How many strips like that would cover the whole area you picked? Count the first strip too.</p>
+    <div class="fields">
+      <label>Minutes for one<input id="sampleMinutes" type="number" min="1" max="600" inputmode="numeric" placeholder="e.g. 5"></label>
+      <label>Strips in all<input id="strips" type="number" min="1" max="100" inputmode="numeric" placeholder="e.g. 6"></label>
+    </div>
+    <div id="stripPicture" aria-hidden="true"></div>
+    <button id="useSample" class="mainAction" hidden></button>
+    <button class="link" id="clearSample" hidden>Go back to the example yard</button>
+  </details>
   <div class="setting">
     <h2 id="finishTitle">Where do they go?</h2>
     <div class="choices" id="finish" role="group" aria-labelledby="finishTitle">
@@ -54,11 +65,13 @@
     </div>
     <p id="bagHint" class="note"></p>
     <div id="bringing" hidden>
-      <label class="pair">Bags included <input type="number" id="count" inputmode="numeric" min="1" max="999"></label>
+      <label class="pair">How many bags? <input type="number" id="count" inputmode="numeric" min="1" max="999"></label>
+      <p class="note" id="fillGuide"></p>
       <div class="choices" id="provider" role="group" aria-label="Who brings the bags?">
-        <button>They supply bags</button><button>I bring bags</button>
+        <button>They bring bags</button><button>I bring bags</button>
       </div>
       <button class="link" id="auto"></button>
+      <label id="bagDeal"><input type="checkbox" id="offerMore"><span id="moreRate"></span></label>
     </div>
   </div>
   <p id="result" aria-live="polite" aria-atomic="true"></p>
@@ -107,7 +120,7 @@
   <div id="lines"></div>
   <p id="rounding" class="note"></p>
   <h3>Set your pace</h3>
-  <p>Use one full front lawn with a single layer as a starting point. Time it once, then change the minutes to update every yard.</p>
+  <p>For one layer of leaves on the whole front lawn. <a href="#timing">Time a smaller patch</a> to fit the example to a different yard.</p>
   <div class="fields">
    <label>Raking, minutes<input id="rake" type="number" min="1" max="600" inputmode="numeric"></label>
    <label>Walk &amp; setup, min<input id="walk" type="number" min="0" max="180" inputmode="numeric"></label>
@@ -127,10 +140,10 @@
     <p class="note" id="bagsNote"></p>
   </details>
   <details>
-    <summary>Why start at $20?</summary>
-    <p><a href="https://www.reddit.com/comments/1x9bbro" target="_blank" rel="noopener noreferrer">One 15-year-old</a> wondered if $15 to $25 per yard was fair. The example takes the middle, $20, for an hour. That’s $1 for three minutes. We don’t have local rates or a measured speed. Ask what someone nearby paid for the same work and try it above.</p>
-    <p>For that hour, we allowed 10 minutes to get there, get ready and walk back, leaving 50 minutes of raking. Facing the house, the grass left of the walk is about 60% of the front, the right 40%. The back adds another full lawn. Use the left patch as a guide for a smaller job. Scattered leaves take 60% of the time and half the bags. Thick leaves take 1.8 times the time and twice the bags.</p>
-    <p>We pictured filling four bags, one for each corner of a front lawn. We allowed five minutes each to fill and tie, three more to carry each to the curb and walk back. A $3 example pack of five works out to 60¢ each. All are practice numbers for a solo job with a rake you already have.</p>
+    <summary>Where does $20 an hour come from?</summary>
+    <p><a href="https://www.reddit.com/comments/1x9bbro" target="_blank" rel="noopener noreferrer">One 15-year-old</a> wondered if $15 to $25 per yard was fair. Try $20 for a yard that takes an hour, including the walk there and back. That’s $1 for three minutes. <a href="#offerBox">Try a price someone nearby paid</a> for the same work.</p>
+    <p>For that hour, we allowed 10 minutes to get there, get ready and walk back, leaving 50 minutes of raking. Facing the house, the grass left of the walk is about 60% of the front, the right 40%. The back adds another full lawn. Use the left patch as a guide for a smaller job. For that same front lawn, we budgeted 30 minutes for scattered leaves and 90 for a thick layer. Time a strip in your yard to check.</p>
+    <p>We pictured filling four bags, one for each corner of a front lawn. We allowed five minutes each to fill and tie, three more to carry each to the curb and walk back. A $3 example pack of five works out to 60¢ each.</p>
   </details>
  </section>
 
@@ -146,7 +159,7 @@
   <p class="note" id="loss"></p>
   <h3>One yard first</h3>
   <p>Try a single lawn before promising a whole block. If you’re unsure how long a big job will take, agree on a time limit for the first visit.</p>
-  <p>Use the same prices on every doorstep. A bigger lawn or more work changes the price. How much you think the neighbor can pay doesn’t.</p>
+  <p>Before you name a price, point out where the piles or bags will go.</p>
   <div class="actions"><button class="mainAction cardButton">Show my quote</button><a href="#scene">Pick a yard ↑</a></div>
  </section>
 </div>

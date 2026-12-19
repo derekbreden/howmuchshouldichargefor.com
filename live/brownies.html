@@ -130,6 +130,24 @@
             <label for="sell" class="row">If I sell <strong id="amount"></strong></label>
             <input type="range" min="1" max="80" step="1" id="sell" data-field="sell" />
             <div id="guide"></div>
+            <details id="orders">
+              <summary id="promises">Already promised a price?</summary>
+              <div class="goalInputs">
+                <label>Pieces reserved<input id="reserved" type="number" min="0" max="80" step="1" inputmode="numeric" data-field="reserved"></label>
+                <label>Total for those ($)<input id="promised" type="number" min="0" max="99999" step=".01" inputmode="decimal" data-field="promised"></label>
+              </div>
+              <p id="lockedHint"></p>
+              <button id="unbook">Clear reserved pieces</button>
+              <details id="another">
+                <summary>Check another offer</summary>
+                <div class="goalInputs">
+                  <label>More pieces<input id="extras" type="number" min="1" max="80" step="1" inputmode="numeric" placeholder="e.g. 4"></label>
+                  <label>Offer total ($)<input id="extraOffer" type="number" min="0" max="99999" step=".01" inputmode="decimal" placeholder="e.g. 10"></label>
+                </div>
+                <p id="offerPreview" aria-live="polite"></p>
+                <button id="addOrder" hidden></button>
+              </details>
+            </details>
           </div>
           <div id="plan" hidden>
             <div aria-live="polite" id="balance"></div>
@@ -184,6 +202,7 @@
             </div>
             <div class="preorders">
               <strong id="orderCount"></strong>
+              <button class="adopt" hidden></button>
               <div id="offer">
                 <p id="invitation"></p>
                 <button id="copyOffer" type="button" aria-live="polite">Copy message</button>
@@ -324,6 +343,7 @@
           /></label>
           <div id="placard"><strong id="name"></strong><span id="tag"></span><b id="benefit"></b></div>
           <a id="warning" href="#plan" hidden></a>
+          <button class="adopt" hidden></button>
           <button class="dark" id="print">Print price sign</button>
           <label id="pickup"
             >Pickup (optional)<input

@@ -550,3 +550,56 @@ footer {
     height: 40px;
   }
 }
+#market {
+  margin-top: 10px;
+  font-size: 14px;
+}
+#market summary {
+  padding: 9px 0;
+}
+.weight,
+.edit {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.weight {
+  padding: 5px 0;
+  border-bottom: 1px dotted #50272555;
+}
+#rates,
+#mineWeights {
+  margin-bottom: 14px;
+}
+.edit {
+  font-size: 14px;
+  margin: 6px 0;
+  text-underline-offset: 3px;
+}
+label.check:not([hidden]) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: start !important;
+  gap: 10px;
+  margin: 10px 0;
+}
+.check input {
+  flex: none;
+  width: 20px !important;
+  height: 20px;
+  margin: 0 !important;
+  accent-color: var(--rust);
+}
+#trials p,
+#plan {
+  font-size: 14px;
+  margin: 9px 0 4px;
+}
+#plan {
+  margin-bottom: 14px;
+}
+
+#buyerChoice[hidden]{display:none}
+#recipient{display:block;max-width:100%;font:inherit;color:inherit;background:var(--cream,#fff8e9);border-radius:5px;padding:8px;margin:6px 0}

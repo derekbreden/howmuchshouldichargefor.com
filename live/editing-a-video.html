@@ -32,6 +32,21 @@
   <div class="workspace">
   <div class="desk">
     <section class="deck" aria-label="Edit timeline">
+      <div class="terms">
+        <label>My experience<select id="person"><option>First paid edit</option><option>Independent</option><option>Established</option></select></label>
+        <label><span id="rateLabel">Example / h</span><input type="number" min="0.01" max="100000" step=".01" id="rate"></label>
+        <label>Currency<select id="currency"><option>USD</option><option>GBP</option><option>EUR</option><option>INR</option><option>PHP</option><option>CAD</option><option>AUD</option><option>NZD</option><option>ZAR</option><option>BRL</option><option>MXN</option></select></label>
+      </div>
+      <div class="shortcuts"><button id="rates" aria-expanded="false" aria-controls="source">Compare Upwork rates</button><button id="offerButton">Check an offer ↓</button></div>
+      <div id="source" hidden>
+        <p id="trialLabel"></p>
+        <h3>Past contracts worldwide</h3>
+        <div class="trials"><button data-rate="6"></button><button data-rate="25"></button></div>
+        <h3>Active tier · $40/h median</h3>
+        <div class="trials"><button data-rate="31"></button><button data-rate="60"></button></div>
+        <p><a href="https://www.upwork.com/hire/video-editors/cost/" target="_blank" rel="noreferrer">Upwork video editors ↗</a> · Dec 18, 2026. Upwork gives no counts for either group. Our experience examples use $20/h within the first range, then the median and upper end of the second.</p>
+      </div>
+      <p id="localHint" hidden>Enter your rate and expenses in the new currency. The numbers stay the same until you change them.</p>
       <div class="strip-head">
         <h2>Source footage</h2>
         <label class="custom"><input id="raw" aria-label="Source footage in minutes" type="number" min="1" max="1440"> min</label>
@@ -56,33 +71,41 @@
       <div class="ruler" id="cutScale" aria-hidden="true"></div>
       <button type="button" class="extend" id="cutExtend" aria-controls="cutSlide" hidden></button>
       <div class="edit-hint"><span>↔</span> Drag either edge marker or type a length.</div>
+      <div id="promise">
+        <div class="timing">
+          <label>First cut in <input id="deadline" type="number" min="1" max="365" aria-label="Business days until first cut"> <span id="firstUnit">days</span></label>
+          <label id="perRound"><input id="roundDays" type="number" min="1" max="365" aria-label="Business days per revision round"> <span id="roundUnit">days / round</span></label>
+        </div>
+        <div id="timeline" aria-hidden="true"><span></span><span></span></div>
+        <p id="deliveryPlan"></p>
+        <p id="checkHours"></p>
+      </div>
       <div class="lane format"><strong>Master</strong>
         <div id="format" role="group" aria-label="Master aspect ratio"></div>
       </div>
       <div class="lane frames"><div><strong>Also deliver</strong><small id="versionNote"></small></div>
         <div id="versions" role="group" aria-label="Extra full-length versions"></div>
       </div>
-      <div class="lane extras"><div><strong>Shorter vertical cuts</strong><small id="cutsNote"></small></div>
-        <div class="with-duration"><label id="shortLength" hidden><input type="number" aria-label="Seconds per cutdown" id="short" min="1" max="3600"> s each</label><div id="countStep"></div></div>
+      <div class="lane extras"><div><strong>Separate vertical edits</strong><small id="cutsNote"></small></div>
+        <div class="with-duration"><label id="shortLength" hidden><input type="number" aria-label="Seconds per vertical edit" id="short" min="1" max="3600"> s each</label><div id="countStep"></div></div>
       </div>
-      <div class="lane"><div><strong>Burned-in captions</strong><small id="captionsNote"></small></div>
-        <button type="button" id="captions" class="cc" aria-pressed="false" aria-label="Burn in captions"><span>CC</span><i aria-hidden="true"></i></button>
+      <div class="lane"><div><strong id="masterCaptionsLabel">Captions on master</strong><small id="captionsNote"></small></div>
+        <button type="button" id="captions" class="cc" aria-pressed="false" aria-labelledby="masterCaptionsLabel"><span>CC</span><i aria-hidden="true"></i></button>
+      </div>
+      <div class="lane" id="editCaptionLane" hidden><div><strong id="editCaptionLabel">Captions on separate vertical edits</strong><small id="editCaptionNote"></small></div>
+        <button type="button" id="shortCaptions" class="cc" aria-pressed="false" aria-labelledby="editCaptionLabel"><span>CC</span><i aria-hidden="true"></i></button>
       </div>
       <div class="lane"><div><strong>Revision rounds</strong><small id="roundsNote"></small></div>
         <div id="roundsStep"></div>
       </div>
+      <h3 id="outputTitle">Your handoff <span id="outputCount"></span></h3>
+      <div class="outputs" id="outputs"></div>
       <div class="clip-note" id="summary"></div>
+      <label class="lane customer"><strong>Editing for</strong><select id="client"><option>Creator</option><option>Friend</option><option>Business</option></select></label>
     </section>
     <section class="adjust">
-      <h2>What’s your time worth?</h2>
-      <div class="pair">
-        <label>My experience<select id="person"><option>First paid edit</option><option>Independent</option><option>Established</option></select></label>
-        <label>Editing for<select id="client"><option>Creator</option><option>Friend</option><option>Business</option></select></label>
-        <label>My hourly rate<input type="number" min="0.01" max="100000" step=".01" id="rate"></label>
-        <label>Currency<select id="currency"><option>USD</option><option>GBP</option><option>EUR</option><option>INR</option><option>PHP</option><option>CAD</option><option>AUD</option><option>NZD</option><option>ZAR</option><option>BRL</option><option>MXN</option></select></label>
-      </div>
+      <h2>Budget &amp; working time</h2>
       <p id="rateHint"></p>
-      <div id="source"></div>
       <details id="budgetBox">
         <summary>They’ve offered a price <span id="offerPreview"></span></summary>
         <div class="pair">
@@ -110,7 +133,7 @@
         <button id="rebill" type="button" hidden></button>
         <div id="timings" class="pair"></div>
         <p>One pass through all footage, then a fixed setup to organize it. Assembly scales with your master. Sound, color and final checks are a single block. Each crop reuses the cut but needs its own pass for framing and export. Captions reuse the transcript across matching versions. Rounds cover one list of changes across all files.</p>
-        <p>These are editable planning assumptions for one straightforward edit. Longer pieces, heavy animation or multiple cameras can take much more time. <a href="https://flaviocopes.com/apps/tutorials/price-video-editing-job-cutdowns-vertical-versions/" target="_blank" rel="noreferrer">Compare a worked scope example ↗</a></p>
+        <p>For multiple cameras, add up the minutes from every camera. For animation or a complex edit, time one finished minute and enter that pace above. <a href="https://flaviocopes.com/apps/tutorials/price-video-editing-job-cutdowns-vertical-versions/" target="_blank" rel="noreferrer">Compare a worked scope example ↗</a></p>
       </details>
       <details>
         <summary>What I keep <span id="keepPreview"></span></summary>
@@ -119,7 +142,7 @@
           <label>Similar edits per week<input type="number" id="weekly" min=".01" max="100" step=".01"></label>
         </div>
         <p id="keepNote"></p>
-        <p>A planning reserve on positive earnings. Annual projection assumes 52 identical weeks. Only entered costs count.</p>
+        <p>For a year at this pace, we count 52 weeks and set money aside from positive earnings. Include any music licenses and storage you pay for in your costs.</p>
       </details>
     </section>
   </div>
@@ -131,12 +154,12 @@
       <div id="lines"></div>
       <p id="pay"></p>
       <div id="delta"></div>
-      <div class="two"><button id="rateButton" type="button">Set rate ↙</button><button id="offerButton" type="button">Check an offer ↙</button></div>
+      <div class="two"><button id="rateButton" type="button">Edit base rate ↑</button><button id="workButton" type="button">Adjust hours</button></div>
       <a id="replyLink" href="#reply">Review my reply <span>↓</span></a>
     </section>
     <section id="reply">
       <div class="replyTitle"><h2>Client reply</h2><select id="mode" aria-label="Type of reply"><option value="quote">Quote</option><option value="done">Work complete</option></select></div>
-      <label id="promise">First cut in <input id="deadline" type="number" min="1" max="365" aria-label="Business days until first cut"> business days</label>
+      <a href="#promise" id="delivery"></a>
       <label class="check" id="itemizeLabel"><input type="checkbox" id="itemize"> Include a price breakdown</label>
       <textarea id="message" aria-label="Edit the message to your client" rows="9" spellcheck="true"></textarea>
       <button id="refresh" type="button" hidden>Replace my text with the latest quote</button>

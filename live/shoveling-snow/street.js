@@ -107,9 +107,8 @@ function surfaces(s) {
     const h = Math.min(row - 13, 91)
     const tint = '#c7e4ff'
     return `<g transform="translate(${x} ${y}) scale(${h / 90})" fill="none" stroke="${tint}" stroke-width="3" opacity=".66">
-      <rect x="-21" y="-41" width="42" height="82" rx="11" stroke-dasharray="9 4"/>
-      <path d="M-18 -22Q0 -29 18 -22L14 -11Q0 -14 -14 -11Z M-14 15Q0 18 14 15L17 25Q0 30 -17 25Z M-18 -14L-14 -7V12L-18 18Z M18 -14L14 -7V12L18 18Z" fill="${tint}" stroke="none"/>
-      <path stroke="${tint}" stroke-width="5" d="M-19 -9h-9M19 -9h9"/>
+      <rect x="-21" y="-41" width="42" height="82" rx="2" stroke-dasharray="14 6"/>
+      <path d="M-7 12V-12H1a7 7 0 1 1 0 14H-7" stroke-width="5"/>
     </g>`
   }
   const mark = (x, cy, on, key) => `<g data-area="${key}" transform="translate(${x},${cy})">

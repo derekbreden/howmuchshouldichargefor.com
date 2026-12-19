@@ -9,11 +9,12 @@
   const minutes = m => m < 60 ? number(m)+' min' : Math.floor(m/60)+'h'+(m%60 ? ' '+number(m%60)+'m' : '');
   const priceDifference = n => (n>0 ? '+' : '')+money(n);
   const storageKey = 'lawn.mowing.1';
+  let bandChoice = null;
   let state = {...defaults};
   let changed = false;
   let edited = '';
-  const settings = ['front','back','trim','blow','bag','theirs'];
-  const choices = {stage:['bid','done'],offerFor:['first','each'],interval:[0,1,10/7,2],unit:['steps','feet','area','acres'],profile:Object.keys(profiles),machine:Object.keys(machines)};
+  const settings = ['front','back','trim','blow','bag','theirs','myTools','myBlower'];
+  const choices = {stage:['bid','done'],offerFor:['first','each'],interval:[0,1,10/7,2],unit:['steps','feet','area','acres','lot'],profile:Object.keys(profiles),machine:Object.keys(machines)};
   const fields = Object.keys(ranges);
   function restore() {
     try {
@@ -57,13 +58,32 @@
       if (isArea(key)) el.max = state.unit==='acres' ? 50 : ranges[key][1];
     }
     for (const key of settings.slice(2)) $(key).checked = state[key];
-    $('running').disabled = state.theirs;
+    const extras = state.theirs && (state.trim || state.blow);
+    $('toolsChoice').hidden=!extras || !state.trim;
+    $('blowerChoice').hidden=!extras || !state.blow;
+    $('running').closest('label').hidden=state.theirs && !(state.trim && state.myTools || state.blow && state.myBlower);
+    text('wearLabel',state.theirs?'My tools ($/hr)':'Fuel & wear ($/hr)');
+    for (const el of all('[data-machine]')) {
+      const m=machines[el.dataset.machine];
+      el.querySelector('small').textContent=m.speed+' mph'+(state.theirs?'':' · '+money(m.running)+'/hr');
+    }
   }
   function sizing() {
     const s = state;
     const sides = ['steps','feet'].includes(s.unit);
     $('sides').hidden=!sides;
-    $('direct').hidden=sides;
+    $('direct').hidden=sides||s.unit==='lot';
+    $('fromLot').hidden=s.unit!=='lot';
+    if (s.unit==='lot') {
+      const {lot,excluded,grass,frontArea,backArea}=Mowing.fromLot(s);
+      text('measureHint','Start with the whole property. Subtract everything you won’t mow. Use the ground floor of the house, counting the garage.');
+      $('lotShare').style.setProperty('--grass',lot ? Math.max(0,grass/lot*100)+'%' : '0%');
+      $('lotShare').hidden=!lot;
+      text('lotMath',!lot?'':grass<2?'Leave some grass on the lot.':number(lot)+' ft² − '+number(excluded)+' ft² = '+number(grass)+' ft² of grass. Allow '+number(frontArea)+' in front and '+number(backArea)+' in back. You can adjust the split next.');
+      $('applyLot').disabled=grass<2;
+      text('applyLot',grass<2?'Enter the lot and deductions':'Use '+number(grass)+' ft² for both lawns');
+      return;
+    }
     $('wholeExact').hidden=!s.front||!s.back;
     const whole=$('wholeArea');
     if (whole!==document.activeElement) whole.value = s.unit==='acres' ? +((s.frontArea+s.backArea)/acre).toFixed(6) : s.frontArea+s.backArea;
@@ -122,7 +142,7 @@
     }
     for (const el of all('[data-profile]')) {
       const trip=el.dataset.profile===s.profile?s.travel:profiles[el.dataset.profile].travel;
-      el.querySelector('small').textContent=trip+' min round trip';
+      el.querySelector('small').textContent=trip+' min trip';
     }
     for (const el of all('[data-budget]')) {
       el.setAttribute('aria-pressed',['target','minimum','overhead'].every(k=>s[k]===profiles[el.dataset.budget][k]));
@@ -130,8 +150,8 @@
     for (const el of all('[data-offer-for]')) el.setAttribute('aria-pressed',el.dataset.offerFor===s.offerFor);
     for (const el of all('[data-extra]')) el.querySelector('small').textContent=minutes(estimate({...s,firstExtra:+el.dataset.extra}).first.mow);
     text('growthLabel',p.done && nonempty('actual')?'Estimated mowing time':p.done?'Mowing time':'First cut · mowing time');
-    text('profileNote',money(s.target)+'/hr · '+money(s.minimum)+' minimum ↓');
-    text('mowerNote',(s.theirs?'Their ':'')+s.width+'″ mower ↓');
+    text('profileNote',money(s.target)+'/hr · '+money(s.minimum)+' minimum · '+money(s.overhead)+' overhead ↓');
+    text('mowerNote',(s.theirs?'Their ':'My ')+s.width+'″ mower ↓');
     text('destination',s.bag?'Clippings bagged at the curb.':'Clippings stay on the lawn.');
     text('state',changed?'Your yard':'US example');
     sizing();
@@ -169,13 +189,18 @@
       (p.paid||f.price!==f.recommended)&&[p.paid?'Payment received':'Your chosen price',money(f.price),true]
     ]);
     text('why', (actual?'Actual total time replaces all estimated minutes. ':'')+
-      (spent?'Your expenses replace the estimated costs. ':s.theirs?'No equipment costs charged to you. ':actual?'Fuel and wear use the actual minutes less estimated travel and setup. ':'Fuel and wear cover mowing, trimming and clearing time. ')+
+      (spent?'Your expenses replace the estimated costs. ':s.theirs?((s.myTools && s.trim || s.myBlower && s.blow)?'Fuel and wear cover your own tools only. ':'They cover the equipment and fuel. '):actual?'Fuel and wear use the actual minutes less estimated travel and setup. ':'Fuel and wear cover mowing, trimming and clearing time. ')+
       'The visit minimum applies once. Round the suggestion up to a whole dollar.');
-    const band = p.area<=acre/4?[41,61]:p.area<=acre/2?[49,69]:p.area<=acre?[59,114]:p.area<=2*acre?[99,264]:null;
-    const range = band?money(band[0])+'–'+money(band[1]):'';
-    const compare = band?(f.price<band[0]?'below':f.price>band[1]?'above':'within'):'';
-    text('benchmark',band?'Pro reference '+range+' / visit ↘':'How to check a local price ↓');
-    text('range',band?'Your '+money(f.price)+' is '+compare+' the '+range+' US pro range per visit for '+(p.area<=acre/4?'up to ¼ acre':p.area<=acre/2?'¼ to ½ acre':p.area<=acre?'½ to 1 acre':'1 to 2 acres')+'. Compare the same trimming, trip and grass height. This range never changes your quote.':'Above two acres the types of property vary widely. Use a local comparison for a similarly sized job.');
+    const bands = [[41,61],[49,69],[59,114],[99,264]];
+    const choice = bandChoice ?? (s.property ? [0.25,0.5,1,2].findIndex(x=>s.property<=x) : -1);
+    const band = bands[choice];
+    text('benchmark','Compare with pro prices by lot size ↘');
+    text('range',money(f.price)+' for your first cut · '+number(p.area)+' ft² of grass.');
+    for (const el of all('[data-band]')) {
+      el.disabled = p.area > acre*[.25,.5,1,2][el.dataset.band];
+      el.setAttribute('aria-pressed',!el.disabled && choice===+el.dataset.band);
+    }
+    text('proRange',band && p.area<=acre*[.25,.5,1,2][choice] ? money(band[0])+'–'+money(band[1])+' per visit for that lot size. Check whether a local price includes trimming and cleanup.' : 'For a closer comparison, try a local quote for the same cut in the offer box.');
   }
   function board(p) {
     const s=state, f=p.first, r=p.regular, o=p.offer, span=p.season;
@@ -251,7 +276,7 @@
       ['Per hour',money(Math.round(a.kept*6000/a.time)/100)],
       recurring&&['Per week, averaged',money(Math.round(a.kept*100/state.weeks)/100)]
     ]);
-    text('leave','Set aside a share of positive earnings per visit for taxes or savings. No tax rate is assumed.');
+    text('leave','Set aside a share of what you earn on each cut for taxes or savings.');
   }
   function render() {
     state.skips=state.interval ? Math.min(state.skips,Math.ceil(state.weeks*7/Math.round(state.interval*7))-1) : state.skips;
@@ -269,7 +294,7 @@
     changed=true;
     const draft=reply(state,estimate(state));
     const resetAcceptance=Object.keys(updates).some(k=>state[k]!==updates[k] && ![
-      'accept','actual','spent','paid','reserve','unit','frontW','frontD','backW','backD','pace'
+      'accept','actual','spent','paid','reserve','unit','frontW','frontD','backW','backD','pace','property','house','paving','beds'
     ].includes(k));
     state={...state,...updates};
     if (resetAcceptance) state.accept=false;
@@ -278,6 +303,13 @@
     text('calibration','');
     render(); save();
   }
+  $('applyLot').onclick=()=>{
+    const {frontArea,backArea}=Mowing.fromLot(state);
+    bandChoice=null;
+    change({front:true,back:true,frontArea,backArea,unit:'area'});
+    $('frontArea').focus({preventScroll:true});
+  };
+  all('[data-band]').forEach(el=>el.onclick=()=>{bandChoice=+el.dataset.band;render();});
   function setBoth(total,unit=state.unit) {
     const frontArea=state.back?Math.round(total*.4):total;
     change({unit,...(state.front?{frontArea}:{}),...(state.back?{backArea:state.front?total-frontArea:total}:{})});
@@ -356,7 +388,7 @@
   function toggleSize() {
     $('sizing').hidden=!$('sizing').hidden;
     $('measure').setAttribute('aria-expanded',!$('sizing').hidden);
-    text('measure',$('sizing').hidden?'Use steps or exact size ↗':'Close measurement ×');
+    text('measure',$('sizing').hidden?'Measure the grass ↗':'Close measurement ×');
   }
   $('measure').onclick=$('closeSize').onclick=toggleSize;
   $('measureApply').onclick=()=>{
@@ -381,6 +413,7 @@
   $('print').onclick=()=>window.print();
   $('reset').onclick=()=>{
     state={...defaults}; changed=false; edited='';
+    bandChoice=null;
     $('testArea').value=$('testTime').value='';
     text('calibration','');
     text('yardNotice','');

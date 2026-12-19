@@ -147,3 +147,67 @@ test('Short ownership language distinguishes the chosen mark from the unused dir
   assert.match(text,/ownership transfer for the final logo only/);
   assert.match(text,/Unused concepts stay with me/);
 });
+
+test('Rate trials price the same brief and extras while retaining negotiated fees',()=>{
+  const {rateTrial}=require('../live/a-logo-as-a-beginner/quote.js');
+  const example=parse();
+  assert.equal(example.sampleRate,true);
+  for(const rate of [15,30]){
+    const trial=rateTrial(example,rate);
+    assert.equal(price(trial).total,4.5*rate*100);
+    assert.equal(trial.sampleRate,false);
+    assert.deepEqual(parse(trial),trial);
+    const expanded=rateTrial({...example,private:true,transfer:true,privateFee:12,customPrivacy:true},rate);
+    assert.equal(expanded.transferFee,2*rate);
+    assert.equal(expanded.privateFee,12);
+    assert.equal(price(expanded).total,6.5*rate*100+1200);
+  }
+  assert.equal(example.rate,40);
+  assert.equal(price(example).total,18000);
+});
+test('Both client replies say what the client can use without a transfer',()=>{
+  for(const short of [true,false]){
+    const text=message(parse({source:true,concepts:2}),null,short);
+    assert.match(text,/online, in print, on packaging and in ads/);
+    assert.match(text,/I keep ownership/);
+    assert.match(text,/working file/);
+  }
+});
+
+test('A typed transfer or privacy price stays fixed even when it equals an example',()=>{
+  const {rateTrial}=require('../live/a-logo-as-a-beginner/quote.js');
+  const negotiated=parse({rate:15,transferFee:30,privateFee:15,transfer:true,private:true});
+  const trial=rateTrial(negotiated,30);
+  assert.equal(trial.transferFee,30);
+  assert.equal(trial.privateFee,15);
+  assert.deepEqual(parse(trial),trial);
+  assert.equal(price(trial).total,18000);
+});
+
+test('A seller can offer a smaller scope beside the full quote without changing the work',()=>{
+  const job=parse({client:'friend',rounds:2,budget:200,offerBoth:true});
+  assert.deepEqual(parse(JSON.parse(JSON.stringify(job))),job);
+  for(const short of [false,true]){
+    const text=message(job,null,short);
+    assert.match(text,/\$220 USD for 1 original concept, 2 revision rounds/);
+    assert.match(text,/\$180 USD for 1 original concept, 1 revision round/);
+    assert.match(text,/\$200 budget/);
+    assert.match(text,/I keep ownership/);
+    assert.match(text,/7 business days/);
+    assert.doesNotMatch(message({...job,offerBoth:false},null,short),/\$180/);
+    assert.doesNotMatch(message({...job,budget:220},null,short),/Which option/);
+    assert.doesNotMatch(message({...job,budget:130},null,short),/Which option/);
+    assert.doesNotMatch(message(job,job,short),/Which option/);
+    assert.doesNotMatch(message({...job,done:true},null,short),/Which option/);
+  }
+  assert.equal(price(job).total,22000);
+});
+test('A lower logo option omits the dropped files but keeps transfer and privacy',()=>{
+  const job=parse({budget:300,offerBoth:true,transfer:true,private:true,source:true,print:true});
+  const text=message(job);
+  assert.match(text,/\$340 USD .*a print PDF, and the working file/);
+  assert.match(text,/\$300 USD .*a transparent PNG and a scalable SVG\./);
+  assert.equal(text.match(/working file/g).length,1);
+  assert.match(text,/Both include a separate written ownership transfer/);
+  assert.match(text,/No portfolio use/);
+});

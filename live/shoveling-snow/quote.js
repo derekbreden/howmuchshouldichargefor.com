@@ -39,7 +39,14 @@ worksheet('driveway-snow-v2', snow, (s, update, el) => {
     button.setAttribute('aria-pressed', pos === i)
     button.onclick = () => select(true, true, i)
   }
-  txt('bankLabel', laneOnly(s) ? 'Cut through pile for this lane' : 'Clear pile at end of driveway')
+  txt('bankLabel', laneOnly(s) ? 'Plow pile across this lane' : 'Pile the plow left at the street')
+  const extras = el('bothExtras')
+  extras.hidden = !s.driveway || s.bank || s.sidewalk || s.done || s.accepted
+  if (!extras.hidden) {
+    const withBoth = visit({...s,bank:true,sidewalk:true})
+    extras.textContent = 'Add sidewalk + pile → ' + money(withBoth.now) + (v.back ? ' first visit' : ' total')
+    extras.onclick = () => update({bank:true,sidewalk:true})
+  }
   txt('walkLabel', laneOnly(s) ? 'Front door to that lane' : 'Front door to driveway')
   const toggle = (key, column) => {
     if (key === 'driveway') {
@@ -58,18 +65,25 @@ worksheet('driveway-snow-v2', snow, (s, update, el) => {
     ['sidewalk', 'streetTime'],
     ['bank', 'pileTime'],
   ]) {
-    const change = visit({ ...s, [key]: !s[key], accepted: false }).target - v.target
-    txt(
-      id,
-      s.done || s.accepted
-        ? ''
-        : s[key]
-          ? clock(v.first.work[key] + (v.back?.work[key] || 0))
-          : change
-            ? '+' + money(change)
-            : '+$0',
-    )
+    const added = visit({ ...s, [key]: true, accepted: false }).first.price
+    txt(id, s.done || s.accepted ? '' : s[key] ? clock(v.first.work[key]) : '→ ' + money(added) + ' total')
   }
+  el('firstround').hidden = !v.back || s.accepted
+  el('baseline').hidden = s.timed || s.done
+  el('timedChoice').hidden = s.done
+  el('measured').hidden = !s.timed || s.done
+  txt('paceLink', money(Math.round(100*s.rate)) + '/hr goal · ' + (s.done ? 'Edit pay' : s.timed ? 'Using your time' : 'Set my pace & pay'))
+  el('paceLink').onclick = () => { el('myPace').open = true }
+  el('trySpace').onclick = () => {
+    el('myPace').open = true
+    if (!s.timed) {
+      const trial = visit({...s, driveway:true, long:1, wide:1})
+      update({timedDepth:s.depth, timedHeavy:s.kind==='Wet & heavy', timedSpace:Math.min(300,trial.first.work.drive), timed:true})
+    }
+  }
+  const space = visit({...s, driveway:true, long:1, wide:1}).first.work.drive
+  txt('myDrive', `At ${s.depth}″ of ${s.kind.toLowerCase()} snow, allow about ${clock(space)} for one parking space.` +
+    (s.driveway ? ` Your ${laneOnly(s) ? 'lane' : 'driveway'} comes to ${clock(v.first.work.drive)}.` : ''))
   txt('phonePrice', money(v.now))
   txt('phoneTime', v.back ? '+' + money(v.later) + ' if needed' : clock(v.time) + ' · 1 visit')
   el('notice').hidden = s.done || v.first.time < 240
@@ -83,7 +97,7 @@ worksheet('driveway-snow-v2', snow, (s, update, el) => {
   txt('level', s.depth + '″')
   txt(
     'per',
-    `${s.accepted ? 'Your price' : s.done ? 'For the work done' : 'Suggested'} · ${v.back ? 'first visit' : 'one visit'}`,
+    `${s.accepted ? 'Your price' : s.done ? 'For the work done' : 'At ' + money(Math.round(100*s.rate)) + '/hr'} · ${v.back ? 'first visit' : 'one visit'}`,
   )
   txt('price', money(v.now))
   el('conditional').hidden = !v.back
@@ -102,7 +116,7 @@ worksheet('driveway-snow-v2', snow, (s, update, el) => {
         bank: 'Pile at the end',
         travel: 'There and back',
       })
-        .filter(([k]) => v.first.work[k])
+        .filter(([k]) => v.first.work[k] || v.back?.work[k])
         .map(
           ([k, label]) =>
             `<div>${label}<b>${clock(v.first.work[k])}${v.back?.work[k] ? ' + ' + clock(v.back.work[k]) : ''}</b></div>`,
@@ -112,15 +126,23 @@ worksheet('driveway-snow-v2', snow, (s, update, el) => {
   txt('rate', `${money(v.left)} left before tax after ${money(expenses)} in expenses.`)
   txt(
     'formula',
-    `${money(v.first.wage)} for ${v.first.time} min + ${money(v.first.cost)} expenses${v.back ? ' on the first visit' : ''}. Round up to $5, then apply your minimum to each visit.`,
+    [v.first, v.back].filter(Boolean).map((trip, i) => {
+      const reason = trip.price === Math.round(s.minimum * 100) ? 'your minimum' : 'rounded up to the next $5'
+      return (v.back ? i ? 'Return · ' : 'First · ' : '') +
+        `${money(trip.wage)} for ${clock(trip.time)} + ${money(trip.cost)} expenses` +
+        (trip.price === trip.wage + trip.cost ? '.' : ` → ${money(trip.price)} (${reason}).`)
+    }).join(' '),
   )
   el('again').hidden = el('timing').hidden = s.done
   el('record').hidden = !s.done
   el('second').hidden = !v.back
+  el('plowChoice').hidden = !s.driveway
+  el('moreDepth').hidden = v.pileReturn
   if (v.back)
     txt(
       'return',
-      `Only ${money(v.now)} if it stops. Add ${money(v.later)} to clear the same areas again with ${s.returnDepth}″ of new snow. Each includes travel. Any new plow pile is extra.`,
+      v.pileReturn ? `${money(v.later)} for just the pile · ${clock(v.back.time)} with travel. Both visits cost ${money(v.ask)}.` :
+      `Only ${money(v.now)} if it stops. Add ${money(v.later)} to clear the same areas again with ${s.returnDepth}″ of new snow. Each includes travel.${s.driveway ? ' A new plow pile is extra.' : ''}`,
     )
   el('bid').hidden = !s.check
   const lower = counteroffer(s)
@@ -128,7 +150,7 @@ worksheet('driveway-snow-v2', snow, (s, update, el) => {
   if (lower) {
     txt(
       'reduce',
-      `Use ${lower.changes.repeat ? 'two visits' : 'one visit'} · ${scope({ ...s, ...lower.changes })} for ${money(lower.price)}`,
+      `Use ${lower.changes.repeat ? (lower.changes.driveway && s.pileOnly ? 'one visit + pile return' : 'two visits') : 'one visit'} · ${scope({ ...s, ...lower.changes })} for ${money(lower.price)}`,
     )
     el('reduce').onclick = () => update({ ...lower.changes, check: false })
   }

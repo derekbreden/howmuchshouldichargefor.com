@@ -48,12 +48,13 @@
   <label>Full passes
    <select id="passes"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
   </label>
-  <button id="spotsButton" aria-expanded="false"><span id="spotsLabel">Mark stains</span><small id="spotsPrice"></small></button>
+  <button id="spotsButton" aria-expanded="false"><span id="spotsLabel">Extra pass</span><small id="spotsPrice"></small></button>
   <button id="walkButton" aria-pressed="false"><span id="walkLabel">+ Walkway</span><small id="walkPrice"></small></button>
  </div>
  <div class="editor" id="marked" hidden>
   <label>Slabs for an extra pass <select id="slabCount" aria-label="Number of marked slabs, from zero to ten"></select></label>
   <button id="clear">Clear marks</button><span id="stainNote"></span>
+  <button id="oil" class="link">Price oil treatment separately ↓</button>
  </div>
  <div class="editor" id="walkBox" hidden>
   <label>Walk length <span><input type="number" id="walkLength" aria-label="Walkway length in feet" inputmode="decimal"> ft</span></label>
@@ -63,7 +64,7 @@
 </section>
 <section class="ticket" aria-label="Your price">
  <div class="jobLabel"><span id="priceKind">Estimate</span><label aria-label="Currency"><select id="currency"><option>USD</option><option>GBP</option><option>EUR</option><option>CAD</option><option>AUD</option><option>NZD</option></select></label></div>
- <div class="quotePrice" aria-live="polite"><strong id="total">$220</strong><span id="perFoot"></span></div>
+ <div class="quotePrice" aria-live="polite"><strong id="total">$220</strong><a href="#unitBid" id="perFoot"></a></div>
  <div id="quick"></div>
  <div id="tape" class="tape" aria-hidden="true"></div>
  <div class="action"><a href="#message" class="primary" id="reply">See my quote <span>↗</span></a><button class="link" id="check">Check a price</button></div>
@@ -93,11 +94,12 @@
   <label>Water &amp; hauling<input id="waterCost" type="number" inputmode="decimal"></label>
   <label>Extra minutes<input id="waterTime" type="number" inputmode="decimal"></label>
  </div>
- <label class="check"><input id="block" type="checkbox"> Allow for blocked access or extra prep</label>
+ <label class="check"><input id="block" type="checkbox"> Allow for stain treatment or extra prep</label>
  <div class="pair" id="prep" hidden>
   <label>Added expenses<input id="extraCost" type="number" inputmode="decimal"></label>
   <label>Extra minutes<input id="extraTime" type="number" inputmode="decimal"></label>
  </div>
+ <p class="hint" id="prepTotal" hidden></p>
  <label hidden id="prepDetails">Prep reason for the customer
   <input type="text" id="prepReason" maxlength="150" placeholder="Clearing access to the wash area">
  </label>
@@ -114,15 +116,24 @@
  <div class="ledger" id="ledger"></div>
  <details>
   <summary>Where the example numbers come from</summary>
-  <p>The drawing starts with an invented US job. Two 10 ft lanes run 40 ft to a garage. A single trip takes 15 minutes each way, with another 20 minutes to unload, set up and pack. The truck costs $10 for the round trip.</p>
-  <p>At a target of $60 an hour, every minute costs a dollar. Budget 18 minutes to wash a 10 × 10 ft patch and $2 for supplies. That makes 20¢ per square foot. A $125 minimum protects a short booking. These are editable assumptions for a worked example.</p>
-  <p>For context, the <a href="https://joinbreasy.com/knowledge/power-washing-driveway-cost/" rel="noopener noreferrer" target="_blank">Breasy driveway guide</a> listed $125–$275 for a typical job in its 2026 headline, recorded December 17. This is one US buyer guide. There is no local sample here. Enter a quote from your area under Local comparison.</p>
+  <p>Two 10 ft lanes run 40 ft to a garage. A single trip takes 15 minutes each way, with another 20 minutes to unload, set up and pack. The truck costs $10 for the round trip.</p>
+  <p>At a target of $60 an hour, every minute costs a dollar. Budget 18 minutes to wash a 10 × 10 ft patch and $2 for supplies. That makes 20¢ per square foot. A $125 minimum protects a short booking.</p>
+  <p>The <a href="https://joinbreasy.com/knowledge/power-washing-driveway-cost/" rel="noopener noreferrer" target="_blank">Breasy driveway guide</a> puts a typical job at $125–$275. <a href="#comparison">Try a local price</a> for a driveway like this one.</p>
   <p>For a small drive, <a href="https://alldaypowerwashing.com/blog/driveway-pressure-washing-cost" rel="noopener noreferrer" target="_blank">All Day Power Washing</a> works through 200 ft² at 30¢ per ft² in its August 3, 2026 guide. That’s $60 before considering a minimum, travel or setup. Try 200 ft² in this drawing to see where your minimum takes over.</p>
  </details>
 </section>
 <section id="compare" class="working">
  <div class="numbered">02　/　Your decision</div>
  <h2>Is it worth the trip?</h2>
+ <details id="unitBid">
+  <summary>Try a price per square foot</summary>
+  <div class="pair">
+   <label>Price per ft²<input id="unitRate" type="number" min="0" max="999" step="any" inputmode="decimal" placeholder="e.g. 0.30"></label>
+   <label>Trip &amp; setup<select id="tripMode"><option value="all">Included</option><option value="plus">Add separately</option></select></label>
+  </div>
+  <p id="unitResult" aria-live="polite"></p>
+  <button id="useUnit" class="primary" hidden></button>
+ </details>
  <div class="pair">
   <label>Price to try<input id="override" type="number" inputmode="decimal" placeholder="Calculated" aria-describedby="trialPay"></label>
   <label>Local comparison<input type="number" id="comparison" inputmode="decimal" placeholder="Optional"></label>

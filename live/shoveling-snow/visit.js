@@ -10,6 +10,10 @@ const snow = {
   sidewalk: false,
   bank: false,
   pace: 11,
+  timed: false,
+  timedSpace: 11,
+  timedDepth: 4,
+  timedHeavy: false,
   approach: 6,
   supply: 2,
   rate: 30,
@@ -20,6 +24,7 @@ const snow = {
   accepted: false,
   budget: 30,
   repeat: false,
+  pileOnly: false,
   returnDepth: 2,
   when: '',
   pileAt: '',
@@ -33,17 +38,20 @@ const laneName = (s) =>
       ? 'farthest from the front door'
       : 'in the middle'
 
+const effort = (depth, heavy) => (heavy ? 1.5 : 1) * (0.5 + depth / 8)
 function visit(s) {
+  const pace = s.timed ? s.timedSpace / effort(s.timedDepth, s.timedHeavy) : s.pace
   const width = !s.driveway ? 0 : s.lane ? 1 : s.wide
   const cars = width * s.long
+  const pileReturn = s.pileOnly && s.driveway && s.repeat && !s.done
   const minutes = (depth, firstVisit) => {
-    const factor = (s.kind === 'Wet & heavy' ? 1.5 : 1) * (0.5 + depth / 8)
-    const task = (spaces) => Math.ceil(spaces * s.pace * factor)
+    const factor = effort(depth, s.kind === 'Wet & heavy')
+    const task = (spaces) => !firstVisit && pileReturn ? 0 : Math.ceil(spaces * pace * factor - 1e-8)
     return {
       drive: task(cars),
       walk: s.walk ? task(0.65 + 0.4 * laneNumber(s)) : 0,
       sidewalk: s.sidewalk ? task(1.25) : 0,
-      bank: firstVisit && s.bank ? Math.ceil(s.pace * width * 0.66) : 0,
+      bank: (firstVisit ? s.bank : pileReturn) ? Math.ceil(pace * width * 0.66 - 1e-8) : 0,
       travel: s.approach,
     }
   }
@@ -67,7 +75,7 @@ function visit(s) {
   const now = back ? Math.round((ask * first.price) / target) : ask
   const left = ask - add('cost')
   const hourly = Math.round((left * 60) / time)
-  return { first, back, target, offer, offerPay, ask, time, left, hourly, cars, width, now, later: ask - now }
+  return { first, back, pileReturn, target, offer, offerPay, ask, time, left, hourly, cars, width, now, later: ask - now }
 }
 function counteroffer(s) {
   if (s.done || !s.check) return
@@ -149,14 +157,16 @@ function plan(s, v) {
     )
   const when = s.when.trim() ? ' ' + s.when.trim() : ''
   const pile = s.pileAt.trim() ? ' I’ll put the snow ' + s.pileAt.trim() + '.' : ''
-  const back = v.back
+  const back = v.pileReturn
+    ? ' If the plow comes back, I can return just to clear the new pile ' + (laneOnly(s) ? 'across that lane' : 'at the end of the driveway') + ' for another ' + dollars(v.later) + ' (' + dollars(v.ask) + ' for both). I’ll confirm first.'
+    : v.back
     ? ' If you need a second visit for up to ' +
       s.returnDepth +
       '″ more, I can do the same areas for another ' +
       dollars(v.later) +
       ' (' +
       dollars(v.ask) +
-      ' for both). I’ll confirm first. A new plow pile is extra.'
+      ' for both). I’ll confirm first.' + (s.driveway ? ' A new plow pile is extra.' : '')
     : ''
   const start =
     v.first.time >= 240

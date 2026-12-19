@@ -33,7 +33,41 @@ worksheet('brownies-v2', tray, (s, update, el) => {
   }
   previous = b.units
   const txt = (k, t) => (el(k).textContent = t)
+  const locked = b.reserved > 0
+  const full = b.reserved === b.units
+  el('reserved').max = b.units
+  el('sell').min = Math.max(1,b.reserved)
   el('sell').max = b.units
+  txt('promises', locked ? `${b.reserved} reserved for ${usd(b.booked)} total` : 'Already promised a price?')
+  txt('lockedHint',locked ? 'These orders count toward sales. Their price and cut stay the same when you change the sign.' : 'Include these pieces in the number you expect to sell.')
+  el('unbook').hidden = !locked
+  const clearOffer = () => {
+    el('another').open=false
+    el('extras').value=el('extraOffer').value=''
+  }
+  el('unbook').onclick = () => {clearOffer();update({reserved:0,promised:0})}
+  el('another').hidden=!locked || full
+  const preview = () => {
+    const pieces = el('extras').valueAsNumber, amount=el('extraOffer').valueAsNumber
+    const deal=addOffer(s,pieces,amount)
+    el('addOrder').hidden=!deal
+    if (!deal) {
+      txt('offerPreview',pieces>b.units-b.reserved ? 'Only '+(b.units-b.reserved)+' available.' : 'Enter the number of pieces and the price for the whole order.')
+      return
+    }
+    const result=cut({...s,...deal})
+    txt('offerPreview',`If you accept, you’ll have ${result.reserved} reserved for ${usd(result.booked)}. ` +
+      (result.open ? `${result.open} more at ${usd(result.ask)} each. ` : '') +
+      `${usd(result.cleared)} left ${s.hasGoal && !s.payFirst ? 'after costs' : 'after costs and pay'} · ` +
+      (result.gap<0 ? usd(-result.gap)+' short' : result.gap ? usd(result.gap)+' over goal' : 'goal met'))
+    txt('addOrder',`Reserve ${pieces} more for ${usd(Math.round(amount*100))}`)
+    el('addOrder').onclick=()=>{clearOffer();update(deal)}
+  }
+  el('another').ontoggle=()=>update({})
+  el('extras').oninput=el('extraOffer').oninput=preview
+  preview()
+  for(const input of document.querySelectorAll('.board input, .board select, #cuts button, #whole')) input.disabled=locked
+  el('edit').disabled=full
   el('sell').value = b.sold
   const btn = (node, selected, fn) => {
     node.setAttribute('aria-pressed', selected)
@@ -120,6 +154,8 @@ worksheet('brownies-v2', tray, (s, update, el) => {
   el('reset').onclick = () => {
     editing = false
     previous = 0
+    clearOffer()
+    el('orders').open=false
     update(tray)
   }
   const short = b.gap < 0
@@ -170,8 +206,14 @@ worksheet('brownies-v2', tray, (s, update, el) => {
   el('edit').classList.toggle('low', b.unsold && b.revenue < b.goal)
   txt('guide', (b.unsold ? b.unsold + ' left over' : 'All sold') + ' at ' + usd(b.ask) + ' each')
   if (s.sell > b.units) txt('guide', `Only ${b.units} pieces for ${s.sell} possible sales`)
-  txt('tap', 'Tap how many sell')
+  txt('tap', locked ? `${b.reserved} reserved` : 'Tap how many sell')
   txt('subtotal', b.sold + ' × ' + usd(b.ask) + ' = ' + usd(b.revenue))
+  if(locked) {
+    txt('priceBasis', full ? 'All pieces reserved' : 'Price for the rest')
+    txt('mode', `${b.reserved} reserved for ${usd(b.booked)}` + (b.open ? ` + ${b.open} more at ${usd(b.ask)}` : ''))
+    txt('guide', full ? 'All pieces reserved' : `${b.open} more at ${usd(b.ask)} each · ${b.unsold} left over`)
+    txt('subtotal', full ? usd(b.booked) + ' total' : `${usd(b.booked)} + ${b.open} × ${usd(b.ask)} = ${usd(b.revenue)}`)
+  }
   el('outcome').hidden = s.hasGoal ? !s.sale : !b.manual && !b.unsold
   txt('cashResult', b.left < 0 ? usd(-b.left) + ' loss after costs' : usd(b.left) + ' after costs')
   if (s.hasGoal)
@@ -187,10 +229,20 @@ worksheet('brownies-v2', tray, (s, update, el) => {
         ? 'Use the sellout price · ' + usd(b.sellout) + ' each'
         : 'Use suggested ' + usd(b.suggested),
   )
+  if (locked) {
+    el('outcome').hidden=false
+    el('suggest').hidden=!short || !b.open
+    txt('suggest', 'Use '+usd(b.suggested)+' for the next '+b.open)
+  }
   el('suggest').disabled = b.suggested > 9999900
   el('suggest').onclick = () => {
     editing = false
     update({ [flag]: hold, [field]: (hold ? b.suggested : b.sellout) / 100 })
+  }
+  for(const button of document.querySelectorAll('.adopt')) {
+    button.hidden = !short || !b.open || el('suggest').disabled
+    button.textContent = s.sale ? 'Use ' + usd(b.suggested) + ' each for ' + (locked ? 'the next ' : '') + b.open : 'Use ' + usd(b.suggested) + ' for this pan'
+    button.onclick = () => { editing=false; update({[flag]:true,[field]:b.suggested/100}) }
   }
   txt('cols', s.across)
   txt('rows', s.down)
@@ -227,12 +279,15 @@ worksheet('brownies-v2', tray, (s, update, el) => {
     const reaches = s.sale && s.hasGoal && i + 1 === b.paid
     piece.classList.toggle('reaches', reaches)
     if (s.sale) {
+      piece.classList.toggle('booked', i < b.reserved)
+      piece.disabled = i < b.reserved
+      if(i === b.reserved-1) piece.disabled=false
       piece.setAttribute('aria-pressed', i < b.sold)
-      piece.setAttribute('aria-label', `Sell ${i + 1} of ${b.units}` + (reaches ? ' and reach goal' : ''))
+      piece.setAttribute('aria-label', (i < b.reserved ? 'Reserved piece ' : 'Sell ') + `${i + 1} of ${b.units}` + (reaches ? ' and reach goal' : ''))
     }
   })
-  txt('price', usd(b.ask))
-  txt('unit', s.sale ? 'each' : 'per pan')
+  txt('price', usd(full ? b.booked : b.ask))
+  txt('unit', full ? 'total' : s.sale ? 'each' : 'per pan')
   txt('amount', `${b.sold} of ${b.units}`)
   txt('taking', s.sale ? 'Sales' : 'Order total')
   txt('total', usd(b.revenue))
@@ -256,7 +311,7 @@ worksheet('brownies-v2', tray, (s, update, el) => {
     const units = s.sale ? b.units : 1
     const reached = b.gap >= 0
     const missing = b.paid > units
-    txt('balance', usd(b.cleared) + (s.payFirst ? ' profit' : ' left') + ' · ' + margin)
+    txt('balance', (locked && el('another').open ? 'Current plan · ' : '') + usd(b.cleared) + (s.payFirst ? ' profit' : ' left') + ' · ' + margin)
     el('plan').classList.toggle('short', !reached)
     let capacity = ''
     if (missing && b.pans) {
@@ -273,17 +328,22 @@ worksheet('brownies-v2', tray, (s, update, el) => {
       capacity = `At ${at}, you need ${b.paid} of ${units}.`
       txt('tap', '★ Need ' + b.paid + ' sales')
     } else if (s.sale) capacity = 'No sales needed to cover $0.'
+    if(locked){
+      if(!missing) capacity = b.paid===b.reserved ? 'Your reserved orders cover the goal.' : `After the reserved orders, sell ${b.paid-b.reserved} more at ${at}.`
+      else if (!b.pans) capacity = 'A full pan leaves '+usd(b.perPan)+'. Another pan at this price won’t cover its costs and pay.'
+      else capacity = `Sell ${b.salesNeeded - b.reserved} more at ${at} across ${b.pans} pans in all, keeping the same costs per pan.`
+    }
     txt('capacity', capacity)
     if (missing) el('plan').append(el('capacity'))
     else el('balance').after(el('capacity'))
-    const fragile = s.sale && reached && b.gap < b.ask
+    const fragile = s.sale && b.open && reached && b.gap < b.ask
     txt('risk', fragile ? `One fewer sale would put you ${usd(b.ask - b.gap)} short.` : '')
     el('capacity').hidden = !capacity
     el('changeSales').hidden = !s.sale || missing || !b.paid || b.paid === b.sold
     if (!el('changeSales').hidden) {
       txt(
         'changeSales',
-        `Try ${b.paid} sales at ${usd(b.ask)} → ${usd(b.ask * b.paid - b.expenses - b.pay)} left`,
+        `Try ${b.paid} sales${locked ? " in all" : " at " + usd(b.ask)} → ${usd(b.booked + b.ask * (b.paid - b.reserved) - b.expenses - b.pay)} left`,
       )
       el('changeSales').onclick = () => {
         editing = false
@@ -293,7 +353,7 @@ worksheet('brownies-v2', tray, (s, update, el) => {
     const change = el('changePrice')
     change.hidden = b.suggested === b.ask || !b.suggested
     change.disabled = b.suggested > 9999900
-    const qty = s.sale ? ` for all ${b.sold} sales` : ' per pan'
+    const qty = locked ? ` for the next ${b.open}` : s.sale ? ` for all ${b.sold} sales` : ' per pan'
     txt(
       'changePrice',
       (change.disabled ? 'Would need ' : 'Use ') +
@@ -356,20 +416,24 @@ worksheet('brownies-v2', tray, (s, update, el) => {
     'math',
     `${direct}${labor}${target} = ${usd(b.goal)} in sales needed. ${round} That’s ${usd(b.suggested)}${s.sale ? ' each.' : ' per pan.'}`,
   )
+  if(locked) txt('math', `${direct}${labor}${target} = ${usd(b.goal)} in sales needed. You have ${usd(b.booked)} in orders.` +
+    (b.booked>=b.goal ? ' That meets your goal.' : b.open ? ` Divide the remaining ${usd(b.goal-b.booked)} by ${b.open} and round up to ${usd(b.suggested)} each.` : ` You still need ${usd(b.goal-b.booked)}.`))
   const name = s.small.trim() || 'Brownies'
   txt('name', name)
   txt('tag', `${usd(b.ask)} each`)
   const fundraiser = s.sale && s.hasGoal && !s.payFirst
   const benefit = fundraiser ? s.benefit.trim() : ''
   if (s.sale) showComparison(s, b, name, benefit)
+  if (full) el('compare').hidden=el('print').hidden=el('placard').hidden=true
   el('cause').hidden = !fundraiser
   el('benefit').hidden = !benefit
   txt('benefit', benefit ? 'For ' + benefit : '')
-  txt('output', s.sale ? 'For the table' : 'For your customer')
-  txt('jump', s.sale ? 'Make a price sign ↓' : 'Review pickup message ↓')
+  txt('output', full ? 'For your order book' : s.sale ? 'For the table' : 'For your customer')
+  txt('jump', full ? 'Review reserved orders ↓' : s.sale ? 'Make a price sign ↓' : 'Review pickup message ↓')
   el('reply').value = s.sale
     ? `${name} are ${usd(b.ask)} each.${benefit ? ' We’re raising money for ' + benefit + '.' : ''} Each piece is about ${inches(b.w / s.across)} × ${inches(b.h / s.down)}.${s.when.trim() ? ' Pickup ' + s.when.trim() + '.' : ''} How many would you like?`
     : `I can make a ${s.size}″ pan (${name}) for ${usd(b.ask)}, ${b.units === 1 ? 'uncut' : `cut into ${b.units} pieces`}. ${s.when.trim() ? `Does pickup ${s.when.trim()} work?` : 'What time works for pickup?'}`
+  if(full) el('reply').value = `${name} · ${b.reserved} reserved for ${usd(b.booked)} total.`
   txt('knife', `Cutting guide · ${s.size}″ · ${b.units} ${b.units === 1 ? 'piece' : 'pieces'}`)
   for (const [k, side, n, edge] of [
     ['widths', b.w, s.across, 'left'],
@@ -413,9 +477,12 @@ function showComparison(s, b, name, benefit) {
   scale.setProperty('--longest', Math.max(2.5, width, height))
   id('compareSize').textContent = `${inches(width)} × ${inches(height)}`
   id('comparePrice').textContent = price
-  const loss = b.expenses - b.units * b.ask
+  const loss = b.expenses - b.booked - (b.units - b.reserved) * b.ask
   id('offer').hidden = loss > 0
   id('orderCount').textContent = orderAdvice(s, b, loss)
+  if(b.reserved) id('orderCount').textContent = b.paid <= b.units
+    ? b.paid===b.reserved ? 'Your reserved orders cover the goal.' : `You need ${b.paid-b.reserved} more at ${price} each.`
+    : `Selling the remaining ${b.units-b.reserved} at ${price} leaves you ${usd(b.target-b.perPan)} short.`
   const item = name === tray.small ? 'fudge brownies' : name
   const purpose = benefit ? ` to raise money for ${benefit}` : ''
   const pickup = s.when.trim() ? ` Pickup ${s.when.trim()}.` : ''

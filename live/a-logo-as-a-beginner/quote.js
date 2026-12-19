@@ -3,10 +3,10 @@
 const Identity = (() => {
   const defaults = {
     concepts:1, rounds:1, print:false, source:false, transfer:false, private:false,
-    rate:40, briefTime:.5, conceptTime:2, roundTime:1, finishTime:1, printTime:.5, sourceTime:.5,
-    transferFee:80, privateFee:40, expenses:0, discount:0,
+    rate:40, sampleRate:true, briefTime:.5, conceptTime:2, roundTime:1, finishTime:1, printTime:.5, sourceTime:.5,
+    transferFee:80, privateFee:40, customTransfer:false, customPrivacy:false, expenses:0, discount:0,
     currency:'USD', client:'business', done:false, actual:null, days:7,
-    budget:null, local:null, reserve:0, weekly:1, weeks:46
+    budget:null, offerBoth:false, local:null, reserve:0, weekly:1, weeks:46
   };
   const limits = {
     concepts:[1,6,1], rounds:[0,12,1], rate:[.01,1e5,.01], briefTime:[0,300,.01],
@@ -29,6 +29,9 @@ const Identity = (() => {
         s[k]=Math.min(max,Math.max(min,Math.round(x*(1/step))/(1/step)));
       }
     }
+    s.sampleRate=s.rate===defaults.rate && (raw?.sampleRate===true || raw?.rate===undefined);
+    if(raw?.customTransfer===undefined && raw?.transferFee!==undefined)s.customTransfer=true;
+    if(raw?.customPrivacy===undefined && raw?.privateFee!==undefined)s.customPrivacy=true;
     return s;
   }
   const round=n=>Math.round((n+Number.EPSILON)*100)/100;
@@ -106,10 +109,37 @@ const Identity = (() => {
           }
     return best;
   }
+  function rateTrial(s,rate) {
+    const trial={...s,rate,sampleRate:false};
+    if(!s.customTransfer)trial.transferFee=round(2*rate);
+    if(!s.customPrivacy)trial.privateFee=rate;
+    return trial;
+  }
+  function optionsMessage(s,fit,short) {
+    const sameFiles=s.print===fit.print && s.source===fit.source;
+    const output=work=>short?['PNG','SVG',...(work.print?['PDF']:[]),...(work.source?['working file']:[])].join(' + '):listing(files(work));
+    function option(work) {
+      const scope=plural(work.concepts,'original concept')+', '+(work.rounds?plural(work.rounds,'revision round'):'no revisions');
+      return '• '+money(work,price(work).total)+' '+work.currency+' for '+scope+(sameFiles?'':', plus '+output(work))+'.';
+    }
+    const intro=(s.client==='friend'?'I’d love to make your logo. ':'')+'Here are two options. The second fits your '+money(s,cents(s.budget))+' budget.';
+    const rights=s.transfer?'Both include a separate written ownership transfer for the final logo only.':'You can use the final logo for one business online, in print, on packaging and in ads. I keep ownership.';
+    const terms='Either way you get one finished logo'+(sameFiles?' as '+output(s):'')+'. '+rights+' Unused concepts stay with me.'+
+      (s.private?' No portfolio use.':short?'':' May I show the finished logo in my portfolio after launch?');
+    const time='Allow '+plural(s.days,'business day')+' from the brief, plus feedback time.';
+    const details=(s.rounds?(short?'One list of changes per round. ':'One combined list of changes to the chosen design counts as one round. '):'')+
+      'Extra rounds are '+money(s,cents(s.roundTime*s.rate))+' each.'+
+      (short?'':' A new concept is '+money(s,cents(s.conceptTime*s.rate))+'. I’ll check with you before starting extras.');
+    return [intro,option(s)+'\n'+option(fit),terms,details,time+' Which option works for you?'].join('\n\n');
+  }
   function message(s,old=null,short=false) {
     const amount=n=>money(s,n);
     const q=price(s,old);
     const {total}=q;
+    if(s.offerBoth && !old && !s.done && s.budget!==null && cents(s.budget)<total){
+      const fit=trim(s);
+      if(fit)return optionsMessage(s,fit,short);
+    }
     const change=old?delta(s,old):null;
     const editing=change && (change.changes.length>0 || change.schedule);
     const schedule=change?.schedule||'';
@@ -134,20 +164,21 @@ const Identity = (() => {
     const lines=[lead+reduced+expense];
     if(schedule) lines.push(schedule);
     if(change?.changes.length) lines.push('Changes from the first quote\n'+change.changes.map(x=>'• '+x.label+'  '+(x.amount>0?'+':'')+amount(x.amount)).join('\n'));
+    const usage='You can use the final logo for one business online, in print, on packaging and in ads.';
     if(short){
       const handoff=['PNG','SVG',...(s.print?['PDF']:[]),...(s.source?['working file']:[])].join(' + ');
       lines.push(mark+', '+(s.rounds?plural(s.rounds,'revision round'):'no revisions')+', one final logo ('+handoff+'). '+
-        (s.transfer?'Includes a separate written ownership transfer for the final logo only. Unused concepts stay with me.':'Includes business use. Ownership is separate.')+
+        (s.transfer?'Includes a separate written ownership transfer for the final logo only. Unused concepts stay with me.':usage+' I keep ownership. Unused concepts stay with me.')+
         (s.private?' No portfolio use.':''));
       lines.push(s.done?'May I send the bill?':(schedule?'':'Allow '+plural(s.days,'business day')+' plus feedback time. ')+'Extra rounds are '+amount(roundCharge)+' each. Does that work for you?');
       return lines.join('\n\n');
     }
     lines.push('The fee covers '+mark+', '+rounds+' and one finished logo. '+(s.rounds?(s.done?'I counted':'Please send')+' one combined list of edits per round. ':'')+(s.done?'The final files include ':'I’ll deliver ')+listing(files(s))+'.');
-    lines.push((s.transfer?'I’ve included '+amount(cents(s.transferFee))+' for a separate written transfer of the final logo.':'The quote includes use of the final logo for your business online, in print, on packaging and in ads. We can discuss ownership separately.')+' Unused ideas stay with me. '+(s.private?'I’ll keep the project out of my portfolio.':'May I show the finished logo in my portfolio after launch?'));
+    lines.push((s.transfer?'I’ve included '+amount(cents(s.transferFee))+' for a separate written transfer of the final logo.':usage+' I keep ownership unless we agree on a separate transfer.')+' Unused ideas stay with me. '+(s.private?'I’ll keep the project out of my portfolio.':'May I show the finished logo in my portfolio after launch?'));
     if(!s.done) lines.push('Another round would be '+amount(roundCharge)+' and a new concept '+amount(extraIdea)+'. I’ll ask before doing extra work. '+(schedule?'':'Allow '+plural(s.days,'business day')+' from the brief, plus time for feedback. ')+(editing?'Shall I go ahead with the changes?':'If that works, send the exact name and where the logo will appear.'));
     else lines.push('Does that match your understanding? If so, I’ll send the bill.');
     return lines.join('\n\n');
   }
-  return {defaults,limits,currencies,parse,cents,money,plural,time,listing,price,income,delta,trim,message};
+  return {defaults,limits,rateTrial,currencies,parse,cents,money,plural,time,listing,price,income,delta,trim,message};
 })();
 if(typeof module!=='undefined') module.exports=Identity;
