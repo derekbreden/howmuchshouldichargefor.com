@@ -1,0 +1,1669 @@
+{
+  "metadata": {
+    "generated": "2026-12-19",
+    "scope": "Top 12 'playing with numbers at the earliest stage of exploring a business' explorer families mined across 37,231 real US search records.",
+    "datasets_mined": [
+      {
+        "name": "Google-search-ideas.csv",
+        "rows": 15063,
+        "period": "Dec 2025 – Nov 2026",
+        "market": "United States, Google only, English",
+        "note": "Google Ads Keyword Planner historical search bands and top-of-page bids across 20 operational/maker discovery groups."
+      },
+      {
+        "name": "3D-printing-searches.csv",
+        "rows": 297,
+        "period": "Dec 2025 – Nov 2026",
+        "market": "United States, Google only, English",
+        "note": "Active benchmark cluster validating the 3-tool connected explorer pattern."
+      },
+      {
+        "name": "research/atlas/bands.csv & jobs.json",
+        "rows": 1722,
+        "banded_rows": 1591,
+        "period": "Dec 2025 – Nov 2026",
+        "market": "United States, Google only, all languages",
+        "note": "1,722 'how much should I charge for…' continuations across 31 families (731 with numeric Google Ads bands)."
+      },
+      {
+        "name": "browser-tools/research/plain-questions/needs.js",
+        "rows": 20149,
+        "families": 1696,
+        "collected": "2026-12-17",
+        "market": "United States, English autocomplete",
+        "note": "20,149 plain-language Google suggestions across 80 openings (zero tool words required)."
+      }
+    ],
+    "total_search_records_mined": 37231,
+    "selection_filters": [
+      "Real Google Ads search bands (>= 100–1K anchor queries; zero 0–10 guesses).",
+      "High 'what happens if I move this slider?' replayability — visitors keep testing scenarios voluntarily after their first number.",
+      "Natural connected 2-to-3 tool chain where one tool's missing input is another real Google search.",
+      "Clear task-native visual 3rd leg (drawn physical object/layout, not a form wall) and natural Bomcad or files-not-APIs bridge where relevant."
+    ],
+    "scoring_weights": {
+      "replayability_and_slider_joy": 0.35,
+      "connected_tool_chain_strength": 0.3,
+      "verified_search_demand": 0.2,
+      "bomcad_or_files_bridge": 0.15
+    }
+  },
+  "opportunities": [
+    {
+      "rank": 1,
+      "id": "plywood-woodshop-quote",
+      "title": "Plywood Cut-List, Board-Feet & Woodshop Quote",
+      "category": "Maker & shop",
+      "status": "new",
+      "peak_band": "1K–10K",
+      "demand_score": 88,
+      "replayability_score": 98,
+      "chain_score": 96,
+      "bomcad_fit": "Direct",
+      "composite_score": 95,
+      "early_stage_moment": "A weekend woodworker is asked to build a custom bookshelf or set of garage cabinets. They have rough dimensions and a lumberyard sheet price, and want to know how many 4×8 sheets it takes and what to charge without eating an entire $85 sheet of scrap.",
+      "what_happens_if_sliders": [
+        "Add one extra shelf or deepen the cabinet by 2 inches — watch parts spill onto a second 4×8 sheet and jump material cost by $85 at once.",
+        "Toggle grain direction lock vs rotated cuts — see usable offcuts drop from 38% waste to 12%.",
+        "Slide batch quantity from 1 bookcase to 3 — watch sheet waste and setup hours shrink unit cost by a third.",
+        "Move shop hourly goal ($25 to $75/hr) and sanding/finishing coats — watch the customer quote and take-home move live."
+      ],
+      "exact_google_searches": [
+        {
+          "keyword": "cut list optimizer",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 0.67,
+          "cpc_high_usd": 7.04,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "cutting list calculator",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 0.05,
+          "cpc_high_usd": 1.8,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how to figure board feet",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 0.01,
+          "cpc_high_usd": 0.4,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "plywood cut calculator",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 1.25,
+          "cpc_high_usd": 9.84,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "plywood cutting optimizer",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 2.0,
+          "cpc_high_usd": 10.0,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "board feet price calculator",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much is walnut per board foot",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 0.28,
+          "cpc_high_usd": 1.4,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "project margin calculator",
+          "us_monthly_band": "10K–100K",
+          "cpc_low_usd": 0.39,
+          "cpc_high_usd": 6.22,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        }
+      ],
+      "plain_question_signals": [
+        {
+          "phrase": "how to calculate board feet",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "how to figure out square feet",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "how to figure out angle cuts",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        }
+      ],
+      "connected_tools": [
+        {
+          "step": 1,
+          "name": "4×8 Sheet & Board-Foot Nesting Explorer",
+          "entry_search": "plywood cut calculator / cut list optimizer",
+          "gives_to_next": "Whole sheets needed, board feet, kerf loss, and reusable offcut area."
+        },
+        {
+          "step": 2,
+          "name": "Custom Woodwork Quote Builder",
+          "entry_search": "board feet price calculator / project margin calculator",
+          "gives_to_next": "Itemized material + hardware + finish + shop-hour quote and hourly pay."
+        },
+        {
+          "step": 3,
+          "name": "Tool Payback & Small-Batch Run Planner",
+          "entry_search": "break even point calculator",
+          "gives_to_next": "Exact number of builds to pay off a track saw or router and batch-of-3 discount options."
+        }
+      ],
+      "task_native_third_leg": {
+        "name": "Live 4×8 Sheet Nesting Canvas",
+        "interaction": "Drag or resize cabinet panels directly on drawn 4×8 sheets with kerf lines, grain arrows, and labeled offcuts.",
+        "visual_truth": "Makes the 'one extra panel triggers a whole second $85 sheet' cliff unmistakable at a glance."
+      },
+      "strongest_real_competitor": {
+        "name": "CutList Optimizer",
+        "url": "https://www.cutlistoptimizer.com/",
+        "where_it_stops": "Strong 2D nesting solver, but stops at geometry — zero lumber/hardware pricing, zero sanding/finishing labor, no customer quote, and ad/paywall friction on mobile."
+      },
+      "what_search_leaves_out": [
+        "The whole-sheet cliff: needing 1.08 sheets means buying 2 sheets, not 1.08.",
+        "Sanding, glue-up, and multi-coat finishing hours (often 35–45% of real build time).",
+        "Blade kerf, panel trim edge, and grain-direction rules that block naive rotation.",
+        "Delivery, stairs, and installation trip time left off a pure material estimate."
+      ],
+      "bridge": {
+        "target": "Bomcad + Files-not-APIs",
+        "mechanism": "Download printable shop cut-sheet PDF + lumberyard shopping list CSV, or open the exact parts & hardware BOM inside Bomcad for sheet-stock tracking and repeat builds."
+      }
+    },
+    {
+      "rank": 2,
+      "id": "bakery-recipe-menu-pricing",
+      "title": "Recipe Batch Cost, Bake-Sale & Menu Pricing",
+      "category": "Food & cottage baking",
+      "status": "extends-live",
+      "peak_band": "1K–10K",
+      "demand_score": 92,
+      "replayability_score": 95,
+      "chain_score": 98,
+      "bomcad_fit": "Files-not-APIs + Batch BOM",
+      "composite_score": 94,
+      "early_stage_moment": "A home baker or aspiring food-truck/cafe owner priced their first tray of cookies or sandwich menu off grocery receipts, and wants to know whether selling at a Saturday market or taking a 4-dozen order actually pays them per hour.",
+      "what_happens_if_sliders": [
+        "Slide expected sell-through from 100% down to 70% — watch unsold leftovers push true food cost from 28% to 40%.",
+        "Step order size across batch boundaries (18 cookies per batch -> 36 -> 54) — watch a 4th dozen force a 3rd tray with 6 spare pieces.",
+        "Move booth fee ($50 to $150) and price per item — watch the Saturday break-even count shift live.",
+        "Swap ingredient pack sizes (grocery retail vs Costco/restaurant supply) — watch margin jump per pan."
+      ],
+      "exact_google_searches": [
+        {
+          "keyword": "food cost calculator",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 1.6,
+          "cpc_high_usd": 17.94,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "menu pricing calculator",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 1.6,
+          "cpc_high_usd": 17.94,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "menu cost calculator",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 1.6,
+          "cpc_high_usd": 17.94,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "baking cost calculator",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 0.7,
+          "cpc_high_usd": 5.39,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "catering pricing calculator",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much should i charge for a dozen homemade cookies",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "catering quote template",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 3.01,
+          "cpc_high_usd": 14.86,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "break even point calculator",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 1.98,
+          "cpc_high_usd": 11.4,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        }
+      ],
+      "plain_question_signals": [
+        {
+          "phrase": "how to figure out food cost",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "how much should i charge for a dozen homemade cookies",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "how much should i charge for a loaf of sourdough",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        }
+      ],
+      "connected_tools": [
+        {
+          "step": 1,
+          "name": "Ingredient Pack & Batch Yield Coster",
+          "entry_search": "food cost calculator / baking cost calculator",
+          "gives_to_next": "True cost per batch, per portion, and per oven slot from real pack prices."
+        },
+        {
+          "step": 2,
+          "name": "Pan / Menu Price & Leftover Explorer",
+          "entry_search": "menu pricing calculator / how much should i charge for a dozen homemade cookies",
+          "gives_to_next": "Selling price, food-cost %, hourly pay after active wrapping/cleanup, and local bakery size comparison."
+        },
+        {
+          "step": 3,
+          "name": "Market Stall & Cafe Break-Even Planner",
+          "entry_search": "break even point calculator / catering pricing calculator",
+          "gives_to_next": "Exact pans or plates to clear table fees and hit a Saturday or monthly take-home goal."
+        }
+      ],
+      "task_native_third_leg": {
+        "name": "Scaled Tray / Plate Grid + Food-Cost Dial",
+        "interaction": "Tap pieces on a drawn pan or drag menu portions to see sold vs leftover units beside a live 25–35% food-cost meter.",
+        "visual_truth": "Proves visually why a cheap ingredient cost still loses money when 4 pieces go home unsold or packaging takes 30 seconds each."
+      },
+      "strongest_real_competitor": {
+        "name": "RecipePricer & BakeProfit",
+        "url": "https://recipepricer.com/",
+        "where_it_stops": "Multi-step wizards that lock saving/export behind paid plans, assume 100% sell-through, ignore oven-batch spillovers, and default labor to unrealistic numbers (BakeProfit defaults focaccia labor to 8 min against its own 2–3.5 hr hint)."
+      },
+      "what_search_leaves_out": [
+        "Unsold leftovers at markets or pop-ups quietly wreck unit margins.",
+        "Batch-size cliffs: an 18-cookie recipe makes a 2-dozen order bake 36 and leaves 12 spares.",
+        "Wrapping, boxing, labeling, and table-sitting hours hidden outside recipe prep time.",
+        "Portion size differences when comparing $2.50 homemade squares to $5 storefront bars."
+      ],
+      "bridge": {
+        "target": "Files-not-APIs + Bomcad Batch BOM",
+        "mechanism": "Printable cutting guide, customer table sign, and local JSON/CSV recipe book; scales cleanly into Bomcad multi-level recipe BOM & ingredient lot inventory for cottage/CPG brands."
+      }
+    },
+    {
+      "rank": 3,
+      "id": "metal-weight-bend-welding",
+      "title": "Metal Weight, Sheet-Metal Bend & Welding/Fab Quote",
+      "category": "Maker & shop",
+      "status": "new",
+      "peak_band": "1K–10K",
+      "demand_score": 89,
+      "replayability_score": 94,
+      "chain_score": 96,
+      "bomcad_fit": "Direct",
+      "composite_score": 93,
+      "early_stage_moment": "A solo fabricator or mobile welder is pricing a custom steel table frame, bracket run, or trailer repair. They need stock weight for the steel yard, flat-blank lengths before bending, and a weld/fit-up quote they can text before driving out.",
+      "what_happens_if_sliders": [
+        "Swap steel plate from 3/16\" to 1/4\" or switch steel to 6061 aluminum — watch lbs, $/lb stock cost, and 1-person vs 2-person lift weight flip live.",
+        "Drag bend angle and inside bend radius — watch flat blank length and K-factor deduction shift on the unfolding diagram.",
+        "Adjust linear weld feet, multi-pass fillet size, and fit-up/grind multiplier (1.5× to 4× arc-on time) — watch shop hours and gas/wire cost move.",
+        "Slide mobile rig drive miles and generator fuel vs in-shop bay rate — compare on-site vs drop-off pricing."
+      ],
+      "exact_google_searches": [
+        {
+          "keyword": "steel weight calculator",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 0.01,
+          "cpc_high_usd": 8.01,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "metal plate weight calculator",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 0.02,
+          "cpc_high_usd": 10.48,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "metal weight calculator",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 0.03,
+          "cpc_high_usd": 7.83,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "angle iron weight calculator",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "bend allowance in sheet metal",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 0.93,
+          "cpc_high_usd": 16.23,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "calculating bend deduction",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 2.37,
+          "cpc_high_usd": 15.53,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "welding cost calculator",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 1.56,
+          "cpc_high_usd": 3.78,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "welding price calculator",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 1.56,
+          "cpc_high_usd": 3.78,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "laser cutting cost calculator",
+          "us_monthly_band": "10–100",
+          "cpc_low_usd": 3.06,
+          "cpc_high_usd": 11.38,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        }
+      ],
+      "plain_question_signals": [
+        {
+          "phrase": "how to estimate jobs in construction",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "how to calculate cost of goods sold",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        }
+      ],
+      "connected_tools": [
+        {
+          "step": 1,
+          "name": "Stock Weight & Sheet-Metal Flat Pattern",
+          "entry_search": "steel weight calculator / bend allowance in sheet metal",
+          "gives_to_next": "Exact lbs of plate/tube/angle, flat blank size, full-stick drops, and raw steel cost."
+        },
+        {
+          "step": 2,
+          "name": "Welding & Custom Fab Quote Explorer",
+          "entry_search": "welding cost calculator / welding price calculator",
+          "gives_to_next": "Weld-bead + fit-up + grind hours, wire/gas/disc consumables, and customer-ready quote."
+        },
+        {
+          "step": 3,
+          "name": "Fab Shop Rate & Equipment Payback",
+          "entry_search": "break even point calculator / oee calculator",
+          "gives_to_next": "True loaded shop $/hr covering welder, plasma/laser table, gas cylinders, and bay rent."
+        }
+      ],
+      "task_native_third_leg": {
+        "name": "Live Cross-Section & Unfolding Bend-Line Schematic",
+        "interaction": "Pick plate, square tube, angle iron, or bent bracket; drag dimensions and weld seams to see flat blank, total weight, and $/lb cost update together.",
+        "visual_truth": "Connects raw steel-yard stick lengths and bend geometry directly to real fit-up, welding, and grinding hours."
+      },
+      "strongest_real_competitor": {
+        "name": "OnlineMetals Weight Calculator & SendCutSend Bending Calculator",
+        "url": "https://www.onlinemetals.com/en/weight-calculator",
+        "where_it_stops": "OnlineMetals calculates raw weight only to sell you stock; SendCutSend prices their factory, not your shop; Miller/Lincoln weld calculators estimate pounds of filler wire with zero fit-up labor or customer quote."
+      },
+      "what_search_leaves_out": [
+        "Steel yards sell 20 ft sticks and 4×8 sheets — a 7 ft frame leaves 13 ft of stock someone must pay for.",
+        "Arc-on time is often only 20–30% of the job; cutting, beveling, clamping, tacking, and grinding dominate.",
+        "Mobile rig setup, travel, and generator fuel separate field repairs from bench work.",
+        "Part weight crossing 70 lb (parcel limit) or 150 lb (liftgate/freight trigger) when shipping finished frames."
+      ],
+      "bridge": {
+        "target": "Bomcad (Flagship)",
+        "mechanism": "Export clean DXF flat patterns & cut lists directly into Bomcad for STEP/3D review, steel BOM rollups, raw bar/plate inventory, and shop work orders."
+      }
+    },
+    {
+      "rank": 4,
+      "id": "carton-dimweight-pallet-freight",
+      "title": "Carton Fit, Dim Weight, Pallet Stack & Freight Class",
+      "category": "Shipping & product operations",
+      "status": "new",
+      "peak_band": "10K–100K",
+      "demand_score": 98,
+      "replayability_score": 93,
+      "chain_score": 95,
+      "bomcad_fit": "Direct",
+      "composite_score": 92,
+      "early_stage_moment": "A small-batch product maker or first-time wholesaler is packing their first wholesale order or setting Shopify shipping rates. Trimming 1 inch off a carton or stacking 4 extra cases on a pallet can save $6–$150 per shipment — if they can see the carrier cliffs.",
+      "what_happens_if_sliders": [
+        "Trim 1 inch off carton height (14\" -> 13\") — watch UPS/FedEx dim weight drop across a billable pound threshold instantly.",
+        "Add one layer to a 48×40 pallet — watch PCF density cross from Class 125 down to Class 92.5 and slash LTL freight rate.",
+        "Test 'Free shipping over $50' vs flat $7.95 checkout rate across Zone 2 (nearby) and Zone 8 (coast-to-coast) — see which orders go negative.",
+        "Toggle liftgate + residential delivery surcharges — see the hidden $120+ LTL fees before quoting a wholesale buyer."
+      ],
+      "exact_google_searches": [
+        {
+          "keyword": "freight class calculator",
+          "us_monthly_band": "10K–100K",
+          "cpc_low_usd": 2.52,
+          "cpc_high_usd": 14.38,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "nmfc calculator",
+          "us_monthly_band": "10K–100K",
+          "cpc_low_usd": 2.52,
+          "cpc_high_usd": 14.38,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "dim weight calculator",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 1.82,
+          "cpc_high_usd": 11.01,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "pallet calculator",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 3.08,
+          "cpc_high_usd": 66.78,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "box size calculator",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 1.83,
+          "cpc_high_usd": 33.93,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "container loading calculator",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 2.25,
+          "cpc_high_usd": 6.0,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much should i charge for shipping",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much should i charge for delivery per mile",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        }
+      ],
+      "plain_question_signals": [
+        {
+          "phrase": "how to estimate shipping costs",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "how to measure a box for shipping",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "how to estimate freight costs",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        }
+      ],
+      "connected_tools": [
+        {
+          "step": 1,
+          "name": "Box Fit & Dim-Weight Cliff Explorer",
+          "entry_search": "box size calculator / dim weight calculator",
+          "gives_to_next": "Billable vs actual parcel weight, carton cost, and exact dimensions that avoid carrier surcharges."
+        },
+        {
+          "step": 2,
+          "name": "48×40 Pallet Stacker & NMFC Class Ruler",
+          "entry_search": "pallet calculator / freight class calculator",
+          "gives_to_next": "Cases per layer, total pallet weight, PCF density, and NMFC density class (50 to 400)."
+        },
+        {
+          "step": 3,
+          "name": "Checkout Shipping & Landed Margin Tester",
+          "entry_search": "how much should i charge for shipping / markup calculator",
+          "gives_to_next": "Safe flat-rate shipping fee or free-shipping threshold that stays profitable even to Zone 8."
+        }
+      ],
+      "task_native_third_leg": {
+        "name": "Isometric Carton & 48×40 Pallet Stacker + Density Ruler",
+        "interaction": "Drag box L×W×H or pallet layers and watch cartons nest on a 48×40 pallet beside a live NMFC density-class ruler and dim-weight meter.",
+        "visual_truth": "Reveals carrier dimension and density cliffs immediately — turning boring L×W×H inputs into instant dollar savings."
+      },
+      "strongest_real_competitor": {
+        "name": "Freightquote & Freightos Freight Class Calculators",
+        "url": "https://www.freightquote.com/freight-class-calculator/",
+        "where_it_stops": "Freight-broker lead traps that ask for email/phone for real pricing, never connect parcel dim weight to palletization, and never show checkout margin impact."
+      },
+      "what_search_leaves_out": [
+        "Carrier 139 vs 166 dimensional divisors and the 1,728 in³ cubic cliff where 1 inch costs $8+.",
+        "Box, tape, void-fill, and thermal label costs ($1.75–$6.00 per order) rarely entered in postage calculators.",
+        "Pallet overhang penalties and liftgate/residential LTL accessorial fees ($100–$200).",
+        "A single checkout shipping rule can profit locally while bleeding cash on distant zones."
+      ],
+      "bridge": {
+        "target": "Bomcad + Files-not-APIs",
+        "mechanism": "Generates printable packing slip, carton spec sheet, and BOL summary PDF; connects directly to Bomcad SKU dimensions, packaging BOM items, and pallet weights."
+      }
+    },
+    {
+      "rank": 5,
+      "id": "field-service-yard-route",
+      "title": "Yard Job-Time, Per-Cut Quote & Route-Day Planner",
+      "category": "Field & local service",
+      "status": "extends-live",
+      "peak_band": "100–1K",
+      "demand_score": 82,
+      "replayability_score": 95,
+      "chain_score": 96,
+      "bomcad_fit": "Files-not-APIs",
+      "composite_score": 90,
+      "early_stage_moment": "A teen or solo operator starting a lawn/pressure-wash/snow route wants to know how long an unfamiliar yard takes with their mower, what to charge for the first overgrown cut vs weekly cuts, and how many stops make a $400 Saturday.",
+      "what_happens_if_sliders": [
+        "Switch mower deck from 21\" push to 30\" walk-behind to 48\" zero-turn — watch cutting time drop and equipment payback months move.",
+        "Stack 4, 8, or 12 yards onto a Saturday route with 12-min vs 4-min drives between neighbors — watch windshield time eat or unlock hourly pay.",
+        "Toggle tall first-cut (+50% / double pass) and bi-weekly vs weekly cadence — see season earnings across 26 weeks with rain skips.",
+        "Test a customer's counter-offer ($35 instead of $45) — see which add-on (bagging, trimming, back yard) drops cleanly to fit."
+      ],
+      "exact_google_searches": [
+        {
+          "keyword": "how much should i charge for lawn mowing",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much should i charge for cutting grass",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much should i charge for pressure washing a driveway",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "pressure washing estimate calculator",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much should i charge for shoveling snow",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much should i charge for gutter cleaning",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "snow removal estimate template",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 2.39,
+          "cpc_high_usd": 15.04,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "fence estimate template",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 2.59,
+          "cpc_high_usd": 8.25,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        }
+      ],
+      "plain_question_signals": [
+        {
+          "phrase": "how long does it take to mow an acre with a zero turn",
+          "source": "field-service/searches.json (7,048 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "how long does it take to pressure wash a 2000 square foot house",
+          "source": "field-service/searches.json (7,048 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "how to quote a yard for mowing",
+          "source": "field-service/searches.json (7,048 US suggestions, Dec 17 2026)"
+        }
+      ],
+      "connected_tools": [
+        {
+          "step": 1,
+          "name": "Machine-Pace & Grass-Area Timer",
+          "entry_search": "how long does it take to mow an acre with a zero turn",
+          "gives_to_next": "Real mowable turf (lot minus house/paving) and actual minutes for the user's own mower/washer."
+        },
+        {
+          "step": 2,
+          "name": "First-Cut & Recurring Quote Builder",
+          "entry_search": "how much should i charge for lawn mowing / pressure washing estimate calculator",
+          "gives_to_next": "First-visit vs weekly/bi-weekly quote, scope-checked local rate comparison, and textable reply."
+        },
+        {
+          "step": 3,
+          "name": "Route-Day & Mower Payback Explorer",
+          "entry_search": "how to quote a yard for mowing / break even point calculator",
+          "gives_to_next": "8-hour route capacity, drive-time drag, seasonal take-home, and upgrade payback on a wider deck."
+        }
+      ],
+      "task_native_third_leg": {
+        "name": "Interactive Yard Plot + 8-Hour Route-Day Clock Bar",
+        "interaction": "Tap front/back/trim/bag on a drawn lot, then drop that yard into an 8-hour route timeline showing cut blocks vs drive gaps.",
+        "visual_truth": "Proves why 6 clustered neighborhood yards beat 6 spread-out yards paying $10 more each — and separates lot acres from mowable grass."
+      },
+      "strongest_real_competitor": {
+        "name": "Skill Mammoth & Jobber Lawn Calculators",
+        "url": "https://skillmammoth.com/",
+        "where_it_stops": "Skill Mammoth buries its calculator ten screens down an SEO article and does not link its mowing price and route calculators; Jobber asks for contact info first; LawnStarter/Homewyse show uneditable buyer guides."
+      },
+      "what_search_leaves_out": [
+        "Property size ≠ grass area: house, driveway, and beds eat 30–50% of a ¼-acre lot.",
+        "Windshield, gate, and trailer-loading time turns two 20-minute cuts across town into a low-wage afternoon.",
+        "Overgrown first cuts and bi-weekly thick grass take 25–100% longer than weekly maintenance.",
+        "299 real field-service searches ask 'how long does it take' as the missing input to a price."
+      ],
+      "bridge": {
+        "target": "Files-not-APIs",
+        "mechanism": "Local-only route schedule & repeat-customer CSV/JSON file in the browser, printable door-hanger / itemized quote PDF, and zero-account seasonal earnings ledger."
+      }
+    },
+    {
+      "rank": 6,
+      "id": "3d-printing-cost-time-fleet",
+      "title": "3D Print Time, Filament Cost & Fleet Payback",
+      "category": "Maker & shop",
+      "status": "active-benchmark",
+      "peak_band": "1K–10K",
+      "demand_score": 88,
+      "replayability_score": 94,
+      "chain_score": 96,
+      "bomcad_fit": "Direct",
+      "composite_score": 89,
+      "early_stage_moment": "A Bambu or Prusa owner whose friend or Etsy buyer asked for custom parts wants to drop an STL, see real print hours and filament grams, test a full overnight plate vs single part, and see how many orders pay off the printer.",
+      "what_happens_if_sliders": [
+        "Drop an STL/3MF and pack 1 vs 6 copies onto the build plate — watch active hands-on minutes per part plunge while overnight machine hours work for free.",
+        "Move failure/scrap rate (0% to 20%) and multi-color AMS purge waste — watch real filament cost nearly double on colorful prints.",
+        "Toggle support removal, heat-set inserts, and packaging — see hands-on labor dwarf $1.40 of PLA.",
+        "Slide monthly order count — watch months to pay back an $800 printer + AMS drop live."
+      ],
+      "exact_google_searches": [
+        {
+          "keyword": "3d printing cost calculator",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 0.06,
+          "cpc_high_usd": 3.64,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "3d print price calculator",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 0.07,
+          "cpc_high_usd": 2.12,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "stl viewer online",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 0.17,
+          "cpc_high_usd": 1.67,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "stl to step",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 1.3,
+          "cpc_high_usd": 17.26,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "3d print time calculator",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 2.33,
+          "cpc_high_usd": 23.13,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "filament cost calculator",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 0.02,
+          "cpc_high_usd": 1.57,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "pla cost per gram",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 0.53,
+          "cpc_high_usd": 1.52,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much to charge for 3d prints",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 0.1,
+          "cpc_high_usd": 1.99,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        }
+      ],
+      "plain_question_signals": [
+        {
+          "phrase": "how much should i charge for 3d prints",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "how to choose filament in bambu studio",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        }
+      ],
+      "connected_tools": [
+        {
+          "step": 1,
+          "name": "Zero-Upload STL Inspector & Print-Time Estimator",
+          "entry_search": "stl viewer online / 3d print time calculator",
+          "gives_to_next": "Part volume, bounding box, estimated grams, and print hours straight from a local file."
+        },
+        {
+          "step": 2,
+          "name": "Filament, Scrap & Machine Cost Explorer",
+          "entry_search": "3d printing cost calculator / filament cost calculator",
+          "gives_to_next": "True landed cost per part including purge waste, kWh, nozzle wear, failed-print buffer, and post-processing."
+        },
+        {
+          "step": 3,
+          "name": "Print Quote & Printer Payback Simulator",
+          "entry_search": "how much to charge for 3d prints / 3d print price calculator",
+          "gives_to_next": "Single vs batch plate quote, Etsy/shipping net, and months to pay back the printer."
+        }
+      ],
+      "task_native_third_leg": {
+        "name": "Local 3D Build-Plate Nesting & Print-Bed Profit Meter",
+        "interaction": "Drop a local STL onto a live 256×256 mm build plate, multiply copies to fill an overnight run, and watch profit per hour of bed time update.",
+        "visual_truth": "Proves that filament is pennies while hands-on prep, failures, purge waste, and bed utilization decide real profit."
+      },
+      "strongest_real_competitor": {
+        "name": "Prusa 3D Printing Price Calculator",
+        "url": "https://blog.prusa3d.com/3d-printing-price-calculator_38905/",
+        "where_it_stops": "Clean open calculator that reads gcode, but stops at a raw unit number — no customer-ready quote, no build-plate batch explorer, no AMS purge/scrap visual, and no local service comparables."
+      },
+      "what_search_leaves_out": [
+        "Failed-print scrap rates (10–20% on tall/tricky prints) silently erase tight markups.",
+        "Multi-color AMS filament purge towers can weigh more than the actual part.",
+        "Hands-on slicing, bed-clearing, support removal, and boxing dwarf the $0.80 plastic cost.",
+        "Full-plate overnight batching vs single-part daytime babysitting completely changes shop capacity."
+      ],
+      "bridge": {
+        "target": "Bomcad (Active Flagship)",
+        "mechanism": "Local browser STL/STEP/3MF viewer with zero cloud upload; passes part specs, filament BOM, and hardware inserts straight into Bomcad."
+      }
+    },
+    {
+      "rank": 7,
+      "id": "cnc-feeds-batch-shoprate",
+      "title": "CNC Feeds & Speeds, Batch Setup & Machine Shop Rate",
+      "category": "Maker & shop",
+      "status": "new",
+      "peak_band": "1K–10K",
+      "demand_score": 87,
+      "replayability_score": 91,
+      "chain_score": 93,
+      "bomcad_fit": "Direct",
+      "composite_score": 88,
+      "early_stage_moment": "A garage CNC router or desktop mill owner is asked to machine 10 aluminum brackets or hardwood signs. They need safe speeds/feeds to know cycle time, and need to see how 90 minutes of CAM + fixturing changes the price at Qty 1 vs Qty 10 vs Qty 50.",
+      "what_happens_if_sliders": [
+        "Slide chipload, flutes, and stepdown in 6061 aluminum vs birch plywood — watch safe RPM, IPM feed rate, and cycle minutes update live.",
+        "Slide order quantity from 1 to 10 to 50 — watch the 90-min CAM/fixture setup drop from $120/part to $12/part to $2.40/part on a live price-break curve.",
+        "Move spindle utilization (OEE 35% to 75%) — see how idle hours between jobs push required shop rate from $65/hr to $130/hr.",
+        "Add endmill breakage reserve and billet saw-cut allowance — protect small-batch margins."
+      ],
+      "exact_google_searches": [
+        {
+          "keyword": "speeds and feeds calculator",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 1.74,
+          "cpc_high_usd": 11.87,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "cutting feed and speed calculator",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 1.74,
+          "cpc_high_usd": 11.87,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "spindle speed calculator",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 1.74,
+          "cpc_high_usd": 11.87,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "oee calculator",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 2.34,
+          "cpc_high_usd": 8.3,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "bolt circle calculator",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "cnc router feeds and speeds calculator",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "cnc feed rate calculator",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 1.2,
+          "cpc_high_usd": 7.64,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "chip load formula",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        }
+      ],
+      "plain_question_signals": [
+        {
+          "phrase": "how to calculate cost of goods sold",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "how to figure out angle cuts",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        }
+      ],
+      "connected_tools": [
+        {
+          "step": 1,
+          "name": "Safe Feeds, Speeds & Cycle-Time Explorer",
+          "entry_search": "speeds and feeds calculator / cnc router feeds and speeds calculator",
+          "gives_to_next": "RPM, IPM feed rate, material removal rate, and rough/finish minutes per part."
+        },
+        {
+          "step": 2,
+          "name": "Setup-Amortization & Qty Price-Break Quoter",
+          "entry_search": "cnc feed rate calculator / project margin calculator",
+          "gives_to_next": "Qty 1 / 10 / 25 / 50 price ladder combining CAM setup, fixturing, billet stock, and cycle minutes."
+        },
+        {
+          "step": 3,
+          "name": "Spindle Utilization (OEE) & True Shop Rate",
+          "entry_search": "oee calculator / break even point calculator",
+          "gives_to_next": "Minimum billable $/machine-hr given realistic spindle uptime, tooling wear, and shop overhead."
+        }
+      ],
+      "task_native_third_leg": {
+        "name": "Live Cut Cross-Section + Qty 1→50 Price-Break Curve",
+        "interaction": "Adjust stepover/stepdown on a drawn endmill-in-stock diagram and immediately see both tool-load gauge and the falling unit-price curve across batch sizes.",
+        "visual_truth": "Exposes why one prototype costs $145 while ten cost $29 each — giving solo machinists an exact ladder to show buyers."
+      },
+      "strongest_real_competitor": {
+        "name": "FSWizard & G-Wizard (CNCCookbook)",
+        "url": "https://fswizard.com/",
+        "where_it_stops": "Dense engineering tables behind paywalls or dated UIs that stop at RPM/IPM — zero setup amortization, zero billet cost, zero customer price-break quote."
+      },
+      "what_search_leaves_out": [
+        "CAM programming, soft-jaw fixturing, probing, and deburring dwarf spindle time on small runs.",
+        "Idle machine hours: a $90/hr shop rate at 40% spindle uptime only brings in $36/clock-hour.",
+        "Billet stock minimum sizes and saw-kerf drops leave extra material cost on 1-off jobs.",
+        "Showing buyers a Qty 1 / 5 / 20 ladder turns sticker shock into bigger orders."
+      ],
+      "bridge": {
+        "target": "Bomcad",
+        "mechanism": "Directly inspects STEP/DXF files, generates bolt-circle / setup sheets, and feeds machined part BOMs, tooling, and raw billet stock into Bomcad."
+      }
+    },
+    {
+      "rank": 8,
+      "id": "small-batch-margin-stock-cash",
+      "title": "Small-Batch Margin, Break-Even & Safety Stock Cash",
+      "category": "Product & inventory operations",
+      "status": "new",
+      "peak_band": "10K–100K",
+      "demand_score": 97,
+      "replayability_score": 89,
+      "chain_score": 91,
+      "bomcad_fit": "Direct",
+      "composite_score": 87,
+      "early_stage_moment": "A founder launching their first physical product (candle line, hardware kit, apparel batch) is staring at a supplier quote with a 500-unit MOQ and 6-week lead time. They want to know their real margin after fees, break-even sales, and how much cash gets locked on shelves.",
+      "what_happens_if_sliders": [
+        "Slide retail price vs COGS + Etsy/Shopify/Stripe fees — see markup % vs true gross margin % side by side so they never confuse 50% markup with 50% margin.",
+        "Drag supplier MOQ (100 -> 500 -> 1,000 units) and lead time (14 -> 45 days) — watch the sawtooth stock line and cash-tied-up bar swing live.",
+        "Simulate a 2-week customs/supplier delay or a holiday demand spike — watch the exact date shelves hit zero without safety stock.",
+        "Slide monthly fixed overhead (storage, software, ads) — watch monthly break-even units move."
+      ],
+      "exact_google_searches": [
+        {
+          "keyword": "markup calculator",
+          "us_monthly_band": "10K–100K",
+          "cpc_low_usd": 0.14,
+          "cpc_high_usd": 2.87,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "project margin calculator",
+          "us_monthly_band": "10K–100K",
+          "cpc_low_usd": 0.39,
+          "cpc_high_usd": 6.22,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "inventory turnover ratio",
+          "us_monthly_band": "10K–100K",
+          "cpc_low_usd": 0.17,
+          "cpc_high_usd": 11.81,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "break even point calculator",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 1.98,
+          "cpc_high_usd": 11.4,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "safety stock formula",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 1.21,
+          "cpc_high_usd": 8.57,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "safety stock calculator",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 0.98,
+          "cpc_high_usd": 5.0,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "reorder point formula",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 0.76,
+          "cpc_high_usd": 7.09,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "inventory turnover calculator",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 0.25,
+          "cpc_high_usd": 8.09,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "calculating inventory days on hand",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        }
+      ],
+      "plain_question_signals": [
+        {
+          "phrase": "how to calculate cost of goods sold",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "how to figure out profit margin",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "how to pay yourself as a business owner",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        }
+      ],
+      "connected_tools": [
+        {
+          "step": 1,
+          "name": "Markup vs Margin & Fee-Proof Break-Even",
+          "entry_search": "markup calculator / break even point calculator",
+          "gives_to_next": "True net contribution per unit after payment/marketplace/shipping fees and monthly break-even volume."
+        },
+        {
+          "step": 2,
+          "name": "Reorder Point & Safety Stock Cushion",
+          "entry_search": "safety stock calculator / reorder point formula",
+          "gives_to_next": "Exact reorder trigger unit count and buffer stock required for real supplier lead-time jitter."
+        },
+        {
+          "step": 3,
+          "name": "MOQ Cash-Lock & Stock-Turn Simulator",
+          "entry_search": "inventory turnover calculator / calculating inventory days on hand",
+          "gives_to_next": "Cash tied up on shelves, days of inventory on hand, and reorder deposit calendar."
+        }
+      ],
+      "task_native_third_leg": {
+        "name": "Sawtooth Inventory & Cash-Tied-Up Timeline",
+        "interaction": "Drag sales velocity, lead-time delay, and MOQ batch size on a live 12-month sawtooth stock graph paired with a cash-balance trough bar.",
+        "visual_truth": "Shows why a 'cheaper' 1,000-unit supplier discount can bankrupt a young shop by locking 10 months of cash on the shelf."
+      },
+      "strongest_real_competitor": {
+        "name": "Shopify & Omni Margin / Safety Stock Calculators",
+        "url": "https://www.shopify.com/tools/profit-margin-calculator",
+        "where_it_stops": "Isolated 3-box formula widgets surrounded by SaaS sign-up banners — never link unit margin to reorder triggers, supplier deposits, or MOQ cash lock."
+      },
+      "what_search_leaves_out": [
+        "Confusing 50% markup ($20 -> $30 = 33% margin) with 50% gross margin ($20 -> $40).",
+        "Marketplace, payment processing, returns, and ad/packaging fees quietly taking 15–30% off top-line price.",
+        "Supplier deposit timing: paying 50% upfront 6 weeks before unit #1 can sell.",
+        "MOQ traps where saving $1.20/unit ties up $4,000 in slow-moving stock."
+      ],
+      "bridge": {
+        "target": "Bomcad",
+        "mechanism": "Imports/exports SKU CSV directly into Bomcad inventory reorder points, safety stock minimums, and supplier purchase orders."
+      }
+    },
+    {
+      "rank": 9,
+      "id": "pet-sitting-dog-walking-care",
+      "title": "Pet Sitting, Dog Walking & Care Schedule Explorer",
+      "category": "Care & recurring local service",
+      "status": "new",
+      "peak_band": "1K–10K",
+      "demand_score": 90,
+      "replayability_score": 91,
+      "chain_score": 88,
+      "bomcad_fit": "Files-not-APIs",
+      "composite_score": 86,
+      "early_stage_moment": "A pet sitter or teen babysitter gets a text: 'Can you watch our two dogs Friday 4 pm to Monday noon over a holiday weekend, plus midday drop-ins?' Or a new dog walker wants to see how many 30-min midday walks fit between 11 am and 2 pm and what Rover's 20% fee costs them.",
+      "what_happens_if_sliders": [
+        "Drag arrival/departure blocks on a weekend calendar — watch overlapping daytime drop-ins drop out of double-billing while late-return hours add automatically.",
+        "Add a second dog, puppy/medication care, or a holiday date — compare flat overnight vs per-visit pricing side by side.",
+        "Toggle Rover/Wag 20% platform cut vs direct repeat client — see exact weekly pay difference.",
+        "Pack 30-min walks with 10-min vs 20-min drives between houses — see true daily route ceiling and hourly take-home."
+      ],
+      "exact_google_searches": [
+        {
+          "keyword": "how much should i charge for babysitting",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much should i charge for dog walking",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much should i charge for dog sitting overnight",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much should i charge for pet sitting per day",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much should i charge for cat sitting",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much should i charge for house sitting",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much should i charge for babysitting per hour",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        }
+      ],
+      "plain_question_signals": [
+        {
+          "phrase": "how much should i charge for dog sitting",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "how much should i charge for dog walking",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "how much should i charge for babysitting 2 kids",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        }
+      ],
+      "connected_tools": [
+        {
+          "step": 1,
+          "name": "Overnight Stay & Overlap Calendar Pricer",
+          "entry_search": "how much should i charge for dog sitting overnight / how much should i charge for babysitting",
+          "gives_to_next": "Clean stay total with arrival/departure window, extra pets/kids, holiday rate, and sleep-hour rule."
+        },
+        {
+          "step": 2,
+          "name": "Midday Walk Route & Platform-Fee Explorer",
+          "entry_search": "how much should i charge for dog walking",
+          "gives_to_next": "Realistic walks per midday window after drive miles, plus direct vs Rover/Care net hourly pay."
+        },
+        {
+          "step": 3,
+          "name": "Care Policy & Late-Return Agreement Card",
+          "entry_search": "how much should i charge for pet sitting per day",
+          "gives_to_next": "Ready-to-text booking summary + cancellation, holiday, and late-pickup terms built from the sitter's rates."
+        }
+      ],
+      "task_native_third_leg": {
+        "name": "Shaded Weekend Stay Calendar & Midday Walk-Slot Strip",
+        "interaction": "Shade arrival-to-departure blocks on a 4-day strip; tap midday check-ins, extra pets, or late flights to watch exact day/night billing adjust.",
+        "visual_truth": "Resolves the #1 awkward pet/babysitting failure — whether the final half-day or overnight sleep hours count as a full day or hourly."
+      },
+      "strongest_real_competitor": {
+        "name": "Nuzzo Pet Sitting Calculator & Care.com Rates",
+        "url": "https://nuzzo.pet/tools/pet-sitting-pricing-calculator",
+        "where_it_stops": "Nuzzo prices one visit at a time without stay calendars or partial last days; Care.com shows buyer-side hourly averages with zero breakdown for extra children, overnights, or driving."
+      },
+      "what_search_leaves_out": [
+        "Partial final days (returning at 6 pm vs 10 am) and overnight sleep-hour rules cause constant awkwardness.",
+        "Unpaid drive time and mileage between drop-in visits cuts a '$25 walk' in half.",
+        "Platform commissions (Rover's 20% fee) and holiday demand spikes rarely show beside direct rates.",
+        "Cancellation and late-return rules are easiest to agree before the trip starts."
+      ],
+      "bridge": {
+        "target": "Files-not-APIs",
+        "mechanism": "Saved client/pet card in browser storage + printable/textable care confirmation & emergency vet/policy sheet."
+      }
+    },
+    {
+      "rank": 10,
+      "id": "house-office-cleaning-crew",
+      "title": "Cleaning Walkthrough, 1-vs-2 Crew & Recurring Plan",
+      "category": "Field & local service",
+      "status": "new",
+      "peak_band": "1K–10K",
+      "demand_score": 84,
+      "replayability_score": 88,
+      "chain_score": 90,
+      "bomcad_fit": "Files-not-APIs",
+      "composite_score": 85,
+      "early_stage_moment": "A solo cleaner or Airbnb turnover operator is asked to quote a 2,000 sq ft house before seeing inside — and is wondering whether hiring a $20/hr helper to run 2-person crews actually increases or decreases their own daily take-home.",
+      "what_happens_if_sliders": [
+        "Tap rooms on a floorplan (kitchen, 2.5 baths, 3 beds) and flip buildup (maintained -> heavy -> unseen guess) — watch a firm price widen into a protected first-visit range.",
+        "Toggle 1 cleaner vs 2-person crew — see finish time drop from 4.5 hrs to 2.4 hrs while comparing solo net pay vs net after helper wages + payroll burden.",
+        "Switch one-time deep reset vs weekly/bi-weekly recurring plan — see how recurring cadence lowers per-visit hours without cutting hourly earnings.",
+        "Add inside oven, fridge, or pet-hair extras — watch exact minutes and line items appear on the printable checklist."
+      ],
+      "exact_google_searches": [
+        {
+          "keyword": "bathroom cleaning checklist",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 0.05,
+          "cpc_high_usd": 2.0,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much should i charge for cleaning a house",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much should i charge for office cleaning a week",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "what to charge for house cleaning",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "house cleaning estimate template",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 2.1,
+          "cpc_high_usd": 9.58,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "cleaning invoice template",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 2.91,
+          "cpc_high_usd": 11.01,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        }
+      ],
+      "plain_question_signals": [
+        {
+          "phrase": "how to quote a house cleaning job",
+          "source": "field-service/searches.json (7,048 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "how to get airbnb cleaning clients",
+          "source": "field-service/searches.json (7,048 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "how much should i charge for cleaning a house",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        }
+      ],
+      "connected_tools": [
+        {
+          "step": 1,
+          "name": "Room Floorplan & Buildup Time Estimator",
+          "entry_search": "how much should i charge for cleaning a house",
+          "gives_to_next": "Room-by-room labor minutes, unseen-home range, and add-on times (oven, fridge, blinds)."
+        },
+        {
+          "step": 2,
+          "name": "First-Reset vs Recurring & Crew Split Explorer",
+          "entry_search": "how much should i charge for office cleaning a week / house cleaning estimate template",
+          "gives_to_next": "Deep-clean reset price, recurring maintenance price, and 1-vs-2 cleaner net hourly earnings."
+        },
+        {
+          "step": 3,
+          "name": "Printable Room Checklist & Scope Quote",
+          "entry_search": "bathroom cleaning checklist / cleaning invoice template",
+          "gives_to_next": "Customer-facing room checklist + itemized estimate/invoice PDF so both sides agree on what's included."
+        }
+      ],
+      "task_native_third_leg": {
+        "name": "Tap-a-Room Floorplan + Parallel Crew Timeline",
+        "interaction": "Tap rooms to mark seen vs unseen and toggle buildup level; watch a 1-cleaner vs 2-cleaner Gantt strip compress visit time alongside net pay.",
+        "visual_truth": "Solves unseen-home underbidding and exposes the exact math of when bringing a helper pays vs loses money."
+      },
+      "strongest_real_competitor": {
+        "name": "ZenMaid & ShiftFlow Cleaning Calculators",
+        "url": "https://shiftflow.app/free-tools/free-house-cleaning-cost-calculator",
+        "where_it_stops": "ZenMaid gates the per-clean price behind an email box and tells cleaners to time their next ten cleans; ShiftFlow ignores unseen buildup risk, helper payroll economics, and printable room checklists."
+      },
+      "what_search_leaves_out": [
+        "Quoting a house sight-unseen without asking for 3 kitchen/bath photos creates brutal first-clean losses.",
+        "Laundry, rag washing, supply restock, and drive time between houses are unpaid overhead.",
+        "Hiring a $20/hr helper actually costs ~$24–$26/hr loaded — 2 cleaners must fit an extra house per day to beat solo pay.",
+        "A room-by-room checklist prevents 'I thought inside the fridge was included' disputes."
+      ],
+      "bridge": {
+        "target": "Files-not-APIs",
+        "mechanism": "Printable room checklist PDF + saved local client scope card so recurring visit #2 reuses actual room times from visit #1."
+      }
+    },
+    {
+      "rank": 11,
+      "id": "painting-takeoff-trade-bid",
+      "title": "Room Painting Take-Off, Labor Bid & Change-Order",
+      "category": "Trades & remodeling",
+      "status": "new",
+      "peak_band": "1K–10K",
+      "demand_score": 88,
+      "replayability_score": 86,
+      "chain_score": 89,
+      "bomcad_fit": "Files-not-APIs + Job BOM",
+      "composite_score": 84,
+      "early_stage_moment": "A painter or solo handyman is standing in a client's living room with a tape measure. They need exact paint gallons (without buying an extra $65 can needlessly), a labor-only vs turnkey bid, and a clean way to price 'while you're here, can you paint the hallway too?'",
+      "what_happens_if_sliders": [
+        "Drag room length, width, and ceiling height (8 ft -> 10 ft) and tap doors/windows — watch paintable sq ft cross the 350 sq ft/gallon cliff from 1 can to 2 cans.",
+        "Toggle 2 coats vs dark-color 3 coats + primer + trim/baseboard cut-in — watch prep & cut-in hours outgrow wall rolling time.",
+        "Flip 'Client buys paint' vs 'All-in turnkey' — see labor-only quote beside full materials + markup quote.",
+        "Add a mid-job extra room/closet without duplicating setup/trip fees — generate an instant textable change order."
+      ],
+      "exact_google_searches": [
+        {
+          "keyword": "construction estimate template",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 5.88,
+          "cpc_high_usd": 32.2,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "free quote template",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 3.97,
+          "cpc_high_usd": 15.6,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "contractor invoice template",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 3.3,
+          "cpc_high_usd": 25.0,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much should i charge for painting a room",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much should i charge for painting a house",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much should i charge for labor",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "contractor estimate template",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 4.93,
+          "cpc_high_usd": 28.3,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "electrical estimate template",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 8.42,
+          "cpc_high_usd": 30.0,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        }
+      ],
+      "plain_question_signals": [
+        {
+          "phrase": "how to estimate how much paint to buy",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "how to estimate a paint job by square feet",
+          "source": "field-service/searches.json (7,048 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "how to figure out square footage",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        }
+      ],
+      "connected_tools": [
+        {
+          "step": 1,
+          "name": "Unfolded 4-Wall Surface & Gallon Take-Off",
+          "entry_search": "how to estimate how much paint to buy / how to estimate a paint job by square feet",
+          "gives_to_next": "Net wall/ceiling/trim sq ft, exact whole-gallon count for primer + finish, and tape/drop-cloth sundries."
+        },
+        {
+          "step": 2,
+          "name": "Labor-Only vs Turnkey Room Bid Explorer",
+          "entry_search": "how much should i charge for painting a room / how much should i charge for labor",
+          "gives_to_next": "Prep + cut-in + roll hours, material allowance, effective $/hr, and side-by-side labor vs all-in bid."
+        },
+        {
+          "step": 3,
+          "name": "On-Site Change-Order & Printable Estimate",
+          "entry_search": "free quote template / contractor estimate template",
+          "gives_to_next": "Clean itemized bid PDF + mid-job 'add a room/trim' change-order text with zero double-counted trip fees."
+        }
+      ],
+      "task_native_third_leg": {
+        "name": "Unfolded 4-Wall Room Elevation Canvas",
+        "interaction": "Drag room L×W×H and tap walls, ceiling, baseboards, doors, and windows directly on an unfolded elevation; watch gallon cans and cut-in hours update live.",
+        "visual_truth": "Shows why trim, patching, and 10-foot walls — not flat roller speed — drive real painting hours and gallon jumps."
+      },
+      "strongest_real_competitor": {
+        "name": "Homewyse & Sherwin-Williams Paint Calculator",
+        "url": "https://www.homewyse.com/services/cost_to_paint_room.html",
+        "where_it_stops": "Sherwin-Williams outputs gallons only with zero prep/cut-in labor or quoting; Homewyse gives uneditable buyer-side ZIP ranges; Joist killed its free quoting plan in 2026."
+      },
+      "what_search_leaves_out": [
+        "Wall prep, patching, masking, and cutting-in trim routinely take 2× longer than rolling open drywall.",
+        "Whole-gallon purchase cliffs (needing 1.15 gallons means buying 2 gallons at $55–$75 each).",
+        "Mid-job 'while your drop cloths are out' add-ons turn into awkward disputes without a 30-second change order.",
+        "High ceilings (10+ ft) add ladder-setup time and safety fatigue per wall."
+      ],
+      "bridge": {
+        "target": "Files-not-APIs + Bomcad Job BOM",
+        "mechanism": "Generates printable itemized bid, store paint-counter shopping list, and change-order PDF; exports materials list into Bomcad for multi-room remodeling BOMs."
+      }
+    },
+    {
+      "rank": 12,
+      "id": "labels-barcodes-smallrun-merch",
+      "title": "SKU Labels, Barcodes, Sheet Yield & Small-Run Merch",
+      "category": "Product & merch operations",
+      "status": "new",
+      "peak_band": "10K–100K",
+      "demand_score": 96,
+      "replayability_score": 81,
+      "chain_score": 84,
+      "bomcad_fit": "Direct",
+      "composite_score": 83,
+      "early_stage_moment": "A small-batch maker launching packaged goods, stickers, or custom embroidered shirts needs print-ready UPC/Code 128 label sheets from a spreadsheet AND needs to price qty 12 vs 50 vs 250 runs without hiding setup/weeding/thread-change time.",
+      "what_happens_if_sliders": [
+        "Nudge sticker/label size from 2.1\" to 2.0\" — watch labels per 8.5×11 sheet jump from 12 to 15 (+25% yield on the exact same paper).",
+        "Slide run size from 12 to 50 to 250 units — watch digitizing/artwork/machine setup amortize across the qty-break ladder.",
+        "Add thread color changes or vinyl weeding complexity — watch two 10,000-stitch designs split apart in real machine minutes.",
+        "Drop a local SKU CSV — preview and export an exact Avery/thermal barcode PDF sheet in one click with zero upload."
+      ],
+      "exact_google_searches": [
+        {
+          "keyword": "upc label generator",
+          "us_monthly_band": "10K–100K",
+          "cpc_low_usd": 0.74,
+          "cpc_high_usd": 6.0,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "bulk barcode generator",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 1.0,
+          "cpc_high_usd": 6.57,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "bulk qr code generator",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 1.07,
+          "cpc_high_usd": 3.39,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "make labels from excel",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 1.37,
+          "cpc_high_usd": 10.0,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "qr code sticker",
+          "us_monthly_band": "1K–10K",
+          "cpc_low_usd": 1.06,
+          "cpc_high_usd": 6.02,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "avery label template 18160",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much to charge for embroidery",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        }
+      ],
+      "plain_question_signals": [
+        {
+          "phrase": "how much should i charge for dtf shirts",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "how much should i charge for business cards",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        },
+        {
+          "phrase": "what do i need for embroidery",
+          "source": "plain-questions (20,149 US suggestions, Dec 17 2026)"
+        }
+      ],
+      "connected_tools": [
+        {
+          "step": 1,
+          "name": "Sheet-Yield & Setup-Time Estimator",
+          "entry_search": "avery label template 18160 / how much to charge for embroidery",
+          "gives_to_next": "Exact labels/stickers per sheet, waste margin, and real setup/color-change/weeding minutes."
+        },
+        {
+          "step": 2,
+          "name": "Small-Run Qty-Break Quoter",
+          "entry_search": "how much to charge for embroidery / markup calculator",
+          "gives_to_next": "Clean qty 12 / 50 / 250 quote ladder with garment/blank cost, setup amortization, and rush fee."
+        },
+        {
+          "step": 3,
+          "name": "Offline CSV → Barcode & SKU Label Sheet Maker",
+          "entry_search": "upc label generator / bulk barcode generator / make labels from excel",
+          "gives_to_next": "Print-ready Code 128, UPC, or QR Avery/thermal PDF sheet generated locally in the browser."
+        }
+      ],
+      "task_native_third_leg": {
+        "name": "Live 8.5×11 Sheet-Yield Grid + Qty Price Ladder",
+        "interaction": "Resize a label or sticker on a live sheet preview (or toggle thread-change stops on an embroidery path) and watch sheet yield and per-unit price shift together.",
+        "visual_truth": "Makes sheet-packing yield jumps and setup/color-change time visible — eliminating blind per-thousand-stitch or flat-sheet guesses."
+      },
+      "strongest_real_competitor": {
+        "name": "OnlineLabels Barcode Generator & Echidna Embroidery Table",
+        "url": "https://www.onlinelabels.com/tools/barcode-generator",
+        "where_it_stops": "OnlineLabels/Avery steer users into blank-label orders and accounts with no pricing/margin tools; Echidna puts a 1-color and 9-color embroidery design in the same price cell."
+      },
+      "what_search_leaves_out": [
+        "A 0.1-inch sticker tweak can fit 20–25% more units on every sheet.",
+        "Thread changes, trims, hooping, and vinyl weeding dominate small batches far more than raw stitch count.",
+        "Turning a local SKU spreadsheet into calibrated thermal/Avery labels without fighting Word mail-merge.",
+        "Minimum order setup charges prevent tiny 5-piece orders from paying less than minimum wage."
+      ],
+      "bridge": {
+        "target": "Bomcad + Files-not-APIs",
+        "mechanism": "Offline CSV -> print-ready SKU/bin Code 128 & QR label PDFs that map directly to Bomcad parts, bins, and finished-goods inventory."
+      }
+    }
+  ],
+  "filtered_out_and_runners_up": {
+    "runner_up_13": {
+      "title": "Auto Detailing & Independent Mechanic Job Quoting",
+      "peak_band": "100–1K",
+      "exact_searches": [
+        {
+          "keyword": "how much should i charge for car detailing",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "how much should i charge for an oil change",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": null,
+          "cpc_high_usd": null,
+          "source": "atlas/bands.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "auto repair estimate template",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 3.03,
+          "cpc_high_usd": 15.55,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        },
+        {
+          "keyword": "auto mechanic invoice template",
+          "us_monthly_band": "100–1K",
+          "cpc_low_usd": 4.22,
+          "cpc_high_usd": 23.12,
+          "source": "Google-search-ideas.csv (Dec 2025 – Nov 2026)"
+        }
+      ],
+      "why_just_outside_top_12": "Strong overhead car-blueprint visual and real Reddit hourly-drop evidence (1x4nk6x), but narrower volume ceiling (no 1K–10K anchor query in our dataset) and weaker Bomcad bridge than ranks 1–12."
+    },
+    "excluded_patterns": [
+      {
+        "pattern": "Pure 0–10 guesses & unreported long-tail ideas",
+        "count_in_ideas_csv": 1067,
+        "reason": "Insufficient verified demand to anchor an entry page without guessing."
+      },
+      {
+        "pattern": "Bare generic formula lookups (e.g. 'gross margin formula', 'gp profit')",
+        "example_band": "10K–100K",
+        "reason": "Homework/definition lookups with no physical job, no task-native visual, and weak 3-tool replayability on their own — folded as Tool 3 inside concrete trade families instead."
+      },
+      {
+        "pattern": "Buyer-only price checks & platform payout lookups (e.g. 'what does junk removal cost', 'how much does YouTube pay')",
+        "reason": "Wrong side of the transaction or platform-set payout where moving a slider changes no quote the person controls."
+      },
+      {
+        "pattern": "Pure file-format swaps with no numbers to play with (e.g. 'pdf to dwg converter', 'excel mail merge')",
+        "example_band": "1K–10K",
+        "reason": "Strong standalone files-not-APIs utilities, but single-shot conversions rather than 'playing with numbers' business explorers."
+      }
+    ]
+  }
+}
