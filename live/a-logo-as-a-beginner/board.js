@@ -97,7 +97,9 @@ function board(){
   $('rough').innerHTML=draw(190,185,studies+at(50,12,1,tape,-4)+at(120,113,.75,
     path('M0 52L48 2L58 12L10 62L-5 67Z','#f7c345',ink,.9)+path('M-5 67L0 52L10 62Z','#ead7a9')+path('M-5 67L-3 60L2 64Z')+path('M48 2L56 -6L66 4L58 12Z',orange)+line('M5 55L55 5',ink,1.3)));
   const stack=repeat(Math.min(5,rounds),i=>at(34-i,14,.96,rect(1,3,140,150,'#17172026',2)+rect(0,0,140,150,'#f9f6e9',2,'stroke="#c4bfb1"'),4+i*.9));
-  $('proof').innerHTML=draw(190,185,stack+at(20,19,1.03,sheet(focused,false,rounds),-3)+at(127,9,.7,path('M10 36V0Q10 -6 17 -6H24Q31 -6 31 0V56Q31 68 19 68H14Q3 68 3 56V17Q3 9 10 9H15Q22 9 22 17V48','none',blue,3.4),14));
+  $('proof').innerHTML=draw(190,185,rounds
+    ? stack+at(20,19,1.03,sheet(focused,false,rounds),-3)+at(127,9,.7,path('M10 36V0Q10 -6 17 -6H24Q31 -6 31 0V56Q31 68 19 68H14Q3 68 3 56V17Q3 9 10 9H15Q22 9 22 17V48','none',blue,3.4),14)
+    : rect(25,17,140,150,'none',3,'stroke="#867f73" stroke-width="2" stroke-dasharray="6 6"')+line('M79 92H111M95 76V108',blue,4));
   $('folderArt').innerHTML=draw(190,185,at(7,25,.99,path('M4 44V21Q4 17 9 17H65L78 30H169Q173 30 173 36V144H4Z','#da982c')+
     [0,1,...(job.print?[2]:[]),...(job.source?[3]:[])].map((k,i)=>at(12+23*i,21-5*i,.71,rect(0,0,125,129,cream,1,'stroke="#bcb3a5"')+
     label(9,22,15,['PNG','SVG','PDF','SRC'][k],blue,'font-weight="700"')+at(14,26,.8,fruit(focused,swatches[k])),-11+7*i)).join('')+
@@ -158,24 +160,27 @@ function refresh(){
   board();
   const net=income(job,q.total,q.hours);
   $('status').textContent=touched?(job.done?'Completed logo':pinned?'Revising your quote':'One business logo'):'Sample · one business logo';
-  $('feeHeading').textContent=job.sampleRate?'Example fee':job.done?'Proposed fee':'Your quote';
+  $('feeHeading').textContent=job.done?'Project total':pinned?'Revised total':job.sampleRate?'Example total':'Quote total';
   $('rateKind').textContent=pinned?'Pinned rate':job.sampleRate?'Example rate':'Your rate';
-  $('rate').disabled=!!pinned;
+  for(const id of ['rate','briefTime','conceptTime','roundTime','finishTime','printTime','sourceTime']) $(id).disabled=!!pinned;
   $('examples').hidden=job.currency!=='USD'||!!pinned;
   for(const button of $('rateChoices').children){
     const rate=Number(button.dataset.rate);
     const preview=price(Identity.rateTrial(job,rate));
-    button.innerHTML='Try $'+rate+'/h <strong>'+fmt(preview.total)+'</strong>';
+    button.innerHTML='$'+rate+'/h → <strong>'+fmt(preview.total)+'</strong>';
     button.setAttribute('aria-pressed',rate===job.rate);
   }
   const afterDiscount=cents(job.rate*(1-job.discount/100)/2);
-  $('halfWeek').textContent='Bill half your week → '+fmt(afterDiscount)+'/h overall '+(job.discount?'after discount, ':'')+'before costs';
+  const later=income(job,q.total,q.hours+job.roundTime);
+  $('extraTime').textContent=job.done||!job.roundTime?'':('An extra '+time(job.roundTime)+' of free edits would take your pay from '+fmt(net.hourly)+'/h to '+fmt(later.hourly)+'/h.');
+  if(later.hourly>=net.hourly)$('extraTime').textContent='';
   $('rateBasis').textContent='If half your week goes to finding work and admin, '+fmt(cents(job.rate))+' per design hour'+(job.discount?' with a '+job.discount+'% discount':'')+' averages '+fmt(afterDiscount)+' per hour across the week before expenses.';
   $('ideasLabel').textContent=plural(job.concepts,'concept');
   $('roundsLabel').textContent=plural(job.rounds,'revision');
   const part=k=>q.lines.find(x=>x.key===k)?.amount||0;
   $('conceptCost').textContent=fmt(part('ideas')+part('brief'));
-  $('roundCost').textContent=fmt(part('rounds'));
+  $('roundCost').textContent=job.rounds?fmt(part('rounds')):'';
+  $('editScope').textContent=job.rounds?'Edits to one':'No edits included';
   $('exportCost').textContent=fmt(part('finish')+part('source')+part('print'));
   $('fileSummary').textContent='PNG + SVG'+(job.print?' + PDF':'')+(job.source?' + source':'');
   $('tip').textContent=job.done?'Use your actual hours below if you tracked the work.':'Another idea adds '+fmt(cents(job.rate*job.conceptTime))+'. One more round adds '+fmt(cents(job.rate*job.roundTime))+(job.discount?' before discounts.':'.');
@@ -185,13 +190,21 @@ function refresh(){
   $('total').textContent=fmt(q.total);
   $('runningFee').textContent=fmt(q.total)+' · '+time(q.hours);
   $('total').style.setProperty('--digits',Math.max(5,$('total').textContent.length));
-  $('basis').textContent=pinned&&job.done&&job.actual!==null?time(q.hours)+' worked · '+fmt(net.hourly)+'/h kept':time(q.hours)+' at '+fmt(cents(job.rate))+'/h'+(q.total!==cents(job.rate*q.hours)?' + adjustments':' · Edit time');
+  const additions=q.lines.filter(x=>['transfer','private','expenses','discount'].includes(x.key)&&x.amount)
+    .map(x=>(x.amount<0?' − ':' + ')+fmt(Math.abs(x.amount))+' '+({expenses:'expenses',discount:'discount',transfer:'ownership',private:'privacy'})[x.key]);
+  $('basis').textContent=pinned&&job.done&&job.actual!==null?time(q.hours)+' worked · '+fmt(net.hourly)+'/h kept':
+    time(q.hours)+' × '+fmt(cents(job.rate))+'/h'+(additions.join('')||' · Edit hours');
   $('items').innerHTML=q.lines.map(x=>'<div><span>'+x.name+'</span><span>'+(x.hours?time(x.hours):'')+'</span><b>'+fmt(x.amount)+'</b></div>').join('');
-  $('paceNote').textContent='At this pace, '+time(q.hours)+' of work and '+fmt(cents(job.expenses))+' in costs. '+(q.cut?'Your discount gives up '+fmt(q.cut)+'. ':'')+(job.client==='friend'?'Check what a friend discount would cost before deciding.':'');
-  $('pay').innerHTML='<strong>'+fmt(net.hourly)+'/h</strong><p>After '+fmt(cents(job.expenses))+' in costs and '+fmt(net.saved)+' set aside, you keep '+fmt(net.keep)+'. '+(net.busy?'That many jobs would take more hours than a week has.':fmt(net.week)+' per working week and '+fmt(net.year)+' per year at this pace.')+'</p>';
+  $('paceNote').textContent=pinned?'The original hours set the price of any extra ideas and rounds. Use Actual hours below to check your pay for the finished logo.':'At this pace, '+time(q.hours)+' of work'+(job.expenses?' and '+fmt(cents(job.expenses))+' in expenses':'')+'. '+(q.cut?'Your discount gives up '+fmt(q.cut)+'. ':'')+(job.client==='friend'?'Check what a friend discount would cost before deciding.':'');
+  function takeHome(total,work) {
+    return [fmt(total),job.expenses&&fmt(cents(job.expenses))+' expenses',work.saved&&fmt(work.saved)+' set aside'].filter(Boolean).join(' − ')+
+      (work.keep!==total?' = '+fmt(work.keep):'')+' for '+time(q.hours);
+  }
+  $('pay').innerHTML='<strong>'+fmt(net.hourly)+'/h</strong><p>'+takeHome(q.total,net)+'. '+(net.busy?'That many jobs would take more hours than a week has.':fmt(net.week)+' per working week and '+fmt(net.year)+' over '+job.weeks+' weeks.')+'</p>';
   const cap=job.budget===null?null:cents(job.budget);
   const fit=trim(job,pinned);
-  $('check').textContent=cap===null?'Check how much work their budget covers.':(cap<q.total?fmt(q.total-cap)+' short. ':fmt(cap-q.total)+' to spare. ')+fmt(income(job,cap,q.hours).hourly)+'/h at their offer after costs and your reserve.'+
+  const proposed=cap===null?null:income(job,cap,q.hours);
+  $('check').textContent=cap===null?'Check how much work their budget covers.':(cap<q.total?fmt(q.total-cap)+' short. ':fmt(cap-q.total)+' to spare. ')+takeHome(cap,proposed)+' ('+fmt(proposed.hourly)+'/h).'+
    (cap<q.total && !fit && !job.done?' Even one concept with only the core files and no revisions exceeds this budget at your terms.':'');
   $('trim').hidden=!fit || (cap!==null && cap>=q.total);
   if(fit){

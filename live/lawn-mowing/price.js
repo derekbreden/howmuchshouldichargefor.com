@@ -17,7 +17,7 @@ const Mowing = (() => {
     property: '', house: '', paving: '', beds: '',
     pace: 2.5, unit: 'steps', frontW: 20, frontD: 16, backW: 24, backD: 20,
     interval: 1, weeks: 26, skips: 0, regularExtra: 25, firstExtra: 0,
-    efficiency: 70, obstacles: 0, trim: true, trimFeet: '', trimSpeed: 35,
+    efficiency: 70, obstacles: 0, trim: true, trimFeet: '', allSides: false, trimSpeed: 35,
     blow: true, clearMin: 4, bag: false, bagMin: 10, bags: 3, bagCost: 1,
     reserve: 0, actual: '', spent: '', paid: '', offer: '', offerFor: 'each', accept: false
   };
@@ -52,7 +52,9 @@ const Mowing = (() => {
     const front = s.front ? s.frontArea : 0, back = s.back ? s.backArea : 0;
     const area = front + back;
     const perMinute = (s.width/12) * (s.speed*88) * s.efficiency/100;
-    const trimFeet = s.trimFeet === '' ? Math.round(4*Math.sqrt(area)) : s.trimFeet;
+    const perimeter = Math.round(2 * (s.unit==='steps'?s.pace:1) *
+      ((s.front?s.frontW+s.frontD:0) + (s.back?s.backW+s.backD:0)));
+    const trimFeet = s.allSides ? perimeter : s.trimFeet !== '' ? s.trimFeet : Math.round(4*Math.sqrt(area));
     const trim = s.trim ? Math.ceil(trimFeet/s.trimSpeed) : 0;
     const blow = s.blow ? s.clearMin : 0, bag = s.bag ? s.bagMin : 0;
     const fixed = trim + blow + bag + s.travel + s.setup + s.obstacles;
@@ -91,7 +93,7 @@ const Mowing = (() => {
       minutes: Math.max(0,Math.floor((s.offer-visit.expenses)*60/s.target))
     });
     const offer = hasOffer ? {...compare(first), later:each?compare(regular):null} : null;
-    return {area, front, back, perMinute, trimFeet, trim, blow, bag, fixed, first, regular, season, offer, interval, done, paid};
+    return {area, front, back, perMinute, perimeter, trimFeet, trim, blow, bag, fixed, first, regular, season, offer, interval, done, paid};
   }
   const money = n => n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:Number.isInteger(n)?0:2});
   const cadence = {0:'one visit',1:'weekly',[10/7]:'every ten days',2:'every two weeks'};

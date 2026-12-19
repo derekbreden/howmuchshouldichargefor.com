@@ -552,3 +552,6 @@ footer {
 #bothExtras{color:var(--gold);text-align:center;width:100%;padding:9px 2px;border:1px solid #7893c3;border-radius:8px;margin-top:6px;font-size:.96em;font-weight:680}
 .routes b {flex:none}
 #bankLabel {line-height:1.2}
+#snowPay{font-size:.95rem;border-block:1px solid #ffffff45;margin:12px 0;padding:7px 0}
+#snowPay div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+#snowPay div:last-child{color:#ffda79;font-weight:700}

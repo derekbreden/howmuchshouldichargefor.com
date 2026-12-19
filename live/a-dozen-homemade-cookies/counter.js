@@ -136,15 +136,17 @@
     show('boxCost', money(r.packaging));
     visible('drive', s.trip);
     show('travelCost', money(r.delivery));
-    show('duration', time(r.minutes) + ' at ' + money(Math.round(s.wage * 100)) + '/hr');
-    show('labor', money(r.labor));
-    show('profit', money(r.extraPay + r.rounding));
-    visible('difference', r.ask !== r.total);
-    show(
-      'discount',
-      s.choice === 'gift' || s.choice === 'ingredients' ? 'Gift to buyer' : 'Price adjustment',
-    );
-    show('change', money(r.total - r.ask));
+    const pay = Math.max(0,Math.min(r.left,r.labor));
+    const extra = r.left - pay;
+    show('duration', time(r.minutes) + (pay===r.labor?' at '+money(Math.round(s.wage*100))+'/hr':' of work'));
+    show('labor', money(pay));
+    visible('markup', extra > 0);
+    show('profit', money(extra));
+    visible('difference', extra < 0);
+    show('discount','You cover');
+    show('change', money(extra));
+    visible('targetGap', r.ask!==r.total);
+    show('targetGap',money(Math.abs(r.ask-r.total))+(r.total<r.ask?' below':' above')+' your '+money(r.ask)+' target.');
     show(
       'earning',
       (s.split ? 'First order · ' : '') +
@@ -224,7 +226,7 @@
       'coverage',
       s.split
         ? 'Without the second buyer, ' + quote(solo) + '.'
-        : (s.choice === 'ask' ? 'Covers the whole bake' : 'Whole bake target ' + money(r.ask)) +
+        : (s.choice === 'ask' ? 'Covers baking all '+r.made+' cookies' : 'Whole bake target ' + money(r.ask)) +
             (r.extra ? ' · ' + r.extra + ' left over' : ' · all packed'),
     );
     visible('decision', !!r.extra);
@@ -241,7 +243,8 @@
     show(
       'explain',
       (s.choice === 'offer' ? 'Your chosen price stays in place. ' : '') +
-        'Baking and cleanup are shared by count. The second price includes ' +
+        (s.choice==='ask' && !s.split && solo.total>shared.total?'That lowers the first price by '+money(solo.total-shared.total)+'. ':'')+
+        'The second price includes ' +
         money(second.packaging) +
         ' for ' +
         (second.boxes === 1 ? 'its own box' : second.boxes + ' boxes') +
@@ -286,7 +289,7 @@
         : 'You’d keep ' + money(net) + ' before tax (' + rate(r.offerPay) + ').';
     show(
       'comparison',
-      money(r.offer) +
+      (s.choice==='offer' && r.total!==r.offer?'Your reply still quotes '+money(r.total)+'. Testing ':'')+money(r.offer) +
         ' for the order. ' +
         difference +
         ' ' +
@@ -300,7 +303,7 @@
               ? money(r.offer) + ' covers up to ' + plural(fit, 'cookie') + ' at your target.'
               : money(r.ask - r.offer) + ' below your target.'),
     );
-    show('take', s.choice === 'offer' ? 'Use ' + money(r.ask) + ' instead' : 'Quote ' + money(r.offer));
+    show('take', s.choice === 'offer' && r.offer===r.total ? 'Use ' + money(r.ask) + ' instead' : 'Quote ' + money(r.offer));
     visible('reduce', fit && fit < s.count);
     if (fit) show('reduce', 'Pack ' + fit + ' for ' + money(price({ ...s, split: false }, fit).ask));
   }
@@ -351,20 +354,18 @@
     show(
       'projection',
       time(Number((minutes * s.orders).toFixed(2))) +
-        ' each week. After expenses and ' +
-        money(saved * s.orders) +
-        ' set aside weekly, that leaves ' +
-        money(week * s.weeks) +
-        ' over ' +
-        s.weeks +
-        ' weeks before tax. This assumes separate bakes.' +
+        ' of work each week.' +
+        (saved ? ' Set aside '+money(saved*s.orders)+' a week.' : '')+
+        ' Over '+s.weeks+' weeks you keep '+money(week*s.weeks)+' from '+(s.orders*s.weeks)+' separate bakes.'+
         (s.split ? ' Each includes both buyers and both payments.' : ''),
     );
   }
 
   function message(r) {
     show('handoff', s.trip ? 'Delivery details' : 'Pickup details');
-    $('choice').querySelector('[value="offer"]').disabled = s.offer === null;
+    const custom=$('choice').querySelector('[value="offer"]');
+    custom.disabled = s.offer === null && !s.quoted;
+    custom.textContent=s.choice==='offer'?'My price · '+money(r.total):'My own price';
     show(
       'choiceHelp',
       s.choice === 'ingredients'
@@ -401,7 +402,9 @@
   }
 
   function update(persist = true) {
-    if (s.offer === null && s.choice === 'offer') s.choice = 'ask';
+    if (s.choice !== 'offer') delete s.quoted;
+    else if (!s.quoted && s.offer!==null) s.quoted={offer:s.offer,basis:s.basis};
+    else if (!s.quoted) s.choice='ask';
     resolveAgreement(s);
     for (const id of ids) {
       const field = control(id);
@@ -441,6 +444,9 @@
         return;
       }
       if (id === 'kind') {
+        if(s.choice==='offer')s.choice='ask';
+        s.inches=null;
+        s.offer=null;
         const old = s.rows.findIndex((row) => row[0] === recipes[s.kind].mix[0]);
         const next = recipes[el.value];
         if (old !== -1) s.rows[old] = [...next.mix];
@@ -513,13 +519,14 @@
       (button.onclick = () => {
         s.basis = 'dozen';
         s.offer = Number(button.dataset.price);
-        s.choice = 'ask';
         update();
         $('offer').focus();
       }),
   );
   $('take').onclick = () => {
-    s.choice = s.choice === 'offer' ? 'ask' : 'offer';
+    const current=price(s);
+    s.choice = s.choice === 'offer' && current.total===current.offer ? 'ask' : 'offer';
+    delete s.quoted;
     update();
   };
   $('reduce').onclick = () => {

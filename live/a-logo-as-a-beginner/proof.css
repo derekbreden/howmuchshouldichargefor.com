@@ -127,7 +127,7 @@ footer{border-top:1px solid var(--ink);padding:20px 0 40px;margin-top:34px;font-
  input{scroll-margin-bottom:85px}
  #feedback:not(:empty){bottom:85px}
 }
-#halfWeek{grid-area:half;font-size:13px;color:var(--grey);margin-top:5px}
+#extraTime{grid-area:half;font-size:13px;color:var(--grey);margin-top:5px}
 #examples{margin-bottom:14px}
 #ratePlan,#ratePlan label,#examples>div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 #ratePlan{margin-top:12px;font-size:14px}

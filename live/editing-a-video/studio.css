@@ -106,6 +106,13 @@ aside{min-width:0}
 .bill span:first-child{font:500 15px/1.25 var(--sans);flex:1}
 .bill span:nth-child(2){font-size:12px;color:#574719;white-space:nowrap}
 .bill b{font-weight:600;text-align:right;overflow-wrap:anywhere;max-width:43%}
+#pay:empty,#discountNote:empty{display:none}
+#payCompare{display:flex;gap:8px;margin:8px 0 4px}
+#payCompare div{flex:auto;min-width:0}
+#payCompare div+div{border-left:1px solid #786527;padding-left:13px}
+#payCompare b{display:block;font-size:20px;letter-spacing:-.035em;overflow-wrap:anywhere}
+#payCompare span{font-size:13px;font-weight:550}
+.receipt .two{margin-top:0}
 #pay,#delta{font-size:15px;line-height:1.4;font-weight:500}
 #delta:not(:empty){padding:12px;border:1px solid #5b4c2880;margin-top:12px}
 .two{align-items:stretch;gap:10px;margin-top:14px}
@@ -160,12 +167,13 @@ main{max-width:700px;padding:22px 16px}
 main{display:flex;flex-direction:column}
 header{order:0}.desk,aside{display:contents}
 #dock{order:1;display:flex;position:sticky;top:0;z-index:5;background:var(--gold);color:#19191f;margin:0 -16px 14px;padding:9px 16px;min-height:59px;gap:10px}
-#dockPrice{flex:none;font-weight:700;letter-spacing:-.04em;font-size:25px;line-height:1.1;overflow-wrap:anywhere;max-width:48%}
-#dockPrice.long{font-size:17px;max-width:36%}
+#dockPrice{color:inherit;text-decoration:none;flex:none;font-weight:700;letter-spacing:-.04em;font-size:25px;line-height:1.1;overflow-wrap:anywhere;max-width:48%}
+#dockAmount.long{font-size:17px;max-width:36%}
+#dockPrice small{display:block;font:11px var(--mono);letter-spacing:0;text-transform:uppercase}
 #dockTime{flex:1;min-width:0;font:13px/1.4 var(--mono);margin-right:auto;overflow-wrap:anywhere;text-align:left;padding:0;background:none;border:0}
 #dockRate{text-decoration:underline;text-underline-offset:3px}
 #dockDetail{display:block;font-size:12px}
-#dock a{flex:none;color:white;background:#15151a;text-decoration:none;white-space:nowrap;padding:11px 14px;font-weight:600;border-radius:6px;font-size:14px}
+#dock a[href="#reply"]{flex:none;color:white;background:#15151a;text-decoration:none;white-space:nowrap;padding:11px 14px;font-weight:600;border-radius:6px;font-size:14px}
 .deck{order:2}.receipt{order:3;margin-top:18px}.adjust{order:5;margin-top:18px}#reply{order:4}footer{order:6}
 #reply,#quote,.adjust,details,input,textarea{scroll-margin-top:90px}
 h1 em{font-size:clamp(40px,6.1vw,48px)}
@@ -215,7 +223,7 @@ main{padding-inline:10px}#dock{margin-inline:-10px;padding-inline:10px}
 .step b{min-width:28px}
 .pair{gap:8px}
 .pair input,.pair select{padding:5px}
-#dockTime{font-size:12px}#dock a{font-size:13px;padding-inline:10px}
+#dockTime{font-size:12px}#dock a[href="#reply"]{font-size:13px;padding-inline:10px}
 input#short{width:3.1em}
 }
 @media print{
@@ -225,8 +233,14 @@ main>*:not(#printed){display:none!important}
 #printed{display:block;white-space:pre-line;line-height:1.55;font-size:13pt}
 }
 .terms{display:grid;grid-template-columns:1.45fr 1fr .85fr;gap:12px}
-.terms label{font-size:14px;color:var(--soft)}
+.terms label,#samples{font-size:14px;color:var(--soft)}
 .terms input,.terms select{width:100%;display:block;margin-top:4px;font-size:16px;color:var(--ink)}
+#samples>div{display:flex;margin-top:4px}
+#samples button{flex:1;font:600 14px var(--mono);color:var(--ink);border-radius:0;padding-inline:1px}
+#samples button:first-child{border-radius:6px 0 0 6px}
+#samples button:last-child{border-radius:0 6px 6px 0}
+#samples button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:var(--ground)}
+.terms:has(#samples[hidden]){grid-template-columns:1.4fr 1fr}
 #rate{color:var(--gold)}
 .shortcuts,.timing,.trials{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .shortcuts{margin:3px 0 15px;border-bottom:1px solid var(--rule);padding-bottom:4px}
@@ -252,7 +266,7 @@ main>*:not(#printed){display:none!important}
 .customer{margin-top:14px;padding-bottom:0}
 @media(max-width:570px){
  .terms{grid-template-columns:1.5fr 1fr .85fr;gap:7px}
- .terms label{font-size:12px}
+ .terms label,#samples{font-size:12px}
  .terms input,.terms select{font-size:16px;padding:4px}
  .terms select{font-size:14px}
  .shortcuts button,.trials button{font-size:13px}
@@ -262,10 +276,11 @@ main>*:not(#printed){display:none!important}
 }
 @media(max-width:350px){
  .terms{grid-template-columns:1.4fr 1fr .8fr;gap:4px}
+ #samples button{font-size:12px}
  .terms select{font-size:12px;padding-inline:1px}
  .timing{font-size:12px}
  .timing label{gap:3px}
- #deliveryPlan{font-size:12px}#dock{gap:6px}#dock a{padding-inline:8px}
+ #deliveryPlan{font-size:12px}#dock{gap:6px}#dock a[href="#reply"]{padding-inline:8px}
 }
 
 .outputs{display:flex;align-items:flex-end;gap:16px;overflow:auto;padding:0 2px 12px}
@@ -284,3 +299,8 @@ main>*:not(#printed){display:none!important}
  .outputs{gap:12px;flex-wrap:wrap}
  .outputs svg{height:45px}
 }
+#confirmAmount{display:block;font-size:14px;margin-bottom:10px}
+#confirmedPrice{display:block;width:100%;margin-top:6px}
+#extendDeadline{color:var(--mint)}
+#dockTime:disabled{opacity:1;cursor:default}
+#dockTime:disabled #dockRate{text-decoration:none}

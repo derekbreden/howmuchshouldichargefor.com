@@ -15,7 +15,7 @@ const snow = {
   timedDepth: 4,
   timedHeavy: false,
   approach: 6,
-  supply: 2,
+  supply: 0,
   rate: 30,
   minimum: 15,
   done: false,

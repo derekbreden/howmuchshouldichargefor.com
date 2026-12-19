@@ -185,6 +185,7 @@ function evidence(id){
  el('rates').open=true
  el(id).scrollIntoView({block:'start'})
 }
+el('formula').onclick=()=>{el('session').open=true;el('cash').focus()}
 el('basis').onclick=()=>evidence('beginner')
 el('local').onclick=()=>evidence('packages')
 el('useMarket').onclick=()=>{j.businessRegion=j.region;render();el('backToPrice').click()}
@@ -235,16 +236,19 @@ function render(){
  el('ask').style.width=(Math.max(n,3)+.2)+'ch'
  el('ask').style.fontSize=n>5?'32px':n>3?'clamp(36px,'+(n>=5?'9vw':'12vw')+','+(n>=5?'52px':'67px')+')':''
  const edit=j.count*j.edit
- el('meter').innerHTML=[j.shoot,edit,r.minutes-j.shoot-edit].map(v=>'<i style="flex:'+v+'"></i>').join('')
- el('parts').innerHTML='<span>Shoot '+duration(j.shoot)+'</span><span>Edit '+duration(edit)+'</span><span>Other '+duration(r.minutes-j.shoot-edit)+' ↓</span>'
+ const prep=j.prep+j.setup+2*j.drive
+ const finish=edit+j.cull+j.send
+ el('meter').innerHTML=[prep,j.shoot,finish].map(v=>'<i style="flex:'+v+'"></i>').join('')
+ el('parts').innerHTML='<span>Prep & trip '+duration(prep)+'</span><span>Shoot '+duration(j.shoot)+'</span><span>Sort, edit, send '+duration(finish)+' ↓</span>'
  el('labor').textContent=duration(r.minutes)+' of work ↓'
- const basis=j.hour!==null?'Your target':j.stage===2?'Package example':'Example'
- el('formula').textContent=basis+' · '+duration(r.minutes)+' × '+usd(r.rate)+'/h + '+usd(r.expenses)+' costs'+(j.rush?' + '+usd(j.rush)+' rush':'')
+ el('payLabel').textContent=usd(r.price-r.expenses)+' before tax'
+ const deductions=[j.cash && usd(j.cash)+' travel',j.venue && usd(j.venue)+' venue'].filter(Boolean)
+ el('formula').textContent=deductions.length?usd(r.price)+' − '+deductions.join(' − ')+' = '+usd(r.price-r.expenses)+' ↓':'Add travel or a venue fee ↓'
  const fit=r.maxImages!==null&&r.maxImages<j.count
  el('resize').hidden=!checking||!fit||r.maxImages<1
  el('resize').textContent='Fit '+Math.max(0,r.maxImages)+' edits at '+usd(r.rate)+'/h'
- let why=j.hour!==null?'':j.stage===2?usd(r.anchor)+' median asking price · '+r.business.length+' '+(j.businessRegion||'US')+' packages with files.':j.stage===0?'$100 was one beginner’s plan for 20 maternity photos for friends.':'One beginner asked $150 for graduation photos.'
- if(checking)why=(diff===0?'Matches the estimate.':usd(Math.abs(diff))+(diff<0?' under':' over')+' the '+usd(r.auto)+' estimate.')+(fit&&r.maxImages<1?' Try a shorter shoot.':'')
+ let why='Target '+usd(r.rate)+'/h for '+duration(r.minutes)+(j.rush?' + '+usd(j.rush)+' rush':'')+'. '+(j.hour!==null?'':j.stage===2?usd(r.anchor)+' median among '+r.business.length+' '+(j.businessRegion||'US')+' packages.':j.stage===0?'A beginner considered $100 for 20 maternity photos for friends.':'A beginner asked $150 for graduation photos.')
+ if(checking)why=(diff===0?'Matches the estimate.':usd(Math.abs(diff))+(diff<0?' under':' over')+' the '+usd(r.auto)+' estimate.')+(fit&&r.maxImages<1?' At '+usd(r.rate)+'/h, even one edit with a '+j.shoot+' min shoot needs '+usd(pricing({...j,count:1,offer:null,gift:0},E).full)+'.':'')
  else if(held)why='Original '+usd(held.price)+' with changes at '+usd(held.rate)+'/hour. Today’s estimate is '+usd(r.auto)+'.'
  else if(j.gift)why='You’re giving '+usd(r.full-r.price)+' of the '+usd(r.full)+' session price.'
  if(r.price<r.expenses)why='You cover '+usd(r.expenses-r.price)+' of expenses and give '+duration(r.minutes)+' of your time.'
@@ -280,10 +284,11 @@ function render(){
  el('fullFee').textContent='Full fee · '+usd(r.full)
  el('expenses').textContent='Costs only · '+usd(r.expenses)
  el('give').textContent='At '+usd(r.price)+' you keep '+usd(r.price-r.expenses)+' for '+duration(r.minutes)+' of work.'+(r.price<r.full?' That gives up '+usd(r.full-r.price)+' of the full fee.':'')
- el('math').textContent=duration(r.minutes)+' × '+usd(r.rate)+'/hour + '+usd(r.expenses)+' expenses + '+usd(j.rush)+' rush, rounded up to $5 = '+usd(r.full)+'. '+(j.hour!==null?'Your target applies across experience levels.':'The example spreads '+usd(r.anchor)+' minus $10 in costs over a five-hour job.')+' Hourly pay includes any rush premium and excludes expenses.'
+ el('math').textContent=duration(r.minutes)+' × '+usd(r.rate)+'/hour'+(r.expenses?' + '+usd(r.expenses)+' expenses':'')+(j.rush?' + '+usd(j.rush)+' rush':'')+' → '+usd(r.full)+' rounded up to the nearest $5.'+(j.hour!==null?' Your target applies across experience levels.':' To get the example rate, take '+usd(r.anchor)+' for a five-hour session and allow $10 for travel.')
  el('pace').textContent='At '+j.edit+' min each you’ll spend '+duration(edit)+' editing. An extra minute per photo would take '+duration(j.count)+' more and leave '+usd((r.price-r.expenses)*60/(r.minutes+j.count))+'/hour at this price.'
  el('left').textContent=usd(r.keep)+' per session'
- el('income').textContent='After '+usd(r.expenses)+' expenses and '+usd(r.price-r.expenses-r.keep)+' set aside per booking, you keep '+usd(r.keep/r.hours)+'/hour. '+duration(j.jobs*r.minutes)+' of work pays '+usd(r.weekly)+' a week or '+usd(r.yearly)+' over '+j.weeks+' booked '+(j.weeks===1?'week':'weeks')+' this year.'
+ const heldBack=r.price-r.expenses-r.keep
+ el('income').textContent=(heldBack?'Set aside '+usd(heldBack)+' for tax per session. ':'')+usd(r.keep/r.hours)+'/hour for '+duration(r.minutes)+' of work. '+j.jobs+(j.jobs===1?' booking':' bookings')+' a week pays '+usd(r.weekly)+'.'+(j.weeks>1?' Over '+j.weeks+' booked weeks that’s '+usd(r.yearly)+'.':'')
  sources();drawRing();chart()
  if (ready) saveSession()
 }

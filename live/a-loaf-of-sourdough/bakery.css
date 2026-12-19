@@ -97,6 +97,7 @@ em {
   font-weight: 650;
 }
 #reset {
+  flex-shrink: 0;
   text-decoration: underline;
   text-underline-offset: 3px;
   min-height: 36px;
@@ -603,3 +604,4 @@ label.check:not([hidden]) {
 
 #buyerChoice[hidden]{display:none}
 #recipient{display:block;max-width:100%;font:inherit;color:inherit;background:var(--cream,#fff8e9);border-radius:5px;padding:8px;margin:6px 0}
+#sharing{font-size:.94rem;line-height:1.4;margin:8px 0 0}

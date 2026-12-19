@@ -80,9 +80,10 @@ const CookieBatch = (() => {
     const offer =
       s.offer === null ? null : Math.round(cents(s.offer) * (s.basis === 'dozen' ? count / 12 : 1));
     const groceries = Math.round(batches * recipe * share);
+    const chosen = s.quoted ? Math.round(cents(s.quoted.offer)*(s.quoted.basis==='dozen'?count/12:1)) : offer;
     const total =
-      s.choice === 'offer' && offer !== null
-        ? offer
+      s.choice === 'offer' && chosen !== null
+        ? chosen
         : s.choice === 'gift'
           ? outlay
           : s.choice === 'ingredients'
@@ -183,7 +184,7 @@ const CookieBatch = (() => {
     count = Math.max(1, Math.min(1200, count));
     if (count === s.count) return s;
     const next = { ...s, count };
-    if (s.choice === 'offer' && s.basis === 'order') next.choice = 'ask';
+    if (s.choice === 'offer' && (s.quoted || s).basis === 'order') next.choice = 'ask';
     resolveAgreement(next);
     return next;
   }

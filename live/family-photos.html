@@ -32,7 +32,7 @@
 <div class="controls">
 <div class="numbers">
 <div><div class="small" id="mode">Example quote</div><label class="amount">$<input id="ask" aria-label="Price to check in US dollars" inputmode="numeric" type="number" value="100" min="0" max="99999"></label></div>
-<div class="hourly"><div class="small">After costs · before tax</div><div><b id="pay">$18</b> / hour</div><button class="link" id="labor">5h of work ↓</button></div>
+<div class="hourly"><div class="small"><span id="payLabel">Before tax</span></div><div><b id="pay">$18</b> / hour</div><button class="link" id="labor">5h of work ↓</button></div>
 </div>
 <button id="laborStrip"><span id="meter"></span><span id="parts"></span></button>
 <div class="wheel">
@@ -40,7 +40,7 @@
 <div id="dial"><div id="ticks"></div><input id="price" type="range" min="0" max="1000" value="100" step="5" aria-label="Turn the price ring in dollars"></div>
 <button id="more" aria-label="Raise price by five dollars">+</button>
 </div>
-<div id="position"><div id="formula"></div><span id="why"></span> <button class="link" id="auto">Use estimate</button> <button class="link" id="resize" hidden></button></div>
+<div id="position"><button class="link" id="formula"></button><span id="why"></span> <button class="link" id="auto">Use estimate</button> <button class="link" id="resize" hidden></button></div>
 <div id="samples"><button class="link" id="basis">Beginner posts ↓</button><button class="link" id="local">Local packages ↓</button></div>
 <div class="fire">
 <div class="profile">
@@ -71,7 +71,7 @@
 <label>Drive each way · min<input type="number" id="drive" min="0" max="900" value="15"></label>
 <label>Editing · min per photo<input type="number" id="edit" min="1" max="300" value="5"></label>
 <label>Deliver within · days<input type="number" id="days" min="1" max="365" value="14"></label>
-<label>Travel &amp; other costs · $<input type="number" id="cash" min="0" max="99999" value="10"></label>
+<label>Travel &amp; parking · $<input type="number" id="cash" min="0" max="99999" value="10"></label>
 <label>Venue fee · $<input type="number" id="venue" min="0" max="99999" value="0"></label>
 <label>Rush premium · $<input type="number" id="rush" min="0" max="99999" value="0"></label>
 <label>Discount · $<input type="number" id="gift" min="0" max="99999" value="0"></label>

@@ -240,3 +240,12 @@ test('Splitting a gift into two boxes leaves the second pickup intact',()=>{
   assert.deepEqual([r.boxes,r.total,secondOrder(s,r).total],[2,2000,1000])
   assert.match(reply(s,r),/2 boxes of six/)
 })
+
+test('Comparing a new price leaves the confirmed order and its units alone', () => {
+  const s={...starter,choice:'offer',quoted:{offer:18,basis:'order'},offer:36,basis:'dozen'};
+  assert.deepEqual([price(s).offer,price(s).total],[3600,1800]);
+  assert.equal(price({...s,offer:null}).total,1800);
+  assert.equal(repack(s,24).choice,'ask');
+  const byDozen=repack({...s,quoted:{offer:18,basis:'dozen'},basis:'order'},24);
+  assert.equal(price(byDozen).total,3600);
+});

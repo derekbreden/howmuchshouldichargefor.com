@@ -141,15 +141,24 @@ test('Accepting a revised scope carries the negotiated price into the next chang
   assert.equal(quote({...edit,rounds:2,agreed:third,count:1}).total,19500);
 });
 
-test('The experience example changes the rate without overriding someone’s own choice',()=>{
-  const {experience}=require('../live/editing-a-video/estimate.js');
-  const first=experience(initial,'First paid edit');
-  assert.equal(quote(first).total,6000);
-  assert.equal(quote({...first,count:1}).total,7500);
-  assert.equal(quote(experience(initial,'Established')).total,18000);
-  for(const set of [{exampleRate:false},{currency:'CAD'},{agreed:agreement(initial)}]){
-    assert.equal(experience({...initial,...set},'First paid edit').rate,40);
-  }
+test('Hourly examples change the quote, a longer job at the same price changes earnings',()=>{
+  const first=quote({rate:20});
+  assert.equal(first.total,6000);
+  assert.equal(quote({rate:20,count:1}).total,7500);
+  assert.equal(quote({rate:60}).total,18000);
+  const sample=quote({});
+  assert.equal(sample.total,12000);
+  assert.deepEqual(sample.deductions,[]);
+  assert.equal(sample.hourly,4000);
+  assert.equal(sample.longerHourly,3000);
+  const adjusted=quote({cost:15,fee:10});
+  assert.equal(adjusted.total,15000);
+  assert.deepEqual(adjusted.deductions.map(row=>row.amount),[1500,1500]);
+  assert.equal(adjusted.longerHourly,3000);
+  const fixed=quote({price:120,fee:10,reserve:25});
+  assert.deepEqual(fixed.deductions.map(row=>row.amount),[1200,2700]);
+  assert.equal(fixed.hourly,2700);
+  assert.equal(fixed.longerHourly,2025);
 });
 test('Timing separates first cut, each set of comments and actual delivery',()=>{
   const {schedule}=require('../live/editing-a-video/estimate.js');
@@ -208,4 +217,27 @@ test('Agreed caption locations survive a fixed fee, a scope change and an equal-
   const legacy=agreement({...initial,captions:true,count:1});
   delete legacy.scope.shortCaptions;
   assert.equal(quote({agreed:legacy,count:1,captions:true,shortCaptions:false}).extra,-533);
+});
+
+test('An agreed clip can change length without changing the total',()=>{
+  const job={...initial,duration:180,count:1,short:30,price:195};
+  const agreed=agreement(job);
+  const same=quote({...job,price:null,agreed});
+  assert.equal(same.revised,false);
+  const longer=quote({...job,price:null,agreed,short:50});
+  assert.equal(longer.total,19500);
+  assert.equal(longer.scopeChanged,true);
+  assert.equal(longer.revised,true);
+  assert.match(longer.letter,/same price/);
+  assert.match(longer.letter,/50 sec/);
+  const later=quote({...job,price:null,agreed,deadline:8});
+  assert.equal(later.revised,true);
+  assert.match(later.letter,/7 business days to 10 business days/);
+});
+
+test('A one-day deadline cannot promise a first cut that needs more than 24 hours',()=>{
+  const job={raw:180,duration:3600,deadline:1};
+  assert.match(quote(job).letter,/agree on a delivery date/);
+  assert.doesNotMatch(quote(job).letter,/within 1 business day/);
+  assert.match(quote({...job,deadline:4}).letter,/within 4 business days/);
 });

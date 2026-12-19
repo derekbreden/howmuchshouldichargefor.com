@@ -6,7 +6,7 @@ const Cut = (() => {
     count: 0, short: 30, rounds: 1, project: false,
     speed: 1, setup: 35, assembly: 25, finishing: 30, revision: 30,
     reframe: 90, subtitling: 15, trimming: 45, packaging: 30,
-    rate: 40, currency: 'USD', person: 'Independent', client: 'Creator',
+    rate: 40, currency: 'USD', client: 'Creator',
     deadline: 5, roundDays: 2, exampleRate: true, cost: 0, rush: 0, discount: 0, fee: 0, reserve: 0, weekly: 1,
     already: null, price: null, budget: null, agreed: null, invoice: false, itemize: false
   };
@@ -18,14 +18,15 @@ const Cut = (() => {
   const time = n => (n >= 60 ? Math.floor(n / 60) + 'h ' : '') + (n % 60 || !n ? (n % 60) + 'm' : '');
   const cents = n => Math.round((n + Number.EPSILON) * 100);
 
-  const sampleRates = {'First paid edit':20,Independent:40,Established:60};
-  function experience(s,person) {
-    const rate=s.exampleRate && s.currency==='USD' && !s.agreed ? sampleRates[person] : s.rate;
-    return {...s,person,rate};
-  }
   function schedule(s) {
     const revisions=s.rounds*s.roundDays;
     return {first:s.deadline,revisions,days:s.deadline+revisions};
+  }
+
+  function workDays(s,r) {
+    const first = r.mins - (s.already===null || s.agreed ? s.rounds*s.revision : 0);
+    const daily = Math.ceil(first / s.deadline);
+    return {first, daily, impossible:!s.invoice && s.already===null && daily>1440};
   }
 
   function agreement(s) {
@@ -83,6 +84,10 @@ const Cut = (() => {
     // Compare the two scopes on the same terms. A slower edit or a new rate
     // cannot retroactively change the agreed price.
     const basis = s.agreed ? calculate({...s,...s.agreed.scope,shortCaptions:s.agreed.scope.shortCaptions ?? s.agreed.scope.captions,agreed:null,already:null,price:null}) : null;
+    const scopeChanged = !!basis && (s.raw!==s.agreed.scope.raw ||
+      describe(s,{variants,shorts}).join('\n')!==describe(s.agreed.scope,basis).join('\n') ||
+      basis.captionText!==captionText || s.rounds!==s.agreed.scope.rounds);
+    const datesChanged = !!s.agreed?.schedule && (s.deadline!==s.agreed.schedule.first || schedule(s).days!==s.agreed.schedule.days);
     const carried = basis ? s.agreed.total - basis.original : 0;
     const estimate = Math.max(0,original + carried);
     adjustment('agreed','Agreed adjustment',estimate - original);
@@ -99,9 +104,17 @@ const Cut = (() => {
     };
     const gross = Math.round(costs / (1 - s.fee / 100));
     const offer = s.budget === null ? null : cents(s.budget);
+    const earnings = take(total);
+    const deductions = [
+      {name:'expenses', amount:costs},
+      {name:'platform fee', amount:earnings.fee},
+      {name:'set aside for tax', amount:earnings.reserve}
+    ].filter(line=>line.amount);
     return {
+      scopeChanged, datesChanged, revised:scopeChanged || datesChanged || !!basis && total!==s.agreed.total,
+      deductions, longerHourly:Math.round(earnings.net * 60 / (payMinutes + 60)),
       mins, payMinutes, basis, lines, labour, total, original, standard, estimate, files, variants, shorts, shortCaptions, captionText, gross,
-      ...take(total), offer, offerPay: offer === null ? null : take(offer),
+      ...earnings, offer, offerPay: offer === null ? null : take(offer),
       offerMinutes: offer === null ? null : Math.max(0, Math.floor(((offer - Math.round(offer*s.fee/100) - costs) * 60) / (s.rate * (100+s.rush-s.discount)))),
       extra: s.agreed ? total - s.agreed.total : null
     };
@@ -142,10 +155,11 @@ const Cut = (() => {
     const friend = s.client === 'Friend';
     const brand = s.client === 'Business';
     const verb = s.invoice ? 'The total for the completed edit is ' :
-      s.agreed ? (r.extra ? 'The revised total would be ' : 'The agreed total is ') :
+      s.agreed ? (r.revised ? 'The revised total would be ' : 'The agreed total is ') :
       friend ? 'I can do the edit for ' : 'My quote for the edit is ';
     let text = (friend ? 'Hey! ' : brand ? 'Thanks for the brief. ' : 'Hi! ') + verb + money(r.total) + ' ' + s.currency + '.';
     if (s.discount && !s.agreed && r.total < r.standard && s.price === null) text += ' My regular quote would be ' + money(r.standard) + '.';
+    if (r.scopeChanged && !r.extra) text+=' The work has changed at the same price. Please confirm the new scope below.';
     if (s.agreed && comparison(s,r).length) {
       text += ' Our previous price was ' + money(s.agreed.total) + '.';
       if (r.extra) text += ' That’s ' + money(Math.abs(r.extra)) + (r.extra > 0 ? ' more.' : ' less.');
@@ -156,12 +170,15 @@ const Cut = (() => {
     text += r.captionText +
       (s.rounds ? ' Includes ' + units(s.rounds,'round') + ' of consolidated feedback across the edit.' : ' No revisions included.');
     if (!s.project) text += ' Exported videos only.';
-    if (brand) text += ' Filming, posting and third-party licenses are separate.';
+    if (brand) text += ' Filming and posting are separate.';
+    if (s.cost) text += ' The total includes '+money(cents(s.cost))+' for project expenses.';
+    else if (brand) text += ' Please supply any licensed music or stock footage.';
     if (s.itemize && !s.agreed) {
       text += '\n';
       for (const row of r.lines) text += '\n' + row.name + '  ' + money(row.amount);
     }
     if (s.invoice) return text + '\n\nPlease confirm receipt and let me know if you need a purchase order reference.';
+    if (workDays(s,r).impossible) return text+'\n\nLet’s agree on a delivery date before I start.';
     const plan=schedule(s);
     const prior=s.agreed?.schedule;
     if(prior && plan.days!==prior.days) text += '\n\nThe schedule changes from '+units(prior.days,'business day')+' to '+units(plan.days,'business day')+' of editing time.';
@@ -170,6 +187,6 @@ const Cut = (() => {
     text += friend ? 'Does that work for you?' : 'Please confirm the scope and date. I’ll price any extras before starting them.';
     return text;
   }
-  return {initial, schedule, experience, sampleRates, formats, label, units, length, time, calculate, agreement, describe, message, comparison};
+  return {initial, workDays, schedule, formats, label, units, length, time, calculate, agreement, describe, message, comparison};
 })();
 if (typeof module === 'object') module.exports = Cut;

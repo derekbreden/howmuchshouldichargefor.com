@@ -24,8 +24,8 @@
         <a class="quick" href="#summary"><span id="phonePrice"></span><span id="phoneTime"></span></a>
       </header>
       <noscript
-        >Clear a two-car wide, two-car long driveway and a front path in 58 minutes at $30 an hour plus $2 for
-        supplies. That example rounds up to $35. Turn on JavaScript to change the job.</noscript
+        >Clear a two-car wide, two-car long driveway and a front path in 58 minutes at $30 an hour.
+        That example rounds up to $30. Turn on JavaScript to change the job.</noscript
       >
       <div class="block">
         <section class="property" aria-label="Choose what to clear">
@@ -93,6 +93,7 @@
           <div id="duration"></div>
           <p id="notice" hidden></p>
           <div id="tasks"></div>
+          <div id="snowPay"></div>
           <p id="rate"></p>
           <a id="paceLink" href="#myPace"></a>
           <label class="toggle"><input type="checkbox" data-field="check" />Check a price I have</label>
@@ -129,7 +130,7 @@
           /></label>
           <div id="again">
             <label class="toggle"
-              ><input type="checkbox" data-field="repeat" />Price a second visit</label
+              ><input type="checkbox" data-field="repeat" />Price an optional return visit</label
             >
             <div id="second" hidden>
               <label id="plowChoice" class="toggle"><input type="checkbox" data-field="pileOnly" />Just the pile if the plow comes back</label>
@@ -174,7 +175,7 @@
                   inputmode="decimal"
               /></label>
               <label
-                >Expenses per trip ($)<input
+                >What you spend per visit ($)<input
                   type="number"
                   data-field="supply"
                   min="0"

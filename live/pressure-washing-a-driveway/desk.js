@@ -79,16 +79,24 @@
     $('total').className=money(p.quote).length>10?'longer':money(p.quote).length>5?'long':'';
     text('perFoot',p.customActual||selected||p.carry||p.minimumGap
       ? money(p.quote/p.totalArea,3)+'/ft² avg. ↓'
-      : money(p.rate,4)+'/ft² per pass\n+ '+money(p.fixed)+' fixed ↓');
+      : money(p.rate,4)+'/ft² per pass\n+ '+money(p.fixed)+' trip & setup ↓');
     $('perFoot').onclick=()=>{$('unitBid').open=true};
     showUnit(p);
-    text('quick',elapsed(p.time)+' · '+money(p.perHour)+'/hr after costs'+(s.reserved?' & reserve':''));
+    const outlays=p.actualCost?[p.expenses && money(p.expenses)+' spent']:[
+      s.truck && money(s.truck)+' travel',s.rental && money(s.rental)+' rental & overhead',
+      s.bring && s.waterCost && money(s.waterCost)+' water',s.block && s.extraCost && money(s.extraCost)+' prep',
+      s.consumables && money(cents(p.fullWork*s.consumables/100))+' supplies',s.helper && money(cents(p.time*s.helper/60))+' help'
+    ];
+    if(p.reserve)outlays.push(money(p.reserve)+' set aside');
+    text('outlayLine',outlays.some(Boolean)?'− '+outlays.filter(Boolean).join(' − ')+' ↓':'Add job expenses ↓');
+    text('quick',money(p.net)+' for '+elapsed(p.time)+' · '+money(p.perHour)+'/hr');
     text('dockTotal',money(p.quote)+' · '+(selected?money(p.perHour)+'/hr':n(p.totalArea)+' ft²')+' ↑');
     text('dockMessage',done&&selected?'See bill ↗':'See quote ↗');
     text('reply',done&&selected?'See my bill ↗':'See my quote ↗');
     text('check',selected?'Check my price':'Check a price');
     const tape=p.actualTime?[['wash',p.time]]:[['trip',s.travel],['setup',p.fixedMin-s.travel],['wash',p.washMin]];
     $('tape').innerHTML=tape.filter(t=>t[1]).map(([cls,v])=>'<span class="'+cls+'" style="flex:'+v+'"></span>').join('');
+    $('tape').setAttribute('aria-label',tape.filter(t=>t[1]).map(([cls,v])=>cls+' '+elapsed(v)).join(', '));
     let itemized='';
     if(p.customActual) {
       itemized=line('Job costs',money(p.expenses),p.actualCost?'Entered expenses':'Based on the drawing and your hours')+
@@ -109,13 +117,17 @@
     const spotChange=cents(p.marked?p.quote-otherSpots.quote:otherSpots.quote-p.quote);
     const threshold=p.minimumThreshold;
     const minimumText=p.minimumGap?'Your '+money(s.minimum)+' minimum '+(threshold===null?'applies once.':'covers the first '+n(Math.floor(threshold+1e-7))+' ft² of washing.'):(s.minimum===p.subtotal?'At':'Above')+' the '+money(s.minimum)+' visit minimum.';
-    text('floor',p.customActual?'Using the finished job with a '+money(s.minimum)+' minimum.':minimumText+
-      (selected?' Your price is fixed.':s.walk?' Without the walkway, quote '+money(otherWalk.quote)+'.':' With the walkway, quote '+money(otherWalk.quote)+'.'));
+    if(!selected)text('floor',p.customActual?'Using the finished job with a '+money(s.minimum)+' minimum.':minimumText+
+      (s.walk?' Without the walkway, quote '+money(otherWalk.quote)+'.':' With the walkway, quote '+money(otherWalk.quote)+'.'));
+    if(selected)text('floor',p.quote<s.minimum?
+      money(s.minimum-p.quote)+' below your '+money(s.minimum)+' visit minimum.':
+      p.quote===s.minimum?'Matches your visit minimum.':'Your fixed price covers the '+money(s.minimum)+' visit minimum.');
     if(change&&p.carry){
       const delta=p.changeAmount;
       text('floor','Agreed '+money(s.prior)+' · scope change '+(delta>0?'+':'')+money(delta)+' · new total '+money(p.quote)+'.');
     }
-    text('rateHint','This job averages '+money(p.quote/p.totalArea,3)+'/ft² including the trip.'+(p.customActual?'':' Each pass costs '+money(p.rate,4)+'/ft² at your pace, before '+money(p.fixed)+' in fixed charges.'));
+    if(p.carry && p.quote<s.minimum)text('floor',$('floor').textContent+' '+money(s.minimum-p.quote)+' below your visit minimum.');
+    text('rateHint','This job averages '+money(p.quote/p.totalArea,3)+'/ft² including the trip.'+(p.customActual||selected||p.carry?'':' Each pass is priced at '+money(p.rate,4)+'/ft² at your pace, before '+money(p.fixed)+' for the trip and setup.'));
     const g=drag?draggingBox():Survey.locate(s,p);
     geometry=g;
     $('ink').innerHTML=Survey.paint(s,p,g);
@@ -147,7 +159,7 @@
     text('paceText',n(60/p.pace,0)+' ft²/hr at this pace. Allow '+elapsed(p.washMin)+' for '+n(p.fullWork,3)+' ft² of passes, plus '+elapsed(p.fixedMin)+' for the trip and setup.');
     const grossHour=s.hourly+s.helper;
     $('ledger').innerHTML=line('Fixed expenses',money(p.fixedCost),'Travel, rental and selected extras')+
-      line('Fixed time',money(p.fixedMin*grossHour/60),elapsed(p.fixedMin)+' × '+money(grossHour)+'/hr including help')+
+      line('Fixed time',money(p.fixedMin*grossHour/60),elapsed(p.fixedMin)+' × '+money(grossHour)+'/hr'+(s.helper?' including help':''))+
       line('Washing per 100 ft²',money(p.rate*100,3),n(p.pace*100,2)+' min of labor + '+money(s.consumables)+' supplies')+
       line('Before minimum',money(p.subtotal),p.customActual?'Based on hours and expenses above or on the completed job':'One setup plus all passes');
     $('override').placeholder=money(p.quote);
@@ -187,7 +199,7 @@
     $('compareBars').innerHTML=levels.map(([label,value,cls])=>line(label,money(value))+'<i class="'+cls+'" style="width:'+value*100/top+'%"></i>').join('');
     text('local',s.comparison===''?'Have another price for the same job? Add it above. Check that it covers the same surfaces, water access and passes.':
       p.quote===s.comparison?'This matches the other price.':money(Math.abs(cents(p.quote-s.comparison)))+(p.quote>s.comparison?' above':' below')+' the comparison. Matching it leaves '+money((s.comparison-p.expenses)*60/p.time)+'/hr before reserves.');
-    $('kept').innerHTML=line('Pay before reserve',money(p.margin),money(p.quote)+' less '+money(p.expenses)+' expenses')+
+    $('kept').innerHTML=line(p.reserve?'Pay before reserve':'For your work',money(p.margin),money(p.quote)+' less '+money(p.expenses)+' expenses')+
       (s.reserved?line('Held back',money(p.reserve),s.reserved+'% of positive earnings'):'')+
       line('Per hour',money(p.perHour),money(p.net)+' over '+elapsed(p.time))+line('Per week',money(p.week),n(s.weekly)+' visits · '+elapsed(s.weekly*p.time))+line('Per year',money(p.season),s.weeks+' weeks');
     const longerMargin=cents(p.margin-s.helper);
@@ -206,7 +218,7 @@
     const ready=Number.isFinite(rate)&&$('unitRate').validity.valid;
     $('useUnit').hidden=true;
     if (!ready) {
-      text('unitResult','Price all '+n(p.totalArea)+' ft² once, including any extra passes. Your trip and setup cost '+money(p.fixed)+'.');
+      text('unitResult','Price all '+n(p.totalArea)+' ft² once, including any extra passes. Your trip and setup charge is '+money(p.fixed)+'.');
       return;
     }
     const bid=Driveway.unitBid(s,rate,plus);

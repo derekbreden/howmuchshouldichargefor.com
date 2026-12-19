@@ -2,8 +2,15 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const { snow, visit, counteroffer } = require('../live/shoveling-snow/visit.js')
 
+test('Shoveling with a shovel on hand does not assume a purchase',()=>{
+  const v=visit(snow)
+  assert.deepEqual([v.first.cost,v.first.wage,v.ask,v.left],[0,2900,3000,3000])
+  const again=visit({...snow,repeat:true,pileOnly:true,bank:true,sidewalk:true})
+  assert.deepEqual([again.now,again.later,again.ask],[4500,1500,6000])
+})
+
 test('Travel, driveway and front path all count. The $30 offer buys the driveway.', () => {
-  const s = { ...snow, check: true }
+  const s = { ...snow, supply: 2, check: true }
   const v = visit(s)
   assert.deepEqual([v.time, v.target, v.offerPay], [58, 3500, 2897])
   const less = counteroffer(s)
@@ -12,7 +19,7 @@ test('Travel, driveway and front path all count. The $30 offer buys the driveway
   assert.equal(counteroffer({ ...s, budget: 10 }), undefined)
 })
 test('Checking a bid cannot silently discount two visits', () => {
-  const s = { ...snow, check: true, repeat: true }
+  const s = { ...snow, supply: 2, check: true, repeat: true }
   const v = visit(s)
   assert.deepEqual([v.first.price, v.back.price, v.target, v.ask, v.left], [3500, 2500, 6000, 6000, 5600])
   assert.equal(counteroffer(s).changes.repeat, false)
@@ -20,7 +27,7 @@ test('Checking a bid cannot silently discount two visits', () => {
   assert.equal(visit({ ...s, check: false, accepted: true }).ask, 6000)
 })
 test('Done uses actual minutes and one trip regardless of depth or a planned return', () => {
-  const s = { ...snow, done: true, actual: 90, repeat: true, kind: 'Wet & heavy', depth: 9 }
+  const s = { ...snow, supply: 2, done: true, actual: 90, repeat: true, kind: 'Wet & heavy', depth: 9 }
   assert.deepEqual([visit(s).time, visit(s).ask, visit(s).back], [90, 5000, null])
   assert.equal(visit({ ...s, actual: 1 }).ask, 1500)
 })
@@ -44,7 +51,7 @@ const { plan, clock } = require('../live/shoveling-snow/visit.js')
 const { lot, surfaces } = require('../live/shoveling-snow/street.js')
 
 test('A smaller drive-out job retains the real pile and clears one continuous lane through it', () => {
-  const full = { ...snow, sidewalk: true, bank: true, check: true }
+  const full = { ...snow, supply: 2, sidewalk: true, bank: true, check: true }
   assert.equal(visit(full).ask, 5000)
   const offer = counteroffer(full)
   const chosen = { ...full, ...offer.changes }
@@ -121,7 +128,7 @@ test('Time a space once in actual snow, then use that pace for a lighter return'
 })
 
 test('A plow coming back needs just the pile, a new trip and a fresh minimum',()=>{
-  const s={...snow,sidewalk:true,bank:true,repeat:true,pileOnly:true}
+  const s={...snow,supply:2,sidewalk:true,bank:true,repeat:true,pileOnly:true}
   const v=visit(s)
   assert.deepEqual([v.now,v.later,v.ask,v.back.time],[5000,1500,6500,21])
   assert.match(plan(s,v),/just to clear the new pile.*\$15/)

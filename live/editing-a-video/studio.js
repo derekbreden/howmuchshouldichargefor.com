@@ -26,7 +26,7 @@ try {
   const existing = JSON.parse(localStorage.getItem(key));
   if (existing && presets[existing.state?.preset]) {
     state = {...state,...existing.state};
-    if(existing.state.exampleRate===undefined)state.exampleRate=!state.changed && state.rate===Cut.sampleRates[state.person];
+    if(existing.state.exampleRate===undefined)state.exampleRate=!state.changed && state.rate===Cut.initial.rate;
     if(state.agreed && !state.agreed.scope) {
       const fixed = state.price ?? state.agreed.total/100;
       state.agreed = Cut.agreement({...state,agreed:null,price:fixed});
@@ -92,8 +92,8 @@ $('wave').innerHTML='<svg viewBox="0 0 900 36" preserveAspectRatio="none">'+Arra
 $('timings').innerHTML = Object.entries(steps).map(([id,[name,min,max,hint]])=>
   '<label>'+name+'<input id="'+id+'" type="number" min="'+min+'" max="'+max+'" step="'+(id==='speed'?'.25':'1')+'"><span>'+hint+'</span></label>'
 ).join('');
-const fields = [...document.querySelectorAll('input[type=number]')];
-const names = ['currency','person','client'];
+const fields = [...document.querySelectorAll('input[type=number]:not(#confirmedPrice)')];
+const names = ['currency','client'];
 const put = (id,t) => {$(id).textContent=t;};
 const button = (text, fn) => {
   const btn=document.createElement('button');
@@ -202,7 +202,7 @@ function next() {
   const checklist = s.invoice ?
     ['Send '+units(r.files,'export')+' and the agreed invoice for '+money(r.total)+'.','Keep the linked media together until acceptance.'] :
     ['Collect '+s.raw+' min of source footage and confirm the client can use the supplied assets.',
-     'Book '+time(r.mins).trim()+' for the edit and agree on a first cut within '+units(s.deadline,'business day')+'.',
+     Cut.workDays(s,r).impossible?'Agree on a longer deadline for the first cut.':'Book '+time(r.mins).trim()+' for the edit and agree on a first cut within '+units(s.deadline,'business day')+'.',
      ...(s.rounds?['Ask for one timecoded list per round. Keep '+units(s.rounds,'round')+' in scope.']:['Get approval before starting any extra changes.']),
      'Check '+units(r.files,'export')+' for framing, sound and playback.' ];
   checklist.push(r.captionText);
@@ -221,7 +221,7 @@ function budget() {
   const maxTime = time(r.offerMinutes).trim();
   put('budgetNote','At '+money(r.offer)+', you keep '+hourly(r.offerPay.hourly)+'. '+
     (r.offer<r.gross?'The offer won’t cover your expenses.':
-    r.offer<r.estimate?'That covers '+maxTime+' at your rate, '+money(r.estimate-r.offer)+' short of this edit.':'That covers the estimate, including entered costs.'));
+    r.offer<r.estimate?'That covers '+maxTime+' at your rate, '+money(r.estimate-r.offer)+' short of this edit.':'That covers the estimate.'));
   if(r.offer < r.estimate && (!s.already || s.agreed)) {
     const options = [
       ...r.variants.map(f=>['Remove '+f,{versions:r.variants.filter(a=>a!==f)}]),
@@ -244,7 +244,8 @@ function hourly(value) {
 }
 function payment() {
   const s=state,r=result;
-  const lineList=r.lines.map(l=>{
+  const charges=s.agreed ? [{name:'Agreed price',amount:s.agreed.total},...Cut.comparison(s,r)] : r.lines;
+  const lineList=charges.map(l=>{
     const line=document.createElement('div');line.className='bill';
     for(const [i,t] of [l.name,l.mins?time(l.mins).trim():'',money(l.amount)].entries()) {
       const el=document.createElement(i===2?'b':'span');el.textContent=t;line.append(el);
@@ -253,26 +254,35 @@ function payment() {
   });
   $('lines').replaceChildren(...lineList);
   put('quoteCurrency',s.currency);
-  put('quoteLabel',s.invoice?'Completed edit':s.price!==null?'Fixed quote':s.agreed?(r.extra?'Revised quote':'Agreed price'):s.exampleRate?'Example rate':'Editing estimate');
-  for(const id of ['total','dockPrice']){
+  put('quoteLabel',s.invoice?'Completed project total':s.price!==null?'Fixed project total':s.agreed?(r.revised?'Revised total':'Agreed total'):s.exampleRate?'Example project total':'Project total');
+  for(const id of ['total','dockAmount']){
     put(id,money(r.total));
     $(id).classList.toggle('long',money(r.total).length>7);
   }
   const rate=hourly(Math.round(s.rate*100));
   const hours=time(r.payMinutes).trim()+(s.already!==null?' worked':'');
-  const fixed=s.price!==null?'Fixed':s.agreed?(r.extra?'Revised':'Agreed'):'';
+  const fixed=s.price!==null?'Fixed':s.agreed?(r.revised?'Revised':'Agreed'):'';
   const adjusted=fixed || s.cost || s.fee || s.discount || s.rush;
-  const detail=[fixed|| (s.exampleRate?'Example rate':'Your rate'),r.files>1?units(r.files,'file'):''].filter(Boolean).join(' · ');
+  const detail=[fixed,units(r.files,'video'),s.exampleRate?'example':''].filter(Boolean).join(' · ');
   put('dockHours',hours+(adjusted?' ·':' ×'));
   put('dockRate',(adjusted?'base ':'')+rate);
   put('dockDetail',detail);
   $('dockTime').setAttribute('aria-label',[hours,detail,'Edit base rate '+rate].filter(Boolean).join(', '));
-  put('workTime',s.agreed && s.already!==null ?
+  put('workTime',s.agreed && s.already===null ? time(r.mins).trim()+' estimated · '+units(r.files,'video') : s.agreed && s.already!==null ?
     time(r.payMinutes).trim()+' worked · '+time(r.mins).trim()+' estimated' :
     time(r.mins).trim()+(adjusted?' · base ':' × ')+rate+' · '+units(r.files,'video'));
-  put('pay','You keep '+hourly(r.hourly)+(s.agreed && s.already!==null?' for recorded time':'')+(s.reserve?' after costs, fees and reserve.':' after costs and fees, before tax.')+
-    (s.price!==null?' Timeline estimate '+money(r.estimate)+'.':''));
-  put('delta', s.agreed?'Agreed '+money(s.agreed.total)+' · '+signed(r.extra)+' change.':s.already!==null?'Using recorded hours. Scope changes won’t add hours.':'');
+  const deductions=r.deductions.map(line=>money(line.amount)+' '+line.name);
+  const remaining=deductions.length?money(r.total)+' − '+deductions.join(' − ')+' = '+money(r.net):'';
+  put('pay',remaining);
+  put('expectedTime',s.already!==null?hours:'If it takes '+hours);
+  put('expectedPay',hourly(r.hourly));
+  $('overrun').hidden=s.already!==null || s.invoice;
+  put('longerTime',time(r.payMinutes+60).trim()+' at the same price');
+  put('longerPay',hourly(r.longerHourly));
+  put('expensesButton',s.fee || s.cost?'Edit expenses & platform fee':'Add expenses or a platform fee');
+  put('delta',s.price!==null?'Fixed at '+money(r.total)+' · Estimate '+money(r.estimate):
+    s.agreed?(r.extra?signed(r.extra)+' from the agreed price':r.scopeChanged?'New scope at the same price. Confirm it with your client.':r.datesChanged?'New delivery schedule at the same price.':''):
+    s.already!==null?'Using recorded hours. Scope changes won’t add hours.':'');
   $('rebill').hidden = !s.agreed || s.already===null;
   if (!$('rebill').hidden) {
     const amount=calculate({...s,agreed:null,price:null}).total;
@@ -280,9 +290,14 @@ function payment() {
   }
   put('recordedNote',s.agreed?'Time worked changes your hourly pay. Your agreement stays fixed and extra work is priced separately. To change the price to actual hours, choose Requote.' : 'Entered time replaces estimated minutes, including extras. Clear the field to price the timeline again.');
   put('keepPreview',hourly(r.hourly));
-  put('keepNote','From '+money(r.total)+', subtract '+money(Math.round(s.cost*100))+' in costs, '+money(r.fee)+' in fees and '+money(r.reserve)+' for your reserve. You keep '+money(r.net)+' per job, '+money(Math.round(r.net*s.weekly))+' per week and '+money(Math.round(r.net*s.weekly*52))+' per year.'+
-    (r.payMinutes*s.weekly>60*40?' That plan would take over 40 hours a week.':'')+' You need '+money(r.gross)+' just to cover expenses and fees.');
-  put('discountNote',s.agreed?'Rates and adjustments here apply to the difference in scope. To renegotiate the whole fee, enter a new fixed total.' : 'Without a discount, the estimate is '+money(r.standard)+'. Discounts reduce labor only. The platform takes its fee from the selling price, so the estimate includes enough to cover it.');
+  put('keepNote',(remaining?remaining+' per edit. ':money(r.net)+' per edit. ')+
+    money(Math.round(r.net*s.weekly))+' a week for '+time(Math.round(r.payMinutes*s.weekly)).trim()+' of editing. That’s '+money(Math.round(r.net*s.weekly*52))+' over 52 weeks.'+
+    (r.gross?' A price of '+money(r.gross)+' covers the expenses alone.':''));
+  put('discountNote',[
+    s.discount?'Without the labor discount, the estimate is '+money(r.standard)+'.':'',
+    s.fee?'The platform takes '+s.fee+'% of the full price. At '+money(r.total)+' that’s '+money(r.fee)+'.':'',
+    s.agreed?'Expenses affect your pay. To renegotiate the price, set a fixed total.':''
+  ].filter(Boolean).join(' '));
 }
 
 function restoreText() {
@@ -301,9 +316,17 @@ function letter() {
   const delivery=units(plan.days,'business day')+(s.rounds?' + feedback time':' after files and approval');
   put('deliveryPlan',s.rounds?units(s.rounds,'round')+' · '+delivery:delivery);
   put('delivery',delivery+' · Edit timing ↑');
-  put('roundUnit',(s.roundDays===1?'day':'days')+' / round');
+  put('roundUnit',(s.roundDays===1?'day':'days')+' per round');
   put('firstUnit',s.deadline===1?'day':'days');
-  const daily=Math.ceil((r.mins-s.rounds*s.revision)/s.deadline);
+  const {daily,first,impossible}=Cut.workDays(s,r);
+  if(impossible){
+    put('deliveryPlan',time(first).trim()+' of work before the first cut');
+    put('delivery','Choose a later delivery date ↑');
+  }
+  const days=Math.ceil(first/480);
+  $('extendDeadline').hidden=s.already!==null || daily<=480 || days>365;
+  put('extendDeadline','Allow '+units(days,'business day')+' at 8h/day');
+  $('extendDeadline').onclick=()=>{s.deadline=days;redraw();};
   put('checkHours',s.already!==null?'':daily>1440?'That first cut needs more than 24 hours of work per day. Extend the deadline.':daily>240?'Book '+time(daily).trim()+' a day to make that first cut.':'');
   $('itemize').checked=s.itemize;
   $('itemizeLabel').hidden=!!s.agreed;
@@ -313,11 +336,13 @@ function letter() {
   const stale=draft!==null && original!==latest;
   $('refresh').hidden=draft===null;
   $('copy').disabled=$('print').disabled=stale || !$('message').value.trim();
-  put('copyStatus',stale?'The edit changed. Replace the draft or review it before copying.':'');
-  if(stale) $('copyStatus').append(' ',button('I updated the draft',()=>{original=latest;letter();save();}));
+  put('copyStatus',stale?'Check the new total of '+money(r.total)+' and the work in your draft before copying.':'');
+  if(stale) $('copyStatus').append(' ',button('I checked the '+money(r.total)+' draft',()=>{original=latest;letter();save();}));
   put('printed',$('message').value);
-  put('agreedNote',s.agreed?'The original price is saved. Change the edit to show the difference. Releasing it restores timeline pricing.':'If they say yes, save this scope. When they ask for another cut, see the price difference.');
-  put('pin',s.agreed?'Save revised agreement':'Save as agreed');
+  put('agreedNote',s.agreed?'Saved at '+money(s.agreed.total)+'. Extra work uses the agreed rate and timings.':draft===null?'If they accept, save the price and scope to quote any changes.':'Save the price from your edited reply with the work selected above.');
+  $('confirmAmount').hidden=draft===null;
+  $('pin').disabled=stale || impossible || !$('message').value.trim();
+  put('pin',draft!==null?'Save agreed total':(s.agreed?'Save updated price of ':'Save agreement at ')+money(r.total));
   $('release').hidden=!s.agreed;
 }
 
@@ -340,7 +365,9 @@ function redraw(active='',edited=true){
   for(const k of names)$(k).value=s[k];
   $('mode').value=s.invoice?'done':'quote';
   $('project').checked=s.project;
-  $('currency').disabled=!!s.agreed;
+  for(const id of ['currency','rate','rush','discount',...Object.keys(steps)]) $(id).disabled=!!s.agreed;
+  $('rateButton').hidden=!!s.agreed;
+  $('dockTime').disabled=!!s.agreed;
   $('preset').value=s.changed?'':s.preset;
   put('save',s.changed?'Your edit':'Example edit');
   trim('raw',s.raw);
@@ -364,7 +391,7 @@ function redraw(active='',edited=true){
     return signed(diff)+' to estimate';
   }
   put('versionNote',s.already!==null && !s.agreed?'Matching length':time(s.reframe).trim()+' each · same cut');
-  put('cutsNote',s.count?(r.shorts===s.duration?'Different edit, same length':'Shorter edit from the master'):change({count:1}));
+  put('cutsNote',s.count && r.shorts!==r.basis?.shorts && s.agreed?.scope.count?'Length changed · '+s.trimming+' editing min per clip':s.count?(r.shorts===s.duration?'Different edit, same length':'Shorter edit from the master'):change({count:1}));
   put('captionsNote',(s.captions?'Turn off · ':'Burn in · ')+change({captions:!s.captions,shortCaptions:r.shortCaptions}));
   put('editCaptionNote',(r.shortCaptions?'Turn off · ':'Burn in · ')+change({shortCaptions:!r.shortCaptions}));
   put('roundsNote',s.rounds?'One list of changes per round':change({rounds:1}));
@@ -375,14 +402,17 @@ function redraw(active='',edited=true){
     (s.duration>s.raw*60?'. Longer than the footage. Allow for added material.':'')+
     (s.already!==null && !s.agreed?' Using actual hours.':s.price!==null?' Fixed price. Track changes affect the estimate only.':''));
   const local=s.currency!=='USD';
-  put('rateLabel',s.exampleRate?'Example / h':'My rate / h');
-  put('rateHint', (s.person==='First paid edit'?'For a first edit, time a sample before you commit to the full cut.':s.person==='Established'?'Use your last comparable project to check the hours.':'Count the time to organize footage and review each export.')+
-    (s.client==='Friend'?' See what you give up with a labor discount below.':s.client==='Business'?' Agree on who supplies music and other licensed assets.':''));
-  $('rates').hidden=local;
+  $('samples').hidden=local || !!s.agreed;
+  for(const b of $('samples').querySelectorAll('button')) b.setAttribute('aria-pressed',Number(b.dataset.rate)===s.rate);
+  put('rateLabel',s.agreed?'Base rate / h':'Hourly rate');
+  put('rateHint',s.agreed?'The agreed price covers the original work. Enter hours worked to check your pay, or set a new total for a change in scope.':'Time one minute of a similar edit to check the hours.'+
+    (s.client==='Friend'?' Try a discount on the editing time.':s.client==='Business'?' Agree on who supplies music and other licensed assets.':''));
+  $('rates').hidden=local || !!s.agreed;
   $('localHint').hidden=!local;
-  $('source').hidden=local || $('rates').getAttribute('aria-expanded')!=='true';
+  $('source').hidden=local || !!s.agreed || $('rates').getAttribute('aria-expanded')!=='true';
   if(!$('source').hidden){
-    put('trialLabel',s.agreed?'Try a rate for scope changes. The agreed amount stays fixed.':s.price!==null?'Try a rate on the estimate. Your fixed quote stays in place.':'Try these rates on the same '+time(r.mins).trim()+' edit with your costs and extras.');
+    put('firstJob','First paid edit? Try $20/h. For '+time(r.mins).trim()+' of work the estimate is '+money(calculate({...s,rate:20,price:null}).total)+'.');
+    put('trialLabel',s.price!==null?'These estimates leave your fixed quote in place.':'Try each rate on the same '+time(r.mins).trim()+' job.');
     for(const b of $('source').querySelectorAll('button')){
       const rate=Number(b.dataset.rate);
       const trial=calculate({...s,rate,price:null});
@@ -399,11 +429,11 @@ $('rates').onclick=()=>{
   $('rates').setAttribute('aria-expanded',$('source').hidden);
   redraw('',false);
 };
-$('source').onclick=e=>{
+$('samples').onclick=$('source').onclick=e=>{
   const b=e.target.closest('[data-rate]');
   if(!b)return;
   state.rate=Number(b.dataset.rate);
-  state.exampleRate=false;
+  state.exampleRate=$('samples').contains(b);
   redraw();
 };
 for(const field of fields) {
@@ -443,8 +473,7 @@ $('itemize').onchange=e=>{state.itemize=e.target.checked;redraw();};
 $('project').onchange=e=>{state.project=e.target.checked;redraw();};
 $('mode').onchange=e=>{state.invoice=e.target.value==='done';redraw();};
 for(const id of names)$(id).onchange=()=>{
-  if(id==='person')state=Cut.experience(state,$(id).value);
-  else state[id]=$(id).value;
+  state[id]=$(id).value;
   if(id==='currency')state.exampleRate=false;
   redraw();
 };
@@ -460,6 +489,11 @@ function reset(id) {
 $('preset').onchange=()=>reset($('preset').value);
 $('reset').onclick=()=>reset('promo');
 $('pin').onclick=()=>{
+  if(draft!==null) {
+    if(!$('confirmedPrice').reportValidity())return;
+    state.price=$('confirmedPrice').valueAsNumber;
+    $('confirmedPrice').value='';
+  }
   state.agreed=Cut.agreement(state);
   state.price=null;
   redraw();
@@ -474,9 +508,11 @@ $('rebill').onclick=()=>{
   redraw();
 };
 $('dockTime').onclick=$('rateButton').onclick=()=>$('rate').focus();
+$('expensesButton').onclick=()=>{$('expenseBox').open=true;$('cost').focus();};
 $('workButton').onclick=()=>{$('paceBox').open=true;$('paceBox').scrollIntoView();};
 $('offerButton').onclick=()=>{$('budgetBox').open=true;$('budget').focus();};
 $('message').oninput=()=>{
+  $('confirmedPrice').value='';
   draft=$('message').value;letter();save();
 };
 $('refresh').onclick=restoreText;

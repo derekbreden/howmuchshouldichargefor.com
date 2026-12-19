@@ -153,3 +153,13 @@ test('With the homeowner’s mower the operator can price just the other tools',
   assert.equal(quote({...s,trim:false,blow:false}).first.running,0);
   assert.match(message(s),/provide the mower and fuel.*trimmer and a blower/);
 });
+
+test('Trimming all four measured sides follows the selected lawns and the unit',()=>{
+  const job={unit:'feet',frontW:40,frontD:20,backW:120,backD:120,frontArea:800,backArea:14400};
+  assert.equal(quote(job).first.price,68);
+  assert.equal(quote({...job,allSides:true}).trimFeet,600);
+  assert.equal(quote({...job,allSides:true}).first.price,71);
+  assert.equal(quote({...job,allSides:true,back:false}).trimFeet,120);
+  assert.equal(quote({allSides:true}).trimFeet,400);
+  assert.equal(quote({...job,trimFeet:220}).trimFeet,220);
+});

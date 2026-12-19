@@ -71,8 +71,22 @@ const outcome = (b) =>
       : `${money(b.hourly)}/hr before tax`
 let lastOrder
 const storageKey = 'sourdough-v1'
+const flavors = {}
+byId('reset').addEventListener('click',()=>{
+  lastFlavor=null
+  for(const name of Object.keys(flavors))delete flavors[name]
+})
 try {
   const old = JSON.parse(localStorage.getItem(storageKey))
+  for(const o of document.querySelector('[data-field="flavor"]').options){
+    const item=old?.flavors?.[o.value]
+    if(!item)continue
+    const fields=['mixedSize','additions','loaded']
+    if(fields.every(field=>{
+      const input=document.querySelector('[data-field="'+field+'"]')
+      return Number.isFinite(item[field]) && item[field]>=+input.min && item[field]<=+input.max
+    }))flavors[o.value]={mixedSize:item.mixedSize,additions:item.additions,loaded:item.loaded,fixed:!!item.fixed,useMine:!!item.useMine}
+  }
   if (old && !('wrap' in old)) {
     old.wrap = Math.min(old.supplies, recipe.wrap)
     old.supplies -= old.wrap
@@ -80,7 +94,16 @@ try {
     localStorage.setItem(storageKey, JSON.stringify(old))
   }
 } catch {}
+let lastFlavor
 worksheet(storageKey, { ...recipe, useMine: false, fixed: false }, (s, update, el) => {
+  if(lastFlavor && lastFlavor!==s.flavor){
+    lastFlavor=s.flavor
+    const saved=flavors[s.flavor] || {mixedSize:0,additions:recipe.additions,loaded:recipe.loaded,fixed:false,useMine:false}
+    return update({...saved,useMine:saved.useMine&&!s.favor})
+  }
+  lastFlavor=s.flavor
+  flavors[s.flavor]={mixedSize:s.mixedSize,additions:s.additions,loaded:s.loaded,fixed:s.fixed,useMine:s.useMine}
+  s.flavors=flavors
   const r = quote(s)
   const { order: b, paid, costs, own, space, shared, full } = r
   const txt = (id, v) => (el(id).textContent = v)
@@ -111,6 +134,7 @@ worksheet(storageKey, { ...recipe, useMine: false, fixed: false }, (s, update, e
     (s.special && s.mixedSize ? weightLine('My flavored', s.mixedSize, b.q) : '')
   el('trials').hidden = !s.useMine
   el('mixCost').hidden = !s.special
+  el('mixCost').querySelector('span').textContent=s.flavor+' · '+(s.additions===recipe.additions?'example cost':'per loaf')
   for (const [type, key, loaf] of [
     ['Plain', 'plain', 'plainLoaf'],
     ['Flavor', 'special', 'flavorLoaf'],
@@ -121,7 +145,10 @@ worksheet(storageKey, { ...recipe, useMine: false, fixed: false }, (s, update, e
     el('less' + type).onclick = () => update({ [key]: s[key] - 1 })
     el('less' + type).disabled = !s[key]
     const after = quote({ ...s, ...next }).order
-    txt(loaf, s[key] >= 96 ? '96 loaf limit' : `+1 → ${money(after.total)} total`)
+    const same = key==='plain' ? !s.special : !s.plain
+    txt(loaf, s[key]>=96 ? '96 loaf limit' : after.loaves>1 && same
+      ? count(after.loaves)+' · '+money(key==='plain'?after.p:after.q)+' each'
+      : '+1 → '+money(after.total)+' total')
     el('add' + type).setAttribute('aria-describedby', loaf)
   }
   drawOven(s, racks(s))
@@ -157,10 +184,10 @@ worksheet(storageKey, { ...recipe, useMine: false, fixed: false }, (s, update, e
     (s.favor
       ? donated
         ? ''
-        : row('Rounding', b.left)
+        : b.left ? row('Rounding', b.left) : ''
       : s.useMine
-        ? row(`Left for ${b.hands} min of work`, b.left)
-        : row(`${b.hands} min at ${money(cents(s.rate))}/hr`, b.wages) + row('Rounding', gap))
+        ? row(`Left for ${b.hands} active min`, b.left)
+        : row(`${b.hands} active min at ${money(cents(s.rate))}/hr`, b.wages) + (gap ? row('Rounding', gap) : ''))
   txt(
     'pay',
     !b.loaves
@@ -171,19 +198,25 @@ worksheet(storageKey, { ...recipe, useMine: false, fixed: false }, (s, update, e
           ? `${outcome(b)}. Your time at ${money(cents(s.rate))}/hr is worth ${money(b.wages)}${gap < 0 ? ' (' + money(-gap) + ' short)' : ''}.`
           : `${money(b.left)} left for you · ${outcome(b)}`,
   )
+  const extra=bake({...s,plain:s.plain+1})
+  const more=extra.hands-b.hands
+  const shares=extra.loads===b.loads && extra.bowls===b.bowls
+  const explain=b.loaves && !s.useMine && !s.favor && s.plain<96 && shares
+  el('sharing').hidden=!explain
+  if(explain)txt('sharing','One more plain loaf adds '+more+' minutes of work. '+(b.loaves===1?'You mix once and bake both together.':'It shares the mixing and oven time.'))
   el('compare').hidden = !s.useMine || !b.loaves || s.ready
   txt(
     'compare',
     full
       ? `If you sell ${space} more ${s.plain ? 'plain' : s.flavor.toLowerCase()} at ${money(s.plain ? b.p : b.q)} each, ${count(full.loaves)} would bring in ${money(full.total)}. After ${money(full.expenses)} in costs, ${money(full.left)} for ${full.hands} min (${outcome(full)}).`
-      : 'This order fills every oven space.',
+      : 'The oven is full. An extra loaf needs another load.',
   )
   const short = b.gap < 0 && !s.ready
   el('shared').hidden = !short
   txt(
     'shared',
     shared
-      ? `To meet your goal at ${money(b.total)}, wait for ${shared.orders - 1} more matching order${shared.orders === 2 ? '' : 's'} (${shared.orders} total).` +
+      ? 'At '+money(b.total)+' per order, you’ll reach '+money(cents(s.rate))+'/hr with '+shared.orders+' orders like this one. That’s '+shared.bowls+(shared.bowls===1?' mix':' mixes')+' and '+shared.loads+(shared.loads===1?' oven load.':' oven loads.') +
           (shared.loaves === full?.loaves
             ? ''
             : ` Together, ${count(shared.loaves)} leave ${money(shared.left)} for ${shared.hands} min (${outcome(shared)}).`)
@@ -222,7 +255,9 @@ worksheet(storageKey, { ...recipe, useMine: false, fixed: false }, (s, update, e
   txt('time', `${b.hands} active minutes · edit time & pay`)
   txt(
     'ingredients',
-    `${money(b.flour)} flour per loaf including starter, plus ${money(cents(s.supplies))} for salt, feed and other ingredients. Mix-ins add ${money(s.special * cents(s.additions))} for this order. Wrapping and ${b.loads} oven load${b.loads !== 1 ? 's' : ''} cost ${money(b.overhead)} together.`,
+    `${money(b.flour)} flour per loaf including starter, plus ${money(cents(s.supplies))} for salt, feed and other ingredients.` +
+      (s.special && s.additions ? ` Mix-ins add ${money(s.special * cents(s.additions))} for this order.` : '') +
+      ` Wrapping and ${b.loads} oven load${b.loads !== 1 ? 's' : ''} cost ${money(b.overhead)} together.`,
   )
   txt(
     'plan',
@@ -232,6 +267,8 @@ worksheet(storageKey, { ...recipe, useMine: false, fixed: false }, (s, update, e
   )
   txt(
     'clock',
-    `${b.bowls * s.setup} min to mix and clean, ${b.loaves * s.shape} to shape and bag, ${b.loads * s.load} at the oven and ${s.special * s.fold} for mix-ins. At ${money(cents(s.rate))}/hr, your active time is worth ${money(b.wages)}.`,
+    `${b.bowls * s.setup} min to mix and clean, ${b.loaves * s.shape} to shape and bag` +
+      (s.special && s.fold ? `, ${s.special * s.fold} for mix-ins` : '') +
+      ` and ${b.loads * s.load} at the oven. At ${money(cents(s.rate))}/hr, your active time is worth ${money(b.wages)}.`,
   )
 })

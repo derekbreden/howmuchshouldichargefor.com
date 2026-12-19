@@ -32,7 +32,7 @@
     <div class="piece">
       <div class="counter"><button data-adjust="rounds:-1" aria-label="Remove a revision round">−</button><b id="roundsLabel">1 revision</b><button data-adjust="rounds:1" aria-label="Add a revision round">+</button></div>
       <button type="button" id="proof" class="art" aria-label="Add another round of changes"></button>
-      <p><strong id="roundCost"></strong><span>Edits to one</span></p>
+      <p><strong id="roundCost"></strong><span id="editScope"></span></p>
     </div>
     <div class="piece">
       <span class="counter"><b>Final files</b></span>
@@ -49,7 +49,7 @@
     <h2>What leaves the studio</h2>
     <div class="usage">
       <div id="mockups" aria-hidden="true"></div>
-      <p><strong>Included with PNG + SVG</strong><br>One business can use the logo online, in print, on packaging and in ads.</p>
+      <p><strong>Standard files · PNG + SVG</strong><br>One business can use the logo online, in print, on packaging and in ads.</p>
     </div>
     <p id="ownership"></p>
     <div id="samples">
@@ -63,16 +63,16 @@
 </section>
 <aside>
   <div class="sum">
-    <div class="kicker"><span id="feeHeading">Example fee</span><select id="currency" aria-label="Quote currency"></select></div>
+    <div class="kicker"><span id="feeHeading">Example total</span><select id="currency" aria-label="Quote currency"></select></div>
     <output id="total" aria-live="polite"></output>
     <a id="basis" href="#pace" title="Change hours, costs and schedule"></a>
     <div id="ratePlan">
       <label><span id="rateKind">Example rate</span> <input type="number" id="rate" aria-label="Hourly rate"> /h</label>
       <a href="#offer">Check an offer ↓</a>
     </div>
-    <div id="halfWeek"></div>
+    <div id="extraTime"></div>
     <div id="examples">
-      <div><a href="#references">Upwork logo contracts ↘</a> <span>Worldwide</span></div>
+      <div><a href="#references">Try Upwork rates ↘</a> <span>Worldwide</span></div>
       <div id="rateChoices">
         <button data-rate="15"></button>
         <button data-rate="30"></button>
@@ -147,7 +147,7 @@
    <label>Logos per week <input id="weekly" type="number"></label>
    <label>Weeks a year <input id="weeks" type="number"></label>
   </div>
-  <p>Start with one logo a week for 46 weeks, allowing six weeks away. Set your own reserve on positive earnings. It starts at zero and doesn’t estimate tax owed.</p>
+  <p>Set aside a share of each logo’s earnings and choose how many weeks you’ll work.</p>
   <a href="#reply">Back to your reply ↑</a>
 </section>
 </div>

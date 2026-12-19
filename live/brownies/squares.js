@@ -94,7 +94,7 @@ worksheet('brownies-v2', tray, (s, update, el) => {
   el('setGoal').onclick = () => {
     editing = false
     if (s.hasGoal) return update({ hasGoal: false })
-    update({ hasGoal: true, each: cut({ ...s, sale: true }).ask / 100 })
+    update({ hasGoal: true, payFirst:true, each: cut({ ...s, sale: true }).ask / 100 })
     el('goals').scrollIntoView({ block: 'nearest' })
     el('goalAmount').focus({ preventScroll: true })
     el('goalAmount').select()
@@ -102,7 +102,10 @@ worksheet('brownies-v2', tray, (s, update, el) => {
   el('plan').hidden = el('goals').hidden = !s.hasGoal
   btn(el('raise'), !s.payFirst, () => update({ payFirst: false }))
   btn(el('profit'), s.payFirst, () => update({ payFirst: true }))
-  txt('goalLabel', s.payFirst ? 'Profit goal ($)' : 'Cash goal ($)')
+  txt('goalLabel', s.payFirst ? 'Extra profit ($)' : 'Cash goal ($)')
+  txt('laborBasis',s.payFirst
+    ? 'Cover '+usd(b.expenses)+' in costs and '+usd(b.wages)+' for your time first.'
+    : 'Your goal includes the money you keep for your time.')
   const restore = () => update({ [costField]: -1 })
   el('itemize').onclick = el('restoreCosts').onclick = restore
   el('itemize').hidden = !b.custom
@@ -171,13 +174,7 @@ worksheet('brownies-v2', tray, (s, update, el) => {
     'mode',
     s.hasGoal
       ? margin + (s.sale ? ` if ${b.sold} sell` : ' for one pan')
-      : b.manual
-        ? s.sale
-          ? 'By the piece'
-          : 'For one pan'
-        : b.unsold
-          ? `For ${b.sold} sales you’d need ${usd(b.suggested)} each`
-          : `${usd(b.expenses)} costs + ${usd(b.wages)} pay` + (b.gap ? ` + ${usd(b.gap)} extra` : ''),
+      : usd(b.revenue)+' − '+usd(b.expenses)+' costs = '+(b.left<0?usd(-b.left)+' loss':usd(b.left)+' left'),
   )
   txt(
     'priceBasis',
@@ -192,10 +189,10 @@ worksheet('brownies-v2', tray, (s, update, el) => {
         ? 'Your sign price'
         : 'Your price',
   )
-  if (!b.manual && s.sale) txt('priceBasis', `If all ${b.units} sell · ` + el('priceBasis').textContent)
+  if (s.sale && !s.hasGoal) txt('priceBasis', (b.manual?'Your price':'Suggested if all '+b.units+' sell')+' · Edit costs & pay ↓')
   if (!s.sale && s.hasGoal) txt('priceBasis', b.manual ? 'Your pan price' : 'Pan price for your goal')
   if (s.sale && s.hasGoal && !s.own) txt('priceBasis', 'Trying this price')
-  if (b.manual) el('priceBasis').removeAttribute('href')
+  if (b.manual && (!s.sale || s.hasGoal)) el('priceBasis').removeAttribute('href')
   else el('priceBasis').href = '#recipe'
   el('warning').hidden = !short
   txt('warning', margin + (s.sale ? ' at ' + b.sold + ' sales' : ' for this pan') + ' · Review goal ↑')
@@ -214,23 +211,20 @@ worksheet('brownies-v2', tray, (s, update, el) => {
     txt('guide', full ? 'All pieces reserved' : `${b.open} more at ${usd(b.ask)} each · ${b.unsold} left over`)
     txt('subtotal', full ? usd(b.booked) + ' total' : `${usd(b.booked)} + ${b.open} × ${usd(b.ask)} = ${usd(b.revenue)}`)
   }
-  el('outcome').hidden = s.hasGoal ? !s.sale : !b.manual && !b.unsold
-  txt('cashResult', b.left < 0 ? usd(-b.left) + ' loss after costs' : usd(b.left) + ' after costs')
-  if (s.hasGoal)
-    txt('cashResult', usd(b.cleared) + (s.payFirst ? ' after pay' : ' after costs') + ' · ' + margin)
-  if (short && !s.hasGoal) txt('cashResult', margin)
-  el('suggest').hidden = s.hasGoal ? !short : !b.manual && b.suggested === b.ask
+  el('outcome').hidden = !s.sale && (s.hasGoal || !short)
+  const enough = b.paid<=b.units
+  const covers = ' to cover costs'+(b.wages?' and pay yourself '+usd(b.wages):'')
+  const threshold = b.paid ? b.paid+(b.paid===1?' sale covers ':' sales cover ')+'costs'+(b.wages?' and '+usd(b.wages)+' for your time':'') : 'Costs covered'
+  txt('cashResult', s.sale && !s.hasGoal && !short ? threshold : margin)
+  if (short && !s.hasGoal && s.sale && enough) {
+    txt('cashResult', 'Sell '+(b.paid-b.sold)+' more at '+usd(b.ask)+covers)
+  }
+  el('suggest').hidden = !short || !b.open
   const hold = b.suggested !== b.ask && (b.unsold > 0 || s.hasGoal)
-  txt(
-    'suggest',
-    hold
-      ? 'Use ' + usd(b.suggested) + ' each × ' + b.sold
-      : s.sale
-        ? 'Use the sellout price · ' + usd(b.sellout) + ' each'
-        : 'Use suggested ' + usd(b.suggested),
-  )
+  txt('suggest',s.sale ? 'Try '+usd(b.suggested)+' each for '+b.open : 'Use '+usd(b.suggested)+' for the pan')
   if (locked) {
     el('outcome').hidden=false
+    if (!short) txt('cashResult',s.hasGoal?margin:usd(b.left)+' left after '+usd(b.expenses)+' in costs')
     el('suggest').hidden=!short || !b.open
     txt('suggest', 'Use '+usd(b.suggested)+' for the next '+b.open)
   }
@@ -296,14 +290,14 @@ worksheet('brownies-v2', tray, (s, update, el) => {
   el('payLine').hidden = !s.hasGoal || !s.payFirst
   txt('payAmount', usd(b.pay))
   el('worth').hidden = s.hasGoal
-  txt('keep', usd(s.hasGoal ? b.cleared : b.left))
+  txt('keep', usd(s.hasGoal ? b.cleared : Math.abs(b.left)))
   txt(
     'duration',
     s.hasGoal
       ? s.payFirst
         ? 'Profit after pay'
         : 'Left after costs'
-      : `Left for ${dim(b.seconds / 60)} min`,
+      : b.left<0 ? 'Still needed for costs' : `Pay for ${dim(b.seconds / 60)} min`,
   )
   if (s.hasGoal) {
     const unit = s.sale ? ' each' : ' a pan'
@@ -370,7 +364,7 @@ worksheet('brownies-v2', tray, (s, update, el) => {
     }
   }
   const pay =
-    b.hourly === null
+    b.left<0 ? 'Your time is unpaid.' : b.hourly === null
       ? 'No labor time set.'
       : `${usd(b.hourly)}/hr before tax. Goal ${usd(Math.round(s.rate * 100))}/hr.`
   const reach = (n, which) =>
@@ -378,7 +372,7 @@ worksheet('brownies-v2', tray, (s, update, el) => {
   const breakEven =
     b.cash > b.units ? reach(b.cash, 'costs') : `${reach(b.cash, 'costs')} ${reach(b.paid, 'costs and time')}`
   txt('worth', `${pay} ${s.sale ? breakEven : `${usd(Math.round(b.ask / b.units))} per piece, rounded.`}`)
-  el('vs').hidden = s.hasGoal || (!b.manual && !b.unsold)
+  el('vs').hidden = s.hasGoal || !short
   txt(
     'vs',
     `${b.revenue === b.goal ? 'Right at' : usd(Math.abs(b.revenue - b.goal)) + (b.revenue > b.goal ? ' above' : ' below')} your costs and hourly pay.`,

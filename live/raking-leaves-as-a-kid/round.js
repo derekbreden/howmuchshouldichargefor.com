@@ -90,12 +90,12 @@
       button.setAttribute('aria-disabled',parts.length===1 && parts.includes(i))
     })
     text('ask', money(current.price))
-    text('scope', yards[state.yard] + ' · ' + task(current))
-    text('duration', [supplied(current),duration(current.time) + ' incl. walk',timeRate(state,current) + (current.supplies ? ' after bags' : '')].filter(Boolean).join(' · '))
+    text('scope', current.timed?'Stop after '+duration(current.rake)+' of raking':yards[state.yard] + ' · ' + task(current))
+    text('duration', [supplied(current)+(current.supplies?' for '+money(current.supplies):''),duration(current.time)+(state.walk?' with walk & setup':''),timeRate(state,current)+(current.supplies?' after bags':'')].filter(Boolean).join(' · '))
     text('alternative',mode === 'both' ? ['Or ' + money(job.price) + ' · ' + yards[state.yard],tasks[state.finish],supplied(job)].filter(Boolean).join(' · ') : '')
     const custom = mode === 'take'
     text('finishTitle',['quote','take'].includes(mode) ? 'Where do they go?' : 'Regular prices by cleanup')
-    text('status',custom ? 'Your offer · ' + money(current.price) : state.yardScale!==1 ? 'Your yard · ' + money(state.rate) + '/hr' : 'Example yard · ' + money(state.rate) + '/hr')
+    text('status',custom ? 'Your offer · ' + money(current.price) : state.yardScale!==1 ? 'Your yard · '+money(state.rate)+'/hr goal' : 'Example · '+money(state.rate)+'/hr goal')
     buttons('yard', ['quote','take'].includes(mode) ? state.yard : -1,(button,i) => {
       const other = custom && i === state.yard ? current : estimate(state,i)
       button.querySelector('strong').textContent = money(other.price)
@@ -107,7 +107,8 @@
     })
     el('bringing').hidden = !job.bags
     el('bagHint').hidden = !!job.bags
-    text('bagHint', supplied(estimate(state,state.yard,1)) + ' at these bagging prices.')
+    const bagChoice=estimate(state,state.yard,1)
+    text('bagHint', 'If you bag the leaves, '+(state.own?'you bring ':'ask for ')+plural(bagChoice.bags)+(state.own?' ('+money(bagChoice.supplies)+')': '')+'.')
     const suggested = estimate({...state,count:null}).bags
     if (document.activeElement !== el('count')) el('count').value = job.bags || ''
     buttons('provider',Number(state.own))
@@ -170,11 +171,13 @@
       (job.carry ? row('Carry to curb', duration(job.carry)) : '') +
       row('Walk & setup', duration(state.walk)) + row(duration(job.time) + ' at ' + money(state.rate) + '/hr',money(job.labor)) +
       (job.bags ? row(state.own ? plural(job.bags) + ' × ' + money(state.cost) : 'They supply bags',money(job.supplies)) : '') +
-      row(mode === 'quote' ? 'Rounding' : 'Difference from your goal',money(job.extra)) + row('One visit',money(job.price))
-    const basis = mode === 'quote' ? `Time plus supplies, rounded up to the next ${money(state.round)} for easy payment.` :
+      (job.extra ? row(mode === 'quote' ? 'Round up' : 'Difference from your goal',money(job.extra)) : '') + row('One visit',money(job.price))
+    const basis = mode === 'quote' ? (job.extra?'Rounded up to the next '+money(state.round)+'. ':'') :
       mode === 'both' ? 'For the smaller of your two offers.' : 'Using the price in your reply.'
-    text('rounding',`${basis} ${timeRate(state,job)} after supplies, before tax.`)
-    text('scale', `${yards[state.yard]} with ${cover[state.depth]} takes ${job.rake} minutes of raking in this estimate. Walk and setup count once per visit.`)
+    text('rounding', (basis+' '+timeRate(state,job)+(job.supplies?' after '+money(job.supplies)+' for bags':'')+' before tax.').trim())
+    const full=estimate(state)
+    text('scale',yards[state.yard]+' with '+cover[state.depth]+' takes about '+duration(full.rake)+' to rake.'+
+      (job.timed?' For '+money(job.price)+', stop after '+duration(job.rake)+' of raking even if leaves remain.':' Walk and setup count once per visit.'))
     const bagJob = estimate(state,state.yard,1)
     text('bagsNote', job.bags
       ? state.own ? `You bring ${plural(job.bags)}. That adds ${money(job.supplies)} to your costs.`
@@ -187,7 +190,7 @@
     text('projection',`At ${money(price)} per ${job.timed ? 'timed visit' : 'yard'} in your reply, ${state.jobs} ${state.jobs === 1 ? 'visit takes' : 'visits take'} about ${duration(job.time * state.jobs)} a week, walks included.`)
     el('takehome').innerHTML = row('Per visit', money(p.keep)) + row('Per hour', money(p.keep * 60 / job.time)) +
       row('Per week', money(p.week)) + row('This fall', money(p.season))
-    text('loss',`After ${money(job.supplies)} per visit for bags and ${state.aside}% set aside from positive earnings.`)
+    text('loss',[job.supplies && money(job.supplies)+' for bags per visit.',state.aside && 'Save '+state.aside+'% of what you earn.'].filter(Boolean).join(' '))
   }
   function render() {
     const job = estimate(state)
@@ -221,7 +224,8 @@
     text('posterTitle', list ? 'Leaf raking' : yards[state.yard])
     text('posterScope', (list ? tasks[state.finish] : 'One leaf-raking visit') + ' · ' + cover[state.depth])
     const jobs = list ? [0,1,2].map(i => ({...estimate(state,i),finish:state.finish})) : both ? [job,plan(state,'quote')] : [job]
-    el('prices').innerHTML = jobs.map(j => row((list ? yards[j.yard] : task(j)) + (j.bags ? ' · up to ' + plural(j.bags) : ''),money(j.price))).join('')
+    const label = j => list ? yards[j.yard] : j.timed ? task(j) : 'Finish the area · ' + task(j)
+    el('prices').innerHTML = jobs.map(j => row(label(j) + (j.bags ? ' · up to ' + plural(j.bags) : ''),money(j.price))).join('')
     const bags = jobs.some(j => j.bags)
     text('posterTerms', (job.timed && !list ? 'Timed raking stops when time’s up, even if leaves remain. ' : '') +
       (bags ? (state.own ? 'I bring the bags.' : 'You supply the bags.') + ' Extra leaves stay in piles unless we agree on more bags.' : 'No bagging.') + ' No haul-away.')

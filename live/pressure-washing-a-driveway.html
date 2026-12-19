@@ -65,8 +65,9 @@
 <section class="ticket" aria-label="Your price">
  <div class="jobLabel"><span id="priceKind">Estimate</span><label aria-label="Currency"><select id="currency"><option>USD</option><option>GBP</option><option>EUR</option><option>CAD</option><option>AUD</option><option>NZD</option></select></label></div>
  <div class="quotePrice" aria-live="polite"><strong id="total">$220</strong><a href="#unitBid" id="perFoot"></a></div>
+ <a id="outlayLine" href="#costs"></a>
  <div id="quick"></div>
- <div id="tape" class="tape" aria-hidden="true"></div>
+ <div id="tape" class="tape"></div>
  <div class="action"><a href="#message" class="primary" id="reply">See my quote <span>↗</span></a><button class="link" id="check">Check a price</button></div>
  <div id="lines"></div>
  <p class="hint" id="floor"></p>
@@ -112,7 +113,7 @@
   <label>Supplies per 100 ft²<input id="consumables" type="number" inputmode="decimal"></label>
   <label>Minimum per visit<input id="minimum" type="number" inputmode="decimal"></label>
  </div>
- <p class="hint">The helper works the whole trip. Include fuel, detergent and machine wear in supplies for each pass. Your hourly target is before your own taxes.</p>
+ <p class="hint">If you hire a helper, count the whole trip. Include fuel, detergent and machine wear in supplies for each pass. Your hourly target is before your own taxes.</p>
  <div class="ledger" id="ledger"></div>
  <details>
   <summary>Where the example numbers come from</summary>

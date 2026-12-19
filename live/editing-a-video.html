@@ -25,7 +25,7 @@
     </div>
   </header>
   <div id="dock">
-    <span id="dockPrice"></span>
+    <a href="#quote" id="dockPrice"><small>Total ↓</small><strong id="dockAmount"></strong></a>
     <button type="button" id="dockTime"><span id="dockHours"></span> <span id="dockRate"></span><span id="dockDetail"></span></button>
     <a href="#reply">See reply ↘</a>
   </div>
@@ -33,18 +33,21 @@
   <div class="desk">
     <section class="deck" aria-label="Edit timeline">
       <div class="terms">
-        <label>My experience<select id="person"><option>First paid edit</option><option>Independent</option><option>Established</option></select></label>
-        <label><span id="rateLabel">Example / h</span><input type="number" min="0.01" max="100000" step=".01" id="rate"></label>
+        <div id="samples" role="group" aria-label="Try an hourly rate"><span>Try a rate per hour</span><div>
+          <button data-rate="20">$20</button><button data-rate="40">$40</button><button data-rate="60">$60</button>
+        </div></div>
+        <label><span id="rateLabel">Hourly rate</span><input type="number" min="0.01" max="100000" step=".01" id="rate"></label>
         <label>Currency<select id="currency"><option>USD</option><option>GBP</option><option>EUR</option><option>INR</option><option>PHP</option><option>CAD</option><option>AUD</option><option>NZD</option><option>ZAR</option><option>BRL</option><option>MXN</option></select></label>
       </div>
       <div class="shortcuts"><button id="rates" aria-expanded="false" aria-controls="source">Compare Upwork rates</button><button id="offerButton">Check an offer ↓</button></div>
       <div id="source" hidden>
         <p id="trialLabel"></p>
+        <p id="firstJob"></p>
         <h3>Past contracts worldwide</h3>
         <div class="trials"><button data-rate="6"></button><button data-rate="25"></button></div>
         <h3>Active tier · $40/h median</h3>
         <div class="trials"><button data-rate="31"></button><button data-rate="60"></button></div>
-        <p><a href="https://www.upwork.com/hire/video-editors/cost/" target="_blank" rel="noreferrer">Upwork video editors ↗</a> · Dec 18, 2026. Upwork gives no counts for either group. Our experience examples use $20/h within the first range, then the median and upper end of the second.</p>
+        <p><a href="https://www.upwork.com/hire/video-editors/cost/" target="_blank" rel="noreferrer">Upwork video editors ↗</a> · Dec 18, 2026. The $20 example falls inside the past contract range. The $40 and $60 examples use the median and high end of the active tier.</p>
       </div>
       <p id="localHint" hidden>Enter your rate and expenses in the new currency. The numbers stay the same until you change them.</p>
       <div class="strip-head">
@@ -74,11 +77,11 @@
       <div id="promise">
         <div class="timing">
           <label>First cut in <input id="deadline" type="number" min="1" max="365" aria-label="Business days until first cut"> <span id="firstUnit">days</span></label>
-          <label id="perRound"><input id="roundDays" type="number" min="1" max="365" aria-label="Business days per revision round"> <span id="roundUnit">days / round</span></label>
+          <label id="perRound"><input id="roundDays" type="number" min="1" max="365" aria-label="Business days per revision round"> <span id="roundUnit">days per round</span></label>
         </div>
         <div id="timeline" aria-hidden="true"><span></span><span></span></div>
         <p id="deliveryPlan"></p>
-        <p id="checkHours"></p>
+        <p id="checkHours"></p><button id="extendDeadline" type="button" hidden></button>
       </div>
       <div class="lane format"><strong>Master</strong>
         <div id="format" role="group" aria-label="Master aspect ratio"></div>
@@ -86,7 +89,7 @@
       <div class="lane frames"><div><strong>Also deliver</strong><small id="versionNote"></small></div>
         <div id="versions" role="group" aria-label="Extra full-length versions"></div>
       </div>
-      <div class="lane extras"><div><strong>Separate vertical edits</strong><small id="cutsNote"></small></div>
+      <div class="lane extras"><div><strong>Extra vertical clips</strong><small id="cutsNote"></small></div>
         <div class="with-duration"><label id="shortLength" hidden><input type="number" aria-label="Seconds per vertical edit" id="short" min="1" max="3600"> s each</label><div id="countStep"></div></div>
       </div>
       <div class="lane"><div><strong id="masterCaptionsLabel">Captions on master</strong><small id="captionsNote"></small></div>
@@ -115,8 +118,8 @@
         <p id="budgetNote"></p>
         <div id="budgetActions"></div>
       </details>
-      <details>
-        <summary>Expenses, rush &amp; discounts</summary>
+      <details id="expenseBox">
+        <summary>Expenses, platform fee, rush &amp; discounts</summary>
         <div class="pair">
           <label>Music, stock &amp; other costs<input id="cost" type="number" min="0" max="1000000" step=".01"></label>
           <label>Platform fee (%)<input id="fee" type="number" min="0" max="90" step=".1"></label>
@@ -142,7 +145,6 @@
           <label>Similar edits per week<input type="number" id="weekly" min=".01" max="100" step=".01"></label>
         </div>
         <p id="keepNote"></p>
-        <p>For a year at this pace, we count 52 weeks and set money aside from positive earnings. Include any music licenses and storage you pay for in your costs.</p>
       </details>
     </section>
   </div>
@@ -152,9 +154,14 @@
       <div class="total" id="total" aria-live="polite">$120</div>
       <div id="workTime"></div>
       <div id="lines"></div>
-      <p id="pay"></p>
+      <div id="pay"></div>
+      <div id="payCompare">
+        <div><span id="expectedTime"></span><b id="expectedPay"></b></div>
+        <div id="overrun"><span id="longerTime"></span><b id="longerPay"></b></div>
+      </div>
+      <button type="button" id="expensesButton"></button>
       <div id="delta"></div>
-      <div class="two"><button id="rateButton" type="button">Edit base rate ↑</button><button id="workButton" type="button">Adjust hours</button></div>
+      <div class="two"><button id="rateButton" type="button">Edit hourly rate ↑</button><button id="workButton" type="button">Adjust hours</button></div>
       <a id="replyLink" href="#reply">Review my reply <span>↓</span></a>
     </section>
     <section id="reply">
@@ -165,7 +172,11 @@
       <button id="refresh" type="button" hidden>Replace my text with the latest quote</button>
       <p id="copyStatus" role="status"></p>
       <div class="two"><button type="button" class="primary" id="copy">Copy reply</button><button id="print">Print</button></div>
-      <div class="lock"><p id="agreedNote"></p><button type="button" id="pin">Save as agreed</button> <button type="button" id="release" hidden>Release agreement</button></div>
+      <div class="lock"><p id="agreedNote"></p>
+        <label id="confirmAmount" hidden>What total did you agree on?
+          <input id="confirmedPrice" type="number" min="0" max="1000000000" step=".01" required>
+        </label>
+        <button type="button" id="pin">Save as agreed</button> <button type="button" id="release" hidden>Release agreement</button></div>
       <details>
         <summary>Plan the handoff</summary><ul id="handoff"></ul>
       </details>

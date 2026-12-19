@@ -44,7 +44,7 @@ worksheet('driveway-snow-v2', snow, (s, update, el) => {
   extras.hidden = !s.driveway || s.bank || s.sidewalk || s.done || s.accepted
   if (!extras.hidden) {
     const withBoth = visit({...s,bank:true,sidewalk:true})
-    extras.textContent = 'Add sidewalk + pile → ' + money(withBoth.now) + (v.back ? ' first visit' : ' total')
+    extras.textContent = 'Add sidewalk + pile → ' + money(withBoth.ask) + (v.back ? ' for both visits' : ' total')
     extras.onclick = () => update({bank:true,sidewalk:true})
   }
   txt('walkLabel', laneOnly(s) ? 'Front door to that lane' : 'Front door to driveway')
@@ -65,10 +65,12 @@ worksheet('driveway-snow-v2', snow, (s, update, el) => {
     ['sidewalk', 'streetTime'],
     ['bank', 'pileTime'],
   ]) {
-    const added = visit({ ...s, [key]: true, accepted: false }).first.price
-    txt(id, s.done || s.accepted ? '' : s[key] ? clock(v.first.work[key]) : '→ ' + money(added) + ' total')
+    const added = visit({ ...s, [key]: true, accepted: false })
+    const working = [v.first.work[key],v.back?.work[key]].filter(Boolean).map(clock).join(' + ')
+    txt(id, s.done || s.accepted ? '' : s[key] ? working : '→ ' + money(added.ask) + ' total')
   }
-  el('firstround').hidden = !v.back || s.accepted
+  el('firstround').hidden = !v.back
+  txt('firstround',v.pileReturn?'First visit · return for the pile only':'Price for both visits · walks cleared twice')
   el('baseline').hidden = s.timed || s.done
   el('timedChoice').hidden = s.done
   el('measured').hidden = !s.timed || s.done
@@ -97,14 +99,14 @@ worksheet('driveway-snow-v2', snow, (s, update, el) => {
   txt('level', s.depth + '″')
   txt(
     'per',
-    `${s.accepted ? 'Your price' : s.done ? 'For the work done' : 'At ' + money(Math.round(100*s.rate)) + '/hr'} · ${v.back ? 'first visit' : 'one visit'}`,
+    `${s.accepted ? 'Your price' : s.done ? 'For the work done' : 'Suggested price'} · ${v.back ? 'first visit' : 'one visit'}`,
   )
   txt('price', money(v.now))
   el('conditional').hidden = !v.back
   if (v.back) txt('conditional', '+' + money(v.later) + ' only if you return · ' + money(v.ask) + ' for both')
   txt(
     'duration',
-    `${clock(v.time)} ${s.done ? 'actual time' : v.back ? 'for both with travel' : 'including travel'} · ${money(v.hourly)}/hr after expenses`,
+    `${clock(v.time)} ${s.done ? 'actual time' : v.back ? 'for both with travel' : 'including travel'}`,
   )
   el('tasks').innerHTML = s.done
     ? `<div>${scope(s)}<b>${clock(s.actual)}</b></div>`
@@ -113,7 +115,7 @@ worksheet('driveway-snow-v2', snow, (s, update, el) => {
           (laneOnly(s) ? 'One lane' : 'Driveway') + ' · ' + v.cars + (v.cars === 1 ? ' space' : ' spaces'),
         walk: laneOnly(s) ? 'Door to that lane' : 'Door to driveway',
         sidewalk: 'Street sidewalk',
-        bank: 'Pile at the end',
+        bank: 'Pile at the street',
         travel: 'There and back',
       })
         .filter(([k]) => v.first.work[k] || v.back?.work[k])
@@ -123,13 +125,33 @@ worksheet('driveway-snow-v2', snow, (s, update, el) => {
         )
         .join('')
   const expenses = trips * v.first.cost
-  txt('rate', `${money(v.left)} left before tax after ${money(expenses)} in expenses.`)
+  const rows=[]
+  if(s.accepted){
+    if(expenses)rows.push(['Your price',money(v.ask)],[v.back ? money(v.first.cost)+' spent per visit' : 'What you spend','−'+money(expenses)],['For your time',money(v.left)])
+  } else {
+    for(const [index,trip] of [v.first,v.back].filter(Boolean).entries()){
+      const base=trip.wage+trip.cost
+      const minimum=trip.price>Math.ceil(base/500)*500
+      if(v.back){
+        const subtotal=money(trip.wage)+(trip.cost?' + '+money(trip.cost)+' spent':'')
+        rows.push([(index?'Return':'First visit')+' · '+subtotal,base===trip.price?money(base):'→ '+money(trip.price)+(minimum?' minimum':'')])
+      } else {
+        rows.push([money(Math.round(100*s.rate))+'/hr × '+clock(trip.time),money(trip.wage)])
+        if(trip.cost)rows.push(['What you spend',money(trip.cost)])
+        if(trip.price!==base)rows.push([minimum?'To meet your minimum':'Round up to the next $5','+'+money(trip.price-base)])
+      }
+    }
+    if(v.back)rows.push(['Both visits',money(v.ask)])
+  }
+  el('snowPay').hidden=!rows.length
+  el('snowPay').innerHTML=rows.map(([label,value])=>'<div><span>'+label+'</span><b>'+value+'</b></div>').join('')
+  txt('rate',(expenses && !s.accepted?money(v.left)+' for your time · ':'')+money(v.hourly)+'/hr before tax'+(v.back&&!s.accepted?' · Each visit rounds up separately.':''))
   txt(
     'formula',
     [v.first, v.back].filter(Boolean).map((trip, i) => {
       const reason = trip.price === Math.round(s.minimum * 100) ? 'your minimum' : 'rounded up to the next $5'
       return (v.back ? i ? 'Return · ' : 'First · ' : '') +
-        `${money(trip.wage)} for ${clock(trip.time)} + ${money(trip.cost)} expenses` +
+        `${money(trip.wage)} for ${clock(trip.time)}` + (trip.cost?' + '+money(trip.cost)+' spent':'') +
         (trip.price === trip.wage + trip.cost ? '.' : ` → ${money(trip.price)} (${reason}).`)
     }).join(' '),
   )
@@ -157,7 +179,7 @@ worksheet('driveway-snow-v2', snow, (s, update, el) => {
   const delta = v.offer - v.target
   txt(
     'offer',
-    `At ${money(v.offer)} you earn ${money(v.offerPay)}/hr after costs. Suggested ${money(v.target)}. ${delta === 0 ? 'That matches.' : `${money(Math.abs(delta))} ${delta < 0 ? 'under' : 'over'}.`}${!s.done && delta < 0 && !lower ? ' A smaller job within these choices won’t fit.' : ''}`,
+    `At ${money(v.offer)} you earn ${money(v.offerPay)}/hr${expenses?' after '+money(expenses)+' spent':''}. Suggested ${money(v.target)}. ${delta === 0 ? 'That matches.' : `${money(Math.abs(delta))} ${delta < 0 ? 'under' : 'over'}.`}${!s.done && delta < 0 && !lower ? ' A smaller job within these choices won’t fit.' : ''}`,
   )
   txt(
     'accept',
