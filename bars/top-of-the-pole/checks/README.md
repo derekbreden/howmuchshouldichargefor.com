@@ -32,6 +32,20 @@ Separate four claims. A model, related search or competing tool suggests a **hyp
 
 Weigh the evidence for prevalence (often unknown), the consequence of missing it, how many other situations the same change helps and the burden on everyone else. For the baker, try solving for price, quantity or earnings from the other two. Can someone with a $20 offer still check it just as easily? Record the tradeoff and what to try next.
 
+## The designer reads the work
+
+The original designer personally reads the finished interaction before independent review. Keep the reasons for the design in mind, but give the visitor only what has appeared up to this moment. Start afresh at each screen size. Follow the natural scan, including small labels, units, illustrations, examples and controls. Say in everyday words what each element means, even when it seems obvious.
+
+- What did I just make this person believe?
+- Where did they acquire the knowledge necessary to understand it?
+- What question did I just put in their head?
+
+Predict each action, try it, and compare the result to the prediction. Open the closed sections. Follow a changed job all the way into the buyer’s words and through reopening. Try a missing value, zero, an entered value and an unchanged price for different work where they matter. A later explanation cannot repair an earlier wrong decision. Change the representation, behavior or words at the point that caused it. Read the revision again.
+
+For example, a large $120 under “Example rate” competes with $40 an hour. A project total and a comparison of three hours with four at the same price answer two different questions. Mention a deduction when it actually affects the result. Let the person add one where they see their earnings.
+
+Keep the consequential readings and the cases that challenged them with the work. The designer owns resolving them. No number of readers or completed steps establishes comprehension.
+
 ## Independent review
 
 Start each reader in a separate, fresh session with no inherited discussion. Supply a clean browser for each first visit. Preserve the case reader's browser for the return. Keep hypotheses, design intent, source, expected answers, named defects, critiques and other people's findings out of the visits. Send only the brief for the current step.
@@ -40,6 +54,7 @@ Start each reader in a separate, fresh session with no inherited discussion. Sup
 | --- | --- | --- |
 | [arrival.md](arrival.md) | First visit from Google | Just the search and the page on a phone. No card, assigned goal or checklist. |
 | [asker.md](asker.md) | A different asker | A specific situation and the page on a phone. Hold back the [report form](after.md) until after their unaided recollection. |
+| [misunderstandings.md](misunderstandings.md) | Independent challenger | Search and working page. Try to prove reasonable false beliefs with specific cases after the designer’s own reading. |
 | [visual.md](visual.md) | A visual critic | A situation and the page. Tries to make the representation contradict the promise. |
 | [editor.md](editor.md) | An independent editor | A situation and the page. Flags sentences that defend the page’s accuracy instead of helping the person decide. |
 | [waiting.md](waiting.md) | The person waiting | Who they are and the exact words the asker would send. |

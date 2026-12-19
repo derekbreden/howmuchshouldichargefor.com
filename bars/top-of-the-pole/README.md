@@ -260,9 +260,13 @@ For illustration, a baker might read “$1 to $2.50” and think $3 is too much.
 
 A way is met when everything in its "When it is met" line is true for the person in the case. When part of that line is true, it is partly met. Where two ways touch the same thing, each asks something different of it. Way 3 asks that the going rate is brought, with its basis; way 5 asks that the person's own price is placed against it. Way 4 asks what the price is made of; way 5 asks what it does to their week. Way 1 asks that the job is taken in its own shape; way 2 asks that the answer changes with the two people in it. Way 6 asks that a next step exists and carries their numbers; way 7 asks whom it serves.
 
-Start with distinct people responsible for research, design, engineering and the expertise this job needs. Explore different ways to represent the job. Test the strongest with people outside that team. Every check is run by readers in fresh sessions who have never seen the study, this standard, the tool's code or its history. Give each reader only what their part needs.
+Start with distinct people responsible for research, design, engineering and the expertise this job needs. Explore different ways to represent the job. The original designer reads the finished work first. Then test it with independent readers in fresh sessions. Give each reader only what their part needs.
 
 [Team procedure and briefs for independent readers](checks/README.md)
+
+**The designer.** Read every element yourself on a phone and a wide screen. What did it make this person believe? Where, so far, did they learn that? What would they ask next? Work through the default, changed inputs, open panels, the outgoing message and the saved job. Compare each reading with the actual result. Resolve the gaps before handing the work to anyone else.
+
+**The challenger.** Independently find reasonable beliefs that could be wrong. Capture the words or picture that led there and demonstrate a case that tests each one. Follow the consequences through the price and what the buyer gets. Give the first Google reader a separate, unprompted visit.
 
 **From Google.** Give the first phone reader only the search and the page. Save their spontaneous reaction before asking anything specific. Record what they expect before the first touch. Let them try, stop or leave without help. With the page closed, what would they do now? Keep their exact next search if there is one.
 
