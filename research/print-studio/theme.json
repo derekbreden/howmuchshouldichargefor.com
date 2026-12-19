@@ -1,0 +1,32 @@
+{
+  "title": "One plate, three decisions",
+  "pattern": "^(3d print(ing)? (cost|time) calculator|how much (should i|to) charge for 3d prints$|how much should i charge for 3d printing per hour$|3d printing service cost calculator$|filament cost calculator$)",
+  "archiveRevision": "c848911f2b11080baee1907741c73eafc5417c81",
+  "scope": "All archived phrases beginning with 3d print or 3d printing followed by cost calculator or time calculator, plus five direct neighbors about filament, service and selling. This sample favors English wording and filament. Explore resin and buyers with only a file separately.",
+  "shared": "A maker can repeat a plate from the slicer. Carry its weight and duration, the copies on it and how many someone actually needs. One more plate can change spending without changing the finish time. Only the requested quantity belongs in the offer.",
+  "split": "Start with dollars going into the job, the clock or what the customer will pay. A piece price can be helpful with no customer. The calendar needs a start time. An offer needs a scope someone else could understand.",
+  "rival": "For one print, multiply grams by the spool rate and read the time in the slicer. Prusa already combines machine recovery, labor and other costs. Try the same change to a buyer’s order on both tools and compare what each person can take away.",
+  "groups": {
+    "Make it": "Would it be worth printing these at home? Compare the spool, power and printer allowance with and without pay.",
+    "Plan it": "Can another machine help me finish in time? Keep the elapsed time separate from the hours consumed across the printers.",
+    "Sell it": "Would I take this offer, and what would I say back? Keep the costs and pay target private."
+  },
+  "outside": {
+    "3d print cost calculator app free": ["Hold", "Find out if the person needs an installable phone app or a page they can reopen."],
+    "3d print cost calculator bambu": ["Hold", "Try the handoff from a Bambu Studio plate with support and purge totals. A person could want to change a slicer setting."],
+    "3d print cost calculator free": ["Hold", "Check whether a file or a quick manual entry is expected before sharing the cost opening."],
+    "3d print time calculator online": ["Hold", "Observe whether people arrive with sliced minutes or expect the tool to slice a model."],
+    "3d printing cost calculator download": ["Hold", "Find out if the person expects a desktop executable, editable worksheet or take-home estimate."],
+    "3d printing cost calculator excel": ["Pass", "A seller who needs cell formulas to reuse across rows needs a workbook."],
+    "3d printing cost calculator excel free download": ["Pass", "The request explicitly promises a downloadable workbook."],
+    "3d printing cost calculator gcode": ["Hold", "Check parser coverage and missing material data on actual printer outputs before promising file-based cost."],
+    "3d printing cost calculator spreadsheet": ["Hold", "Test a batch of different products, each with its own plate and quantity."],
+    "3d printing cost calculator stl": ["Redirect", "Start with the slicer. The model alone leaves the infill, supports and printer profile open."],
+    "3d printing service cost calculator": ["Hold", "A buyer checking a service price needs to know what the provider will supply and deliver."],
+    "3d printing time calculator online": ["Hold", "Compare an unsliced part with a plate that already has a duration. Test the first choice each visitor expects."],
+    "filament cost calculator": ["Hold", "A maker may need a length-to-weight conversion or help with a partly used spool."],
+    "how much should i charge for 3d printing per hour": ["Hold", "Separate a machine-hour tariff from an hourly wage for finishing work."],
+    "how much to charge for 3d prints": ["Hold", "Try this shorter phrase on the seller opening with a real offer and a price-list request before combining the two wordings."]
+  },
+  "terms": "terms.json"
+}

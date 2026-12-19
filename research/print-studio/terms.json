@@ -1,0 +1,53 @@
+[
+  {
+    "id": "cost",
+    "words": "3d printing cost calculator",
+    "group": "Make it",
+    "need": "I have a sliced plate and a spool receipt. What would I spend, and what if I bought a different printer?",
+    "alternative": "I only have a model file and need a price from a printing service.",
+    "promise": "Compare filament and printer allowances for the same slice. Use actual grams and time when available.",
+    "scan": [
+      "Find the price per piece. Check which of the numbers come from an example.",
+      "Find the sliced plate’s grams, hours, minutes and number of copies. Distinguish copies on one plate from the quantity needed.",
+      "Pick a new material and printer. Predict which costs move and whether the print duration changes."
+    ],
+    "change": "Set 127 g per plate, three pieces per plate and eight requested. At $20 per kg the three plates use $7.62 of filament. Change only the printer allowance. Check that the filament still costs $7.62.",
+    "leave": "Save the two setups. Reopen the first, carry the estimate into a quote and try another rate. Check the saved comparison again.",
+    "swap": "Try the seller ad here. A cost for each piece still leaves the buyer’s offer unanswered.",
+    "next": "Give someone a machine they already own. Can they see how much cash goes into the next print without having to sell it?"
+  },
+  {
+    "id": "time",
+    "words": "3d print time calculator",
+    "group": "Plan it",
+    "need": "A second printer is free today. Could I finish before pickup?",
+    "alternative": "I need the duration of one unsliced model and have no plate time to enter.",
+    "promise": "Use the duration of a sliced plate to plan a batch across identical printers.",
+    "scan": [
+      "Check which duration belongs to one plate and which belongs to the order.",
+      "Distinguish copies on the plate, copies needed and parallel printers.",
+      "Try one more piece. Compare the schedule, changeovers and total machine time."
+    ],
+    "change": "Enter 5 h 20 min per plate with three pieces, two printers, a 10 min change and no extra plates. At nine pieces, expect 16 printer hours and 10 h 50 min elapsed. At ten, expect 21 h 20 min of machine time and the same finish.",
+    "leave": "Copy the estimate and reopen with one printer unavailable. Ten pieces now need 21 h 50 min. Check the new pickup decision before copying again.",
+    "swap": "Try the cost ad here. A blocked-out day tells me when I can deliver. I still need the grams to cost it.",
+    "next": "A job ends overnight with nobody around to swap plates. Would the operator treat the earliest possible finish as a promise?"
+  },
+  {
+    "id": "price",
+    "words": "how much should i charge for 3d prints",
+    "group": "Sell it",
+    "need": "A friend has an offer for eight prints. Do I cover my work? What exactly would I agree to?",
+    "alternative": "I want a standing hourly tariff or a market comparison for a shop.",
+    "promise": "Separate the machine’s time from hands-on work, try a buyer’s number and take away a reply.",
+    "scan": [
+      "Check what the customer asked for against the example on the order.",
+      "Distinguish a whole-order offer from a price per piece and a minimum that includes pay.",
+      "Follow the plate count into handling, finishing and the message the buyer will actually see."
+    ],
+    "change": "Try eight pieces from plates of three at 10 minutes handling per plate, five minutes finishing per ordered piece and no design time or extra plates. Check that 70 minutes of work pays $21 at $18 per hour. Move to nine pieces and expect $22.50.",
+    "leave": "Keep the eight-piece quote. Try ten and give only the revised reply to the buyer. Check quantity, scope, price and pickup against the earlier agreement. Keep wages and any allowance for displaced work private.",
+    "swap": "Try the time ad here. A seller can judge the price but still needs a finish estimate to answer a Friday pickup request.",
+    "next": "If the buyer sends a different file, can the seller defer the price until the new slice is ready?"
+  }
+]

@@ -1,0 +1,101 @@
+{
+  "id": "print",
+  "title": "3D printing",
+  "brand": "How much should I charge for…",
+  "host": "howmuchshouldichargefor.com",
+  "first": "cost",
+  "checkpoint": "1c010e40cfd80b004beed93921769b2f6c2f57e4",
+  "paths": [
+    "live"
+  ],
+  "revision": "332c8e9580b217d94da0b45538feb8fd9b2ec7ed",
+  "studies": [
+    "research/print-studio/index.html",
+    "research/print-studio/alternative.html"
+  ],
+  "source": "research/print-studio/index.html",
+  "theme": "theme.json",
+  "arrivals": [
+    {
+      "id": "cost",
+      "words": "3d printing cost calculator",
+      "kind": "search",
+      "ad": [
+        "3D Printing Cost Calculator",
+        "Use slicer grams and time. Compare spools and see how printer payback changes your cost.",
+        "3d-printing/cost"
+      ],
+      "challenge": "A borrowed printer and a new machine use the same spool. How much would each print cost?",
+      "page": "live/3d-printing-cost-calculator.html",
+      "evidence": "research/print-studio/index.html#cost"
+    },
+    {
+      "id": "time",
+      "words": "3d print time calculator",
+      "kind": "search",
+      "ad": [
+        "3D Print Time Calculator",
+        "Enter slicer time for one plate. See how long the order takes on one or more printers.",
+        "3d-printing/time"
+      ],
+      "challenge": "A second printer is available. A buyer asks for one more. Can both orders finish at the same time?",
+      "page": "live/3d-print-time-calculator.html",
+      "evidence": "research/print-studio/index.html#time"
+    },
+    {
+      "id": "price",
+      "words": "how much should i charge for 3d prints",
+      "kind": "search",
+      "ad": [
+        "What to Charge for 3D Prints",
+        "Price the order, count hands-on time separately and check a buyer’s offer. Copy a reply.",
+        "3d-prints"
+      ],
+      "challenge": "The friend only wants eight. Does the quote promise all nine pieces on the plates? What happens if the friend asks for ten?",
+      "page": "live/3d-prints.html",
+      "evidence": "research/print-studio/index.html#price"
+    }
+  ],
+  "compare_live": true,
+  "experiments": {
+    "cost": {
+      "entry": "Revised",
+      "views": {
+        "Revised": "revised/live/3d-printing-cost-calculator.html",
+        "Printer budget": "research/print-studio/alternative.html"
+      },
+      "question": "Could I pay for a printer out of the few things I might sell?",
+      "preserve": "One planter, 127 g, 5 h 20 min, 15 minutes of work. Sell for $12. Change the monthly volume.",
+      "risk": "A number of sales can suggest demand that nobody checked. The sample printer price says nothing about speed.",
+      "decision": "Keep the slice first. Bring the reverse calculation from the price and volume map into the payback section. It works on the same order even with several pieces per plate.",
+      "retry": "Try three sales a month and then four. What is left to recover on a $400 machine after 24 months?",
+      "evidence": "research/print-studio/index.html#cost"
+    },
+    "time": {
+      "entry": "Revised",
+      "views": {
+        "Revised": "revised/live/3d-print-time-calculator.html",
+        "Plate comparison": "research/print-studio/index.html"
+      },
+      "question": "Could ten pieces finish as soon as nine?",
+      "preserve": "Three on a plate, 5 h 20 min per plate, ten minutes for a swap, two printers.",
+      "risk": "Printer hours and elapsed hours diverge. A slicer file is different from a model.",
+      "decision": "Use the timeline for changing quantities and machines. Let a slicer estimate supply the time. Keep the side-by-side plate study as a small comparison.",
+      "retry": "Take one printer away. Does the finish time change? Does the total printer time?",
+      "evidence": "research/print-studio/index.html#time"
+    },
+    "price": {
+      "entry": "Revised",
+      "views": {
+        "Revised": "revised/live/3d-prints.html",
+        "Plate comparison": "research/print-studio/index.html"
+      },
+      "question": "A friend wants eight. What would I actually send?",
+      "preserve": "Three pieces on a plate. Offer $32 for eight, keep the reply and then ask for ten.",
+      "risk": "A large sample price can look like advice. A spare can become a promise. A price left unchanged can fail to cover new work.",
+      "decision": "Show the calculated minimum first. Keep the buyer's exact offer separate from the seller's editable trial price. Only the chosen amount travels in the reply.",
+      "retry": "Open the old reply after changing the scope. Check that the private figures stayed out of the slip.",
+      "evidence": "research/print-studio/index.html#price"
+    }
+  }
+}
