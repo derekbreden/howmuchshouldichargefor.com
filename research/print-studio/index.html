@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>What happens at the tenth piece? · 3D printing study</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f8f5ed;color:#213a36;font:17px/1.48 system-ui,sans-serif;margin:0}
+main{width:min(94%,960px);margin:3rem auto}
+h1,h2,h3,p{margin:0 0 .8rem}
+h1,h2{font:normal clamp(44px,6vw,72px)/1 Georgia,serif;letter-spacing:-.045em;text-wrap:balance}
+h2{font-size:clamp(32px,4vw,42px)}
+p{max-width:68ch}
+a{color:#8f341e;text-underline-offset:3px}
+section{padding:2rem 0;border-top:1px solid #bebeb1;margin-top:2rem}
+figure{margin:1.5rem 0;background:#143b36;color:#fcfbf2;border-radius:14px;padding:clamp(14px,4vw,34px)}
+figcaption{font-size:.9rem;color:#c6ded5;margin-bottom:1.25rem}
+b,strong,button{font-weight:650}
+.mark{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:#8f341e;font-weight:700}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+button{cursor:pointer;background:none;color:inherit;font:inherit;border:1px solid #9fbdb3;min-width:46px;min-height:46px;border-radius:50px}
+button[aria-pressed=true]{background:#fac270;border-color:#fac270;color:#173731;font-weight:bold}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#line{display:grid;grid-template-columns:1fr 1fr;gap:8px 2%;margin:12px 0 1rem}
+.plate{display:flex;justify-content:space-between;align-items:center;gap:4px;background:#bfdfd2;color:#163731;border-radius:6px;padding:.5rem .9rem;font-size:.88rem;min-height:48px}
+.idle{background:none;color:#d4e2db;border:1px dashed #8aa59e;justify-content:center}
+.pots{display:flex;gap:.25em}
+.pots i{width:1.3em;height:1.4em;background:#ad4024;clip-path:polygon(0% 0%,100% 0%,100% 15%,96% 15%,80% 100%,20% 100%,4% 15%,0% 15%)}
+.pots i.spare{background:repeating-linear-gradient(45deg,#43766c,#43766c 2px,transparent 2px,transparent 4px)}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem 1rem;font-size:.84rem;line-height:1.3;color:#c6ded5}
+#stats b{display:block;font-variant-numeric:tabular-nums;color:#fff5d7;font-size:1.42rem}
+#decision{margin-top:1.25rem;margin-bottom:0}
+article{scroll-margin:1.25rem;display:grid;grid-template-columns:1fr 2fr;gap:1rem;padding:1.2rem 0;border-top:1px solid #cdcdbc}
+article h3{font-size:1.05rem}
+small{font-size:.86rem}
+summary{cursor:pointer;font-weight:600;margin:1.25rem 0 .7rem}
+@media(max-width:650px){main{width:92%;margin-top:1.5rem}article{display:block}.plate{font-size:.76rem;flex-wrap:wrap;justify-content:center;flex-direction:column;gap:5px;padding:.5rem}#stats{grid-template-columns:repeat(2,1fr)}#line{font-size:.85rem}#stats b{font-size:1.19rem}}
+</style>
+</head>
+<body>
+<main>
+<p class="mark">3D printing · Search study</p>
+<h1>What happens at the tenth piece?</h1>
+<p>A maker can print three planters at a time. A friend wants eight. Then she asks for a ninth, then a tenth. Only one of those changes needs another plate.</p>
+<figure>
+<div class="row">
+<h2>Pieces ordered</h2>
+<div role="group" aria-label="Pieces ordered">
+<button aria-pressed="true">8</button>
+<button aria-pressed="false">9</button>
+<button aria-pressed="false">10</button>
+</div>
+</div>
+<figcaption>Example · Two identical printers. Each plate uses 127 g and takes 5 h 20 min. Allow ten minutes between plates on each printer.</figcaption>
+<div class="row"><span>Start together</span><span>Finish at 10 h 50 min</span></div>
+<div id="line" aria-hidden="true"></div>
+<div aria-live="polite">
+<div id="stats">
+<span>Full plates<b id="plates"></b></span>
+<span>Filament at $20/kg<b id="spool"></b></span>
+<span>Printer hours<b id="duration"></b></span>
+<span>Pay at $18/hour<b id="pay"></b></span>
+</div>
+<p id="decision"></p>
+</div>
+</figure>
+<p>Handling takes ten minutes per plate, plus five minutes to finish each ordered piece. Set aside the striped spares unfinished. The two printers can swap plates at the same time in this example. The finish above covers machine work alone.</p>
+<section>
+<h2>Three ways in</h2>
+<p>These are proposed searches and challenges for the tools. The job above is an invented case for comparing their answers.</p>
+<article id="cost">
+<div><h3>3d printing cost calculator</h3><small>1K–10K searches a month</small></div>
+<div><p><b>What will it cost me?</b> At eight pieces, the ninth still consumes filament. Try leaving the printer paid off, then allow for a new one. Does the figure for the spool stay put?</p>
+<p>For a single part the slicer and a receipt may be enough. A better result would let a maker compare tomorrow’s purchase with today’s machine without losing the first set of numbers.</p></div>
+</article>
+<article id="time">
+<div><h3>3d print time calculator</h3><small>100–1K searches a month</small></div>
+<div><p><b>Will it fit?</b> The fourth plate fills idle time on the second printer. Switch to a single printer. The ten pieces now need 21 h 50 min, including three changeovers.</p>
+<p>One archived maker faced a school mascot that could occupy the main printer for months. A useful next question is which other orders the maker would have to turn down.</p></div>
+</article>
+<article id="price">
+<div><h3>how much should i charge for 3d prints</h3><small>10–100 searches a month</small></div>
+<div><p><b>Would I take the offer?</b> At eight pieces the maker spends 70 minutes on the job. The printers run for 16 hours between them. Give just the quote to the friend and ask how many pieces she expects to take home.</p>
+<p>Another maker knew the power and filament cost of a 31-part job with 151 print hours. They still needed to price their labor. A mixed job like that also tests the limit of repeating one identical plate.</p></div>
+</article>
+</section>
+<section>
+<h2>What should travel?</h2>
+<p>The dinner study keeps the places at the table separate from the number of people eating turkey. Here the buyer wants eight and the printers make nine. Follow the quantity, the material and the price all the way to the buyer.</p>
+<p>Start in any tool and try another. Change the job, then discard the change. Make the trip again and bring the change back. Compare the saved quote with the revised one. A print deadline becomes a pickup promise only when the maker agrees to it.</p>
+<details><summary>Where these examples came from</summary>
+<p>The bands above come from the US English Google keyword archive collected December 17, 2026. The wording “how much to charge for 3d prints” received 100–1K. Close variants can overlap. A change of wording can also change the result a person expects.</p>
+<p>The pricing research summarized <a href="https://www.reddit.com/comments/1wucsyj/">the school mascot</a> and <a href="https://www.reddit.com/comments/1wdcft5/">the 31-part print</a>. These examples show two decisions, with no estimate of how common either is.</p>
+<p>The team’s December comparison found <a href="https://blog.prusa3d.com/3d-printing-price-calculator_38905/">Prusa’s calculator</a> already accepted grams, machine hours, payback and labor. Compare how easily a quoted scope survives a change to the job. Give the original and revised price to someone who has seen neither calculation.</p>
+</details>
+</section>
+</main>
+<script>
+const el = id => document.getElementById(id)
+function show(n) {
+  const runs = Math.ceil(n / 3)
+  document.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',String(+b.textContent===n)))
+  el('line').innerHTML = [1,3,2,4].map(i => {
+    if(i > runs) return '<div class="plate idle">Printer 2 free</div>'
+    const pots = [1,2,3].map(j => '<i class="'+((i-1)*3+j>n?'spare':'')+'"></i>').join('')
+    return '<div class="plate">Printer '+(i%2?1:2)+'<span class="pots">'+pots+'</span></div>'
+  }).join('')
+  el('plates').textContent = runs
+  el('spool').textContent = '$'+(runs*127*20/1000).toFixed(2)
+  el('duration').textContent = runs===3 ? '16 h' : '21 h 20 min'
+  el('pay').textContent = '$'+((runs*10+n*5)*18/60).toFixed(2)
+  el('decision').textContent = ({
+    8:'One spare. Three full plates make nine planters. Only eight need finishing.',
+    9:'No spares. The ninth adds five minutes of finishing. The filament and printer hours stay the same.',
+    10:'Two spares. Plate four adds 127 g and 5 h 20 min of printer time. Both printers finish together.'
+  })[n]
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>show(+b.textContent))
+show(8)
+</script>
+</body>
+</html>

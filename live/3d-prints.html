@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How much should I charge for 3D prints? | Price a custom order</title>
+  <meta name="description" content="Use your slicer’s grams and run time, pay yourself for hands-on work, check an offer and copy a custom 3D print quote for your customer.">
+  <meta name="theme-color" content="#133e38">
+  <link rel="canonical" href="https://howmuchshouldichargefor.com/3d-prints">
+  <link rel="icon" href="/3d-prints/spool.svg">
+  <link rel="stylesheet" href="/print/base.css">
+  <link rel="stylesheet" href="/3d-prints/order.css">
+  <script defer src="/print/lab.js"></script>
+  <script defer src="/3d-prints/order.js"></script>
+</head>
+<body>
+<main>
+  <header class="intro">
+    <h1><small>How much should I charge for</small>3D prints?</h1>
+    <img src="/3d-prints/spool.svg" width="145" height="115" alt="">
+    <div class="stamp"><span id="sample">Sample order</span><small>USD · before tax</small></div>
+  </header>
+  <noscript>Turn on JavaScript to price your order and draft a reply.</noscript>
+
+  <div class="bench">
+    <section class="slip" id="order" aria-labelledby="jobTitle">
+      <h2 class="legend" id="jobTitle">Print order <span id="jobTag"></span></h2>
+      <div class="job">
+        <label>Item<input data-val="name" maxlength="70" placeholder="Item or kit"></label>
+        <label>Qty<input data-val="qty" type="number" inputmode="numeric" min="1" max="10000"></label>
+        <label>Material<input data-val="material" maxlength="40" placeholder="Filament"></label>
+      </div>
+      <div class="slice">
+        <h3>From your slicer <span>One full plate</span></h3>
+        <div class="specs">
+          <label>Pieces<input data-val="pieces" type="number" min="1" max="500" inputmode="numeric" aria-label="Pieces per full plate"></label>
+          <label>Filament<span class="unit"><input data-val="grams" type="number" min="0.01" max="100000" step="0.01" inputmode="decimal" aria-label="Grams per full plate">g</span></label>
+          <div><span>Print time</span>
+            <div class="time">
+              <label class="unit"><input data-val="hours" type="number" min="0" max="9999" inputmode="numeric" aria-label="Print hours per full plate">h</label>
+              <label class="unit"><input data-val="mins" type="number" min="0" max="59" inputmode="numeric" aria-label="Additional print minutes per full plate">m</label>
+            </div>
+          </div>
+        </div>
+        <p id="load"></p>
+        <p id="spares" class="caution" hidden></p>
+      </div>
+      <div class="shortcut"><span id="spool"></span><a href="#expenses">Edit rate ↓</a></div>
+      <details class="preflight">
+        <summary>Still waiting for the file?</summary>
+        <p id="inquiry"></p>
+        <button id="ask" class="secondary">Copy file request</button>
+      </details>
+    </section>
+
+    <aside class="estimate" aria-label="Check a selling price">
+      <div class="board" id="quote">
+        <div class="legend">Quote for <span id="count"></span><a href="#buyer">Reply ↓</a></div>
+        <div class="headline">
+          <strong id="total" aria-live="polite"></strong>
+          <label id="each">Your price each
+            <span class="unit">$<input type="number" data-val="price" min="0" max="1000000" step="0.01" inputmode="decimal"></span>
+          </label>
+          <button class="light" id="perPiece" hidden>Use per-piece price</button>
+        </div>
+        <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="key">
+          <a href="#expenses">Costs<b id="expensesTotal"></b></a>
+          <a href="#labor">Pay target<b id="pay"></b></a>
+          <span id="balance"><span id="side"></span><b id="left"></b></span>
+        </div>
+        <div class="floor">
+          <div><span>Floor for this order</span><b id="minimum"></b><small id="reason"></small></div>
+          <button class="light" id="match"></button>
+        </div>
+        <p id="earning"></p>
+        <div class="clock"><a href="#labor" id="yourTime"></a><button class="light" data-go="time" id="schedule"></button></div>
+        <div class="offer">
+          <label>Buyer’s offer <small>Whole order</small>
+            <span class="unit">$<input type="number" data-val="offer" inputmode="decimal" step="0.01" placeholder="Try an offer" min="0" max="10000000000"></span>
+          </label>
+          <div id="offered" hidden>
+            <p id="trial"></p>
+            <button class="light" id="accept"></button>
+          </div>
+        </div>
+        <div id="prior" hidden>
+          <p id="difference"></p><a href="#original">See earlier quote ↓</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="figures">
+      <section class="slip" id="labor">
+        <h2>Your time at the bench</h2>
+        <p class="introline">Count only the minutes you work. The printer has its own clock.</p>
+        <div class="line">
+          <label>Design &amp; file prep<small>Once for the order</small>
+            <span class="unit"><input data-val="design" type="number" min="0" max="10000" inputmode="numeric">min</span>
+          </label>
+          <label>Set up &amp; unload<small id="setups"></small>
+            <span class="unit"><input data-val="setup" type="number" min="0" max="720" inputmode="numeric">min</span>
+          </label>
+          <label>Finish &amp; pack<small id="finishes"></small>
+            <span class="unit"><input data-val="finish" type="number" min="0" max="720" inputmode="numeric">min</span>
+          </label>
+          <label>Your hourly rate<small>Set your own pay target</small>
+            <span class="unit">$<input data-val="wage" type="number" min="0" max="1000" inputmode="decimal" step="0.01">/h</span>
+          </label>
+        </div>
+        <label class="check"><input type="checkbox" data-val="labor"> Include my pay in the floor</label>
+        <div class="subtotal"><span id="handTime"></span><b id="wages"></b></div>
+        <p id="donation" hidden></p>
+      </section>
+
+      <section class="slip" id="expenses">
+        <h2>What the printer costs</h2>
+        <p class="introline">Start with your spool receipt. Include supports and purge in the grams above.</p>
+        <div class="line">
+          <label>Filament<small id="mass"></small>
+            <span class="unit">$<input data-val="perKg" type="number" min="0" max="10000" step="0.01" inputmode="decimal">/kg</span>
+          </label>
+          <label>Allow for reprints<small>Extra full plates, including setup</small>
+            <span class="unit"><input data-val="extra" type="number" min="0" max="50" inputmode="numeric">extra</span>
+          </label>
+        </div>
+        <div class="subtotal"><span id="runTime"></span><b id="filament"></b></div>
+        <details>
+          <summary>Power &amp; printer payback <b id="upkeep"></b></summary>
+          <div class="line">
+            <label>Average draw<span class="unit"><input data-val="watts" type="number" min="0" max="5000" inputmode="numeric">W</span></label>
+            <label>Electricity rate<span class="unit">$<input data-val="electric" type="number" min="0" max="10" step="0.001" inputmode="decimal">/kWh</span></label>
+          </div>
+          <p id="powerCost"></p>
+          <div class="line">
+            <label>Printer purchase<span class="unit">$<input data-val="printer" type="number" min="0" max="50000" step="0.01" inputmode="decimal"></span></label>
+            <label>Print hours per machine<span class="unit"><input data-val="weekly" type="number" min="1" max="168" inputmode="numeric">/week</span></label>
+            <label>Recover it over<span class="unit"><input data-val="months" type="number" min="1" max="120" inputmode="numeric">mo</span></label>
+          </div>
+          <p id="wear"></p>
+        </details>
+        <details id="capacity">
+          <summary>Other work you’d turn down <b id="held"></b></summary>
+          <p id="weeks"></p>
+          <p>Enter the earnings you’d lose per printer hour, after the other job’s costs and your pay. Leave at zero for idle time.</p>
+          <div class="line">
+            <label>Lost earnings<span class="unit">$<input data-val="reserve" type="number" min="0" max="10000" step="0.01" inputmode="decimal">/h</span></label>
+          </div>
+          <button data-go="time" class="secondary">Plan the print schedule →</button>
+        </details>
+        <div class="line">
+          <label>Other costs<small>Hardware, fees, postage for all pieces</small>
+            <span class="unit">$<input data-val="other" type="number" min="0" max="100000" step="0.01" inputmode="decimal"></span>
+          </label>
+        </div>
+        <div class="subtotal"><span>Costs before your pay</span><b id="outlay"></b></div>
+        <p class="help">Use your bills, printer usage and pay goal to replace the sample rates. The order floor rounds up to the next cent.</p>
+        <button class="secondary" data-go="cost">See the full cost breakdown →</button>
+      </section>
+    </div>
+
+    <section class="slip message" id="buyer">
+      <h2>Reply to the buyer</h2>
+      <div class="terms">
+        <div class="inputs">
+          <label>Who’s asking?
+            <select data-val="to"><option>Customer</option><option>Friend</option><option>School</option></select>
+          </label>
+          <label>Handoff &amp; timing<input data-val="delivery" maxlength="90" placeholder="Where and when?"></label>
+          <label>What’s included
+            <textarea data-val="scope" maxlength="400" rows="3" placeholder="Size, finish, file, revisions…"></textarea>
+          </label>
+          <label>Personal note<textarea data-val="note" maxlength="500" rows="2" placeholder="Optional message to your buyer"></textarea></label>
+        </div>
+        <div>
+          <div class="paper">
+            <h3>3D print quote</h3>
+            <p id="message"></p>
+          </div>
+          <p class="caution" id="check" hidden></p>
+          <div class="actions">
+            <button id="copy">Copy reply</button>
+            <button class="secondary" id="download">Save .txt</button>
+            <button class="secondary" id="print">Print</button>
+          </div>
+          <p class="help">Only the text on this slip goes to the buyer.</p>
+        </div>
+      </div>
+      <div id="original">
+        <div id="memory">
+          <h3>Earlier quote</h3>
+          <p id="originalText"></p>
+          <p id="revision"></p>
+        </div>
+        <button class="secondary" id="pin">Keep this quote for comparison</button>
+        <button class="secondary" id="release" hidden>Clear earlier quote</button>
+      </div>
+    </section>
+  </div>
+  <div data-shelf></div>
+</main>
+</body>
+</html>

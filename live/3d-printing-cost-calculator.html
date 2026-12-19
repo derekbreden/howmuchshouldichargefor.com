@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D printing cost calculator | Compare filaments and printers</title>
+<meta name="description" content="Enter grams and time from your slicer. Compare filaments, electricity, printer payback and your labor. Keep versions, plan a batch or draft a quote.">
+<link rel="canonical" href="https://howmuchshouldichargefor.com/3d-printing-cost-calculator">
+<link rel="stylesheet" href="/print/base.css">
+<link rel="stylesheet" href="/3d-printing-cost-calculator/cost.css">
+<script defer src="/print/lab.js"></script>
+<script defer src="/3d-printing-cost-calculator/cost.js"></script>
+</head>
+<body>
+<main>
+<header><h1>3D printing cost calculator</h1><span>Filament printing · USD</span></header>
+<noscript>Turn on JavaScript to change the example. For filament alone, divide your grams by 1,000 and multiply by the price per kilogram.</noscript>
+<div class="bench">
+  <section class="work">
+    <div class="head"><h2>One full plate</h2><span id="example"></span></div>
+    <div class="inputs">
+      <label>Filament<span class="field"><input data-val="grams" type="number" inputmode="decimal">g</span></label>
+      <label>Print time<span class="field"><input data-val="hours" type="number" inputmode="numeric">h</span></label>
+      <label>Minutes<span class="field"><input data-val="mins" type="number" inputmode="numeric">min</span></label>
+    </div>
+    <p class="muted">From your slicer, including supports and purge.</p>
+    <div class="spool">
+      <svg viewBox="0 0 225 169" role="img" aria-label="Filament spool">
+        <defs>
+          <linearGradient id="wind" x2="0" y2="1">
+            <stop stop-color="var(--thread)"/><stop offset=".18" stop-color="var(--shine)"/><stop offset=".48" stop-color="var(--thread)"/><stop offset="1" stop-color="var(--shade)"/>
+          </linearGradient>
+          <linearGradient id="end" x2=".9" y2="1"><stop stop-color="#789899"/><stop offset=".5" stop-color="#38585a"/><stop offset="1" stop-color="#193c40"/></linearGradient>
+          <pattern id="ribs" width="3.7" height="7" patternUnits="userSpaceOnUse"><path d="M.4 0v7" stroke="#200b01" opacity=".34"/><path d="M1.7 0v7" stroke="white" opacity=".22"/></pattern>
+        </defs>
+        <ellipse cx="103" cy="148" rx="88" ry="9" fill="#071f22" opacity=".5"/>
+        <path d="M109 101Q119 162 159 152T214 157" stroke="var(--thread)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <g transform="translate(3 5) rotate(-12 105 77)">
+          <ellipse cx="141" cy="76" rx="47" ry="69" fill="#132b31" stroke="#496869" stroke-width="3"/>
+          <ellipse cx="136" cy="76" rx="47" ry="69" fill="url(#end)" stroke="#789899"/>
+          <path id="skein" d="M58 18H135A42 58 0 0 1 135 134H58Z" fill="url(#wind)"/>
+          <path d="M58 18H135A42 58 0 0 1 135 134H58Z" fill="url(#ribs)"/>
+          <ellipse cx="65" cy="76" rx="47" ry="69" fill="#102e32"/>
+          <ellipse cx="60" cy="76" rx="47" ry="69" fill="url(#end)" stroke="#97afb0" stroke-width="1.4"/>
+          <g transform="translate(60 76) scale(.68 1)">
+            <circle r="58" fill="#112e34" stroke="#152f33" stroke-width="2"/>
+            <circle r="45" fill="none" stroke="var(--thread)" stroke-width="25" stroke-dasharray="56 14.69" transform="rotate(9)"/>
+            <circle r="44" fill="none" stroke="#132933" stroke-width="18" stroke-dasharray=".8 5.48" opacity=".4"/>
+            <circle r="32" fill="#f3ead4" stroke="#23464b" stroke-width="3"/>
+            <circle r="13" fill="#172f31"/><circle cx="-4" r="10" fill="#0d2425"/>
+            <text y="-17" id="stamp" text-anchor="middle" font-size="10" font-family="system-ui" font-weight="800" fill="#123739">PLA</text>
+          </g>
+        </g>
+      </svg>
+      <div>
+        <label>Price per kilogram<span class="field">$<input data-val="perKg" type="number" inputmode="decimal">/kg</span></label>
+        <strong id="filament"></strong><span id="usage"></span>
+      </div>
+    </div>
+    <div class="swatches" id="materials"></div>
+    <p class="muted">Example spool prices. A switch compares prices at the same weight and time.</p>
+    <details id="batch">
+      <summary id="plan"></summary>
+      <label>What are you printing?<input data-val="name" maxlength="70"></label>
+      <div class="inputs">
+        <label>Order qty<input data-val="qty" type="number" inputmode="numeric"></label>
+        <label>Per plate<input data-val="pieces" type="number" inputmode="numeric"></label>
+        <label>Extra plates<input data-val="extra" type="number" inputmode="numeric"></label>
+      </div>
+      <p>Repeat the same full plate. Update grams and time after changing the layout. Extra plates budget for failed runs.</p>
+      <button type="button" data-go="time">Plan these plates →</button>
+    </details>
+  </section>
+  <section class="receipt">
+    <div class="head"><h2 id="unitLabel">Cost per piece</h2><span id="piece"></span></div>
+    <div class="headline" id="unit" aria-live="polite"></div>
+    <div class="strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="lines"></div>
+    <div class="head" id="total"></div>
+    <p id="runs"></p>
+    <details>
+      <summary>Power &amp; extras</summary>
+      <div class="inputs">
+        <label>Avg. watts<input data-val="watts" type="number" inputmode="numeric"></label>
+        <label>$/kWh<input data-val="electric" type="number" inputmode="decimal"></label>
+        <label>Extras ($)<input data-val="other" type="number" inputmode="decimal"></label>
+      </div>
+      <p>Extras cover the whole order, like magnets or packaging.</p>
+      <label>Other earnings given up per printer hour ($)<input data-val="reserve" type="number" inputmode="decimal"></label>
+    </details>
+    <div class="pay"><label><input type="checkbox" data-val="labor"> Pay myself</label><span id="hands"></span></div>
+    <details>
+      <summary>Edit hands-on time &amp; pay</summary>
+      <div class="pairs">
+        <label>Prep per order (min)<input data-val="design" type="number" inputmode="numeric"></label>
+        <label>Setup per plate (min)<input data-val="setup" type="number" inputmode="numeric"></label>
+        <label>Finish per piece (min)<input data-val="finish" type="number" inputmode="numeric"></label>
+        <label>Pay per hour ($)<input data-val="wage" type="number" inputmode="decimal"></label>
+      </div>
+    </details>
+    <button id="copyCost" class="quiet">Copy cost breakdown</button>
+  </section>
+</div>
+<section class="machines">
+  <div class="head"><h2>Which printer?</h2><span id="rate"></span></div>
+  <div id="printers"></div>
+  <div class="controls">
+    <label>Printer to recover<span class="field">$<input data-val="printer" type="number" inputmode="decimal"></span></label>
+    <label>Print hours / week <b id="week"></b><input type="range" data-val="weekly"></label>
+    <label>Recovery period <b id="period"></b><input type="range" data-val="months"></label>
+  </div>
+  <p id="spread"></p>
+</section>
+<section class="earn">
+  <div>
+    <h2>Could these pay for the printer?</h2>
+    <div id="offerRow" hidden><p id="bid"></p><button id="unbid">Try a per-piece price</button></div>
+    <div id="sellRow"><label>Sell each for<span class="field">$<input data-val="price" type="number" inputmode="decimal"></span></label>
+    <input type="range" id="sale" step=".25" min="0" max="40" aria-label="Selling price per piece in dollars"></div>
+    <button data-go="price">Check an offer &amp; draft a quote →</button>
+  </div>
+  <div>
+    <div id="orders"></div>
+    <p id="margin"></p>
+    <p id="target"></p>
+    <button data-go="time" class="quiet">When could I finish? →</button>
+  </div>
+</section>
+<div data-shelf></div>
+<footer>Example rates in USD. Enter your own costs and include any sales fees under extras. <a href="/">More pricing tools</a></footer>
+</main>
+</body>
+</html>

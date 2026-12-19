@@ -1,0 +1,25 @@
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#faf8f2;color:#1e3433}
+button,input,textarea,select{font:inherit;color:inherit}
+button,summary,select,input[type=range]{cursor:pointer}
+:focus-visible{outline:3px solid #2489ce;outline-offset:3px}
+[hidden]{display:none!important}
+[aria-invalid=true]{outline:2px solid #b43221}
+.ps-error{position:fixed;inset:auto 8px 8px;margin:auto;max-width:42rem;z-index:20;background:#832619;color:white;padding:10px 16px;border-radius:9px;font:600 15px/1.4 system-ui;pointer-events:none}
+.print-shelf{color:#243c3b;background:#f0eee6;padding:clamp(14px,3vw,28px);margin:28px auto 8px;border-radius:18px;font:15px/1.45 system-ui,sans-serif;text-align:left;max-width:100%;overflow-wrap:anywhere}
+.print-shelf h2{font:500 26px/1.1 Georgia,serif;margin:0;letter-spacing:-.7px}
+.print-shelf .ps-row,.print-shelf.ps-return,.print-shelf .ps-record{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.print-shelf .ps-row{margin-bottom:12px}
+.print-shelf .ps-row:first-child{justify-content:space-between}
+.print-shelf p{font:14px/1.45 system-ui,sans-serif;color:#445655;margin:3px 0}
+.print-shelf input:not([type=file]),.print-shelf textarea{flex:1;min-width:min(200px,100%);font:16px/1.4 system-ui,sans-serif;background:white;padding:9px 12px;border:1px solid #bbc1ba;border-radius:8px;color:#152929;max-width:100%}
+.print-shelf button{font:600 14px/1.25 system-ui,sans-serif;border:1px solid #bccac5;color:#123e38;background:#ffffffbd;padding:11px 14px;min-height:44px;border-radius:9px;width:auto;letter-spacing:normal;text-transform:none}
+.print-shelf button[data-keep],.print-shelf.ps-return button:first-of-type{background:#153f39;color:white}
+.print-shelf button:hover{box-shadow:0 0 0 2px #4d857e}
+.print-shelf .ps-record{padding:12px 0;border-top:1px solid #c2c9c1;margin-bottom:10px}
+.print-shelf .ps-record div{flex:1 1 290px;min-width:0}
+.print-shelf .ps-record span{font-variant-numeric:tabular-nums}
+.print-shelf.ps-return{justify-content:center;margin:0 auto;border-radius:0;padding:9px;font-weight:600}
+dialog.print-shelf{margin:auto;width:min(94%,540px)}
+dialog.print-shelf textarea{width:100%}
+@media print{.print-shelf,.ps-error{display:none!important}}

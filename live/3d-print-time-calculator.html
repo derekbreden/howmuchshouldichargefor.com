@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>3D print time calculator | From slicer time to finish time</title>
+  <meta name="description" content="Enter your slicer’s time or read it from G-code. Plan full plates across printers, see each changeover and work back from a deadline.">
+  <link rel="canonical" href="https://howmuchshouldichargefor.com/3d-print-time-calculator">
+  <link rel="stylesheet" href="/print/base.css">
+  <link rel="stylesheet" href="/3d-print-time-calculator/time.css">
+  <script defer src="/print/lab.js"></script>
+  <script defer src="/3d-print-time-calculator/time.js"></script>
+  <script defer src="/3d-print-time-calculator/board.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>3D print time calculator</h1>
+    <span id="job"></span>
+  </header>
+  <noscript>Turn on JavaScript to plan a print. For example, two 5 h 20 min plates on one printer with a 10 min change take 10 h 50 min.</noscript>
+  <div class="bench">
+    <section class="slice">
+      <div class="row">
+        <h2>One sliced plate</h2>
+        <button id="choose" class="link">Read G-code</button>
+        <input type="file" aria-label="G-code file" id="file" accept=".gcode,.gco,.g,text/plain" hidden>
+      </div>
+      <div id="import" hidden>
+        <p id="found" role="status"></p>
+        <button id="useTime" hidden></button>
+        <button id="cancel" class="link">Dismiss</button>
+      </div>
+      <div class="fields">
+        <label>Hours<input type="number" min="0" max="9999" step="1" inputmode="numeric" data-val="hours"></label>
+        <label>Minutes<input type="number" min="0" max="59" step="1" inputmode="numeric" data-val="mins"></label>
+        <label>Copies on plate<input type="number" min="1" max="500" step="1" inputmode="numeric" data-val="pieces"></label>
+      </div>
+      <p class="fine">Use the time for the whole plate. If you change the layout, slice it again and update the time.</p>
+    </section>
+    <section class="batch">
+      <div class="order">
+        <label>Copies needed<input data-val="qty" type="number" min="1" max="10000" step="1" inputmode="numeric"></label>
+        <button id="preset" class="link">Try 12</button>
+      </div>
+      <div>
+        <label for="printers">Identical printers</label>
+        <div class="stepper">
+          <button id="minus" aria-label="Remove one printer">−</button>
+          <input id="printers" data-val="machines" type="number" min="1" max="50" step="1" inputmode="numeric">
+          <button id="plus" aria-label="Add one printer">+</button>
+        </div>
+      </div>
+    </section>
+    <section class="monitor">
+      <div class="display">
+        <div class="readout" aria-live="polite" aria-atomic="true">
+          <div class="eyebrow">Est. elapsed</div>
+          <output id="elapsed"></output>
+          <p id="end"></p>
+        </div>
+        <svg id="printer" viewBox="0 0 280 216" aria-hidden="true">
+          <defs>
+            <linearGradient id="metal" x2=".12" y2="1">
+              <stop stop-color="#a3c4c6"/><stop offset=".18" stop-color="#5e838b"/><stop offset=".65" stop-color="#2e4c59"/><stop offset="1" stop-color="#416470"/>
+            </linearGradient>
+            <linearGradient id="clay">
+              <stop stop-color="#bd512d"/><stop offset=".25" stop-color="#fe883d"/><stop offset=".42" stop-color="#ffbb62"/><stop offset=".8" stop-color="#ee713b"/><stop offset="1" stop-color="#b44729"/>
+            </linearGradient>
+            <pattern id="threads" width="8" height="6" patternUnits="userSpaceOnUse">
+              <path d="M-1 6L9 0" stroke="#82a1a5" stroke-width="2"/>
+            </pattern>
+            <pattern id="layers" width="2" height="3" patternUnits="userSpaceOnUse">
+              <path d="M0 0H2" stroke="#693525" stroke-opacity=".6"/>
+            </pattern>
+            <g id="post">
+              <rect y="14" width="19" height="170" rx="2" fill="#162531" stroke="#63808a"/>
+              <path d="M3 17V183" stroke="#415e6c" stroke-width="3"/>
+              <path d="M8 20V178" stroke="#07151e" stroke-width="4"/>
+              <rect x="12" y="14" width="6" height="170" fill="url(#threads)"/>
+              <path d="M18 20V177" stroke="#99b2b4" stroke-width="1.8"/>
+            </g>
+          </defs>
+          <use href="#post" x="21"/><use href="#post" transform="translate(259 0) scale(-1 1)"/>
+          <rect x="16" y="9" width="248" height="15" rx="4" fill="url(#metal)" stroke="#a4b8bc" stroke-width=".7"/>
+          <path d="M33 17H247" stroke="#213746" stroke-width="6" stroke-linecap="round"/>
+          <path d="M22 17h1m233 0h1" stroke="#182935" stroke-width="5" stroke-linecap="round"/>
+          <path d="M19 194H261V204H19Z" fill="#091b26"/>
+          <path d="M12 186H268V198Q268 201 265 201H15Q12 201 12 198Z" fill="url(#metal)" stroke="#1c3340"/>
+          <path d="M14 189H265" stroke="#162935" stroke-width="4"/>
+          <path d="M5 185L48 147H232L275 185V190H5Z" fill="#75929d" stroke="#99b4b6"/>
+          <path d="M5 185L48 147H232L275 185Z" fill="#263f4e"/>
+          <path d="M39 185L71 147M73 185L94 147M106 185L117 147M140 185V147M174 185L163 147M207 185L186 147M241 185L209 147M39 155H241M29 164H251M18 174H262" fill="none" stroke="#90b5b9" stroke-opacity=".58" stroke-width=".85"/>
+          <path d="M8 187H272" stroke="#f5cc83" stroke-width="2.5"/>
+          <clipPath id="mask"><rect id="reveal" width="280" y="72" height="110"/></clipPath>
+          <g clip-path="url(#mask)" id="pots"></g>
+          <text id="multiple" x="209" y="138" font-size="18" font-weight="700" fill="#ffce98"></text>
+          <path d="M240 17H216Q198 17 192 31" id="wire" fill="none" stroke="#ffab56" stroke-width="3"/>
+          <g id="gantry">
+            <rect x="15" y="-39" width="250" height="19" rx="4" fill="#182a38" stroke="#577681"/>
+            <rect x="28" y="-33" width="224" height="6" rx="2" fill="url(#metal)"/>
+            <path d="M22 0H25M255 0H258" transform="translate(0 -29)" stroke="#b5d3d2" stroke-width="4" stroke-linecap="round"/>
+            <g id="head">
+              <path d="M-10 -19H10L5 -6H-5Z" fill="#b89062"/>
+              <path d="M-5 -7H5L0 1Z" fill="#ffdf99"/>
+              <rect x="-23" y="-51" width="46" height="36" rx="6" fill="#b3c7c6" stroke="#122934" stroke-width="2"/>
+              <rect x="-23" y="-47" width="46" height="30" rx="5" fill="url(#metal)"/>
+              <circle cx="-6" cy="-33" r="12" fill="#10202e" stroke="#243d49" stroke-width="2"/>
+              <path d="M-6 -44V-22M-17 -33H5M-14 -41L2 -25M-14 -25L2 -41" stroke="#526b75" stroke-width="2.7"/>
+              <circle cx="-6" cy="-33" r="4" fill="#203746"/>
+              <path d="M13 -40V-33" stroke="#ffaf4f" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="totals"><span id="batchSize"></span><span id="machineTime"></span></div>
+      <div class="timeline">
+        <div id="lanes"></div>
+        <div class="cursor">
+          <div id="rule"></div>
+          <input type="range" id="scrub" min="0" step="1" aria-label="Preview the print schedule">
+        </div>
+      </div>
+      <div class="scale"><span>0 h</span><span id="scaleEnd"></span></div>
+      <div class="transport">
+        <button id="play">▶ Preview</button>
+        <span id="at"></span>
+      </div>
+    </section>
+    <section class="setup">
+      <div class="pair">
+        <label>Between plates <span>min</span><input type="number" data-val="turnaround" min="0" max="360" step="1" inputmode="numeric"></label>
+        <label>Extra full plates<input type="number" data-val="extra" min="0" max="50" step="1" inputmode="numeric"></label>
+      </div>
+      <p id="math"></p>
+      <p class="fine" id="details"></p>
+      <button id="saving" class="link" hidden></button>
+    </section>
+  </div>
+  <div class="lower">
+    <section class="dates">
+      <h2>When can it finish?</h2>
+      <div class="row"><label for="begin">Local start</label><button class="link" id="now">Use now</button></div>
+      <input type="datetime-local" min="1900-01-01T00:00" max="9999-12-31T23:59" data-val="start" id="begin">
+      <div class="row"><label for="due">Finish by <span>optional</span></label><button class="link" id="clear">Clear deadline</button></div>
+      <input type="datetime-local" min="1900-01-01T00:00" max="9999-12-31T23:59" data-val="deadline" id="due">
+      <p id="origin" class="fine"></p>
+      <p id="margin" aria-live="polite"></p>
+      <button id="rescue" hidden></button>
+    </section>
+    <section class="handoff">
+      <div class="row"><h2>Print schedule</h2><button id="copy">Copy estimate</button></div>
+      <p id="message"></p>
+      <div class="plate-info">
+        <label>Job<input data-val="name" maxlength="70" placeholder="Name this print"></label>
+        <label>Grams per plate<input data-val="grams" type="number" min="0.01" max="100000" step="0.01" inputmode="decimal"></label>
+      </div>
+      <p class="fine" id="carry"></p>
+      <div class="next">
+        <button data-go="cost">Check print cost <span>↗</span></button>
+        <button data-go="price">Price this order <span>↗</span></button>
+      </div>
+
+    </section>
+  </div>
+  <div data-shelf></div>
+</main>
+</body>
+</html>
