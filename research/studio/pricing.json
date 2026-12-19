@@ -9,11 +9,11 @@
     "research/review",
     "research/receipts",
     "research/charge/first-screens/designed",
-    "bars/top-of-the-pole/index.html",
-    "bars/top-of-the-pole/standard.json",
-    "bars/top-of-the-pole/standard.js",
-    "bars/top-of-the-pole/checked.json",
-    "bars/top-of-the-pole/brownie-comparison.png"
+    "research/charge/data.js",
+    "research/charge/index.html",
+    "research/intent",
+    "research/launch",
+    "bars/top-of-the-pole"
   ],
   "studies": [
     "research/bake-sale"
