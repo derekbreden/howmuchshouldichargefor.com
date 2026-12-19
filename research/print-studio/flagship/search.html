@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>3d printing cost calculator - Google Search</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --bg: #ffffff;
+  --text: #202124;
+  --muted: #4d5156;
+  --subtle: #70757a;
+  --link: #1a0dab;
+  --link-visited: #681da8;
+  --border: #dadce0;
+  --line: #ebebeb;
+  --pill-bg: #f8f9fa;
+  --focus: #1a73e8;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.58 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Header */
+.g-header {
+  border-bottom: 1px solid var(--line);
+  padding: 20px 24px 0;
+  background: #fff;
+}
+.g-top {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  max-width: 1180px;
+}
+.g-logo {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  font: 600 28px/1 "Product Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.03em;
+  user-select: none;
+}
+.g-logo .b { color: #4285f4; }
+.g-logo .r { color: #ea4335; }
+.g-logo .y { color: #fbbc05; }
+.g-logo .g { color: #34a853; }
+
+.g-searchbox {
+  flex: 1;
+  max-width: 692px;
+  display: flex;
+  align-items: center;
+  height: 46px;
+  border-radius: 24px;
+  background: #fff;
+  border: 1px solid #dfe1e5;
+  box-shadow: 0 1px 6px rgba(32, 33, 36, 0.14);
+  padding: 0 14px 0 20px;
+  gap: 10px;
+}
+.g-searchbox input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: 16px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--text);
+}
+.g-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: none;
+  color: #5f6368;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+.g-divider {
+  width: 1px;
+  height: 24px;
+  background: #dadce0;
+  flex-shrink: 0;
+}
+
+.g-tabs {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 14px;
+  padding-left: 120px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.g-tabs::-webkit-scrollbar { display: none; }
+.g-tab {
+  font-size: 14px;
+  font-weight: 500;
+  color: #5f6368;
+  padding: 0 4px 11px;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+}
+.g-tab.active {
+  color: var(--text);
+  border-bottom-color: var(--text);
+  font-weight: 600;
+}
+
+/* Main Results Column */
+.g-main {
+  max-width: 1180px;
+  padding: 18px 24px 64px;
+}
+.g-col {
+  margin-left: 120px;
+  max-width: 652px;
+}
+.g-stats {
+  font-size: 13px;
+  color: var(--subtle);
+  margin: 0 0 18px;
+}
+
+/* Result Item */
+.g-result {
+  margin-bottom: 30px;
+}
+.g-result.ad {
+  padding-bottom: 24px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid var(--line);
+}
+.g-sponsored {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.01em;
+  margin-bottom: 6px;
+}
+.g-cite-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 5px;
+}
+.g-favicon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid #e2e4e8;
+  background: #f8f9fa;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: #202124;
+  overflow: hidden;
+}
+.g-favicon.brand {
+  background: #111315;
+  border-color: #111315;
+  color: #fbf9f4;
+}
+.g-favicon.prusa { background: #fa6831; border-color: #fa6831; color: #fff; }
+.g-favicon.omni { background: #2648b8; border-color: #2648b8; color: #fff; }
+.g-favicon.formlabs { background: #141820; border-color: #141820; color: #fff; }
+.g-favicon.reddit { background: #ff4500; border-color: #ff4500; color: #fff; }
+
+.g-site-meta {
+  min-width: 0;
+  line-height: 1.3;
+}
+.g-site-name {
+  font-size: 14px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.g-url {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.g-url span { color: var(--subtle); }
+
+.g-title {
+  display: inline-block;
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 400;
+  color: var(--link);
+  margin: 2px 0 4px;
+}
+.g-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.58;
+  color: var(--muted);
+}
+.g-desc strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.g-sitelinks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 24px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #f1f3f4;
+}
+.g-sitelink a {
+  display: block;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--link);
+  margin-bottom: 2px;
+}
+.g-sitelink p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.g-meta-line {
+  font-size: 13px;
+  color: var(--subtle);
+  margin-top: 4px;
+}
+
+/* Mobile Layout (375px) */
+@media (max-width: 820px) {
+  .g-header {
+    padding: 14px 16px 0;
+  }
+  .g-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .g-logo {
+    justify-content: center;
+    font-size: 26px;
+  }
+  .g-searchbox {
+    max-width: none;
+    height: 44px;
+    padding: 0 10px 0 16px;
+  }
+  .g-tabs {
+    padding-left: 0;
+    margin-top: 12px;
+    gap: 18px;
+  }
+  .g-main {
+    padding: 14px 16px 48px;
+  }
+  .g-col {
+    margin-left: 0;
+    max-width: none;
+  }
+  .g-stats {
+    margin-bottom: 14px;
+  }
+  .g-result {
+    margin-bottom: 24px;
+  }
+  .g-result.ad {
+    padding-bottom: 20px;
+    margin-bottom: 22px;
+  }
+  .g-title {
+    font-size: 19px;
+  }
+  .g-sitelinks {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+</style>
+</head>
+<body>
+<header class="g-header">
+  <div class="g-top">
+    <div class="g-logo" aria-label="Google">
+      <span class="b">G</span><span class="r">o</span><span class="y">o</span><span class="b">g</span><span class="g">l</span><span class="r">e</span>
+    </div>
+    <form class="g-searchbox" role="search" onsubmit="return false">
+      <input type="search" aria-label="Search" value="3d printing cost calculator" readonly>
+      <button type="button" class="g-icon-btn" aria-label="Clear search" tabindex="-1">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <span class="g-divider" aria-hidden="true"></span>
+      <button type="submit" class="g-icon-btn" aria-label="Search" style="color:#4285f4">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+      </button>
+    </form>
+  </div>
+  <nav class="g-tabs" aria-label="Search categories">
+    <span class="g-tab active" aria-current="page">All</span>
+    <span class="g-tab">Shopping</span>
+    <span class="g-tab">Images</span>
+    <span class="g-tab">Videos</span>
+    <span class="g-tab">Forums</span>
+  </nav>
+</header>
+
+<main class="g-main">
+  <div class="g-col">
+    <p class="g-stats">About 18,400,000 results (0.34 seconds)</p>
+
+    <!-- Sponsored Ad #1 (Ours) -->
+    <article class="g-result ad">
+      <div class="g-sponsored">Sponsored</div>
+      <div class="g-cite-row">
+        <span class="g-favicon brand" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+            <rect x="2.5" y="13" width="15" height="3.5" rx="1" fill="#FBF9F4"/>
+            <path d="M6 12V6.5L10 3.5L14 6.5V12" stroke="#D9481E" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div class="g-site-meta">
+          <div class="g-site-name">howmuchshouldichargefor.com</div>
+          <div class="g-url">https://howmuchshouldichargefor.com <span>› 3d-printing-cost</span></div>
+        </div>
+      </div>
+      <a class="g-title" href="landing.html">3D Printing Cost Calculator — Spool, Printer &amp; Your Time</a>
+      <p class="g-desc">Enter slicer grams &amp; time — or drop a Bambu/Orca <strong>.gcode.3mf</strong> plate. See real plastic, printer wear, and your time live. No sign-up.</p>
+      <div class="g-sitelinks">
+        <div class="g-sitelink">
+          <a href="landing.html#plates">Build Plate &amp; Spool</a>
+          <p>See how partial plates and filament change your cost.</p>
+        </div>
+        <div class="g-sitelink">
+          <a href="landing.html#reply">Customer-Safe Quote</a>
+          <p>Copy a clean price reply without sharing your costs.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- Competing Result 1: Prusa -->
+    <article class="g-result">
+      <div class="g-cite-row">
+        <span class="g-favicon prusa" aria-hidden="true">P</span>
+        <div class="g-site-meta">
+          <div class="g-site-name">Original Prusa 3D Printers</div>
+          <div class="g-url">https://blog.prusa3d.com <span>› 3d-printing-price-calculator</span></div>
+        </div>
+      </div>
+      <a class="g-title" href="https://blog.prusa3d.com/3d-printing-price-calculator_38905/" target="_blank" rel="noopener">3D Printing Price Calculator - Original Prusa 3D Printers</a>
+      <p class="g-desc">Calculate material <strong>cost</strong>, electricity, depreciation, and markup for FDM and SLA <strong>3D prints</strong>. Enter filament weight, print time, printer price, and failure rate.</p>
+    </article>
+
+    <!-- Competing Result 2: Omni Calculator -->
+    <article class="g-result">
+      <div class="g-cite-row">
+        <span class="g-favicon omni" aria-hidden="true">Ω</span>
+        <div class="g-site-meta">
+          <div class="g-site-name">Omni Calculator</div>
+          <div class="g-url">https://www.omnicalculator.com <span>› everyday-life › 3d-printing</span></div>
+        </div>
+      </div>
+      <a class="g-title" href="https://www.omnicalculator.com/everyday-life/3d-printing" target="_blank" rel="noopener">3D Printing Cost Calculator</a>
+      <p class="g-desc">Our <strong>3D printing cost calculator</strong> helps you find the filament cost by weight or length, electricity usage, labor time, and recommended markup for your models.</p>
+    </article>
+
+    <!-- Competing Result 3: Formlabs -->
+    <article class="g-result">
+      <div class="g-cite-row">
+        <span class="g-favicon formlabs" aria-hidden="true">F</span>
+        <div class="g-site-meta">
+          <div class="g-site-name">Formlabs</div>
+          <div class="g-url">https://formlabs.com <span>› blog › how-much-does-3d-printing-cost</span></div>
+        </div>
+      </div>
+      <a class="g-title" href="https://formlabs.com/blog/how-much-does-3d-printing-cost/" target="_blank" rel="noopener">How Much Does 3D Printing Cost? Complete Breakdown Guide</a>
+      <p class="g-desc">A breakdown of desktop FDM vs. SLA resin <strong>printing costs</strong>, machine amortization, post-processing labor, and comparing in-house prints against bureaus.</p>
+    </article>
+
+    <!-- Competing Result 4: Reddit -->
+    <article class="g-result">
+      <div class="g-cite-row">
+        <span class="g-favicon reddit" aria-hidden="true">r/</span>
+        <div class="g-site-meta">
+          <div class="g-site-name">Reddit · r/3Dprinting</div>
+          <div class="g-url">https://www.reddit.com <span>› r › 3Dprinting › comments</span></div>
+        </div>
+      </div>
+      <a class="g-title" href="https://www.reddit.com/r/3Dprinting/" target="_blank" rel="noopener">How do you actually calculate 3D printing cost when friends ask?</a>
+      <p class="g-desc">Filament is only $2.50 on the spool, so people get confused when I say $12. Once you count bed swaps, failed plates, finishing, and paying off the printer...</p>
+      <div class="g-meta-line">48 comments · 94 upvotes</div>
+    </article>
+  </div>
+</main>
+</body>
+</html>
