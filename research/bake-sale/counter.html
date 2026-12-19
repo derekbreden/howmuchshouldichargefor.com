@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brownies at the bake sale</title>
+<style>
+  :root {
+    --ink:#192f2b; --light:#50645e; --line:#b9c8bd; --fern:#0d614f; --red:#a22c1e;
+    --sheet:#fffef7; --cream:#fff3d4; --tomato:#bb321e; --cocoa:#422317;
+    font:16px/1.35 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    font-variant-numeric:tabular-nums;
+    color:var(--ink); background:#e6eee4;
+  }
+  * {box-sizing:border-box}
+  body,h1,h2,p {margin:0}
+  button,input,select {font:inherit;color:inherit;min-width:0}
+  button,select {cursor:pointer}
+  button {border:0;background:transparent;padding:0;min-height:44px;font-weight:650;touch-action:manipulation}
+  svg {display:block;width:100%;height:auto}
+  button:focus-visible, input:focus-visible,select:focus-visible {outline:3px solid #166cc3;outline-offset:2px}
+  button:disabled {opacity:.5;cursor:default}
+  button:enabled:active {transform:translateY(1px)}
+  [hidden]{display:none!important}
+  main {max-width:525px;margin:auto;padding:14px 12px 26px}
+  h1,h2 {font:700 1.3rem/1.12 Georgia,serif;letter-spacing:-.04em}
+  .head,.row,.tools {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .head {padding:0 3px 12px}
+  .aside {font-size:.83rem;color:var(--light)}
+  .sign {position:relative;container-type:inline-size;background:var(--cream);
+    box-shadow:0 1px 0 #b2b8a5,0 3px 3px #22392f12,0 14px 24px -13px #203f3540}
+  .sign input {position:absolute;text-align:center;line-height:1;border:none;border-radius:2px;
+    appearance:none;padding:0;background:transparent;color:transparent;caret-color:transparent;
+    font-weight:bold;cursor:text}
+  .sign input:hover {box-shadow:inset 0 0 0 2px #a22c1e60}
+  .sign input:focus,.sign input[aria-invalid="true"] {background:#fff9e7;color:var(--cocoa);caret-color:var(--cocoa);
+    outline:3px solid var(--tomato);outline-offset:0}
+  #note {top:5%;left:25%;width:50%;height:11.5%;font-size:max(16px,4.7cqw)}
+  #name {top:17%;left:5%;width:90%;height:30%;font:italic bold 11cqw Georgia,serif}
+  #price {top:48%;left:4%;width:53%;height:33%;font:bold 17cqw Georgia,serif}
+  #price:focus {color:var(--tomato)}
+  .tools {margin-top:12px;font-size:.91rem;gap:4px}
+  .tools button,.outline {border:1px solid #a0b5a8;border-radius:6px;padding:0 10px}
+  .tools button {background:#f6faf2a0}
+  .tools #save {background:var(--fern);color:white;border-color:var(--fern)}
+  .tools .pair {display:flex}
+  .pair button:first-child {border-radius:6px 0 0 6px}
+  .pair button:last-child {border-radius:0 6px 6px 0;margin-left:-1px}
+  .tools button:hover,.outline:hover,.action:hover {filter:brightness(.93)}
+  #signError,#planError {margin-top:8px;color:var(--red);font-size:.91rem}
+  .plan {margin-top:17px;padding:16px;background:var(--sheet);border:1px solid #cbd6c9;
+    box-shadow:0 1px 3px #283f320d,0 9px 22px -16px #243e3638}
+  .plan .row {gap:6px}
+  .test {font-weight:600;font-size:1.06rem}
+  .test input {width:3ch}
+  .field {display:inline-flex;align-items:center;justify-content:center;padding:0 5px;
+    background:#edf4ed;border-bottom:2px solid var(--fern);color:var(--fern);font-weight:700;
+    border-radius:4px 4px 0 0}
+  .field input {border:0;background:none;padding:0;height:39px;width:3ch;text-align:center;outline:none}
+  .field:focus-within {outline:2px solid #166cc3;outline-offset:1px}
+  .field:has(input[aria-invalid="true"]) {border-color:var(--red);background:#ffe7e2}
+  #kept {font:bold 1.62rem/1.1 Georgia,serif;letter-spacing:-.04em;color:var(--fern)}
+  .math {margin:4px 0 12px;font-size:.93rem;color:var(--light)}
+  .goal {border-top:1px dashed var(--line);padding-top:10px}
+  #gap {font-weight:700;font-size:.93rem}
+  #gap[data-low="true"],#kept[data-low="true"] {color:var(--red)}
+  .choices {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 8px}
+  .action {border-radius:5px;padding:9px 5px;line-height:1.25;background:#ebf2ea;color:var(--fern);
+    border:1px solid #94aea0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .action.primary {background:var(--fern);color:white}
+  .action small {font-size:.81rem;font-weight:450;margin-top:4px}
+  .action:disabled {opacity:1;color:var(--ink);background:#f2f0e6;border-color:transparent}
+  #risk {font-size:.92rem;margin-bottom:14px}
+  #basis {font-size:.87rem;margin-bottom:4px;color:var(--light)}
+  .tally {border-top:1px dashed var(--line);padding-top:13px}
+  .tally h2 {font-size:1.12rem}
+  .tally button {font-size:.88rem}
+  .grid {display:grid;gap:4px;margin:10px 0 4px;grid-template-columns:repeat(5,1fr)}
+  .grid button {position:relative;border:1px dashed #9baba1;background:#f6f7f0;font-size:1rem;
+    border-radius:4px;min-height:41px;display:flex;align-items:center;justify-content:center}
+  .grid [aria-pressed="true"] {background:#cce5d9;border:1px solid #b3d4c4;color:#0b5946}
+  .grid [aria-pressed="true"]::before {content:"✓";font-size:.83rem;margin-right:3px}
+  .grid button.current {color:white;background:var(--fern);border-color:var(--fern)}
+  .grid .needed {box-shadow:inset 0 0 0 2px var(--tomato);border-color:var(--tomato)}
+  .grid .needed.current {background:var(--tomato);color:white}
+  .grid .needed:not(.current) {color:var(--red)}
+  #target {color:var(--red);font-size:.88rem;font-weight:650}
+  .pan {padding-top:14px;margin-top:12px;border-top:1px dashed var(--line)}
+  .pan .row {justify-content:flex-start;column-gap:10px;font-size:.9rem}
+  select {min-height:41px;font-size:1rem;border:1px solid #adc2b5;background:transparent;
+    border-radius:5px;padding:0 4px;color:var(--fern);font-weight:bold}
+  #piece {margin-top:7px}
+  .dimension {display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer;font-size:.9rem}
+  .dimension input {width:18px;height:18px;accent-color:var(--fern);margin:0}
+  .footer {padding:9px 2px 0;font-size:.87rem}
+  .footer button,.tally .link {color:var(--fern);text-decoration:underline;text-underline-offset:3px}
+  #url {width:100%;font-size:1rem}
+  #paper {display:none}
+  @media (max-width:375px) {
+    main {padding:12px 8px}
+    .head {padding-bottom:10px}
+    h1 {font-size:1.13rem}
+    .aside {font-size:.79rem}
+    .plan {padding:12px}
+    .tools button {font-size:.84rem;padding:0 7px}
+    .test {font-size:.97rem}
+    #kept {font-size:1.32rem}
+    .action {font-size:.94rem}
+    .pan .row {column-gap:7px}
+  }
+  @media (min-width:840px) {
+    main {max-width:1100px;padding:clamp(32px,6vh,68px) clamp(20px,5vw,48px);
+      display:grid;grid-template-columns:1.14fr 1fr;gap:clamp(22px,4vw,58px);align-items:start}
+    .shop {position:sticky;top:32px}
+    h1 {font-size:1.72rem}
+    .head {padding-bottom:18px}
+    .plan {margin:0;padding:22px}
+    .tools button {padding:0 14px}
+    #kept {font-size:1.72rem}
+    .choices {margin:16px 0 10px}
+    .action {padding:12px 7px}
+  }
+  @page {margin:0}
+  @media print {
+    html,body {background:white!important}
+    main {display:none}
+    #paper {display:block;padding:.5in}
+    #paper svg {width:100%;max-height:6.8in;print-color-adjust:exact}
+    #paper h1 {margin-bottom:.1in;font-size:22pt}
+    #paper p {font-size:12pt;margin-bottom:.08in}
+    #paper ol {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;padding:0;margin:.18in 0}
+    #paper li {border:1px dashed #888;margin:-.5px;padding:0 .08in;height:.61in;display:flex;
+      align-items:center;justify-content:space-between;gap:.03in;font-size:10pt}
+    #paper li.hit {outline:2.5px solid black;outline-offset:-3px}
+    #paper li b:before {content:"";display:inline-block;width:10pt;height:10pt;
+      border:1px solid black;margin-right:4pt;vertical-align:-1pt}
+  }
+</style>
+<main>
+  <section class="shop">
+    <div class="head"><h1>Brownie sign</h1><span class="aside" id="hint">Example · tap the words or price</span></div>
+    <div class="sign">
+      <div id="art" aria-hidden="true"></div>
+      <input type="text" id="note" maxlength="28" aria-label="Sign heading, optional" autocomplete="off">
+      <input type="text" id="name" maxlength="24" aria-label="Brownie name on the sign" autocomplete="off">
+      <input type="text" id="price" inputmode="decimal" aria-label="Price per brownie in dollars" autocomplete="off">
+    </div>
+    <p id="signError" role="alert" hidden></p>
+    <div class="tools">
+      <div class="pair">
+        <button id="less" aria-label="Lower the sign price by 25 cents">−25¢</button>
+        <button id="more" aria-label="Raise the sign price by 25 cents">+25¢</button>
+      </div>
+      <button id="print">Print sign</button>
+      <button id="save">Save picture ↓</button>
+    </div>
+  </section>
+  <section>
+    <div class="plan">
+      <div class="row test">
+        <label>If <span class="field"><input id="sold" inputmode="numeric" aria-label="Brownies sold" autocomplete="off"></span>
+          of <span id="count"></span> sell</label>
+        <output id="kept" aria-live="polite"></output>
+      </div>
+      <div class="math">
+        <span id="money"></span> less
+        <label><span class="field">$<input id="cost" inputmode="decimal" aria-label="Total cash costs for the batch" autocomplete="off"></span> in costs</label>
+      </div>
+      <div class="row goal">
+        <label>Goal after costs <span class="field">$<input id="goal" inputmode="decimal" aria-label="Goal after paying all cash costs" autocomplete="off"></span></label>
+        <output id="gap" aria-live="polite"></output>
+      </div>
+      <p id="planError" role="alert" hidden></p>
+      <div class="choices">
+        <button class="action" id="need"></button>
+        <button class="action primary" id="set"></button>
+      </div>
+      <p id="basis"></p>
+      <p id="risk"></p>
+      <div class="tally">
+        <div class="row"><h2 id="left"></h2><button class="link" id="none">Clear sales</button></div>
+        <p class="aside">Tap a sale number to try that many sold.</p>
+        <div class="grid" id="sales" role="group" aria-label="Try a different sales count"></div>
+        <div id="target"></div>
+      </div>
+      <div class="pan">
+        <div class="row">
+          <select id="pan" aria-label="Pan size in inches">
+            <option value="8x8">8 × 8″ pan</option>
+            <option value="9x9">9 × 9″ pan</option>
+            <option value="9x13">9 × 13″ pan</option>
+            <option value="10x15">10 × 15″ pan</option>
+          </select>
+          <label><select id="across" aria-label="Pieces across"></select> across</label>
+          <label><select id="down" aria-label="Pieces down"></select> down</label>
+        </div>
+        <label class="dimension"><input type="checkbox" id="size"> Show approximate size on sign</label>
+        <p id="piece" class="aside"></p>
+      </div>
+    </div>
+    <div class="footer row"><button id="tally">Print blank tally</button><button id="copy">Copy private plan link</button></div>
+    <p class="aside" id="status" role="status"></p>
+    <input readonly hidden id="url" aria-label="Private plan link">
+  </section>
+</main>
+<div id="paper"></div>
+<script src="../../live/brownies/pan.js"></script>
+<script>
+
+const el = id => document.getElementById(id)
+const example = { price:2, sold:16, cost:8, goal:30, pan:'9x13', across:5, down:4, note:'Bake sale', name:'Brownies', size:1 }
+const dollars = cents => (cents < 0 ? '−' : '') + '$' + (Math.abs(cents) / 100).toFixed(cents % 100 ? 2 : 0)
+const text = (id, value) => { el(id).textContent = value }
+const xml = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const pieceSize = n => +n.toFixed(2)
+const countLabel = n => n === 1 ? '1 sale' : n+' sales'
+
+function batch(v) {
+  return {...tray, sale:true, own:true, hasGoal:true, payFirst:false,
+    size:v.pan.replace('x',' × '), across:v.across, down:v.down,
+    sell:v.sold, each:v.price, pieceCosts:v.cost, target:v.goal}
+}
+
+// Isometric cut with a separate crust, two crumb faces and scored top.
+function brownie(width, depth, showSize) {
+  const scale = Math.min(53, 215 / (width + depth * .63), 100 / (width * .23 + depth * .52))
+  const a = width * scale, b = depth * scale
+  const p = [a,.23*a], q = [-.63*b,.52*b], thick = Math.min(58, scale * 1.15)
+  const origin = [(240-a+.63*b)/2,(176-p[1]-q[1]-thick)/2]
+  const edge = (x,y,z=0) => [origin[0]+x*p[0]+y*q[0],origin[1]+x*p[1]+y*q[1]+z*thick]
+  const point = (...args) => edge(...args).map(x=>x.toFixed(1)).join(',')
+  const patch = (pts,color) => `<polygon points="${pts.map(p=>point(...p)).join(' ')}" fill="${color}" stroke="#422317" stroke-linejoin="round" stroke-width="5"/>`
+  let drawing = patch([[0,1],[1,1],[1,1,1],[0,1,1]],'#843c24')
+    + patch([[1,0],[1,1],[1,1,1],[1,0,1]],'#5f2b1b')
+    + patch([[0,0],[1,0],[1,1],[0,1]],'#ba6036')
+  let seed = 77
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647
+  for (let side=0;side<2;side++){
+    const size = side ? .63*b : a
+    for(let i=0;i<size*.36;i++){
+      const pos = .06+.88*rnd(), level=.25+.6*rnd()
+      const [x,y] = side ? edge(1,pos,level) : edge(pos,1,level)
+      const r = (1+rnd()*2.9) * Math.min(1,thick/44)
+      drawing += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(1.35*r).toFixed(1)}" ry="${r.toFixed(1)}" fill="${i%4===0?'#e99c65':'#422317'}"/>`
+    }
+  }
+  for (const line of [
+    [[0,.48],[.11,.41],[.18,.5],[.21,.39],[.26,.43],[.37,.32],[.36,.1],[.44,0]],
+    [[.2,1],[.23,.8],[.36,.76],[.32,.68],[.46,.64],[.45,.48],[.37,.32]],
+    [[.73,0],[.77,.2],[.68,.25],[.72,.38],[.58,.4],[.61,.46],[.45,.48]],
+    [[.76,1],[.66,.85],[.72,.77],[.68,.69],[.78,.54],[.72,.38]],
+    [[.78,.54],[.92,.51],[.89,.64],[1,.62]]
+  ]) {
+    const d = 'M'+line.map(p=>point(...p)).join('L')
+    drawing += `<path d="${d}" transform="translate(0 3)" stroke="#f8ba79" stroke-width="3" fill="none"/><path d="${d}" stroke="#572615" stroke-width="3.5" fill="none" stroke-linejoin="round"/>`
+  }
+  for (let i=0;i<18;i++){
+    const [x,y]=edge(.05+.9*rnd(),.09+.82*rnd())
+    drawing += `<path d="M${x.toFixed(1)},${y.toFixed(1)}l5 1" stroke="${i%2?'#f2b17d':'#824025'}" stroke-width="3" stroke-linecap="round"/>`
+  }
+  return `<g transform="translate(420 ${showSize ? 198 : 218})">${drawing}
+    <path fill="#64321d" d="M42 155l9 3 -4 8 -9 -2zM65 169l5 2 -3 5 -6 -3zM209 137l9 -6 3 8 -9 6z"/>
+    <path stroke="#bb321e" fill="none" stroke-width="6" stroke-linecap="round" d="M17 27l-9 -11 M37 20l-3 -16 M3 44l-15 -5 M225 25l9 -13 M234 42l15 -7"/>
+  </g>`
+}
+
+function poster(v,b) {
+  const line = (content,x,y,max,size,font,color) =>
+    `<text x="${x}" y="${y}" data-max="${max}" font-size="${size}" font-family="${font}" fill="${color}" text-anchor="middle" font-weight="bold">${xml(content)}</text>`
+  const note = v.note.trim().toUpperCase()
+  const check = note ? '<path fill="url(#check)" d="M24 27h146v38H24zM550 27h146v38H550z"/>' : '<rect x="24" width="672" y="27" height="38" fill="url(#check)"/>'
+  el('art').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="450" viewBox="0 0 720 450">
+    <defs><pattern id="check" width="38" height="38" x="24" y="27" patternUnits="userSpaceOnUse">
+      <path fill="#bb321e" d="M0 0h19v19H0zM19 19h19v19H19z"/>
+      <path fill="#efaa83" d="M0 19h19v19H0zM19 0h19v19H19z"/>
+    </pattern></defs>
+    <rect width="720" height="450" fill="#fff3d4"/>
+    <rect x="10" y="10" width="700" height="430" stroke="#bb321e" stroke-width="3" fill="none"/>
+    ${check}
+    <g letter-spacing="4">${line(note,360,59,343,36,'Arial, sans-serif','#bb321e')}</g>
+    <g font-style="italic" letter-spacing="-5">${line(v.name.trim(),355,181,607,131,'Georgia, serif','#422317')}</g>
+    <g letter-spacing="-5">${line(dollars(b.ask),221,338,363,167,'Georgia, serif','#bb321e')}</g>
+    <path stroke="#422317" stroke-width="3" d="M63 392H143M288 392H368"/>
+    <g letter-spacing="5">${line('EACH',218,404,130,32,'Arial, sans-serif','#422317')}</g>
+    ${brownie(b.w/v.across,b.h/v.down,v.size)}
+    ${v.size ? line('≈ '+pieceSize(b.w/v.across)+' × '+pieceSize(b.h/v.down)+' in.',540,404,283,30,'Arial, sans-serif','#422317') : ''}
+  </svg>`
+  for (const label of el('art').querySelectorAll('text')) {
+    const original = +label.getAttribute('font-size')
+    const w = label.getComputedTextLength()
+    if (w > Number(label.dataset.max)) {
+      label.setAttribute('font-size',Math.floor(Number(label.getAttribute('font-size'))*Number(label.dataset.max)/w))
+      label.parentElement.setAttribute('letter-spacing', '0')
+      const len = label.getComputedTextLength()
+      if (len > Number(label.dataset.max)) label.setAttribute('font-size',Math.floor(Number(label.getAttribute('font-size'))*Number(label.dataset.max)/len))
+      label.setAttribute('y',+label.getAttribute('y') - (original - Number(label.getAttribute('font-size'))) * .32)
+    }
+    label.removeAttribute('data-max')
+  }
+}
+
+
+const fields = Object.keys(example)
+const validationOrder = ['across','down','pan','name','note','price','cost','goal','sold','size']
+for (let i=1; i<=8; i++) {
+  el('across').add(new Option(i,i))
+  if (i<=6) el('down').add(new Option(i,i))
+}
+function parse(id,s,v) {
+  if (id==='size') return ['0','1'].includes(s) ? +s : null
+  if (id==='name' || id==='note') {
+    if (s.length > el(id).maxLength || /[\x00-\x1f]/.test(s) || (id==='name'&&!s.trim())) return null
+    return s
+  }
+  if (id==='pan') return Array.from(el(id).options).some(o=>o.value===s) ? s : null
+  if (id==='across'||id==='down') return /^\d$/.test(s)&&+s>=1&&+s<=el(id).options.length ? +s : null
+  if (id==='sold') return /^\d+$/.test(s) && +s<=v.across*v.down ? +s : null
+  s=s.trim().replace(/^\$/,'')
+  return /^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(s) && +s<=9999.99 ? +s : null
+}
+function sales(b) {
+  const grid = el('sales')
+  if (grid.children.length !== b.units) {
+    grid.replaceChildren()
+    for(let i=1;i<=b.units;i++){
+      const button = document.createElement('button')
+      button.textContent = i
+      button.setAttribute('aria-label','Try '+countLabel(i))
+      button.onclick = () => change({sold:i})
+      grid.append(button)
+    }
+  }
+  for(const button of grid.children){
+    const n = Number(button.textContent)
+    button.setAttribute('aria-pressed', n<=b.sold)
+    button.classList.toggle('current', n===b.sold)
+    button.classList.toggle('needed', n===b.paid)
+  }
+  text('left', b.unsold+' unsold')
+  text('target', !b.paid ? 'Goal met before any sales.' :
+    b.paid<=b.units ? `Sale ${b.paid} reaches the goal. ${b.units-b.paid} can go unsold.` :
+      'Even a sellout falls short.')
+}
+function choice(id,line,sub,changes) {
+  const button = el(id)
+  button.textContent=line
+  const detail = document.createElement('small')
+  detail.textContent = sub
+  button.append(detail)
+  button.disabled = !changes
+  button.onclick = () => change(changes)
+}
+
+function plan(v,b) {
+  const s = batch(v)
+  const ask = dollars(b.ask)
+  const minimum = b.sold ? Math.ceil(b.goal/b.sold) : 0
+  const oneLess = cut({...s,sell:b.sold-1})
+  text('kept',dollars(b.left)+' left')
+  el('kept').dataset.low = b.left<0
+  text('money',`${b.sold} × ${ask} = ${dollars(b.revenue)},`)
+  text('gap',b.gap<0 ? dollars(-b.gap)+' short' : b.gap ? dollars(b.gap)+' over' : 'Goal met')
+  el('gap').dataset.low = b.gap<0
+  if (b.paid>b.units) {
+    choice('need','Sell all '+b.units, dollars(b.perPan)+' left at '+ask, b.sold===b.units?null:{sold:b.units})
+  } else if (b.paid===b.sold && b.sold>0) {
+    choice('need','Try '+countLabel(oneLess.sold), dollars(-oneLess.gap)+' short at '+ask, {sold:oneLess.sold})
+  } else {
+    choice('need',b.paid ? 'Sell '+b.paid+' at '+ask : 'No sales needed',
+      b.paid===b.sold ? 'Minimum for the goal' : 'To meet the goal', b.paid===b.sold?null:{sold:b.paid})
+  }
+  if (b.sold && minimum <= 999999) {
+    const price = b.suggested===b.ask || b.suggested>999999 ? minimum : b.suggested
+    const result = cut({...s,each:price/100})
+    choice('set',price!==b.ask?'Set sign to '+dollars(price):ask+' minimum',
+      dollars(result.left)+' left at '+b.sold+' sold',price!==b.ask?{price:price/100}:null)
+  } else if (!b.sold) {
+    choice('set','Try a sale','Pick a count below',null)
+  } else {
+    choice('set','Try more sales','Price above $9,999.99',null)
+  }
+  text('basis', b.sold ? `To collect ${dollars(b.goal)} from ${countLabel(b.sold)}, charge at least ${dollars(minimum)} each${b.suggested>minimum?', or '+dollars(b.suggested)+' in quarters':''}.` : '')
+  let risk = 'The full batch still costs '+dollars(b.expenses)+'.'
+  if (b.sold && b.paid===b.sold) {
+    risk = `You need ${countLabel(b.paid)} at ${ask}. One fewer leaves ${dollars(oneLess.left)}.`
+  } else if (b.sold) {
+    risk = `At ${ask}, one fewer sale leaves ${dollars(oneLess.left)}${oneLess.gap<0 ? ', '+dollars(-oneLess.gap)+' short' : ''}.`
+  }
+  text('risk',risk)
+  sales(b)
+  text('piece',`${b.units} ${b.units===1?'piece':'pieces'} · about ${pieceSize(b.w/v.across)} × ${pieceSize(b.h/v.down)} inches each. Costs cover the whole pan. Time is donated.`)
+}
+
+let state, valid
+function read() {
+  const v={}
+  const errors = {signError:'',planError:''}
+  for(const key of validationOrder){
+    const field=el(key)
+    const value=parse(key,key==='size'?String(+field.checked):field.value,v)
+    v[key]=value
+    if(['cost','goal','sold'].includes(key)) field.style.width=Math.max(2,Math.min(9,field.value.length+.3))+'ch'
+    field.setAttribute('aria-invalid',value===null)
+    if (value===null) {
+      const target=field.closest('.sign')?'signError':'planError'
+      const message = {name:'Enter the name for your sign.',sold:`Enter a whole number from 0 to ${v.across*v.down}.`}
+      errors[target] ||= message[key] || 'Enter a '+key+' from $0 to $9,999.99, in dollars and cents.'
+    }
+  }
+  for (const [id,message] of Object.entries(errors)) {
+    text(id,message)
+    el(id).hidden=!message
+  }
+  return Object.values(errors).some(Boolean)?null:v
+}
+
+function refresh(save=true) {
+  const v=read()
+  valid = !!v
+  el('url').hidden=true
+  text('status','')
+  for (const id of ['print','save','copy','tally','less','more']) el(id).disabled=!valid
+  for(const selector of ['.choices','#basis','#risk','.tally']){
+    document.querySelector(selector).hidden=!valid
+  }
+  if(!valid){
+    text('kept','—')
+    text('gap','—')
+    text('money','Sales')
+    text('piece','')
+    if(!el('signError').hidden) el('art').style.opacity='.15'
+    return
+  }
+  state = v
+  el('art').style.opacity=''
+  const b=cut(batch(v))
+  el('less').disabled=b.ask<25
+  el('more').disabled=b.ask+25>999999
+  text('count',b.units)
+  poster(v,b)
+  plan(v,b)
+  if(save){
+    const hash = '#'+new URLSearchParams(v).toString()
+    if(location.hash!==hash){
+      try { history.replaceState(null,'',hash) } catch { location.replace(hash) }
+    }
+  }
+  text('hint',location.hash?'Tap the words or price to edit':'Example · tap the words or price')
+}
+function fill(key,n) {
+  if(key==='size'){el(key).checked=!!n;return}
+  el(key).value = ['price','cost','goal'].includes(key) ? dollars(Math.round(100*n)).slice(1) : n
+}
+function change(patch) {
+  for (const [key,n] of Object.entries(patch)) fill(key,n)
+  refresh()
+}
+function restore() {
+  const v={...example}, hash=new URLSearchParams(location.hash.slice(1))
+  for (const key of validationOrder) {
+    if(hash.has(key)) v[key]=parse(key,hash.get(key),v)??v[key]
+  }
+  v.sold=Math.min(v.sold,v.across*v.down)
+  for(const key of fields) fill(key,v[key])
+  refresh(false)
+}
+for (const key of fields) {
+  const field=el(key)
+  if(key==='size') field.onchange=()=>refresh()
+  else if(field.tagName==='SELECT'){
+    field.onchange=()=>{
+      const limit=+el('across').value * +el('down').value
+      const adjusted=Number(el('sold').value)>limit
+      if(adjusted) fill('sold',limit)
+      refresh()
+      if(adjusted) text('status',`This cut makes ${limit} pieces, so sales are capped at ${limit}.`)
+    }
+  } else {
+    let original
+    field.onfocus=()=>{original=field.value;field.select()}
+    field.oninput=()=>refresh()
+    field.onblur=()=>{
+      if(valid) fill(key,state[key])
+    }
+    field.onkeydown=e=>{
+      if(e.key==='Escape'){ field.value=original;refresh() }
+      if(e.key==='Escape'||e.key==='Enter') field.blur()
+    }
+  }
+}
+el('less').onclick=()=>change({price:(Math.round(state.price*100)-25)/100})
+el('more').onclick=()=>change({price:(Math.round(state.price*100)+25)/100})
+el('none').onclick=()=>change({sold:0})
+window.addEventListener('hashchange', restore)
+
+
+function printSheet(tally) {
+  const paper=el('paper')
+  paper.replaceChildren()
+  if(!valid) return
+  if (!tally) {
+    const copy=el('art').firstElementChild.cloneNode(true)
+    copy.querySelector('pattern').id='paper-check'
+    copy.querySelector('[fill="url(#check)"]').setAttribute('fill','url(#paper-check)')
+    paper.append(copy)
+    return
+  }
+  const s=batch(state), b=cut(s)
+  const add = (tag,content) => {
+    const node=document.createElement(tag)
+    node.textContent=content
+    paper.append(node)
+    return node
+  }
+  add('h1',state.name+' · '+dollars(b.ask)+' each')
+  add('p',`Check a box for each brownie sold. The amount is what’s left after ${dollars(b.expenses)} in batch costs.`)
+  add('p',`Goal ${dollars(b.target)}. ${el('target').textContent}`)
+  const list=add('ol','')
+  for (let i=1;i<=b.units;i++){
+    const cell = document.createElement('li')
+    const n=document.createElement('b')
+    n.textContent=i
+    cell.append(n,dollars(cut({...s,sell:i}).left))
+    if(i===b.paid) cell.className='hit'
+    list.append(cell)
+  }
+}
+let printTally=false
+el('print').onclick=()=>window.print()
+el('tally').onclick=()=>{printTally=true;window.print()}
+window.onbeforeprint=()=>printSheet(printTally)
+window.onafterprint=()=>{printTally=false;el('paper').replaceChildren()}
+
+el('save').onclick=async()=>{
+  const svg=el('art').firstElementChild
+  const blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'})
+  const url=URL.createObjectURL(blob)
+  try {
+    const image=new Image()
+    image.src=url
+    await image.decode()
+    const canvas=document.createElement('canvas')
+    canvas.width=2160
+    canvas.height=1350
+    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height)
+    const link=document.createElement('a')
+    link.href=canvas.toDataURL('image/png')
+    link.download='brownie-sign.png'
+    link.click()
+  } catch {
+    text('status','Couldn’t save a picture. Choose Print sign to save a PDF.')
+  } finally { URL.revokeObjectURL(url) }
+}
+el('copy').onclick=async()=>{
+  refresh()
+  const url=location.href
+  try {
+    await navigator.clipboard.writeText(url)
+    text('status','Copied with costs and goal. Use this link to reopen your plan.')
+  } catch {
+    text('status','Copy this link to reopen the plan, including costs and goal.')
+    el('url').hidden=false
+    el('url').value=url
+    el('url').focus()
+    el('url').select()
+  }
+}
+restore()
+</script>
+</html>

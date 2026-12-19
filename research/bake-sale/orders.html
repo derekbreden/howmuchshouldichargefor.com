@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brownies · Is the offer worth it?</title>
+<style>
+@font-face{font-family:Display;src:url(../../live/fonts/fraunces-latin-full-normal.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#f4f0e6;color:#282019;font:16px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:990px;margin:0 auto;padding:clamp(16px,4vw,46px)}h1,h2,p{margin:0}h1,h2,.big,output{font:600 clamp(32px,5vw,54px)/1.02 Display,Georgia,serif;letter-spacing:-.045em}
+h2{font-size:26px;margin-bottom:12px}header,footer,.between,.columns,.mast{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{border-bottom:2px solid;padding:14px 0 18px;margin-bottom:20px}small,.tiny{font:600 12px/1.3 ui-monospace,monospace;letter-spacing:.065em;text-transform:uppercase}
+.mast{color:#7d3f23}button,input{font:inherit;color:inherit;font-weight:620;cursor:pointer}
+button{background:transparent;border:1px solid #a29582;border-radius:6px;padding:9px 13px}button:hover{background:#fff9e8}a{color:#17473d}button:focus-visible,input:focus-visible{outline:3px solid #c25015;outline-offset:2px}
+input{cursor:text;background:#fffaf1;border:0;border-bottom:1px solid #aa9883;border-radius:0;width:4.2em;text-align:center;padding:7px 0;appearance:textfield}
+input:invalid{outline:2px solid #ad302b} input::-webkit-inner-spin-button{appearance:none}
+.columns{align-items:start;gap:5%}section{width:54%}aside{width:42%;background:#fffbf1;padding:24px;box-shadow:1px 3px 6px #3d200a1a;transform:rotate(.45deg)}
+#numbers{display:flex;flex-wrap:wrap;gap:8px 15px;margin:8px 0 18px}label{white-space:nowrap}
+#answer{background:#17473d;color:#fff8d9;padding:19px 20px 18px;margin-bottom:19px;border-radius:5px}
+#answer.short{background:#81311c}#answer p{font-size:14px;margin-top:7px}output{font-size:42px}#margin{font-weight:650}#answer .tiny{color:#ffdf9a}
+.price{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#sell{accent-color:#17473d;cursor:grab;width:100%;padding:0;height:26px;margin:8px 0 0}
+#chart{display:flex;gap:3px;margin:12px 0 6px}
+#chart i{flex:1;border-radius:2px;height:25px;background:#613523;position:relative}
+#chart .empty{background:transparent;border:1px dashed #998b79}
+#chart .book{background:repeating-linear-gradient(-45deg,#613523 0 3px,#ffcc78 3px 6px)}
+#chart .hit:after{content:"";position:absolute;right:-3px;top:-5px;bottom:-5px;width:3px;background:#00795d}
+#needed{font-size:14px;color:#49372c;margin-bottom:18px}
+#options{margin-top:9px}#options button{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:right;width:100%;border:0;border-top:1px solid #cec1ad;padding:9px 6px;border-radius:0;font-size:15px}#options button b{text-align:left}
+#options button[aria-pressed=true],.solid{background:#17473d;color:white}.solid:hover{background:#245f52}
+#equation,#foot,#context{font-size:14px}#context{margin:13px 0 15px}#offerLine{font:600 21px/1.9 Display,Georgia,serif}#offerLine input{background:#f8efdc;width:3.2em;padding:2px;font:600 19px system-ui}#offerLine #qty{width:2.2em}
+#quote{margin:18px 0 0;border-block:1px dashed #b7a68c;padding:14px 0;font-size:15px}#quote b{font-weight:690}
+#keep{margin:8px 0;font-size:21px;font-weight:700}
+#commit{width:100%;margin:8px 0 3px}#undo{width:100%}#copy{margin-top:12px}#offerLine input:disabled{opacity:1;cursor:default;border:0;background:none}
+footer{margin-top:25px;padding:14px 0;border-top:1px solid #b4a790;flex-wrap:wrap}#foot{max-width:450px}
+#marked{color:#885334}#repair{margin-top:12px;color:#321f08;background:#ffdf9a;border:0}
+[hidden]{display:none!important}
+@media(max-width:720px){.columns{display:grid;grid-template-columns:minmax(0,1fr);gap:0}.columns section{display:contents}#prices{order:3}#market{order:4}aside{width:100%;order:2;margin:0 0 14px;padding:17px;transform:none}
+header{margin-bottom:14px;padding:10px 0}#numbers{font-size:14px;gap:8px;margin:0 0 12px}#numbers input{width:3.6em}
+#answer{margin:13px 0;padding:15px}output{font-size:35px}.tiny,small{font-size:11px}body{font-size:15px}
+#options button{font-size:14px}#margin{font-size:14px}}
+@media print{button,footer,input[type=range]{display:none}body{background:white}#answer{color:#111;background:none;border:1px solid}#answer .tiny{color:#111}aside{box-shadow:none}}
+</style>
+<main>
+<div class="mast"><small id="marked">Bake sale · Example</small><button id="reset">Start over</button></div>
+<header><h1>Brownies by the piece</h1><svg width="78" height="48" viewBox="0 0 78 48" aria-label="Twenty pieces" role="img"><defs><pattern id="b" width="15" height="11" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="13" height="9" rx="2" fill="#673424"/><path d="m2 5 2-2 3 1 3-2M9 8l3-3" stroke="#ce8c5c" fill="none"/></pattern></defs><path fill="url(#b)" d="M0 0H75V44H0Z"/></svg></header>
+<div class="columns">
+<section>
+<div id="numbers"><label>Pan costs $<input id="cost" type="number" required min="0" max="999.99" step=".01" inputmode="decimal"></label><label>Goal after costs $<input id="goal" type="number" required min="0" max="999.99" step=".01" inputmode="decimal"></label></div>
+<label style="display:flex;align-items:center;gap:6px;margin-bottom:16px;font-size:14px"><input type="checkbox" id="prior" style="width:18px;height:18px;accent-color:#17473d"> Already promised 2 for $4 to someone else</label>
+<div class="price"><label>Price each $<input id="price" type="number" required min=".01" max="99.99" step=".01" inputmode="decimal"></label><label for="sell">Sell <b id="count"></b> of 20</label></div>
+<input type="range" id="sell" min="1" max="20" step="1" aria-label="Total sales including orders">
+<div id="chart" aria-hidden="true"></div>
+<p id="needed"></p>
+<div id="answer" aria-live="polite"><small class="tiny">After pan costs</small><div class="between"><output id="net"></output><strong id="margin"></strong></div><p id="equation"></p><button id="repair"></button></div>
+<div id="prices"><div class="between"><small>Try a price</small><small>Keep at <span id="sales"></span> sold</small><small>To hit goal</small></div><div id="options"></div></div>
+<details id="market" style="border-top:1px solid #b4a790;padding-top:12px;margin-top:7px">
+<summary style="font-weight:650;cursor:pointer">What did other schools charge?</summary>
+<p style="font-size:14px;margin:10px 0">Try their prices on your pan. Your 20 pieces measure 2.6 × 2.25 inches each.</p>
+<div class="between"><a href="https://todayscatholic.org/at-saint-joe-high-hope-means-helping-other-people-endure/" target="_blank" rel="noopener">Saint Joseph High · football game ↗</a><button id="two">Try $2</button></div>
+<div class="between" style="margin-top:6px"><a href="https://clarkstonrotary.org/Stories/congratulations-to-our-interactors" target="_blank" rel="noopener">Clarkston High · 2023 ↗</a><button id="one">Try $1</button></div>
+</details>
+</section>
+<aside>
+<small id="status"></small>
+<h2 style="margin-top:8px" id="ask"></h2>
+<p id="offerLine"><label><input id="qty" type="number" required min="1" max="20" step="1" inputmode="numeric"> pieces</label> <label>for $<input id="offer" type="number" required min="0" max="999.99" step=".01" inputmode="decimal"> total</label></p>
+<p id="context"></p>
+<div id="keep"></div><p id="effect" style="margin-bottom:8px"></p>
+<button id="counter" style="width:100%;margin-top:12px"></button>
+<div id="uncertain" style="margin:18px 0;padding:12px 0;border-block:1px dashed #b7a68c"><b>Still waiting for a yes?</b><p id="plan" style="margin:6px 0"></p><button id="both"></button></div>
+<button id="commit" class="solid">Count this as agreed</button>
+<button id="undo">Remove agreement</button>
+<div id="message" hidden><p id="quote"></p><button id="copy">Copy pickup note</button></div>
+</aside>
+</div>
+<footer><p id="foot">One 9 × 13 inch pan, cut into 20. Include wrappers and fees in pan costs. What’s left includes your pay.</p><button id="save">Save link to this plan</button></footer>
+</main>
+<script src="../../live/brownies/pan.js"></script>
+<script src="orders.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+const money=c=>(c<0?'−':'')+'$'+(Math.abs(c)/100).toFixed(c%100?2:0)
+const gap=c=>c===0?'Goal met':money(Math.abs(c))+(c<0?' short':' over')
+const need=n=>n===null?'Need > 20':'Sell '+n
+const fields=['price','sell','cost','goal','qty','offer']
+let s=orders.read(location.hash.slice(1))
+let modified=false
+function draw(edit){
+  const {current:b,bulk,required,counter,either}=orders.compare(s)
+  const full=b.reserved===20
+  for(const k of fields) if(edit!==k) $(k).value=k==='sell'||k==='qty'?s[k]:(s[k]/100).toFixed(2)
+  $('marked').textContent=modified?'Bake sale · Your plan':new URLSearchParams(location.hash.slice(1)).has('saved')?'Bake sale · Saved figures':location.hash?'Bake sale · Test figures':'Bake sale · Example'
+  $('prior').checked=!!s.prior
+  $('prior').disabled=!!s.agreed
+  $('qty').max=20-2*s.prior
+  $('sell').min=b.reserved||1
+  $('price').disabled=full
+  $('count').textContent=$('sales').textContent=s.sell
+  $('chart').innerHTML=Array.from({length:20},(_,i)=>'<i class="'+(i<b.reserved?'book':i<s.sell?'sold':'empty')+(i===required-1?' hit':'')+'"></i>').join('')
+  $('needed').textContent=(b.reserved?'Striped · '+b.reserved+' agreed. ':'')+(required===null?'Selling all 20 would still fall short.':required?'Green mark · sell '+required+' to cover costs and reach your goal.':'Your goal is covered before any sales.')
+  $('net').textContent=money(b.cleared)
+  $('margin').textContent=gap(b.gap)
+  $('answer').classList.toggle('short',b.gap<0)
+  $('equation').textContent=[s.prior?'2 for $4':'',s.agreed?s.qty+' for '+money(s.offer):'',b.open?b.open+' × '+money(b.ask):''].filter(Boolean).join(' + ')+' − '+money(b.expenses)+' costs'
+  $('repair').hidden=b.gap>=0||!b.open||b.suggested>9999
+  $('repair').textContent='Try '+money(b.suggested)+(b.reserved?' on the rest':' each')+' →'
+  $('repair').onclick=()=>change({price:b.suggested})
+  $('prices').hidden=$('market').hidden=full
+  const list=Array.from(new Set([200,225,250,275,s.price])).sort((a,b)=>a-b)
+  $('options').replaceChildren(...list.map(price=>{
+    const x=orders.compare(s,price),btn=document.createElement('button')
+    btn.setAttribute('aria-pressed',s.price===price)
+    btn.innerHTML='<b>'+money(price)+'</b><span>'+money(x.current.cleared)+' left</span><span>'+need(x.required)+'</span>'
+    btn.onclick=()=>{change({price});$('options').querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+    return btn
+  }))
+  $('status').textContent=s.agreed?'Agreed order':'Offer · preview only'
+  $('ask').textContent=s.agreed?'Set these aside':'Would you take this?'
+  $('qty').disabled=$('offer').disabled=!!s.agreed
+  $('context').textContent=s.agreed?'These pieces are included in total sales. Changing your sign only affects the rest.':
+    (s.prior?'Keep the first 2 for $4. ':'')+(bulk.sold>s.sell?'This would raise sales to '+bulk.sold+'. ':'Include this order in '+bulk.sold+' total sales. ')+'That leaves '+bulk.open+' at '+money(s.price)+' each.'
+  $('keep').textContent=(s.agreed?'You keep ':'You’d keep ')+money(bulk.cleared)
+  $('effect').textContent=gap(bulk.gap)+' · '+(bulk.paid>20?'One pan falls short':bulk.paid?'Need '+bulk.paid+' total sales':'Goal already covered')
+  $('counter').hidden=!!s.agreed||bulk.gap>=0||counter>99999
+  $('counter').textContent='Try asking '+money(counter)+' for '+s.qty+' to meet your goal'
+  $('counter').onclick=()=>change({offer:counter})
+  $('uncertain').hidden=!!s.agreed || bulk.sold!==s.sell
+  const ready=either!==null && s.price>=either
+  $('plan').textContent=either===null?'No sign price covers the goal either way at this sales count.':
+    (ready?money(s.price):money(either))+' on the sign covers your goal with or without this deal at '+s.sell+' total sales.'
+  $('both').hidden=ready||either===null||either>9999
+  $('both').textContent=either===null?'':'Try '+money(either)+' on the sign'
+  $('both').onclick=()=>change({price:either})
+  $('commit').hidden=!!s.agreed
+  $('undo').hidden=$('message').hidden=!s.agreed
+  $('quote').textContent='I’ll set aside '+s.qty+' '+(s.qty===1?'brownie':'brownies')+' for you for '+money(s.offer)+' total. Each is about 2.6 by 2.25 inches. When and where would you like to pick them up?'
+  $('copy').textContent='Copy pickup note'
+}
+function change(patch) {
+  modified=true
+  s=orders.change(s,patch)
+  draw()
+  $('marked').textContent='Bake sale · Your plan'
+}
+for(const k of fields){
+  const el=$(k)
+  el.oninput=()=>{
+    if(!el.validity.valid||!el.value) return
+    modified=true
+    if(k==='sell') delete s.forecast
+    s[k]=Math.round(el.valueAsNumber*(k==='qty'||k==='sell'?1:100))
+    draw(k)
+    $('marked').textContent='Bake sale · Your plan'
+  }
+  el.onblur=()=>{el.value=k==='sell'||k==='qty'?s[k]:(s[k]/100).toFixed(2)}
+}
+$('two').onclick=()=>change({price:200})
+$('one').onclick=()=>change({price:100})
+$('prior').onchange=()=>change({prior:Number($('prior').checked)})
+$('commit').onclick=()=>change({agreed:1})
+$('undo').onclick=()=>change({agreed:0})
+$('reset').onclick=()=>{modified=false;s={...orders.initial};history.replaceState(null,'',location.href.split('#')[0]);draw()}
+$('save').onclick=()=>{
+  const url=new URL(location.href)
+  modified=false
+  url.hash=new URLSearchParams({...s,saved:1})
+  history.replaceState(null,'',url.href)
+  $('marked').textContent='Bake sale · Saved figures'
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob(['<!doctype html><meta charset="utf-8"><title>Brownie plan</title><a href="'+url.href.replaceAll('&','&amp;').replaceAll('"','&quot;')+'">Reopen my brownie plan</a>'],{type:'text/html'}))
+  a.download='brownie-plan.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('quote').textContent);$('copy').textContent='Copied'}catch{getSelection().selectAllChildren($('quote'));$('copy').textContent='Selected · copy manually'}}
+draw()
+</script></html>
