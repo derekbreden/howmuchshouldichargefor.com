@@ -73,11 +73,22 @@
   </section>
   <section class="receipt">
     <div class="head"><h2 id="unitLabel">Cost per piece</h2><span id="piece"></span></div>
-    <div class="headline" id="unit" aria-live="polite"></div>
+    <div class="unit-row">
+      <div class="headline" id="unit" aria-live="polite"></div>
+      <div id="split"></div>
+    </div>
     <div class="strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-    <div id="lines"></div>
+    <div id="lines"></div><p id="rounding" hidden>Shown to the cent. Totals use unrounded costs.</p>
     <div class="head" id="total"></div>
     <p id="runs"></p>
+    <div class="jump"><button class="quiet" id="comparePrinters">Compare printers ↓</button><button class="quiet" id="payback">Can it pay for itself? ↓</button></div>
+    <details>
+      <summary>What if a print fails?</summary>
+      <button class="quiet" id="retry"></button>
+      <label>Failure rate over many orders · <b id="failPct"></b><input type="range" data-val="failure"></label>
+      <p id="expected"></p>
+      <p>This comparison replaces the extra plates with average retries. Each failure uses a whole plate and setup. Only the pieces you deliver get finished.</p>
+    </details>
     <details>
       <summary>Power &amp; extras</summary>
       <div class="inputs">
@@ -101,7 +112,7 @@
     <button id="copyCost" class="quiet">Copy cost breakdown</button>
   </section>
 </div>
-<section class="machines">
+<section class="machines" id="machines">
   <div class="head"><h2>Which printer?</h2><span id="rate"></span></div>
   <div id="printers"></div>
   <div class="controls">
@@ -110,20 +121,41 @@
     <label>Recovery period <b id="period"></b><input type="range" data-val="months"></label>
   </div>
   <p id="spread"></p>
+  <div class="head"><button id="keep">Keep this setup</button><button class="quiet" id="compare">See my experiments ↓</button></div>
 </section>
-<section class="earn">
+<section class="earn" id="payoff">
   <div>
     <h2>Could these pay for the printer?</h2>
     <div id="offerRow" hidden><p id="bid"></p><button id="unbid">Try a per-piece price</button></div>
-    <div id="sellRow"><label>Sell each for<span class="field">$<input data-val="price" type="number" inputmode="decimal"></span></label>
-    <input type="range" id="sale" step=".25" min="0" max="40" aria-label="Selling price per piece in dollars"></div>
+    <div id="sellRow"><label>Try selling each for<span class="field">$<input data-val="price" type="number" inputmode="decimal"></span></label>
+    <input type="range" id="sale" step=".01" min="0" max="40" aria-label="Selling price per piece in dollars"></div>
+    <div class="demand">
+      <label>How many might I sell?<span class="field"><input data-val="monthly" type="number" inputmode="numeric" aria-label="Orders per month"> orders / month</span></label>
+      <p id="budget"></p>
+    </div>
     <button data-go="price">Check an offer &amp; draft a quote →</button>
   </div>
   <div>
+    <div id="goal"></div>
     <div id="orders"></div>
     <p id="margin"></p>
     <p id="target"></p>
     <button data-go="time" class="quiet">When could I finish? →</button>
+  </div>
+  <div id="map">
+    <div>
+      <h2>What if I charged a dollar more?</h2>
+      <p id="horizon"></p>
+      <b id="outcome"></b>
+      <p id="minimum"></p>
+      <button id="tryMinimum"></button>
+      <button class="quiet" id="center">Recenter grid</button>
+    </div>
+    <div>
+      <p>Price per piece → &nbsp; Orders per month ↓</p>
+      <div id="grid" role="group" aria-label="After paying for the printer"></div>
+      <p>Tap a square to try that price and volume. A dash means you’d run out of printer hours.</p>
+    </div>
   </div>
 </section>
 <div data-shelf></div>

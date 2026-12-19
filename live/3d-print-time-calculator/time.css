@@ -20,6 +20,7 @@ h2{font-size:clamp(17px,1.8vw,21px);letter-spacing:-.038em;line-height:1.15}
 .bench button:disabled,.lower button:disabled{opacity:.45;cursor:default}
 .bench .link,.dates .link{color:var(--button);text-decoration:underline;text-decoration-color:#9ab4b6;text-underline-offset:4px;background:none;padding:0;font-size:13px}
 .row .link,.order .link{flex:none}
+.slice .row{flex-wrap:wrap}
 .fields,.pair,.next,.plate-info{display:grid;gap:10px;grid-template-columns:1fr 1fr}
 .fields{grid-template-columns:1fr 1fr 1.3fr;align-items:end;margin-top:10px}
 .bench input[type=number],.dates input,.plate-info input{display:block;box-sizing:border-box;height:46px;width:100%;min-width:0;margin-top:7px;padding:7px 9px;border:1px solid #a9bdbe;background:#f5f8f6;color:var(--ink);font:600 20px/1.1 system-ui;border-radius:8px}

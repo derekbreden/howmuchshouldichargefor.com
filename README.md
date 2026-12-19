@@ -26,6 +26,18 @@
 
 Run `python3 preview/pricing.py` to compare [the kitchen and yard tools](http://127.0.0.1:8080/six) or [the first four tools](http://127.0.0.1:8080/review). Each calculator also opens independently at its short path. Only `live/` is served on the pricing site. Customer details and quotes stay in the browser unless you share them.
 
+## 3D printing
+
+[Try eight, nine and ten planters](research/print-studio/index.html) on two printers or [work backwards from sales to a printer budget](research/print-studio/alternative.html).
+
+| Start with | Try this |
+| --- | --- |
+| [The cost of one print](https://howmuchshouldichargefor.com/3d-printing-cost-calculator) | Compare spools. Change printer usage and recovery time. See what three sales a month could buy, then try four. |
+| [A buyer’s offer](https://howmuchshouldichargefor.com/3d-prints) | Put three on a plate. Keep a $32 reply for eight. Change the order to ten and compare the new minimum with the earlier reply. |
+| [A finish time](https://howmuchshouldichargefor.com/3d-print-time-calculator) | Use one sliced plate or a time estimate in a text G-code file. Try a second printer and work back from a deadline. |
+
+Each calculator can open a copy in the others. Apply the changes or return to the original. **My experiments** keeps named versions in this browser. Save an editable file to take the assumptions and any earlier reply to another device. The buyer’s copy contains only the wording on the slip.
+
 ## Research
 
 [What does that price buy?](research/receipts/index.html) compares the earlier and current screens for all ten calculators. See a changed job and read exactly what each buyer gets.

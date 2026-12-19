@@ -23,7 +23,7 @@
     <section class="slice">
       <div class="row">
         <h2>One sliced plate</h2>
-        <button id="choose" class="link">Read G-code</button>
+        <button id="choose" class="link">Get time from G-code</button>
         <input type="file" aria-label="G-code file" id="file" accept=".gcode,.gco,.g,text/plain" hidden>
       </div>
       <div id="import" hidden>
@@ -36,7 +36,7 @@
         <label>Minutes<input type="number" min="0" max="59" step="1" inputmode="numeric" data-val="mins"></label>
         <label>Copies on plate<input type="number" min="1" max="500" step="1" inputmode="numeric" data-val="pieces"></label>
       </div>
-      <p class="fine">Use the time for the whole plate. If you change the layout, slice it again and update the time.</p>
+      <p class="fine">Use the whole plate time from your slicer preview or a G-code estimate. Have an STL or STEP file? Slice it for your printer and layout first.</p>
     </section>
     <section class="batch">
       <div class="order">

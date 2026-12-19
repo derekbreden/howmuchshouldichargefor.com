@@ -62,7 +62,15 @@
   const show = (id, visible) => { byId(id).hidden = !visible }
   let current
   function render(s, r, change) {
-    const b = breakdown(s, r)
+    const ready=s.basis==='offer' || s.priceSet
+    const trial=breakdown(s,r)
+    const minimum=trial.perPiece
+    const b=ready?trial:breakdown(s,{...r,sales:minimum*s.qty/100})
+    const input=document.querySelector('[data-val="price"]')
+    if (!ready) {
+      input.value=''
+      input.placeholder=minimum<=100000000?(minimum/100).toFixed(2):'Price'
+    }
     const original = pinned(s.pinned)
     const message = reply(s, b)
     current = { s, b, message, change }
@@ -79,11 +87,12 @@
       '? What finish do you want, and when do you need it? I’ll check the print time before quoting.')
     text('spool', material(s) + ' · ' + money(s.perKg) + '/kg')
     text('count', count(s.qty, 'piece'))
+    text('kind', b.usingOffer ? 'Buyer’s offer' : s.priceSet ? 'Quote' : 'Rounded minimum')
     text('total', dollars(b.price))
     byId('total').classList.toggle('long', dollars(b.price).length > 8)
     show('each', !b.usingOffer)
     show('perPiece', b.usingOffer)
-    text('perPiece', 'Use ' + money(s.price) + ' each')
+    text('perPiece', s.priceSet?'Use '+money(s.price)+' each':'Try a price each')
     const segments = [b.outlay, b.target, Math.max(0, b.margin)]
     document.querySelectorAll('.board .bar i').forEach((el, i) => {
       el.style.width = (100 * segments[i] / Math.max(1, b.floor, b.price)) + '%'
@@ -132,12 +141,19 @@
       '. Would you have to give up another job?')
     text('outlay', dollars(b.outlay))
 
-    text('message', message)
+    show('choosePrice',!ready)
+    show('chooseFloor',b.perPiece<=100000000)
+    show('chooseOffer',b.offer!==null)
+    text('chooseTitle','Choose a price for '+count(s.qty,'piece'))
+    text('chooseFloor','Cover my minimum · '+dollars(b.perPiece*s.qty))
+    text('chooseOffer','Use offer · '+dollars(b.offer))
+    for (const id of ['slip','send','slipHelp']) show(id,ready)
+    text('message', ready?message:'')
     const notes = []
     if (r.example) notes.push('Example order. Check the item and slicer settings before sharing.')
     if (!s.name.trim() || !s.material.trim()) notes.push('Confirm the item and material with the buyer.')
-    if (b.margin < 0) notes.push(gap(b.margin))
-    if (b.offer !== null && !b.usingOffer && b.offer !== b.price)
+    if (ready && b.margin < 0) notes.push(gap(b.margin))
+    if (ready && b.offer !== null && !b.usingOffer && b.offer !== b.price)
       notes.push('The reply quotes ' + dollars(b.price) + '. The offer is ' + dollars(b.offer) + '.')
     show('check', notes.length > 0)
     text('check', notes.join(' '))
@@ -145,11 +161,12 @@
     show('prior', !!original)
     show('memory', !!original)
     show('release', !!original)
-    show('pin', !original)
+    show('pin', !original && ready)
     if (original) {
       text('originalText', original.message)
-      text('difference', compare(original, b, message))
-      text('revision', compare(original, b, message))
+      const summary=ready?compare(original,b,message):'Earlier quote kept. Choose a price for this quantity.'
+      text('difference',summary)
+      text('revision',summary)
     }
   }
 
@@ -163,8 +180,8 @@
       target.scrollIntoView({ block: 'start' })
     }
   }
-  byId('match').onclick = () => current.change({ price: current.b.perPiece / 100, basis: 'piece' })
-  byId('accept').onclick = () => current.change({ basis: 'offer' })
+  byId('chooseFloor').onclick = byId('match').onclick = () => current.change({ price: current.b.perPiece / 100, basis: 'piece' })
+  byId('chooseOffer').onclick = byId('accept').onclick = () => current.change({ basis: 'offer' })
   byId('perPiece').onclick = () => current.change({ basis: 'piece' })
   byId('ask').onclick = () => lab.copy(byId('inquiry').textContent, byId('ask'))
   byId('copy').onclick = () => lab.copy(current.message, byId('copy'))

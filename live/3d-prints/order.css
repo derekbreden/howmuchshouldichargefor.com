@@ -52,11 +52,11 @@ main{max-width:1110px;margin:auto;padding:clamp(12px,3vw,40px) clamp(10px,3vw,32
 .bench summary b{float:right;font-weight:600}
 .slip details button,.slip details p+button,.figures .secondary{margin-top:10px}
 .slip details[open]{padding-bottom:8px}
-.estimate{grid-column:2;grid-row:1/3;position:sticky;top:12px}
-.board{background:#113f38;color:#fffef6;box-shadow:0 5px 16px #0a443114}
+.estimate{grid-column:2;grid-row:1/3;align-self:stretch}
+.board{position:sticky;top:12px;background:#113f38;color:#fffef6;box-shadow:0 5px 16px #0a443114}
 .board .legend{justify-content:flex-start;gap:.48em;flex-wrap:wrap}
 .board .legend a{margin-left:auto;font:600 14px/1.4 system-ui;letter-spacing:0;text-transform:none}
-.headline{margin:12px 0 20px;align-items:flex-end;flex-wrap:wrap}
+.headline{margin:8px 0 14px;align-items:flex-end;flex-wrap:wrap}
 .headline strong{font:500 clamp(43px,5.25vw,62px)/1.1 Fraunces,Georgia,serif;letter-spacing:-.055em;overflow-wrap:anywhere;min-width:0}
 .headline strong.long{font-size:clamp(26px,3.6vw,40px)}
 #each{width:126px;font-size:13px}
@@ -72,10 +72,10 @@ main{max-width:1110px;margin:auto;padding:clamp(12px,3vw,40px) clamp(10px,3vw,32
 .bar i:last-child,.key>*:last-child:before{background:#f9f9e8}
 #balance.short{color:#ffb8a6}
 #balance.short:before{background:#ffb8a6}
-.floor,.offer,#prior{padding-top:14px;border-top:1px solid #ffffff42}
-.floor{font-size:14px;flex-wrap:wrap}
+.offer,#prior{padding-top:14px;border-top:1px solid #ffffff42}
+.floor{font-size:15px;flex-wrap:wrap;padding-bottom:17px;border-bottom:1px solid #ffffff42;margin-bottom:16px}
 .floor>div{flex:1 1 135px}
-.floor b{display:block;font-size:23px;letter-spacing:-.03em}
+.floor b{display:block;font-size:30px;letter-spacing:-.04em}
 .board small{color:#c7e3d9}
 .clock{margin:5px 0 10px}
 .clock button.light{padding-inline:0;color:var(--warm);background:transparent;font-size:13px}
@@ -110,6 +110,7 @@ main{max-width:1110px;margin:auto;padding:clamp(12px,3vw,40px) clamp(10px,3vw,32
   .stamp{flex-basis:100%;text-align:left;font-size:12px}
   .stamp small{display:inline;font-size:inherit;margin-left:9px}
   .bench,.figures{grid-template-columns:minmax(0,1fr);gap:12px}
+  .board{position:static}
   .estimate,.figures,.message{grid-column:1;grid-row:auto;position:static}
   .slip,.board{padding:16px}
   .job,.specs,.line{gap:8px}
@@ -133,10 +134,10 @@ main{max-width:1110px;margin:auto;padding:clamp(12px,3vw,40px) clamp(10px,3vw,32
   .headline strong{font-size:37px}
   .key>*{font-size:12px}
 }
-@media(max-height:675px){.estimate{position:static}}
+@media(max-height:750px){.board{position:static}}
 @media print{
   body{background:white;color:#111}
   main,.bench,.terms,.message,.paper{display:block;padding:0;background:none;box-shadow:none;border:0;transform:none}
-  .intro,.bench>*:not(#buyer),#buyer>h2,.inputs,.actions,#original,#check,.help,.print-shelf,.ps-error,dialog{display:none!important}
+  #choosePrice,.intro,.bench>*:not(#buyer),#buyer>h2,.inputs,.actions,#original,#check,.help,.print-shelf,.ps-error,dialog{display:none!important}
   .paper p{font-size:14pt}
 }

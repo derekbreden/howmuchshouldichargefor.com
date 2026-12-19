@@ -55,10 +55,14 @@
 
     <aside class="estimate" aria-label="Check a selling price">
       <div class="board" id="quote">
-        <div class="legend">Quote for <span id="count"></span><a href="#buyer">Reply ↓</a></div>
+        <div class="floor">
+          <div><span>Minimum for this order</span><b id="minimum"></b><small id="reason"></small></div>
+          <button class="light" id="match"></button>
+        </div>
+        <div class="legend"><span id="kind"></span> for <span id="count"></span><a href="#buyer">Reply ↓</a></div>
         <div class="headline">
           <strong id="total" aria-live="polite"></strong>
-          <label id="each">Your price each
+          <label id="each">Try a price each
             <span class="unit">$<input type="number" data-val="price" min="0" max="1000000" step="0.01" inputmode="decimal"></span>
           </label>
           <button class="light" id="perPiece" hidden>Use per-piece price</button>
@@ -68,10 +72,6 @@
           <a href="#expenses">Costs<b id="expensesTotal"></b></a>
           <a href="#labor">Pay target<b id="pay"></b></a>
           <span id="balance"><span id="side"></span><b id="left"></b></span>
-        </div>
-        <div class="floor">
-          <div><span>Floor for this order</span><b id="minimum"></b><small id="reason"></small></div>
-          <button class="light" id="match"></button>
         </div>
         <p id="earning"></p>
         <div class="clock"><a href="#labor" id="yourTime"></a><button class="light" data-go="time" id="schedule"></button></div>
@@ -173,17 +173,25 @@
           <label>Personal note<textarea data-val="note" maxlength="500" rows="2" placeholder="Optional message to your buyer"></textarea></label>
         </div>
         <div>
-          <div class="paper">
+          <div id="choosePrice">
+            <h3 id="chooseTitle">Choose a price for the reply</h3>
+            <div class="actions">
+              <button id="chooseFloor"></button>
+              <button class="secondary" id="chooseOffer"></button>
+              <a href="#quote">Edit price ↑</a>
+            </div>
+          </div>
+          <div class="paper" id="slip">
             <h3>3D print quote</h3>
             <p id="message"></p>
           </div>
           <p class="caution" id="check" hidden></p>
-          <div class="actions">
+          <div class="actions" id="send">
             <button id="copy">Copy reply</button>
             <button class="secondary" id="download">Save .txt</button>
             <button class="secondary" id="print">Print</button>
           </div>
-          <p class="help">Only the text on this slip goes to the buyer.</p>
+          <p class="help" id="slipHelp">Only the text on this slip goes to the buyer.</p>
         </div>
       </div>
       <div id="original">

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Could my prints pay for a printer?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf7ef;color:#1e3336;font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(94%,980px);margin:clamp(14px,4vw,52px) auto}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1,h2{font:normal  clamp(33px,5vw,56px)/1.06 Georgia,serif;letter-spacing:-.04em;text-wrap:balance}
+h2{font-size:27px;margin-bottom:14px}
+header{color:#884128;font-size:14px;font-weight:600;margin-bottom:10px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:42px;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:4px}
+button:focus-visible,input:focus-visible{outline:3px solid #2959dd;outline-offset:1px;z-index:2}
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0}
+label{display:block;font-size:14px;font-weight:550}
+input{display:block;background:white;border:1px solid #afb7af;border-radius:6px;padding:8px;width:100%;font-size:19px;margin-top:4px}
+input:invalid{border-color:#bc4115}
+article{background:#123b3c;border-radius:14px;padding:clamp(16px,3vw,32px);color:#fffdf3;display:grid;grid-template-columns:.74fr 1.26fr;gap:28px;align-items:center}
+#amount{font:normal clamp(40px,5vw,60px)/1.2 Georgia,serif;letter-spacing:-.04em;color:#ffda89;overflow-wrap:anywhere}
+#verdict{font-weight:650;margin:8px 0}
+#math,.note{font-size:14px;color:#c0dcd8}
+#next{margin-top:18px;border-top:1px solid #72908b;padding-top:12px}
+#grid{margin:9px 0;display:grid;grid-template-columns:44px repeat(5,minmax(0,1fr));gap:4px;font-size:14px;text-align:center;align-items:center}
+#grid button{font-size:clamp(12px,1.45vw,16px);font-weight:600;border-radius:4px;text-decoration:none;min-height:46px;line-height:1.2;overflow-wrap:anywhere;color:#183838}
+#grid button[aria-pressed=true]{background:#fff!important;outline:3px solid #ffca59;outline-offset:-2px;box-shadow:inset 0 0 0 4px #123b3c}
+#grid button:focus-visible{outline:3px solid #fff;outline-offset:1px}
+#grid b{font-weight:550}
+#grid .over{background:#96d6c1}
+#grid .under{background:#f8bd9c}
+#grid .full{background:#385758;color:#efede1}
+section{margin-top:26px}
+section .controls{grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0}
+footer{color:#526764;font-size:14px;padding:13px 0;border-top:1px solid #b5c3b7;margin-top:18px}
+#invalid{background:#f8bd9c;padding:12px}
+[hidden]{display:none}
+@media(max-width:740px){
+article{grid-template-columns:1fr;gap:18px}.controls,section .controls{grid-template-columns:1fr 1fr;margin:14px 0;gap:8px 12px}
+#next{margin-top:10px;padding-top:8px}#grid{gap:3px;grid-template-columns:34px repeat(5,minmax(0,1fr));font-size:12px}
+header{margin-bottom:3px}label{font-size:13px}input{font-size:17px}#math,.note{font-size:13px}
+}
+</style>
+<main>
+<header>3D printing · Example in USD <button id="reset">Reset example</button></header>
+<h1>Could my prints pay for a printer?</h1>
+<div class="controls">
+<label>Printer price ($)<input type="number" id="printer" min=".01" max="99999" step=".01" value="400" required></label>
+<label>Months to pay it off<input type="number" id="months" min="1" max="120" value="6" required></label>
+<label>Sale price each ($)<input type="number" id="price" min="0" max="9999" step=".01" value="8" required></label>
+<label>Sales per month<input type="number" id="sold" min="0" max="9999" value="10" required></label>
+</div>
+<p id="invalid" hidden role="alert"></p>
+<article id="results">
+<div aria-live="polite">
+<p id="caption"></p>
+<div id="amount"></div>
+<p id="verdict"></p>
+<p id="math"></p>
+<p id="next"></p>
+</div>
+<div>
+<div class="row"><b>After paying for the printer</b><button id="center">Recenter</button></div>
+<p class="note">Sale price across · Monthly sales down</p>
+<div id="grid" role="group" aria-label="Choose a price and sales volume"></div>
+<p class="note" id="key"></p>
+</div>
+</article>
+<section>
+<h2>What goes into one print?</h2>
+<p id="cost"></p>
+<div class="controls">
+<label>Filament per piece (g)<input type="number" id="grams" min="0" max="9999" value="85" required></label>
+<label>Spool price ($/kg)<input type="number" id="spool" min="0" max="999" step=".01" value="20" required></label>
+<label>Power &amp; other costs ($)<input type="number" id="extra" min="0" max="999" step=".01" value=".30" required></label>
+<label>Pay for my work ($/piece)<input type="number" id="labor" min="0" max="999" step=".01" value="0" required></label>
+<label>Print time (min/piece)<input type="number" id="minutes" min="1" max="43200" value="180" required></label>
+<label>Printer hours per month<input type="number" id="hours" min="0" max="672" value="36" required></label>
+</div>
+</section>
+<footer>One piece at a time on a single printer. Each month you make only what sells. Allow for changeovers and failed runs in your time and costs. Use the full purchase price including accessories. Figures exclude financing and income tax.</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const inputs=[...document.querySelectorAll('input')]
+const money=cents=>(cents<0?'−':'')+'$'+(Math.abs(cents)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+const cents=value=>Math.round(value*100)
+function scenario({printer,months,price,sold,grams,spool,extra,labor,minutes,hours}){
+  const filament=Math.round(grams*cents(spool)/1000)
+  const cost=filament+cents(extra)+cents(labor)
+  const max=Math.floor(hours*60/minutes)
+  const budget=cents(printer)
+  const margin=cents(price)-cost
+  const total=sold*months*margin
+  const required=margin>0?Math.ceil(budget/(months*margin)):Infinity
+  const target=sold?cost+Math.ceil(budget/(months*sold)):Infinity
+  return {filament,cost,max,budget,margin,total,required,target}
+}
+let origin
+function draw(recenter=true){
+  const bad=inputs.find(i=>!i.validity.valid)
+  el('results').hidden=el('cost').hidden=!!bad
+  el('invalid').hidden=!bad
+  if(bad){
+    el('invalid').textContent=bad.parentElement.textContent+' — '+bad.validationMessage
+    return
+  }
+  const data=Object.fromEntries(inputs.map(i=>[i.id,i.valueAsNumber]))
+  const {price,sold,months,minutes,hours}=data
+  const {filament,cost,max,budget,margin,total,required,target}=scenario(data)
+  el('cost').textContent=money(filament)+' in filament + '+money(cost-filament)+' for everything else = '+money(cost)+' per piece.'
+  const duration=months===1?'1 month':months+' months'
+  const fits=sold<=max
+  el('caption').textContent=!fits?'Printer capacity per month':(total<0?'Loss before buying a printer':'For a printer')+' in '+duration
+  el('amount').textContent=fits?money(Math.abs(total)):max+' prints'
+  el('verdict').textContent=!fits?'Demand exceeds your available hours.':total<0?'Each sale costs you '+money(-margin)+'.':total===budget?'Exactly covers the printer.':money(Math.abs(total-budget))+(total<budget?' short of ':' left after ')+money(budget)+'.'
+  el('math').textContent=(fits?money(cents(price))+' − '+money(cost)+' = '+money(margin)+' per sale. '+sold*months+' sales in '+duration+'. ':'')+Number((sold*minutes/60).toFixed(2))+' of '+hours+' printer hours a month.'
+  el('next').textContent=!fits?'Try selling '+max+' per month or allow more printer time.':!max?'Allow time for at least one print.':!sold?'Try at least one sale a month.':'To cover the printer at '+sold+' sales a month, charge at least '+money(target)+'. '+(required<=max?'At your price it takes '+required+' a month.':margin>0?'At your price you’d need '+required+' a month. Only '+max+' fit.':'')
+  if(recenter||!origin)origin={p:Math.max(0,Math.min(999500,cents(price)-200)),n:Math.max(0,Math.min(9995,sold-2))}
+  const grid=el('grid')
+  const focus=grid.contains(document.activeElement)
+  grid.replaceChildren()
+  const label=t=>{const b=document.createElement('b');b.textContent=t;grid.append(b)}
+  const prices=Array.from({length:5},(_,j)=>origin.p+100*j)
+  label('↓ / →')
+  prices.forEach(p=>label('$'+p/100))
+  for(let n=origin.n;n<origin.n+5;n++){
+    label(n)
+    for(const p of prices){
+      const balance=(p-cost)*months*n-budget
+      const b=document.createElement('button')
+      const chosen=n===sold&&p===cents(price)
+      b.className=n>max?'full':balance<0?'under':'over'
+      b.textContent=n>max?'Full':balance===0?'Even':(balance<0?'−':'+')+'$'+(Math.abs(balance)<100?Math.abs(balance)/100:Math.round(Math.abs(balance)/100).toLocaleString('en-US'))
+      b.setAttribute('aria-pressed',String(chosen))
+      b.title=n+' sales/month at '+money(p)+' each. '+(n>max?'Over capacity':money(balance)+' after the printer.')
+      b.setAttribute('aria-label',b.title)
+      b.onclick=()=>{el('price').value=p/100;el('sold').value=n;draw(false)}
+      grid.append(b)
+      if(chosen&&focus)b.focus({preventScroll:true})
+    }
+  }
+  el('key').textContent='Pick a square to try it. + left over · − short, rounded to dollars. Full means over '+hours+' hours a month.'
+}
+inputs.forEach(i=>i.oninput=()=>draw(['sold','price'].includes(i.id)))
+el('center').onclick=()=>draw()
+el('reset').onclick=()=>{inputs.forEach(i=>i.value=i.defaultValue);draw()}
+draw()
+</script>
+</html>

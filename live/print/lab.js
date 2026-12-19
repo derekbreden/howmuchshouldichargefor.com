@@ -4,10 +4,10 @@ const PrintLab = (() => {
     machines:1, turnaround:10, start:'', deadline:'',
     material:'PLA', perKg:22.99, printer:400, watts:100, electric:.15, weekly:20, months:24,
     design:0, setup:10, finish:5, wage:18, labor:true, other:0, reserve:0,
-    price:12, offer:'', basis:'piece', to:'Customer', delivery:'Local pickup', scope:'', note:'', pinned:''
+    price:12, priceSet:false, monthly:3, failure:0, offer:'', basis:'piece', to:'Customer', delivery:'Local pickup', scope:'', note:'', pinned:''
   })
   const limits = {
-    qty:[1,10000], pieces:[1,500], grams:[.01,100000,100], hours:[0,9999], mins:[0,59],
+    monthly:[1,10000], failure:[0,95], qty:[1,10000], pieces:[1,500], grams:[.01,100000,100], hours:[0,9999], mins:[0,59],
     extra:[0,50], machines:[1,50], turnaround:[0,360], perKg:[0,10000,100], printer:[0,50000,100],
     watts:[0,5000], electric:[0,10,1000], weekly:[1,168], months:[1,120], design:[0,10000],
     setup:[0,720], finish:[0,720], wage:[0,1000,100], other:[0,100000,100],
@@ -29,15 +29,29 @@ const PrintLab = (() => {
       if (k==='offer' && typeof v==='string' && /^\d+(\.\d{1,2})?$/.test(v)) v=Number(v)
       return Number.isFinite(v) && v>=min && v<=max && Math.abs(v*scale-Math.round(v*scale))<=Number.EPSILON*Math.max(1,v*scale)
     }
-    if (k==='labor') return typeof v==='boolean'
+    if (k==='labor'||k==='priceSet') return typeof v==='boolean'
     if (k==='to') return ['Customer','Friend','School'].includes(v)
     if (k==='basis') return ['piece','offer'].includes(v)
     if (k==='deadline'||k==='start') return v==='' || typeof v==='string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v) && Number.isFinite(Date.parse(v))
     return typeof v==='string' && v.length<=lengths[k]
   }
   function checked(s) {
+    if (s && typeof s==='object') s={monthly:defaults.monthly,failure:defaults.failure,priceSet:s.price!==defaults.price,...s}
     if (!s || !Object.keys(defaults).every(k=>valid(k,s[k])) || !s.hours && !s.mins || s.basis==='offer' && s.offer==='') return null
     return Object.fromEntries(Object.keys(defaults).map(k=>[k,s[k]]))
+  }
+  function edit(s,patch) {
+    const next={...s,...patch}
+    if (!('priceSet' in patch) && 'price' in patch) next.priceSet=true
+    if (!('basis' in patch)) {
+      if (s.qty!==next.qty && !('offer' in patch)) next.offer=''
+      if ('price' in patch) next.basis='piece'
+      else if (s.basis==='offer' && (s.qty!==next.qty || s.offer!==next.offer)) {
+        next.basis='piece'
+        next.priceSet=false
+      }
+    }
+    return next
   }
   function calc(s) {
     const plates = Math.ceil(s.qty/s.pieces), runs = plates+s.extra, minutes=s.hours*60+s.mins
@@ -54,6 +68,24 @@ const PrintLab = (() => {
     const example = ['grams','hours','mins','qty','pieces','name'].every(k=>s[k]===defaults[k])
     return {plates,runs,surplus:plates*s.pieces-s.qty,minutes,totalMinutes,totalGrams,elapsed,rate,
       filament,power,machine,reserve,hands,labor,operating,cost,unit:cost/s.qty,sales,example}
+  }
+  function payback(s,r) {
+    const active=Math.min(s.machines,r.runs)
+    const availableCents=Math.round(r.sales*100)-Math.round(r.operating*100)
+    const orders=availableCents>0 ? Math.ceil(Math.round(s.printer*active*100)/availableCents) : null
+    const minutesPerMonth=active*s.weekly*52*60/12
+    const capacity=Math.floor(minutesPerMonth*s.months/r.totalMinutes)
+    const demand=s.monthly*s.months
+    const budgetCents=Math.min(capacity,demand)*availableCents
+    const budget=budgetCents/100
+    const balance=(budgetCents-Math.round(s.printer*active*100))/100
+    const payoff=orders ? Math.ceil(Math.max(orders/s.monthly,orders*r.totalMinutes/minutesPerMonth)) : null
+    return {available:availableCents/100,active,orders,payoff,balance,capacity,demand,budget}
+  }
+  function failureCost(s,r) {
+    const failed=s.failure/(100-s.failure)*r.plates
+    const perRun=(r.filament+r.power+r.machine+r.reserve)/r.runs+(s.labor?s.setup*s.wage/60:0)
+    return {failed,unit:(r.cost+(failed-s.extra)*perRun)/s.qty}
   }
   async function copy(text, button) {
     try {
@@ -74,7 +106,7 @@ const PrintLab = (() => {
       field.select()
     }
   }
-  const store = 'printbench.'
+  const store = typeof location!=='undefined' && location.pathname.endsWith('.html') ? 'printbench.'+new URL('.',location.href).pathname : 'printbench.'
   function read(key,tab=false) {
     try {return JSON.parse((tab?sessionStorage:localStorage).getItem(store+key))} catch {return null}
   }
@@ -83,6 +115,7 @@ const PrintLab = (() => {
   }
   function mount(page, render) {
     const shelf=document.querySelector('[data-shelf]')
+    shelf.id='experiments'
     shelf.classList.add('print-shelf')
     shelf.innerHTML=`
       <div class="ps-row"><h2>My experiments</h2><span data-saveinfo></span></div>
@@ -104,14 +137,23 @@ const PrintLab = (() => {
         journey.stack.every(p=>Object.hasOwn(slugs,p.page)&&checked(p.s))) stack=journey.stack
     else journey=null
     let s=checked(journey?.s)||checked(read(key))||{...defaults}
+    const pending=new Map()
     const parent=stack.at(-1)
     const warning=document.createElement('div')
     warning.setAttribute('role','alert')
     warning.className='ps-error'
     warning.hidden=true
+    warning.innerHTML='<span></span> <button type="button">Undo edit</button>'
     document.body.append(warning)
+    warning.lastElementChild.onclick=()=>draw(null,false)
+    document.addEventListener('click',event=>{
+      if (!pending.size || warning.contains(event.target) || !event.target.closest('button,a')) return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      pending.keys().next().value.focus()
+    },true)
     function goto(target, next, trail) {
-      const path=slugs[target]+(location.pathname.endsWith('.html')?'.html':'')
+      const path=(location.pathname.endsWith('/')?'../':'')+slugs[target]+(location.pathname.endsWith('.html')?'.html':'')
       const model={s:next,stack:trail}
       const id=direct ? JSON.stringify(model) : 'visit.'+crypto.getRandomValues(new Uint32Array(3)).join('-')
       if (!direct && !write(id,model,true)) {
@@ -138,6 +180,7 @@ const PrintLab = (() => {
     })
     function draw(active,save) {
       warning.hidden=true
+      pending.clear()
       for (const input of fields) {
         const k=input.dataset.val
         input.removeAttribute('aria-invalid')
@@ -157,8 +200,7 @@ const PrintLab = (() => {
       }
     }
     function change(patch,active) {
-      const next={...s,...patch}
-      if (!('basis' in patch) && ['qty','price','offer'].some(k=>next[k]!==s[k])) next.basis='piece'
+      const next=edit(s,patch)
       if (!checked(next)) return false
       s=next
       draw(active,true)
@@ -173,14 +215,19 @@ const PrintLab = (() => {
         if (field.type!=='range') field.step=1/(limit[2]||1)
       }
       if (lengths[k]) field.maxLength=lengths[k]
+      field.addEventListener('keydown',e=>{if(e.key==='Escape' && pending.size) draw(null,false)})
       field.addEventListener('input',()=>{
         const value=field.type==='checkbox'?field.checked:limit&&k!=='offer'?field.valueAsNumber:field.value
-        if (field.validity.valid && change({[k]:value},field)) return
-        warning.textContent='Results paused. '+(valid(k,value)&&!field.validity.badInput?'Allow at least one minute per plate.':field.validationMessage || 'Enter a value from '+field.min+' to '+field.max+'.')
+        pending.set(field,value)
+        const invalid=[...pending].find(([input,v])=>!input.validity.valid || !valid(input.dataset.val,v))
+        const patch=Object.fromEntries([...pending].map(([input,v])=>[input.dataset.val,v]))
+        if (!invalid && change(patch,field)) return
+        const problem=invalid?.[0]||field
+        for (const input of pending.keys()) input.setAttribute('aria-invalid',String(input===problem))
+        warning.firstElementChild.textContent='Results paused. '+(!invalid?'Allow at least one minute per plate.':
+          problem.validationMessage || 'Enter a value from '+problem.min+' to '+problem.max+'.')
         warning.hidden=false
-        field.setAttribute('aria-invalid','true')
       })
-      field.addEventListener('blur',()=>{if (!warning.hidden) draw(null,false)})
     }
     function versions() {
       const rows=read('kept')
@@ -196,7 +243,7 @@ const PrintLab = (() => {
         item.className='ps-record'
         item.innerHTML='<div><strong></strong><p></p><span></span></div><button>Open</button><button>Remove</button>'
         item.querySelector('strong').textContent=title
-        item.querySelector('p').textContent=stored.qty+' × '+stored.name+' · '+stored.material+' · '+money(stored.printer)+' printer · '+stored.months+' mo · '+stored.weekly+' h/wk'
+        item.querySelector('p').textContent=stored.qty+' × '+stored.name+' · '+stored.material+' at '+money(stored.perKg)+'/kg · '+stored.grams+' g/plate · '+money(stored.printer)+' printer · '+stored.months+' mo · '+stored.weekly+' h/wk'
         item.querySelector('span').textContent=money(r.unit)+' each · '+duration(r.elapsed)+' elapsed · '+money(r.sales)+' order'
         const [open,remove]=item.querySelectorAll('button')
         open.onclick=()=>{change(stored);message('Opened '+title);window.scrollTo(0,0)}
@@ -242,6 +289,9 @@ const PrintLab = (() => {
     window.addEventListener('storage',list)
     list()
     draw(null,Boolean(journey))
+    if (journey && !parent && !direct) {
+      try {history.replaceState(null,'',location.pathname+location.search)} catch {}
+    }
     if (ticket && !journey) {
       const status=document.createElement('p')
       status.className='print-shelf'
@@ -251,6 +301,6 @@ const PrintLab = (() => {
     if(!journey && read(key)) at('[data-saveinfo]').textContent='Draft on this device'
     return change
   }
-  return {mount,calc,defaults,money,duration,checked,copy}
+  return {mount,edit,calc,payback,failureCost,defaults,money,duration,checked,copy}
 })()
 if (typeof module==='object') module.exports=PrintLab

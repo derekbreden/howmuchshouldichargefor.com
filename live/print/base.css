@@ -6,6 +6,7 @@ button,summary,select,input[type=range]{cursor:pointer}
 [hidden]{display:none!important}
 [aria-invalid=true]{outline:2px solid #b43221}
 .ps-error{position:fixed;inset:auto 8px 8px;margin:auto;max-width:42rem;z-index:20;background:#832619;color:white;padding:10px 16px;border-radius:9px;font:600 15px/1.4 system-ui;pointer-events:none}
+.ps-error button{pointer-events:auto;padding:6px 10px;min-height:32px;background:white;color:#782315;border:0;border-radius:6px;cursor:pointer}
 .print-shelf{color:#243c3b;background:#f0eee6;padding:clamp(14px,3vw,28px);margin:28px auto 8px;border-radius:18px;font:15px/1.45 system-ui,sans-serif;text-align:left;max-width:100%;overflow-wrap:anywhere}
 .print-shelf h2{font:500 26px/1.1 Georgia,serif;margin:0;letter-spacing:-.7px}
 .print-shelf .ps-row,.print-shelf.ps-return,.print-shelf .ps-record{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
