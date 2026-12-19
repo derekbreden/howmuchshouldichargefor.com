@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What does that price buy? · Ten working quotes</title>
+<style>
+:root{color-scheme:light;--paper:#f8f6ef;--ink:#1f2b28;--pine:#105342;--muted:#52645a;--line:#c8cfc4;--lime:#e5efaf}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:17px/1.5 system-ui,sans-serif;margin:0}
+main{max-width:1376px;padding:28px 40px;margin:auto}
+a{color:var(--pine);text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+header,nav,.pager,.choices,.tools,footer,figcaption{display:flex;align-items:center;gap:12px}
+header,footer,figcaption{justify-content:space-between}
+header{border-bottom:2px solid var(--ink);padding-bottom:17px}
+header a,footer a{font-weight:650}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.045em;font-weight:500;line-height:1.04;text-wrap:balance}
+h1{font-size:clamp(29px,3vw,40px)}
+h2{font-size:clamp(38px,3.65vw,55px);margin:14px 0 18px}
+h3{font-size:20px;letter-spacing:-.03em;line-height:1.22;margin:0 0 9px}
+nav{gap:5px;flex-wrap:wrap;justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--line)}
+nav a,.choices button,.pager a,.try{border-radius:7px;font-weight:640;font-size:15px;padding:8px 10px;text-decoration:none;display:block}
+nav a[aria-current],.try{background:var(--pine);color:white}
+nav a:hover,.pager a:hover,.choices button:hover{background:var(--lime);color:var(--ink)}
+a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #c94f0d;outline-offset:3px}
+.pager{display:none}
+select,button{font:inherit;color:inherit}
+section{display:grid;grid-template-columns:minmax(300px,1fr) 2fr;gap:clamp(26px,4vw,64px);padding:34px 0}
+#count,figcaption,.tiny{font:700 13px/1.35 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.075em;color:var(--muted)}
+#count{color:var(--pine)}
+.try{display:inline-block;margin-top:20px;padding:11px 16px}
+.try:hover{text-decoration:underline}
+aside{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+#challenge,#reader,summary{font-size:16px}
+summary{font-weight:650;cursor:pointer;color:var(--pine);padding:16px 0 4px}
+#reader{color:var(--muted);margin-top:10px}
+#evidence img{width:100%;max-width:370px;margin-top:14px;border-radius:5px}
+.tools{justify-content:space-between;margin-bottom:19px;flex-wrap:wrap}
+.choices{gap:4px;padding:4px;background:#e3e6dc;border-radius:10px;flex-wrap:wrap}
+.choices button{background:none;border:none;cursor:pointer;white-space:nowrap;padding:8px 13px}
+.choices button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #1935272c}
+#views{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,30px);align-items:start}
+figcaption{padding-bottom:10px}
+figcaption span{font-size:16px;line-height:1}
+figure a{display:block;text-decoration:none}
+figure img{width:100%;height:auto;display:block;box-shadow:0 1px 1px #172a2420,0 7px 26px #232e2011;border-radius:6px}
+figure a:hover img{outline:2px solid var(--pine)}
+figure a:hover figcaption{color:var(--pine)}
+#views.receipt{max-width:770px;gap:30px}
+#views.wide{grid-template-columns:1fr}
+#views.wide figure:first-child{order:2}
+#views.wide figure:last-child{order:1}
+#views.message article{padding:20px;background:#fff;border-radius:8px;border:1px solid var(--line)}
+article p{white-space:pre-line;margin-top:14px;overflow-wrap:anywhere;font-size:16px}
+footer{border-top:1px solid var(--line);margin-top:8px;padding:18px 0;color:var(--muted);font-size:14px}
+footer p{max-width:760px}
+[hidden]{display:none!important}
+@media(max-width:1090px){
+ main{padding:24px}nav{justify-content:start}section{grid-template-columns:1fr 1.82fr}
+ .choices button{padding:8px;font-size:14px}.tools .tiny{display:none}
+}
+@media(max-width:850px){
+ main{max-width:710px;padding:16px}section{display:flex;flex-direction:column;padding:16px 0;gap:22px}
+ header a,.tools .tiny,nav{display:none}.pager{display:flex;justify-content:space-between;margin-top:14px}
+ select,.pager a{border:1px solid var(--line);background:white;padding:9px;border-radius:6px;font-weight:650}
+ select{flex:1;min-width:0}.pager a{padding-inline:15px}h2{font-size:37px;margin:6px 0 10px}
+ section>div:first-child{display:contents}#intro{order:0}#screens{order:1}#situation{order:2}#more{order:3}
+ .try{margin-top:12px;padding:8px 14px}aside{margin:0;padding-top:16px}.tools{margin:0 0 13px}
+ footer{display:block}footer a{display:block;margin-top:12px}
+}
+@media(max-width:580px){
+ body{font-size:16px}#views{grid-template-columns:1fr}#views:not(.message) figure:first-child{order:2}
+ .choices{width:100%;gap:1px;justify-content:space-between}.choices button{font-size:13px;padding:9px 6px;flex:1}
+ #views.message article{padding:14px}figure img{max-width:390px;margin:auto}.wide figure img{max-width:100%}
+}
+</style>
+<main>
+<header><h1>What does that price buy?</h1><a href="../../bars/top-of-the-pole/index.html#check-title">How we review the work ↗</a></header>
+<nav aria-label="Ten jobs" id="menu"></nav>
+<div class="pager"><a id="prev" aria-label="Previous job">←</a><select id="choose" aria-label="Choose a job"></select><a id="next" aria-label="Next job">→</a></div>
+<section>
+<div>
+<div id="intro" aria-live="polite"><div id="count"></div><h2 id="question"></h2><p id="first"></p><a class="try" id="try" target="_blank" rel="noopener">Try the calculator ↗</a></div>
+<aside id="situation"><h3 id="example"></h3><p id="amount"></p></aside>
+<aside id="more"><h3>What could go wrong?</h3><p id="challenge"></p><div id="evidence"></div><details id="reaction"><summary>What the phone reader asked next</summary><p id="reader"></p></details></aside>
+</div>
+<div id="screens">
+<div class="tools"><div class="choices" role="group" aria-label="Which screens to compare">
+<button data-mode="receipt">Receipt</button><button data-mode="phone">Phone</button><button data-mode="desk">Desktop</button><button data-mode="message">Job &amp; reply</button>
+</div><span class="tiny">Select an image to enlarge</span></div>
+<div id="views"></div>
+</div>
+</section>
+<footer><p>December 18, 2026 · I checked phone and desktop layouts in Chrome. Independent AI reviewers tried to find misleading answers. The examples use test jobs and the actual text copied from each live page. No messages were sent.</p><a href="../review/index.html">Earlier visits and return trips ↗</a></footer>
+</main>
+<script>
+const jobs=[
+  {
+    "i": 2,
+    "slug": "editing-a-video",
+    "name": "Video editing",
+    "question": "Is $120 my rate or the whole job?",
+    "first": "Quote $120 for the one-minute promo, including one round of edits. Finish in three hours and you earn $40 an hour. Take four hours and you earn $30 an hour.",
+    "example": "What if the platform takes 10%?",
+    "amount": "Add $15 in expenses and a 10% fee. The quote goes to $150. The platform takes $15 and the editor has $120 left after expenses.",
+    "check": "In a separate test with no fees, I changed $120 to $150 in the reply. Saving still recorded $120. An edited draft now asks for the agreed amount. I reopened the $150 agreement and added a $60 vertical version. The revised quote came to $210.",
+    "reply": "Hi! My quote for the edit is $150 USD.\n\nFor up to 60 min of supplied footage, I’ll deliver the following.\n• 1 min landscape master (16:9)\nNo captions. Includes 1 round of consolidated feedback across the edit. Exported videos only. The total includes $15 for project expenses.\n\nThe first cut will be ready within 5 business days of approval and receipt of the files. Allow 2 business days after each set of notes, so 7 business days in all plus your feedback time. Please confirm the scope and date. I’ll price any extras before starting them.",
+    "extras": [
+      "The first AI phone reader found the three hours by tapping the total. They said they’d search for “beginner freelance video editor rate for a 60 second promo.”"
+    ]
+  },
+  {
+    "i": 0,
+    "slug": "family-photos",
+    "name": "Family photos",
+    "question": "Why am I only making $18 an hour?",
+    "first": "A one-hour shoot takes five hours once you count planning, travel, sorting, editing and delivery. From the $100 quote, the photographer spends $10 on travel.",
+    "example": "Can I do 30 photos for $120?",
+    "amount": "Six people, a $15 venue and $10 travel leave $95 for 5 hours 25 minutes. That’s $17.54 an hour. To earn $18 an hour, offer 28 edits or ask for $125.",
+    "check": "A shorter session sounds like an easy answer to a low offer. At the smallest possible shoot and one photo, the page shows the lowest feasible quote when there’s no more time to cut.",
+    "reply": "Thanks for reaching out! I can do 60 minutes with 6 people for $120. That includes $15 for the venue. I’ll send 30 edited digital photos for personal printing and sharing within 14 days of the session. Send me a couple of dates that work for you.",
+    "extras": []
+  },
+  {
+    "i": 1,
+    "slug": "a-logo-as-a-beginner",
+    "name": "Logo design",
+    "question": "What does one more free edit cost me?",
+    "first": "The $180 logo takes 4½ hours at $40 an hour. Add an unpaid hour and the rate drops to $32.73. Take away the included revision and its proof disappears.",
+    "example": "They have $250. What can I offer?",
+    "amount": "Two ideas, two rounds of changes, a print PDF and $15 of expenses come to $335. One idea with two rounds, PNG and SVG fits at $235. Both options deliver one logo.",
+    "check": "At zero revisions, the full-color proof and a $0 label looked like an included edit. The empty space now lets the designer add one. After agreement the original rate and time estimates stay fixed.",
+    "reply": "Here are two options. The second fits your $250 budget.\n\n• $335 USD for 2 original concepts, 2 revision rounds, plus a transparent PNG, a scalable SVG, and a print PDF.\n• $235 USD for 1 original concept, 2 revision rounds, plus a transparent PNG and a scalable SVG.\n\nEither way you get one finished logo. You can use the final logo for one business online, in print, on packaging and in ads. I keep ownership. Unused concepts stay with me. May I show the finished logo in my portfolio after launch?\n\nOne combined list of changes to the chosen design counts as one round. Extra rounds are $40 each. A new concept is $80. I’ll check with you before starting extras.\n\nAllow 7 business days from the brief, plus feedback time. Which option works for you?",
+    "extras": [
+      null,
+      "zero",
+      "A logo without revisions"
+    ]
+  },
+  {
+    "i": 3,
+    "slug": "pressure-washing-a-driveway",
+    "name": "Driveway washing",
+    "question": "What’s the $60 for?",
+    "first": "The first $60 covers 50 minutes to travel and set up, plus $10 for the trip. One pass over 800 square feet adds $160. The $220 quote leaves $194 after travel and supplies.",
+    "example": "What if they ask for the walk, too?",
+    "amount": "Add a 120 ft² walk, a second pass over 80 ft² of stains and a $20 rental. Accept $260 instead of $280 and there’s $210 left for about 3 hours 50 minutes.",
+    "check": "A fixed price can slip below the visit minimum. A $100 offer against a $125 minimum now shows a $25 gap where the seller decides.",
+    "reply": "Hi, I can wash the driveway and walkway for $260.\n\n• Driveway · 800 sq ft (40 × 20 ft), 1 pass\n• Extra pass over about 80 sq ft of marked areas\n• Walkway · 30 × 4 ft, one pass\n• Water from your outdoor tap, setup and rinse\n\nWalls excluded. Some marks may remain. I’ll check with you before adding any work.\nIf this looks good, please confirm the scope and a day that works.",
+    "extras": []
+  },
+  {
+    "i": 4,
+    "slug": "a-dozen-homemade-cookies",
+    "name": "Cookies",
+    "question": "Who’s paying for the six left over?",
+    "first": "The recipe makes 18. A $24 box of 12 pays for baking all 18. With a second buyer for the spare six, the first dozen can drop to $18.",
+    "example": "Is $65 for two dozen enough?",
+    "amount": "Ice 24 cookies and deliver two boxes. The $65 offer leaves $45.50 for 3 hours 26 minutes. That’s $30 below the $95 target.",
+    "check": "Testing a competitor’s price could silently change the first buyer’s quote. Accept $18, try $36 and reopen the page. The reply stays at $18 until you choose the other price.",
+    "reply": "I can make 24 homemade iced sugar cookies for $65 total. That’s 2 boxes for delivery. Would that work for you?",
+    "extras": []
+  },
+  {
+    "i": 5,
+    "slug": "a-loaf-of-sourdough",
+    "name": "Sourdough",
+    "question": "Why is one loaf $12 and two $8 each?",
+    "first": "Mixing, cleanup and the oven load are shared. A second plain loaf adds six active minutes. Baking the pair together costs $16 in total at the suggested prices.",
+    "example": "Can I take $19 for a mixed pair?",
+    "amount": "One plain loaf at $8 and one jalapeño cheddar at $11 leave $10.82 for 33 active minutes. That misses the pay goal by 18¢. The buyer can choose $20 now or $19 if another matching order comes in.",
+    "check": "Switching to cinnamon raisin carried over a different loaf’s weight and cost. Each flavor now remembers its own entries. A 960 g cheese loaf stays with that recipe when you return.",
+    "reply": "I can do 2 loaves of sourdough (1 plain at $8 each and 1 jalapeño cheddar at $11 each) for $19 total if I get 1 more matching order for the same bake. For your order alone it’s $20. I’ll confirm a pickup time once the orders are in. Would that work for you?",
+    "extras": []
+  },
+  {
+    "i": 6,
+    "slug": "brownies",
+    "name": "Brownies",
+    "question": "How much do I keep if four don’t sell?",
+    "first": "Start with one pan and slide the number sold. Every sale counts toward the cost of the entire pan. Unsold pieces stay on the tray.",
+    "example": "Cut 20 and sell 16 at $2.50.",
+    "amount": "Sales bring in $40. With $19 in costs, $21 is left. Pay yourself $12 for 40 minutes and there’s $9 in profit. It takes 13 sales to cover costs and pay.",
+    "check": "An earnings goal can mean money for a fundraiser or profit after paying for baking time. The dollar goal starts with pay included. Choose the amount left after costs if all of it goes to the fundraiser.",
+    "reply": "Fudge brownies are $2.50 each. Each piece is about 2.6″ × 2¼″. How many would you like?",
+    "extras": []
+  },
+  {
+    "i": 7,
+    "slug": "raking-leaves-as-a-kid",
+    "name": "Raking leaves",
+    "question": "What am I promising for $10?",
+    "first": "Offer 20 minutes of raking for $10 or finish the front lawn for $20. Both leave the leaves in piles. The price card shows where each promise ends.",
+    "example": "What if I bring the bags?",
+    "amount": "A thick layer across the whole front takes 2 hours 44 minutes with the walk, setup and carrying. Eight bags cost $6.40. A $50 offer works out to $15.95 an hour.",
+    "check": "A neighbor could read “Piles” as another timed visit. The printable offer identifies the option that finishes the area. The bagged quote says where the bags go and what happens to extra leaves.",
+    "reply": "Hi! I’m raking leaves in the neighborhood. For one visit with a thick layer of leaves on your whole front lawn, I can rake that area for $50 and leave the bags at the curb. I’ll bring 8 bags at that price. Extra leaves stay in piles unless we agree on more bags. No haul-away. Does that work for you?",
+    "extras": [
+      null,
+      "leaf-card",
+      "The two offers on the printable card"
+    ]
+  },
+  {
+    "i": 8,
+    "slug": "lawn-mowing",
+    "name": "Lawn mowing",
+    "question": "Does $55 work for every cut?",
+    "first": "The first visit can take longer than the rest. The offer can cover just the first cut or carry through the season. Each rate includes setup, travel and cleanup.",
+    "example": "Tall grass, bags and visits every two weeks",
+    "amount": "The first cut pays $39.75 an hour after expenses. The later ones pay $42.05 an hour. At $55 per cut, the first visit misses the suggested price by $3.",
+    "check": "Enter lawns of 40 × 20 and 120 × 120 feet. The measured 15,200 ft² changes the weekly price to $68. Trimming all four sides of each lawn adds up to 600 feet and raises it to $71.",
+    "reply": "Hi! That works for each cut. To mow the front and back lawns, I’d charge $55 per cut, every two weeks. That includes edge trimming, clearing clippings from paving, and bagging clippings for your curbside pickup. If we skip a cut, there’s no charge. I’ll check with you before any extra work. Shall we pick a day?",
+    "extras": [
+      null,
+      "sizing",
+      "Pricing the measured edges"
+    ]
+  },
+  {
+    "i": 9,
+    "slug": "shoveling-snow",
+    "name": "Snow shoveling",
+    "question": "Do I owe them a second visit?",
+    "first": "The $30 example covers one visit. A driveway, the walk to the door and travel take 58 minutes at $30 an hour. The $29 gets rounded up to $30. If you already have a shovel, there’s nothing to buy in this example.",
+    "example": "Wet snow and the pile by the street",
+    "amount": "At $48 for the driveway, front walk and pile, $5 in spending leaves $43. The neighbor can see that the sidewalk is separate.",
+    "check": "Add the sidewalk and an optional second visit to the fresh snow example. The first visit rounds from $36 to $40. The return rounds from $28 to $30. The second charge applies only if you go back.",
+    "reply": "I can shovel for $48. That covers one visit for up to 4″ of wet & heavy snow. I’ll clear the whole driveway to the street (2 cars across, 2 deep) and the walk from the front door to the driveway. That includes cutting through the pile at the street. The sidewalk isn’t included. No salt or ice removal. I’ll check with you if it gets deeper. Sound good?",
+    "extras": [
+      null,
+      "snow-return",
+      "A first visit and an optional return"
+    ]
+  }
+]
+const id=name=>document.getElementById(name)
+const buttons=[...document.querySelectorAll('[data-mode]')]
+const make=(type,text)=>{const el=document.createElement(type);el.textContent=text;return el}
+let job,mode='receipt'
+for(const j of jobs){
+  const link=make('a',j.name)
+  link.href='#'+j.slug
+  id('menu').append(link)
+  id('choose').add(new Option(j.name,j.slug))
+}
+function picture(src,caption){
+  const link=make('a',''),img=new Image()
+  img.src=src
+  img.alt=job.name+' · '+caption
+  link.href=src
+  link.target='_blank'
+  link.rel='noopener'
+  const fig=make('figure',''),title=make('figcaption',caption)
+  title.append(make('span','↗'))
+  link.append(title,img)
+  fig.append(link)
+  return fig
+}
+function show(which){
+  mode=which
+  if(job.i!==2 && mode==='receipt')mode='phone'
+  for(const btn of buttons){
+    btn.hidden=job.i!==2 && btn.dataset.mode==='receipt'
+    btn.setAttribute('aria-pressed',btn.dataset.mode===mode)
+  }
+  const views=id('views')
+  views.className=mode==='desk'?'wide':mode
+  if(mode==='message'){
+    const answer=make('article','')
+    answer.append(make('div','Copied for the buyer'),make('p',job.reply))
+    answer.firstChild.className='tiny'
+    views.replaceChildren(picture('images/'+job.i+'-case.png','Changed job'),answer)
+  }else{
+    const receipt=mode==='receipt'
+    const file=job.i+'-'+mode
+    views.replaceChildren(
+      picture(receipt?'images/old.png':'../review/images/'+file+(mode==='desk'?'.jpg':'.png'),'Earlier'),
+      picture(receipt?'images/hosted.png':'images/'+file+'.png','Current'))
+  }
+}
+function choose(){
+  const n=Math.max(0,jobs.findIndex(j=>j.slug===location.hash.slice(1)))
+  job=jobs[n]
+  id('count').textContent=String(n+1).padStart(2,'0')+' / 10   ·   '+job.name
+  id('choose').value=job.slug
+  id('prev').href='#'+jobs[(n+jobs.length-1)%jobs.length].slug
+  id('next').href='#'+jobs[(n+1)%jobs.length].slug
+  Array.from(id('menu').children).forEach((el,i)=>{if(i===n)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')})
+  for(const key of ['question','first','example','amount'])id(key).textContent=job[key]
+  id('try').href='https://howmuchshouldichargefor.com/'+job.slug
+  id('challenge').textContent=job.check
+  const [search,extra,title]=job.extras
+  id('reaction').hidden=!search
+  id('reaction').open=false
+  id('reader').textContent=search||''
+  id('evidence').replaceChildren()
+  if(extra){
+    const fig=picture('images/'+extra+'.png',title)
+    const details=make('details','')
+    details.append(make('summary',title),fig)
+    fig.querySelector('figcaption').remove()
+    id('evidence').append(details)
+  }
+  show(mode)
+}
+id('choose').onchange=e=>{location.hash=e.target.value}
+for(const btn of buttons)btn.onclick=()=>show(btn.dataset.mode)
+window.addEventListener('hashchange',choose)
+choose()
+</script>
+</html>

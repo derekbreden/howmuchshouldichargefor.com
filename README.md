@@ -26,6 +26,8 @@ Run `python3 preview/pricing.py` to compare [the kitchen and yard tools](http://
 
 ## Research
 
+[What does that price buy?](research/receipts/index.html) compares the earlier and current screens for all ten calculators. See a changed job and read exactly what each buyer gets.
+
 [Would you send that quote?](research/review/index.html) follows all ten jobs from a phone search to the buyer’s next request. Compare the opening screens and see what the sellers found when they reopened their quotes.
 
 [What did the search leave out?](research/intent/index.html) compares three prompts against 302 seller posts and follows a baker from an initial price to a fundraising decision. [Practice interviewing a searcher](research/intent/study/index.html) before introducing the idea of a target.
