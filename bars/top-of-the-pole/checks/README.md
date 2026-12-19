@@ -9,6 +9,12 @@ Use [the standard](../README.md#how-to-tell) on an experience before publishing 
 - **Specialist.** Pick the discipline most likely to expose a bad assumption. For illustration, enlist someone who explains spatial tasks to children for a neighborhood snow job, or someone who plans batch production for a small bakery.
 - **Engineer.** Make the representation, inputs, accounting and outgoing work agree. Exercise independent choices in combination, boundaries, previous jobs, and changes that leave the total the same. Verify a phone and a wide view. Automated checks can establish arithmetic and geometry. Only a reader can tell us what the work looks like it means.
 
+## At a working checkpoint
+
+Use [the shared procedure](https://github.com/derekbreden/browser-tools/tree/main/studio) for the lead’s decision, independent experiments and follow-through. Keep this review for pricing judgment. Give fresh designers the buyer’s words, what was agreed and what can be tried. Withhold the existing interface from at least one attempt. Keep the search-only phone visit separate from a second reader’s exact ad journey. Read the reply as the buyer, without the seller’s notes.
+
+In the [bake sale comparison](../../../research/bake-sale/index.html) a second buyer asks about four for $6. Check what the sign, seller and first buyer each have to know. The [sideline study](https://github.com/derekbreden/browser-tools/tree/main/studio/coach) suggests another question. While someone is still deciding, can the seller do something now that works either way? Try one fewer sale before trusting it.
+
 ## What the search leaves out
 
 “How much should I charge for brownies?” Imagine a baker trying to clear $300 for a trip. They could already know the price their classmates will pay. Will enough pieces sell? A calculation that quietly assumes every piece sells could send them away happy and short of money.

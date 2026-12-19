@@ -4,6 +4,8 @@
 
 ![Six questions from the kitchen and yard](research/launch/six.jpg)
 
+[Try four brownies for $6](research/bake-sale/index.html) in a design study. Compare the sign and the order with pencil. The [family studio](https://github.com/derekbreden/browser-tools/tree/main/studio) also replays the original calculator alongside both designs. With the two projects side by side, run `python3 ../browser-tools/studio/round.py build` and open the address it prints.
+
 | Open a calculator | Try this in the example |
 | --- | --- |
 | [A dozen homemade cookies](https://howmuchshouldichargefor.com/a-dozen-homemade-cookies) | A batch makes 18. Sell the spare six to another buyer or offer all 18 to the first one. Check the prep list. |

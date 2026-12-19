@@ -1,0 +1,138 @@
+{
+  "id": "pricing",
+  "title": "Pricing",
+  "checkpoint": "c5699979d0b06b4eccaca4e64dabf80a7181fdf1",
+  "paths": [
+    "live",
+    "research/atlas/labels.tsv",
+    "research/atlas/index.html",
+    "research/review",
+    "research/receipts",
+    "research/charge/first-screens/designed",
+    "bars/top-of-the-pole/index.html",
+    "bars/top-of-the-pole/standard.json",
+    "bars/top-of-the-pole/standard.js",
+    "bars/top-of-the-pole/checked.json",
+    "bars/top-of-the-pole/brownie-comparison.png"
+  ],
+  "studies": [
+    "research/bake-sale"
+  ],
+  "source": "research/atlas/index.html",
+  "brand": "How much should I charge for…",
+  "host": "howmuchshouldichargefor.com",
+  "entries": [
+    [
+      "brownies",
+      "Bake Sale Brownies | What to Charge per Piece",
+      "Try a price and see how many pieces you need to sell to reach your goal after costs.",
+      "Tell a customer what four cost. Is it a question or an agreement? Check both at the same sign price."
+    ],
+    [
+      "a-dozen-homemade-cookies",
+      "Price a Dozen Homemade Cookies",
+      "Count what one batch makes, price a dozen and check the cost of a second pickup.",
+      "Someone asks about the spare six. Which price belongs to the first customer before the second order is confirmed?"
+    ],
+    [
+      "a-loaf-of-sourdough",
+      "A Price for Your Sourdough Loaf",
+      "Try a price for one loaf, then see how many orders can share a bake.",
+      "A friend only wants to cover ingredients. Would they mistake the full price for a favor?"
+    ],
+    [
+      "family-photos",
+      "Family Photos | Check Your Session Price",
+      "Count time at the shoot and at your desk. Compare local packages and draft a reply.",
+      "Keep $100, promise 30 edits instead of 25. Look at time, hourly pay and the reply."
+    ],
+    [
+      "a-logo-as-a-beginner",
+      "Your First Logo Quote | What Fits?",
+      "Price design time, concepts, revisions and files. See what fits a client’s budget.",
+      "A second concept is not another revision. Who will know the difference from the reply?"
+    ],
+    [
+      "editing-a-video",
+      "What to Charge for Editing a Video",
+      "Adjust the footage, versions and captions. Check the hours behind your quote.",
+      "An editor adds a vertical cut after agreeing a price. Which work carries over?"
+    ],
+    [
+      "pressure-washing-a-driveway",
+      "Driveway Washing | Quote the Actual Area",
+      "Mark a walkway or a second pass. Check how the scope changes your price.",
+      "Add the walkway to an agreed $150. Compare with a fresh quote. Does the buyer see the $24 addition?"
+    ],
+    [
+      "raking-leaves-as-a-kid",
+      "Raking Leaves | What Can You Do for $15?",
+      "Try a neighbor’s offer, count bags and decide how much yard to take on.",
+      "More bags than you can carry. What can you still offer for $15?"
+    ],
+    [
+      "lawn-mowing",
+      "Lawn Mowing | First Cut and Regular Visits",
+      "Allow for an overgrown first visit and compare recurring cuts over the season.",
+      "Skip one week. Can someone distinguish the next visit from the season’s price?"
+    ],
+    [
+      "shoveling-snow",
+      "Snow Shoveling | Price a Path or Driveway",
+      "Trace the part you’ll clear and see what the neighbor would get for that price.",
+      "Connect the door to one car without agreeing to clear the whole sidewalk. Hand over just the text."
+    ]
+  ],
+  "experiments": {
+    "brownies": {
+      "views": {
+        "Price sign": "research/bake-sale/counter.html",
+        "Buyer’s offer": "research/bake-sale/orders.html"
+      },
+      "question": "The sign says $2.50. How much will I actually keep?",
+      "preserve": "A 9 × 13 pan cut into 20 pieces. $8 total cost, $30 cash goal, 16 expected sales including reservations. Labor is donated. Synthetic case.",
+      "risk": "A goal can masquerade as a market price. A possible bundle can become a sale. One piece fewer can wipe out the margin.",
+      "decision": "Keep the full calculator for the broad search. Use the sign when working at the table and the offer when a buyer asks for a deal. Neither covers whole pans or all the calculator’s choices. Test which job people brought before changing the default.",
+      "retry": "Someone already agreed to two for $4. Can a different customer get four for $6? Compare the offer with a pencil calculation, then change the sign and reopen.",
+      "evidence": "research/bake-sale/index.html"
+    }
+  },
+  "revision": "161744aea720ca356677323e15b31caa462e9a39",
+  "first": "brownies",
+  "replays": {
+    "brownies": [
+      [
+        "$2.00 · 16 sales",
+        "20 pieces · $8 costs · $30 goal after costs",
+        {
+          "Checkpoint": "live/trial.html?price=2&sold=16",
+          "Price sign": "#price=2&sold=16",
+          "Buyer’s offer": "#price=200&sell=16"
+        }
+      ],
+      [
+        "$2.50 · 16 sales",
+        "20 pieces · $8 costs · $30 goal after costs",
+        {
+          "Checkpoint": "live/trial.html?price=2.5&sold=16",
+          "Price sign": "#price=2.5&sold=16",
+          "Buyer’s offer": "#price=250&sell=16"
+        }
+      ],
+      [
+        "$2.50 · 15 sales",
+        "20 pieces · $8 costs · $30 goal after costs",
+        {
+          "Checkpoint": "live/trial.html?price=2.5&sold=15",
+          "Price sign": "#price=2.5&sold=15",
+          "Buyer’s offer": "#price=250&sell=15"
+        }
+      ]
+    ]
+  },
+  "related": {
+    "family-photos": {
+      "Three earlier directions": "research/charge/first-screens/designed/index.html"
+    }
+  }
+}
