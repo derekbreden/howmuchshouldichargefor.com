@@ -110,8 +110,8 @@
     show('match', b.perPiece <= 100000000)
     text('match', 'Use ' + dollars(b.perPiece) + (s.qty > 1 ? ' each' : ''))
     text('earning', b.available < 0 ? dollars(-b.available) + ' short of covering costs and allowances, even before paying yourself.' :
-      r.hands ? 'After costs, that leaves ' + asRate(b.available, r.hands) + ' for your ' + duration(r.hands) + ' of work.' :
-        'No hands-on time entered. ' + dollars(b.available) + ' left after costs.')
+      r.hands ? (b.outlay > 0 ? 'After costs, that leaves ' : 'That pays ') + asRate(b.available, r.hands) + ' for your ' + duration(r.hands) + ' of work.' :
+        'No hands-on time entered. ' + dollars(b.available) + (b.outlay > 0 ? ' left after costs.' : ' total.'))
     text('yourTime', 'Adjust your time ↓')
     if (!byId('schedule').textContent.startsWith('Apply to ')) text('schedule', 'Schedule ' + duration(r.elapsed) + ' →')
 

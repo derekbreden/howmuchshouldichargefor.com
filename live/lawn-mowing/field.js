@@ -278,6 +278,7 @@
     const a=p.season, recurring=p.interval>0;
     $('calendar').hidden=$('tally').hidden=!recurring;
     $('skips').max=a.visits-1;
+    text('seasonEyebrow',a.expenses>0?'03 / After costs':'03 / Take-home');
     text('runTitle',recurring?'Over the season':'What you keep');
     $('tally').innerHTML=recurring?Array.from({length:a.visits},(_,i)=>'<i class="'+(i>=a.cuts?'skip':'')+'"></i>').join(''):'';
     text('seasonDetail',recurring?state.weeks+' weeks · '+a.visits+' planned, '+a.skips+' skipped without charge. Each mark is one visit. Skips are shown at the end.':p.done?'One completed visit.':'Select a repeating schedule to compare seasonal earnings.');

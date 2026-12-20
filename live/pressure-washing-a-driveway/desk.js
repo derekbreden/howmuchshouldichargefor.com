@@ -166,7 +166,7 @@
     const hourlyPay=cents(p.margin*60/p.time);
     text('trialRate',money(hourlyPay)+'/hr');
     $('trialRate').classList.toggle('below',hourlyPay<s.hourly);
-    text('trialBasis','after costs · '+money(s.hourly)+'/hr target'+(s.reserved?' · '+money(p.perHour)+'/hr after reserve':''));
+    text('trialBasis',(p.expenses>0?'after costs · ':'')+money(s.hourly)+'/hr target'+(s.reserved?' · '+money(p.perHour)+'/hr after reserve':''));
     $('follow').disabled=!selected&&!p.carry;
     text('follow',change?'Reprice the full visit':done?'No price agreed · propose from costs':'Use the calculated price');
     if(change){
@@ -222,8 +222,9 @@
       return;
     }
     const bid=Driveway.unitBid(s,rate,plus);
+    const afterPart=p.expenses>0?(s.reserved?' after costs and reserve':' after costs'):(s.reserved?' after reserve':'');
     text('unitResult',n(p.totalArea)+' ft² × '+money(rate,5)+(plus?' + '+money(p.fixed):'')+
-      ' = '+money(bid.total)+' for all passes. You keep '+money(bid.hourly)+'/hr after costs'+(s.reserved?' and reserve':'')+'. '+
+      ' = '+money(bid.total)+' for all passes. You keep '+money(bid.hourly)+'/hr'+afterPart+'. '+
       (bid.difference===0?'That meets your target.':money(Math.abs(bid.difference))+(bid.difference<0?' below':' above')+' the calculated price.'));
     if (bid.total>ranges.override[1] || bid.total===s.override) return;
     $('useUnit').hidden=false;
