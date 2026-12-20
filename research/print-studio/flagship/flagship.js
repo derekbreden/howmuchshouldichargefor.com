@@ -1950,7 +1950,44 @@
     window.addEventListener('hashchange', handleHashDoor);
   }
 
+  function applyQueryParams() {
+    const q = new URLSearchParams(location.search);
+    const g = parseFloat(q.get('g'));
+    if (!Number.isFinite(g) || g <= 0) return;
+    state.isExample = false;
+    state.grams = g;
+    const h = parseInt(q.get('h'), 10);
+    const m = parseInt(q.get('m'), 10);
+    if (Number.isFinite(h) && h >= 0) state.hours = Math.min(500, h);
+    if (Number.isFinite(m) && m >= 0) state.mins = Math.min(59, m);
+    const mat = (q.get('mat') || '').trim().toUpperCase();
+    if (mat) {
+      const sw = SWATCHES.find(s => s.id === mat);
+      if (sw) {
+        state.material = sw.id;
+        state.swatchId = sw.id;
+        state.spoolPrice = sw.price;
+        state.spoolGrams = sw.spoolGrams;
+        state.color = sw.color;
+        state.isEstimatedPrice = false;
+      } else {
+        state.material = mat;
+        state.swatchId = null;
+        state.color = '#2B3036';
+      }
+    }
+    const price = parseFloat(q.get('price'));
+    if (Number.isFinite(price) && price >= 0) state.spoolPrice = price;
+    const spool = parseInt(q.get('spool'), 10);
+    if (spool === 1000 || spool === 500 || spool === 250) state.spoolGrams = spool;
+    const watts = parseFloat(q.get('watts'));
+    if (Number.isFinite(watts) && watts >= 0) state.watts = watts;
+    const rate = parseFloat(q.get('rate'));
+    if (Number.isFinite(rate) && rate >= 0) state.electric = rate;
+  }
+
   bindEvents();
+  applyQueryParams();
   syncInputsFromState();
   render();
   handleHashDoor();
