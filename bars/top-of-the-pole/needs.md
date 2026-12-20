@@ -491,7 +491,7 @@ The person leaves holding the thing the waiting person will read (a text, a quot
 
 ## 7. It is on their side from the first second to the next visit
 
-The page opens on the working tool, filled in with an example and every question in view. The whole result and the thing to send come without an email, an account, a payment or an ad in the way. Whatever it offers next serves them, and their numbers are there when they come back.
+Nothing sits between the person and their answer: no sign-up wall, blurred result, email trap, opaque wizard, filler article or ad. The opening matches what a cold visitor actually holds — a direct working tool with a labeled example when inputs are universally obvious, or 2–3 recognizable zero-friction starting doors when domain inputs are not. The whole result and the thing to send stay free, local and ready when they come back.
 
 **7.1** They need the tool working the moment the page opens, filled in with a sensible example and the answer showing, with no start button first.
 

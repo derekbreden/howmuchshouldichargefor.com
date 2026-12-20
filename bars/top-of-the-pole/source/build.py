@@ -77,7 +77,7 @@ r.append("[![Two brownies drawn to scale, with a message to take orders](brownie
 r.append("## How to tell\n")
 r.append(JUDGING + "\n")
 r.append(CHECK_INTRO + "\n")
-r.append("[Team procedure and briefs for independent readers](checks/README.md)\n")
+r.append("[Three-gate check procedure](checks/README.md)\n")
 for name, body in CHECK:
     r.append(f"**{name}.** {body}\n")
 r.append(CHECK_FAIL + "\n")
