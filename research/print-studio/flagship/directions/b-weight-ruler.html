@@ -1,0 +1,2539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>3D Printing Cost Calculator — Physical Weight Scale</title>
+<style>
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --paper: #FBF9F4;
+  --linen: #F2EDE1;
+  --linen-deep: #E5DCC9;
+  --surface: #FFFFFF;
+  --ink: #111315;
+  --ink-soft: #434B52;
+  --rule: #D6CEBC;
+  --rule-strong: #B8AE99;
+
+  --vermilion: #D9481E;
+  --vermilion-text: #B03410;
+  --vermilion-tint: #FCECE7;
+
+  --teal: #0E5A52;
+  --teal-dark: #09413B;
+  --teal-tint: #E2F2EE;
+
+  --amber: #A66804;
+  --accent: #D9481E;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.42 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--vermilion);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.wrap {
+  width: min(100%, 1060px);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Full-window drag overlay */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(251, 249, 244, 0.94);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.drop-overlay-frame {
+  width: min(500px, 100%);
+  border: 3px dashed var(--teal);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 40px 28px;
+  text-align: center;
+}
+.drop-overlay-title {
+  margin: 14px 0 6px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.drop-overlay-sub {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+/* Quiet top bar */
+.topbar {
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+}
+.topbar-inner {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.brand-name {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.topbar-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.file-pill {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--teal-dark);
+  background: var(--teal-tint);
+  border: 1.5px solid var(--teal);
+  border-radius: var(--radius-pill);
+  padding: 2px 11px;
+  max-width: 280px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+.btn-text-link {
+  background: none;
+  border: 0;
+  padding: 3px 5px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--vermilion-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.btn-text-link:hover {
+  color: var(--ink);
+}
+
+/* Main stage */
+.stage {
+  padding-top: 12px;
+  padding-bottom: 20px;
+}
+
+/* SECTION 1: HERO INPUT ROW — PHYSICAL SCALE + DASHED DROP ZONE */
+.input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 268px;
+  gap: 16px;
+  align-items: stretch;
+}
+
+/* PHYSICAL WEIGHT SCALE INSTRUMENT */
+.scale-card {
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 3px 0 var(--linen-deep);
+  padding: 14px 20px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.scale-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.weight-cluster {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.weight-hero-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.grams-box {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+  padding: 2px 12px 3px 12px;
+  cursor: text;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+.grams-box:hover {
+  background: #FFFDF9;
+  border-color: var(--vermilion);
+}
+.grams-box:focus-within {
+  border-color: var(--vermilion);
+  box-shadow: 0 0 0 3px var(--vermilion-tint);
+  background: var(--surface);
+}
+.grams-input {
+  width: 2.3ch;
+  min-width: 1.8ch;
+  max-width: 6ch;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 40px;
+  line-height: 1.04;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-align: center;
+  outline: none;
+  -moz-appearance: textfield;
+}
+.grams-input::-webkit-inner-spin-button,
+.grams-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.grams-unit {
+  font-size: 25px;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.weight-match-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.weight-eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  letter-spacing: 0.01em;
+}
+.weight-match {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--ink);
+}
+.match-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+.weight-match.from-file {
+  color: var(--teal-dark);
+}
+.weight-match.from-file .match-dot {
+  background: var(--teal);
+}
+
+.scale-prompt {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.guide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--teal-tint);
+  color: var(--teal-dark);
+  border: 1.5px solid var(--teal);
+  border-radius: var(--radius-pill);
+  padding: 6px 13px;
+  font-size: 13.5px;
+  font-weight: 750;
+  white-space: nowrap;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.guide-btn:hover,
+.guide-btn[aria-expanded="true"] {
+  background: var(--teal);
+  color: var(--paper);
+}
+.guide-chev {
+  display: inline-block;
+  font-size: 13px;
+  transition: transform 0.16s ease;
+}
+.guide-btn[aria-expanded="true"] .guide-chev {
+  transform: rotate(180deg);
+}
+
+/* LANDMARK SILHOUETTES + CALIBRATED RULER */
+.ruler-stage {
+  margin-top: 8px;
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.landmarks-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  gap: 2px;
+  margin-bottom: 3px;
+}
+
+.landmark-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  padding: 6px 2px 9px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--ink-soft);
+  text-align: center;
+  transition: color 0.12s ease, background-color 0.12s ease;
+}
+.landmark-btn:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+.landmark-btn:hover .lm-svg {
+  transform: translateY(-2px);
+}
+.landmark-btn.is-active {
+  background: var(--vermilion-tint);
+  color: var(--ink);
+}
+.landmark-btn.is-active .lm-name {
+  color: var(--ink);
+  font-weight: 800;
+}
+.landmark-btn.is-active .lm-grams {
+  color: var(--vermilion-text);
+  font-weight: 800;
+}
+.landmark-btn.is-active .lm-svg {
+  color: var(--accent);
+}
+.landmark-btn.is-active::after {
+  background: var(--accent);
+  width: 3px;
+  height: 10px;
+}
+
+.landmark-btn::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 8px;
+  background: var(--rule-strong);
+  border-radius: 1px;
+  transition: background-color 0.12s ease;
+}
+
+.lm-svg {
+  width: 60px;
+  height: 46px;
+  display: block;
+  color: #30373E;
+  transition: transform 0.14s ease, color 0.12s ease;
+}
+.lm-name {
+  font-size: 13.5px;
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.lm-grams {
+  font-size: 13px;
+  line-height: 1.1;
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+
+/* Precision ruler track */
+.track-wrap {
+  position: relative;
+  padding: 11px 0 3px;
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+.ruler-rail {
+  position: relative;
+  height: 22px;
+  background: var(--linen);
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.ruler-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 30%;
+  background: var(--accent);
+  opacity: 0.24;
+  pointer-events: none;
+}
+
+.ruler-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ruler-tick {
+  position: absolute;
+  top: 0;
+  width: 1.5px;
+  height: 7px;
+  background: rgba(17, 19, 21, 0.35);
+  transform: translateX(-50%);
+}
+.ruler-tick.major {
+  height: 12px;
+  width: 2px;
+  background: rgba(17, 19, 21, 0.72);
+}
+.ruler-tick.landmark {
+  top: 0;
+  bottom: 0;
+  height: auto;
+  width: 2px;
+  background: rgba(17, 19, 21, 0.45);
+}
+
+/* Tactile knurled vernier handle */
+.ruler-thumb {
+  position: absolute;
+  top: 50%;
+  left: 30%;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--ink);
+  border: 2.5px solid var(--surface);
+  box-shadow: 0 0 0 2px var(--ink), 0 3px 8px rgba(17, 19, 21, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: grab;
+  touch-action: none;
+  z-index: 4;
+}
+.ruler-thumb:active {
+  cursor: grabbing;
+  transform: translate(-50%, -50%) scale(1.05);
+}
+.thumb-grip {
+  width: 2px;
+  height: 14px;
+  border-radius: 1px;
+  background: rgba(251, 249, 244, 0.55);
+}
+.thumb-grip.center {
+  width: 3px;
+  height: 18px;
+  background: var(--vermilion);
+}
+
+.thumb-overflow-tag {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.scale-axis {
+  position: relative;
+  height: 19px;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+.axis-label {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.axis-label.edge-left {
+  transform: translateX(0);
+}
+.axis-label.edge-right {
+  transform: translateX(-100%);
+}
+
+/* PROMINENT DASHED DROP ZONE */
+.drop-card {
+  position: relative;
+  background: var(--linen);
+  border: 2.5px dashed var(--ink);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+  min-width: 0;
+}
+.drop-card:hover {
+  background: #ECE4D4;
+  border-color: var(--vermilion);
+}
+.drop-card.is-dragover {
+  background: var(--teal-tint);
+  border-color: var(--teal);
+  border-style: solid;
+}
+.drop-card.has-file {
+  border-style: solid;
+  border-color: var(--teal);
+  background: var(--surface);
+  justify-content: space-between;
+  align-items: stretch;
+  text-align: left;
+  cursor: default;
+  box-shadow: 0 3px 0 var(--teal-tint);
+}
+
+.drop-idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+}
+.drop-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.drop-title {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.2;
+  font-weight: 800;
+  color: var(--ink);
+}
+.drop-formats {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  line-height: 1.35;
+  font-weight: 650;
+  color: var(--ink);
+}
+.drop-formats .ext {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--ink);
+}
+.btn-choose-file {
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 750;
+  transition: background-color 0.12s ease;
+}
+.btn-choose-file:hover {
+  background: var(--vermilion);
+  border-color: var(--vermilion);
+}
+.drop-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* Loaded file plate preview inside Drop Card */
+.drop-loaded {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  height: 100%;
+  justify-content: space-between;
+}
+.loaded-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.loaded-badge {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--teal-dark);
+  background: var(--teal-tint);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+.loaded-mat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--ink);
+}
+.loaded-mat-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(17, 19, 21, 0.35);
+}
+/* Warm light drafting studio stage so BOTH matte black PET-CF and bright PLA pop clearly */
+.loaded-thumb-wrap {
+  width: 100%;
+  height: 108px;
+  background: radial-gradient(circle at 50% 45%, #F6F2E9 0%, #E4DCCB 100%);
+  border-radius: 8px;
+  border: 1.5px solid var(--rule-strong);
+  padding: 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.loaded-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(17, 19, 21, 0.2));
+}
+.loaded-name {
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.loaded-stats {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.loaded-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--rule);
+}
+.btn-mini {
+  background: var(--linen);
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.btn-mini:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.drop-error {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--vermilion-tint);
+  border: 1.5px solid var(--vermilion);
+  color: var(--vermilion-text);
+  font-size: 13px;
+  font-weight: 650;
+  text-align: left;
+}
+
+/* INLINE EXPANDABLE SLICER CHEAT-SHEET */
+.slicer-guide {
+  margin-top: 10px;
+  background: var(--surface);
+  border: 2px solid var(--teal);
+  border-radius: var(--radius-lg);
+  padding: 11px 16px 11px;
+  box-shadow: 0 3px 0 var(--teal-tint);
+}
+.guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.guide-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.guide-close {
+  background: var(--linen);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--ink);
+}
+.guide-close:hover {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.guide-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.guide-diagram-card {
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.guide-diagram-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.guide-app-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.guide-app-loc {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--teal-dark);
+}
+.guide-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 6px;
+}
+.guide-foot {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+.guide-foot strong {
+  color: var(--ink);
+}
+
+/* VERTICAL POINTER / DIVIDER CONNECTING SCALE THUMB -> LIVE COST READOUT */
+.connector-rail {
+  position: relative;
+  height: 24px;
+  display: flex;
+  align-items: center;
+}
+.connector-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--rule);
+}
+.connector-plumb {
+  position: absolute;
+  top: 0;
+  left: 240px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  z-index: 2;
+}
+.connector-rail.is-centered .connector-plumb {
+  left: 50% !important;
+}
+.plumb-stem {
+  width: 3px;
+  height: 14px;
+  background: var(--accent);
+}
+.plumb-arrow {
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 9px solid var(--accent);
+}
+
+/* SECTION 2: LIVE COST READOUT INSTRUMENT */
+.readout-card {
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 3px 0 var(--linen-deep);
+  padding: 16px 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 22px;
+  align-items: center;
+}
+
+/* Left side: Giant Cost + Spool Ring on top, full-width honest split bar + single-line legend beneath */
+.cost-primary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cost-hero-pair {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.cost-figure-col {
+  min-width: 0;
+  flex: 1;
+}
+.cost-eyebrow {
+  font-size: 13px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  margin-bottom: 2px;
+}
+.cost-number-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cost-amount {
+  font-size: 56px;
+  line-height: 0.98;
+  font-weight: 850;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+.cost-unit {
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+
+.cost-split-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cost-bar {
+  display: flex;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: var(--linen);
+  border: 1px solid rgba(17, 19, 21, 0.14);
+  gap: 2px;
+}
+.cost-bar-seg {
+  height: 100%;
+  transition: width 0.08s linear;
+}
+.cost-bar-seg.plastic {
+  background: var(--accent);
+}
+.cost-bar-seg.power {
+  background: #B87408;
+}
+
+.cost-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.legend-plus {
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+/* Tactile Spool Ring */
+.spool-box {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  padding: 8px 13px 8px 9px;
+  flex-shrink: 0;
+}
+.spool-svg-wrap {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+}
+.spool-svg-wrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.spool-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.spool-headline {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.spool-sub {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+/* Right side: Filament Pills + Editable Spool Price/Size + Auto Print Time */
+.cost-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-left: 22px;
+  border-left: 1.5px solid var(--rule);
+  min-width: 0;
+}
+
+.pills-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.mat-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 6px;
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+.mat-pill:hover {
+  border-color: var(--ink);
+  background: var(--linen);
+}
+.mat-pill[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.mat-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.spool-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.control-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.imported-mat-badge {
+  font-size: 13px;
+  font-weight: 800;
+  background: var(--teal-tint);
+  color: var(--teal-dark);
+  border: 1px solid var(--teal);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+
+.price-size-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.unit-field {
+  display: inline-flex;
+  align-items: center;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  padding: 4px 8px;
+  gap: 3px;
+}
+.unit-field:focus-within {
+  border-color: var(--vermilion);
+  box-shadow: 0 0 0 2px var(--vermilion-tint);
+  background: var(--surface);
+}
+.unit-field input {
+  width: 50px;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--ink);
+  outline: none;
+  text-align: right;
+  -moz-appearance: textfield;
+}
+.unit-field input::-webkit-inner-spin-button,
+.unit-field input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.unit-prefix, .unit-suffix {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.size-select {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* Print time + electricity inline disclosure */
+.time-power-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 9px;
+  border-top: 1px solid var(--rule);
+}
+.meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.meta-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.meta-value-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.time-readout.is-sliced {
+  color: var(--teal-dark);
+}
+.inline-edit-btn {
+  background: none;
+  border: 0;
+  padding: 2px 2px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--teal-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.inline-edit-btn:hover {
+  color: var(--vermilion-text);
+}
+
+.inline-editor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+.inline-editor .unit-field input {
+  width: 44px;
+}
+.power-row {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* SECTION 3: CONTINUATION LINK BAR */
+.continue-bar {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  background: var(--linen);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 800;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+.continue-bar:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.continue-bar:hover .continue-arrow {
+  transform: translateX(4px);
+}
+.continue-arrow {
+  font-size: 20px;
+  line-height: 1;
+  transition: transform 0.14s ease;
+  flex-shrink: 0;
+}
+
+/* RESPONSIVE: TABLET & PHONE (375px verified!) */
+@media (max-width: 900px) {
+  .input-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .drop-card {
+    padding: 10px 12px;
+  }
+  .drop-idle {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    gap: 10px;
+  }
+  .drop-idle-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    flex: 1;
+  }
+  .drop-sub {
+    display: none;
+  }
+  .btn-choose-file {
+    margin-top: 0;
+    padding: 7px 12px;
+    font-size: 13.5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .connector-plumb {
+    left: 50% !important;
+  }
+
+  .readout-card {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 14px 15px;
+  }
+  .cost-controls {
+    padding-left: 0;
+    padding-top: 12px;
+    border-left: 0;
+    border-top: 1.5px solid var(--rule);
+  }
+  .guide-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .wrap {
+    padding: 0 12px;
+  }
+  .topbar-inner {
+    min-height: 40px;
+  }
+  .stage {
+    padding-top: 8px;
+    padding-bottom: 18px;
+  }
+
+  .scale-card {
+    padding: 10px 10px 8px;
+  }
+  .scale-head {
+    gap: 6px;
+  }
+  .grams-box {
+    padding: 2px 10px;
+  }
+  .grams-input {
+    font-size: 32px;
+  }
+  .grams-unit {
+    font-size: 20px;
+  }
+  .weight-eyebrow {
+    font-size: 13px;
+  }
+  .weight-match {
+    font-size: 14px;
+  }
+  .scale-prompt {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  .guide-btn {
+    padding: 5px 11px;
+    font-size: 13px;
+  }
+
+  .ruler-stage {
+    margin-top: 6px;
+  }
+  .landmarks-row {
+    gap: 0;
+  }
+  .landmark-btn {
+    padding: 4px 1px 7px;
+    gap: 2px;
+  }
+  .lm-svg {
+    width: 44px;
+    height: 36px;
+  }
+  .lm-name {
+    font-size: 13px;
+    line-height: 1.1;
+    white-space: normal;
+    min-height: 2.25em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lm-grams {
+    font-size: 13px;
+  }
+  .axis-mid-hide {
+    display: none;
+  }
+  .track-wrap {
+    padding: 9px 0 2px;
+  }
+
+  .drop-card {
+    padding: 9px 11px;
+  }
+  .drop-icon {
+    width: 34px;
+    height: 34px;
+  }
+  .drop-title {
+    font-size: 14.5px;
+  }
+  .drop-formats {
+    font-size: 13px;
+    margin-top: 0;
+  }
+  .drop-formats .ext {
+    font-size: 13px;
+  }
+
+  .connector-rail {
+    height: 18px;
+  }
+  .plumb-stem {
+    height: 10px;
+  }
+  .plumb-arrow {
+    border-left-width: 6px;
+    border-right-width: 6px;
+    border-top-width: 8px;
+  }
+
+  .readout-card {
+    padding: 11px 12px;
+    gap: 10px;
+  }
+  .cost-primary {
+    gap: 8px;
+  }
+  .cost-hero-pair {
+    gap: 10px;
+    align-items: center;
+  }
+  .cost-eyebrow {
+    white-space: nowrap;
+  }
+  .cost-amount {
+    font-size: 40px;
+  }
+  .cost-unit {
+    font-size: 14.5px;
+  }
+  .cost-legend {
+    font-size: 13.5px;
+    gap: 4px 7px;
+  }
+  .spool-box {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 7px 9px;
+    gap: 3px;
+    min-width: 146px;
+  }
+  .spool-svg-wrap {
+    width: 54px;
+    height: 54px;
+  }
+  .spool-headline {
+    font-size: 13.5px;
+  }
+  .spool-sub {
+    font-size: 13px;
+  }
+
+  .cost-controls {
+    gap: 8px;
+    padding-top: 9px;
+  }
+  .pills-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .mat-pill {
+    padding: 6px 6px;
+  }
+  .time-power-stack {
+    gap: 4px;
+    padding-top: 7px;
+  }
+  .continue-bar {
+    font-size: 14.5px;
+    padding: 11px 14px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="drop-overlay" class="drop-overlay" hidden aria-hidden="true">
+  <div class="drop-overlay-frame">
+    <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <rect x="6" y="30" width="36" height="9" rx="2.5" stroke="#111315" stroke-width="2.6"/>
+      <path d="M24 25V9M24 9L16 17M24 9L32 17" stroke="#0E5A52" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <p class="drop-overlay-title">Drop your .gcode.3mf, .gcode, or .stl</p>
+    <p class="drop-overlay-sub">Sets the scale to your exact weight and time offline in your browser.</p>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="2" y="13.5" width="16" height="3.5" rx="1" fill="#111315"/>
+        <path d="M5.5 12V6.5L10 3.2L14.5 6.5V12" stroke="#D9481E" stroke-width="2.2" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-name">3D PRINTING COST</span>
+    </div>
+    <div id="topbar-file" class="topbar-file" hidden>
+      <span id="topbar-file-pill" class="file-pill"></span>
+      <button type="button" id="topbar-clear-btn" class="btn-text-link">Clear</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap stage">
+  <!-- SECTION 1: HERO INPUT STAGE — PHYSICAL WEIGHT SCALE + PROMINENT DROP ZONE -->
+  <section class="input-row" aria-label="Filament weight input">
+    <div class="scale-card" id="scale-card">
+      <div class="scale-head">
+        <div class="weight-cluster">
+          <div class="weight-hero-line">
+            <label class="grams-box" for="grams-input" title="Type exact grams from your slicer">
+              <input type="number" id="grams-input" class="grams-input" min="1" max="20000" step="any" value="45" aria-label="Filament weight in grams">
+              <span class="grams-unit">g</span>
+            </label>
+            <div class="weight-match-group">
+              <span class="weight-eyebrow">Filament weight</span>
+              <span id="weight-match" class="weight-match">
+                <span class="match-dot" aria-hidden="true"></span>
+                <span id="weight-match-text">Phone stand</span>
+              </span>
+            </div>
+          </div>
+          <p class="scale-prompt">Tap a size, drag the scale, or type exact grams from your slicer</p>
+        </div>
+
+        <button type="button" id="guide-toggle" class="guide-btn" aria-expanded="false" aria-controls="slicer-guide">
+          <span>Where do I find grams?</span>
+          <span class="guide-chev" aria-hidden="true">▾</span>
+        </button>
+      </div>
+
+      <!-- PHYSICAL LANDMARK SILHOUETTES SITTING DIRECTLY ON THE SCALE -->
+      <div class="ruler-stage">
+        <div class="landmarks-row" id="landmarks-row" role="group" aria-label="Common 3D print weight landmarks">
+          <!-- 15 g Keychain -->
+          <button type="button" class="landmark-btn" data-grams="15" data-name="Keychain">
+            <svg class="lm-svg" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+              <circle cx="18" cy="34" r="6.5" stroke="currentColor" stroke-width="2.5"/>
+              <path d="M24 34H27.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              <rect x="27" y="25.5" width="24" height="17" rx="5.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4"/>
+              <circle cx="32.5" cy="34" r="2.1" fill="currentColor"/>
+              <path d="M38 31.5H45.5M38 36.5H43.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+            </svg>
+            <span class="lm-name">Keychain</span>
+            <span class="lm-grams">15 g</span>
+          </button>
+
+          <!-- 45 g Phone stand (angled smartphone resting in desk cradle) -->
+          <button type="button" class="landmark-btn is-active" data-grams="45" data-name="Phone stand">
+            <svg class="lm-svg" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+              <!-- Sturdy angled desk stand base + rear prop -->
+              <path d="M16 44.5H50" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+              <path d="M32 30L46 44.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+              <!-- Front catch lip -->
+              <path d="M17 38V44.5H25" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Tilted smartphone body sitting cleanly on the stand -->
+              <g transform="rotate(-20 31 27)">
+                <rect x="22" y="12" width="18" height="29" rx="3.2" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4"/>
+                <path d="M28 16H34" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M28 37H34" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </g>
+            </svg>
+            <span class="lm-name">Phone stand</span>
+            <span class="lm-grams">45 g</span>
+          </button>
+
+          <!-- 125 g Planter -->
+          <button type="button" class="landmark-btn" data-grams="125" data-name="Planter">
+            <svg class="lm-svg" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+              <path d="M32 21C29 13 21 11 19 16C22 20 27 21 32 21Z" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+              <path d="M32 21C35 12 43 10 45 15C42 19 37 21 32 21Z" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+              <path d="M32 21V9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              <rect x="16" y="21" width="32" height="5.5" rx="1.8" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.2"/>
+              <path d="M18.5 26.5H45.5L42 45.5H22L18.5 26.5Z" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M27 26.5L28.5 45.5M37 26.5L35.5 45.5" stroke="currentColor" stroke-width="1.7" opacity="0.55"/>
+            </svg>
+            <span class="lm-name">Planter</span>
+            <span class="lm-grams">125 g</span>
+          </button>
+
+          <!-- 280 g Storage bin -->
+          <button type="button" class="landmark-btn" data-grams="280" data-name="Storage bin">
+            <svg class="lm-svg" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+              <rect x="8" y="13" width="48" height="5.5" rx="1.8" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="2.2"/>
+              <path d="M11 18.5H53V41.5L50 45.5H14L11 41.5V18.5Z" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+              <rect x="22" y="25" width="20" height="5.5" rx="2.2" fill="currentColor"/>
+              <path d="M22.5 45.5V41.5M41.5 45.5V41.5" stroke="currentColor" stroke-width="2.1"/>
+            </svg>
+            <span class="lm-name">Storage bin</span>
+            <span class="lm-grams">280 g</span>
+          </button>
+
+          <!-- 750 g Helmet -->
+          <button type="button" class="landmark-btn" data-grams="750" data-name="Helmet">
+            <svg class="lm-svg" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+              <path d="M13 26.5C13 13.5 21.5 5 32 5C42.5 5 51 13.5 51 26.5V39L43.5 45.5H36L34.5 42H29.5L28 45.5H20.5L13 39V26.5Z" fill="currentColor" fill-opacity="0.17" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M18.5 24.5H45.5L43 30.5H35V40H29V30.5H21L18.5 24.5Z" fill="currentColor"/>
+              <path d="M10 25.5H13V33.5H10C9 33.5 8.5 32.7 8.5 31.7V27.3C8.5 26.3 9 25.5 10 25.5Z" fill="currentColor"/>
+              <path d="M51 25.5H54C55 25.5 55.5 26.3 55.5 27.3V31.7C55.5 32.7 55 33.5 54 33.5H51V25.5Z" fill="currentColor"/>
+            </svg>
+            <span class="lm-name">Helmet</span>
+            <span class="lm-grams">750 g</span>
+          </button>
+        </div>
+
+        <!-- CALIBRATED PIECEWISE-LOG TRACK & KNURLED THUMB -->
+        <div
+          class="track-wrap"
+          id="ruler-track"
+          role="slider"
+          tabindex="0"
+          aria-label="Filament weight scale from 10 grams to 1,000 grams"
+          aria-valuemin="10"
+          aria-valuemax="1000"
+          aria-valuenow="45"
+          aria-valuetext="45 grams, Phone stand"
+        >
+          <div class="ruler-rail">
+            <div class="ruler-fill" id="ruler-fill"></div>
+            <div class="ruler-ticks" id="ruler-ticks" aria-hidden="true"></div>
+          </div>
+          <div class="ruler-thumb" id="ruler-thumb" aria-hidden="true">
+            <span id="thumb-overflow-tag" class="thumb-overflow-tag" hidden></span>
+            <span class="thumb-grip"></span>
+            <span class="thumb-grip center"></span>
+            <span class="thumb-grip"></span>
+          </div>
+        </div>
+
+        <div class="scale-axis" id="scale-axis" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <!-- PROMINENT DASHED DROP ZONE -->
+    <div class="drop-card" id="drop-card" role="button" tabindex="0" aria-label="Drop or choose a .gcode.3mf, .gcode, or .stl file">
+      <input type="file" id="file-input" accept=".3mf,.gcode,.stl" hidden>
+
+      <div class="drop-idle" id="drop-idle">
+        <div class="drop-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="15" width="18" height="5" rx="1.5" stroke="#111315" stroke-width="2.1"/>
+            <path d="M12 12V3.5M12 3.5L8 7.5M12 3.5L16 7.5" stroke="#D9481E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="drop-idle-copy">
+          <p class="drop-title">Have a file?</p>
+          <p class="drop-formats">Drop <span class="ext">.gcode.3mf</span>, <span class="ext">.gcode</span>, or <span class="ext">.stl</span></p>
+        </div>
+        <button type="button" id="choose-file-btn" class="btn-choose-file">Choose file</button>
+        <p class="drop-sub">Sets exact weight &amp; time offline</p>
+      </div>
+
+      <div class="drop-loaded" id="drop-loaded" hidden>
+        <div class="loaded-top">
+          <span id="loaded-badge" class="loaded-badge">SLICED PLATE</span>
+          <span id="loaded-mat" class="loaded-mat"></span>
+        </div>
+        <div class="loaded-thumb-wrap" id="loaded-thumb-wrap" hidden>
+          <img id="loaded-img" alt="Sliced 3D build plate preview">
+        </div>
+        <div>
+          <div id="loaded-name" class="loaded-name"></div>
+          <div id="loaded-stats" class="loaded-stats"></div>
+        </div>
+        <div class="loaded-actions">
+          <button type="button" id="replace-file-btn" class="btn-mini">Drop another</button>
+          <button type="button" id="clear-file-btn" class="btn-text-link">Clear</button>
+        </div>
+      </div>
+
+      <div id="drop-error" class="drop-error" role="alert" hidden></div>
+    </div>
+  </section>
+
+  <!-- INLINE SLICER CHEAT-SHEET ("Where do I find grams?") -->
+  <section id="slicer-guide" class="slicer-guide" aria-label="Where to find filament grams in your slicer" hidden>
+    <div class="guide-header">
+      <h2 class="guide-title">Look at the bottom-right box after you click Slice</h2>
+      <button type="button" id="guide-close" class="guide-close">Close ×</button>
+    </div>
+
+    <div class="guide-grid">
+      <!-- BAMBU STUDIO / ORCASLICER SVG DIAGRAM -->
+      <div class="guide-diagram-card">
+        <div class="guide-diagram-head">
+          <span class="guide-app-name">Bambu Studio / OrcaSlicer</span>
+          <span class="guide-app-loc">Preview tab → bottom-right</span>
+        </div>
+        <svg class="guide-svg" viewBox="0 0 440 108" fill="none" role="img" aria-label="Bambu Studio Preview tab bottom-right summary showing Total Filament in grams">
+          <rect x="1" y="1" width="438" height="106" rx="8" fill="#1F2429" stroke="#111315" stroke-width="2"/>
+          <path d="M22 80L86 55L156 75L92 98L22 80Z" fill="#2B3239" stroke="#4D5762" stroke-width="1.4"/>
+          <path d="M68 72L92 63L114 70L90 79L68 72Z" fill="#D9481E" fill-opacity="0.8"/>
+          <rect x="18" y="13" width="78" height="22" rx="5" fill="#2D343B"/>
+          <text x="57" y="29" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#C4CED8">Preview</text>
+
+          <rect x="180" y="11" width="246" height="86" rx="7" fill="#2B3138" stroke="#535E69" stroke-width="1.4"/>
+          <text x="194" y="29" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#AAB5C0">Slicing Result</text>
+
+          <rect x="188" y="36" width="230" height="30" rx="6" fill="#3D241E" stroke="#D9481E" stroke-width="2.4"/>
+          <text x="198" y="56" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#FBF9F4">Total Filament</text>
+          <text x="408" y="56" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="800" fill="#FF8C69">45.20 g</text>
+
+          <text x="198" y="86" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#C0CAD4">Total time</text>
+          <text x="408" y="86" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#E6EDF3">2h 00m</text>
+
+          <rect x="14" y="38" width="144" height="26" rx="5" fill="#D9481E"/>
+          <text x="86" y="56" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">Type this number</text>
+          <path d="M158 51H183M177 45L184 51L177 57" stroke="#D9481E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <!-- ULTIMAKER CURA SVG DIAGRAM -->
+      <div class="guide-diagram-card">
+        <div class="guide-diagram-head">
+          <span class="guide-app-name">UltiMaker Cura</span>
+          <span class="guide-app-loc">Bottom-right after clicking Slice</span>
+        </div>
+        <svg class="guide-svg" viewBox="0 0 440 108" fill="none" role="img" aria-label="UltiMaker Cura bottom-right slice bar showing grams next to print time">
+          <rect x="1" y="1" width="438" height="106" rx="8" fill="#F4F6F8" stroke="#111315" stroke-width="2"/>
+          <path d="M22 82L88 58L162 77L96 99L22 82Z" fill="#E4E9EE" stroke="#B7C2CC" stroke-width="1.3"/>
+          <path d="M72 73L95 65L117 71L94 80L72 73Z" fill="#0E5A52" fill-opacity="0.75"/>
+
+          <rect x="176" y="16" width="250" height="78" rx="7" fill="#FFFFFF" stroke="#B7C2CC" stroke-width="1.5"/>
+          <text x="190" y="40" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="800" fill="#111315">2 hours 0 minutes</text>
+
+          <rect x="186" y="49" width="60" height="28" rx="5" fill="#FCECE7" stroke="#D9481E" stroke-width="2.4"/>
+          <text x="216" y="68" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="800" fill="#B03410">45 g</text>
+          <text x="255" y="68" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="600" fill="#525C66">· 15.1 m</text>
+
+          <rect x="336" y="50" width="78" height="27" rx="5" fill="#1D6CE0"/>
+          <text x="375" y="68" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Save file</text>
+
+          <rect x="14" y="50" width="144" height="26" rx="5" fill="#D9481E"/>
+          <text x="86" y="68" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">Type this number</text>
+          <path d="M158 63H182M176 57L183 63L176 69" stroke="#D9481E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <p class="guide-foot"><strong>No slicer open?</strong> Tap the closest object on the scale above — or drop an unsliced <strong>.stl</strong> file into the dashed box to estimate grams from its 3D volume.</p>
+  </section>
+
+  <!-- DYNAMIC VISUAL CONNECTOR LINKING SCALE THUMB -> LIVE COST READOUT -->
+  <div class="connector-rail" id="connector-rail" aria-hidden="true">
+    <div class="connector-line"></div>
+    <div class="connector-plumb" id="connector-plumb">
+      <span class="plumb-stem"></span>
+      <span class="plumb-arrow"></span>
+    </div>
+  </div>
+
+  <!-- SECTION 2: LIVE COST READOUT -->
+  <section class="readout-card" aria-label="Live print cost readout">
+    <div class="cost-primary">
+      <div class="cost-hero-pair">
+        <div class="cost-figure-col">
+          <div class="cost-eyebrow">Direct print cost</div>
+          <div class="cost-number-line">
+            <span id="cost-amount" class="cost-amount">$0.93</span>
+            <span id="cost-unit" class="cost-unit">to print</span>
+          </div>
+        </div>
+
+        <div class="spool-box">
+          <div id="spool-svg-wrap" class="spool-svg-wrap" aria-hidden="true"></div>
+          <div class="spool-meta">
+            <span id="spool-headline" class="spool-headline">5% of 1 kg spool</span>
+            <span id="spool-sub" class="spool-sub">955 g left · 22 prints</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cost-split-block">
+        <div class="cost-bar" role="img" id="cost-bar" aria-label="Plastic and electricity cost split">
+          <div class="cost-bar-seg plastic" id="bar-plastic" style="width:96.8%"></div>
+          <div class="cost-bar-seg power" id="bar-power" style="width:3.2%"></div>
+        </div>
+        <div class="cost-legend">
+          <span class="legend-item">
+            <span class="legend-dot" id="legend-plastic-dot" style="background:#D9481E"></span>
+            <span id="legend-plastic">Plastic $0.90</span>
+          </span>
+          <span class="legend-plus" aria-hidden="true">+</span>
+          <span class="legend-item">
+            <span class="legend-dot" style="background:#B87408"></span>
+            <span id="legend-power">Electricity $0.03</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cost-controls">
+      <div class="pills-row" id="filament-pills" role="group" aria-label="Filament material presets"></div>
+
+      <div class="spool-price-row">
+        <label class="control-label" for="spool-price-input">
+          <span id="imported-mat-badge" class="imported-mat-badge" hidden></span>
+          <span id="spool-price-label">PLA spool</span>
+        </label>
+        <div class="price-size-pair">
+          <div class="unit-field">
+            <span class="unit-prefix">$</span>
+            <input type="number" id="spool-price-input" min="0" max="1000" step="0.5" value="20" aria-label="Spool price in dollars">
+          </div>
+          <select id="spool-size-select" class="size-select" aria-label="Spool weight">
+            <option value="1000" selected>/ 1 kg</option>
+            <option value="500">/ 0.5 kg</option>
+            <option value="250">/ 250 g</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="time-power-stack">
+        <div class="meta-row">
+          <span class="meta-label">Print time</span>
+          <div class="meta-value-wrap">
+            <span id="time-readout" class="time-readout">Est. 2 h 00 m</span>
+            <span aria-hidden="true">·</span>
+            <button type="button" id="time-edit-btn" class="inline-edit-btn" aria-expanded="false">edit if sliced</button>
+          </div>
+        </div>
+
+        <div id="time-editor" class="inline-editor" hidden>
+          <div class="unit-field">
+            <input type="number" id="hours-input" min="0" max="500" step="1" value="2" aria-label="Print hours">
+            <span class="unit-suffix">h</span>
+          </div>
+          <div class="unit-field">
+            <input type="number" id="mins-input" min="0" max="59" step="1" value="0" aria-label="Print minutes">
+            <span class="unit-suffix">m</span>
+          </div>
+          <button type="button" id="time-auto-btn" class="btn-text-link">Auto-est.</button>
+          <button type="button" id="time-done-btn" class="btn-mini">Done</button>
+        </div>
+
+        <div class="power-row">
+          <span id="power-summary">Power: 100 W · $0.15/kWh</span>
+          <button type="button" id="power-edit-btn" class="inline-edit-btn" aria-expanded="false">edit</button>
+        </div>
+
+        <div id="power-editor" class="inline-editor" hidden>
+          <div class="unit-field">
+            <input type="number" id="watts-input" min="0" max="3000" step="10" value="100" aria-label="Printer wattage">
+            <span class="unit-suffix">W</span>
+          </div>
+          <div class="unit-field">
+            <span class="unit-prefix">$</span>
+            <input type="number" id="rate-input" min="0" max="2" step="0.01" value="0.15" aria-label="Electricity rate per kWh">
+            <span class="unit-suffix">/kWh</span>
+          </div>
+          <button type="button" id="power-done-btn" class="btn-mini">Done</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: CLEAN CONTINUATION TO FULL STUDIO -->
+  <a class="continue-bar" href="../landing.html">
+    <span>Continue to batch plates, buyer quotes &amp; payback</span>
+    <span class="continue-arrow" aria-hidden="true">→</span>
+  </a>
+</main>
+
+<script src="parser.js"></script>
+<script>
+'use strict';
+
+(() => {
+  // Piecewise-log anchors align the 5 physical silhouettes to exact 10/30/50/70/90% ruler columns
+  // while keeping smooth logarithmic progression from 10 g to 1,000 g.
+  const SCALE_ANCHORS = [
+    { g: 10, f: 0.02 },
+    { g: 15, f: 0.10 },
+    { g: 45, f: 0.30 },
+    { g: 125, f: 0.50 },
+    { g: 280, f: 0.70 },
+    { g: 750, f: 0.90 },
+    { g: 1000, f: 0.98 }
+  ];
+
+  const LANDMARKS = [
+    { name: 'Keychain', g: 15 },
+    { name: 'Phone stand', g: 45 },
+    { name: 'Planter', g: 125 },
+    { name: 'Storage bin', g: 280 },
+    { name: 'Helmet', g: 750 }
+  ];
+
+  const FILAMENTS = [
+    { id: 'PLA', label: 'PLA', price: 20, spoolG: 1000, color: '#D9481E' },
+    { id: 'PETG', label: 'PETG', price: 24, spoolG: 1000, color: '#0E5A52' },
+    { id: 'ABS', label: 'ABS', price: 26, spoolG: 1000, color: '#234E82' },
+    { id: 'TPU', label: 'TPU', price: 32, spoolG: 1000, color: '#6E4191' }
+  ];
+
+  const state = {
+    grams: 45,
+    timeSource: 'auto', // 'auto' | 'manual' | 'sliced' | 'stl-est'
+    hours: 2,
+    mins: 0,
+    material: 'PLA',
+    presetId: 'PLA',
+    spoolPrice: 20,
+    spoolG: 1000,
+    color: '#D9481E',
+    watts: 100,
+    electricRate: 0.15,
+    loadedFile: null
+  };
+
+  const $ = id => document.getElementById(id);
+  const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
+  function money(n) {
+    return usd.format(Math.abs(n) < 0.0001 ? 0 : n);
+  }
+
+  function gramsToFrac(g) {
+    if (g <= 10) return 0.02;
+    if (g >= 1000) return 0.98;
+    const lg = Math.log10(g);
+    for (let i = 0; i < SCALE_ANCHORS.length - 1; i++) {
+      const a = SCALE_ANCHORS[i];
+      const b = SCALE_ANCHORS[i + 1];
+      if (g <= b.g) {
+        const t = (lg - Math.log10(a.g)) / (Math.log10(b.g) - Math.log10(a.g));
+        return a.f + t * (b.f - a.f);
+      }
+    }
+    return 0.98;
+  }
+
+  function fracToGrams(f) {
+    const cf = Math.max(0.02, Math.min(0.98, f));
+    for (let i = 0; i < SCALE_ANCHORS.length - 1; i++) {
+      const a = SCALE_ANCHORS[i];
+      const b = SCALE_ANCHORS[i + 1];
+      if (cf <= b.f) {
+        const t = (cf - a.f) / (b.f - a.f);
+        const lg = Math.log10(a.g) + t * (Math.log10(b.g) - Math.log10(a.g));
+        const raw = Math.pow(10, lg);
+        if (raw < 100) return Math.max(10, Math.round(raw));
+        if (raw < 300) return Math.round(raw / 5) * 5;
+        return Math.min(1000, Math.round(raw / 5) * 5);
+      }
+    }
+    return 1000;
+  }
+
+  function estimateMinsFromGrams(g) {
+    return Math.max(5, Math.round((Math.max(1, g) / 22.5) * 60));
+  }
+
+  function formatDuration(totalMins) {
+    const m = Math.max(1, Math.round(totalMins));
+    const h = Math.floor(m / 60);
+    const rem = m % 60;
+    if (h === 0) return `${rem} m`;
+    return `${h} h ${String(rem).padStart(2, '0')} m`;
+  }
+
+  function fmtGramsInput(g) {
+    if (Math.abs(g - Math.round(g)) < 0.05) return String(Math.round(g));
+    return String(Number(g.toFixed(1)));
+  }
+
+  function spoolSizeLabel(g) {
+    if (g === 1000) return '1 kg';
+    if (g === 500) return '0.5 kg';
+    if (g === 250) return '250 g';
+    return `${g} g`;
+  }
+
+  function safeAccentColor(hex) {
+    if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return '#D9481E';
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+    if (luma > 185) return '#3B4650';
+    return hex;
+  }
+
+  function describeWeightMatch(g) {
+    if (state.loadedFile && Math.abs(g - state.loadedFile.weight) < 0.05) {
+      return {
+        text: state.loadedFile.kind === 'stl-estimate' ? 'Estimated from .stl' : 'Exact from slicer file',
+        fromFile: true,
+        activeLandmark: null
+      };
+    }
+    let closest = null;
+    let bestRatio = Infinity;
+    for (const lm of LANDMARKS) {
+      const ratio = Math.abs(Math.log10(Math.max(1, g)) - Math.log10(lm.g));
+      if (ratio < bestRatio) {
+        bestRatio = ratio;
+        closest = lm;
+      }
+    }
+    if (closest && bestRatio <= 0.06) {
+      return { text: closest.name, fromFile: false, activeLandmark: closest.g };
+    }
+    if (g < LANDMARKS[0].g) return { text: 'Smaller than a keychain', fromFile: false, activeLandmark: null };
+    if (g > LANDMARKS[LANDMARKS.length - 1].g) return { text: 'Heavier than a helmet', fromFile: false, activeLandmark: null };
+    for (let i = 0; i < LANDMARKS.length - 1; i++) {
+      if (g > LANDMARKS[i].g && g < LANDMARKS[i + 1].g) {
+        return { text: `${LANDMARKS[i].name} – ${LANDMARKS[i + 1].name}`, fromFile: false, activeLandmark: null };
+      }
+    }
+    return { text: 'Custom print', fromFile: false, activeLandmark: null };
+  }
+
+  function buildSpoolSvg(grams, spoolG, color) {
+    const pct = (grams / Math.max(1, spoolG)) * 100;
+    const clamped = Math.min(100, Math.max(0, pct));
+    const r = 34;
+    const circ = 2 * Math.PI * r;
+    const dash = (clamped / 100) * circ;
+    const centerText = pct >= 100
+      ? `${(grams / spoolG).toFixed(1)}×`
+      : pct < 0.5
+        ? '<1%'
+        : `${Math.round(pct)}%`;
+
+    return `<svg viewBox="0 0 104 104">
+      <circle cx="52" cy="52" r="49" fill="#EFE8D8" stroke="#111315" stroke-width="2.4"/>
+      <circle cx="52" cy="52" r="34" fill="none" stroke="#DCD4C2" stroke-width="17"/>
+      <circle cx="52" cy="52" r="34" fill="none" stroke="${color}" stroke-width="17"
+        stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}"
+        transform="rotate(-90 52 52)"/>
+      <circle cx="52" cy="52" r="42.5" fill="none" stroke="#111315" stroke-width="1.2" opacity="0.22"/>
+      <circle cx="52" cy="52" r="25.5" fill="none" stroke="#111315" stroke-width="1.2" opacity="0.22"/>
+      <circle cx="52" cy="52" r="22" fill="#FBF9F4" stroke="#111315" stroke-width="2.2"/>
+      <text x="52" y="57.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="800" fill="#111315">${centerText}</text>
+    </svg>`;
+  }
+
+  function buildRulerChrome() {
+    const tickValues = [
+      { g: 10, cls: 'major' },
+      { g: 12 }, { g: 15, cls: 'landmark' }, { g: 20 }, { g: 25 }, { g: 30 }, { g: 35 },
+      { g: 45, cls: 'landmark' }, { g: 60 }, { g: 75 }, { g: 100, cls: 'major' },
+      { g: 125, cls: 'landmark' }, { g: 160 }, { g: 200 }, { g: 240 },
+      { g: 280, cls: 'landmark' }, { g: 350 }, { g: 450 }, { g: 500, cls: 'major' }, { g: 620 },
+      { g: 750, cls: 'landmark' }, { g: 875 }, { g: 1000, cls: 'major' }
+    ];
+    $('ruler-ticks').innerHTML = tickValues.map(t => {
+      const pct = (gramsToFrac(t.g) * 100).toFixed(2);
+      return `<span class="ruler-tick ${t.cls || ''}" style="left:${pct}%"></span>`;
+    }).join('');
+
+    const axisLabels = [
+      { g: 10, text: '10 g', cls: 'edge-left' },
+      { g: 50, text: '50 g', cls: 'axis-mid-hide' },
+      { g: 100, text: '100 g', cls: '' },
+      { g: 250, text: '250 g', cls: 'axis-mid-hide' },
+      { g: 500, text: '500 g', cls: 'axis-mid-hide' },
+      { g: 1000, text: '1 kg', cls: 'edge-right' }
+    ];
+    $('scale-axis').innerHTML = axisLabels.map(a => {
+      const pct = (gramsToFrac(a.g) * 100).toFixed(2);
+      return `<span class="axis-label ${a.cls}" style="left:${pct}%">${a.text}</span>`;
+    }).join('');
+  }
+
+  function updatePlumbPosition() {
+    const rail = $('connector-rail');
+    const thumb = $('ruler-thumb');
+    const plumb = $('connector-plumb');
+    if (!rail || !thumb || !plumb) return;
+    const guideOpen = !$('slicer-guide').hidden;
+    rail.classList.toggle('is-centered', guideOpen);
+    if (guideOpen) return;
+    const railRect = rail.getBoundingClientRect();
+    const thumbRect = thumb.getBoundingClientRect();
+    if (railRect.width <= 0 || thumbRect.width <= 0) return;
+    const centerX = thumbRect.left + thumbRect.width / 2 - railRect.left;
+    const clampedX = Math.max(20, Math.min(railRect.width - 20, centerX));
+    plumb.style.left = `${clampedX.toFixed(1)}px`;
+  }
+
+  function renderPills() {
+    const row = $('filament-pills');
+    row.innerHTML = FILAMENTS.map(f => {
+      const pressed = state.presetId === f.id;
+      return `<button type="button" class="mat-pill" data-preset="${f.id}" aria-pressed="${pressed}">
+        <span class="mat-dot" style="background:${f.color}"></span>
+        <span>${f.label} $${f.price}</span>
+      </button>`;
+    }).join('');
+
+    row.querySelectorAll('.mat-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const f = FILAMENTS.find(x => x.id === btn.dataset.preset);
+        if (!f) return;
+        state.presetId = f.id;
+        state.material = f.label;
+        state.spoolPrice = f.price;
+        state.spoolG = f.spoolG;
+        state.color = f.color;
+        $('spool-price-input').value = f.price;
+        $('spool-size-select').value = String(f.spoolG);
+        render();
+      });
+    });
+  }
+
+  function render() {
+    const accent = safeAccentColor(state.color);
+    document.documentElement.style.setProperty('--accent', accent);
+
+    const g = Math.max(0.1, Number(state.grams) || 1);
+    if (state.timeSource === 'auto') {
+      const estM = estimateMinsFromGrams(g);
+      state.hours = Math.floor(estM / 60);
+      state.mins = estM % 60;
+    }
+    const totalMins = Math.max(1, state.hours * 60 + state.mins);
+
+    const gramsInput = $('grams-input');
+    if (document.activeElement !== gramsInput) {
+      const formatted = fmtGramsInput(g);
+      gramsInput.value = formatted;
+      gramsInput.style.width = `${Math.max(1.8, formatted.length + 0.15)}ch`;
+    } else {
+      gramsInput.style.width = `${Math.max(1.8, String(gramsInput.value).length + 0.15)}ch`;
+    }
+
+    const frac = gramsToFrac(g);
+    const pct = (frac * 100).toFixed(2);
+    $('ruler-thumb').style.left = `${pct}%`;
+    $('ruler-fill').style.width = `${pct}%`;
+
+    const overflowTag = $('thumb-overflow-tag');
+    if (g > 1000) {
+      overflowTag.hidden = false;
+      overflowTag.textContent = '> 1 kg';
+    } else if (g < 10) {
+      overflowTag.hidden = false;
+      overflowTag.textContent = '< 10 g';
+    } else {
+      overflowTag.hidden = true;
+    }
+
+    const match = describeWeightMatch(g);
+    const matchEl = $('weight-match');
+    matchEl.classList.toggle('from-file', match.fromFile);
+    $('weight-match-text').textContent = match.text;
+
+    const track = $('ruler-track');
+    track.setAttribute('aria-valuenow', String(Math.round(Math.max(10, Math.min(1000, g)))));
+    track.setAttribute('aria-valuetext', `${fmtGramsInput(g)} grams, ${match.text}`);
+
+    document.querySelectorAll('.landmark-btn').forEach(btn => {
+      const lmG = Number(btn.dataset.grams);
+      btn.classList.toggle('is-active', match.activeLandmark === lmG);
+    });
+
+    // Core honest cost math (Plastic + Electricity)
+    const rc = v => Math.round(v * 100) / 100;
+    const pricePerGram = state.spoolG > 0 ? state.spoolPrice / state.spoolG : 0;
+    const plastic = rc(g * pricePerGram);
+    const power = rc((totalMins / 60) * (state.watts / 1000) * state.electricRate);
+    const total = rc(plastic + power);
+
+    $('cost-amount').textContent = money(total);
+    $('legend-plastic').textContent = `Plastic ${money(plastic)}`;
+    $('legend-power').textContent = `Electricity ${money(power)}`;
+    $('legend-plastic-dot').style.background = accent;
+
+    const pPct = total > 0 ? (plastic / total) * 100 : 100;
+    const ePct = total > 0 ? (power / total) * 100 : 0;
+    $('bar-plastic').style.width = `${Math.max(plastic > 0 ? 3 : 0, pPct).toFixed(1)}%`;
+    $('bar-power').style.width = `${Math.max(power > 0 ? 3 : 0, ePct).toFixed(1)}%`;
+
+    const sizeLbl = spoolSizeLabel(state.spoolG);
+    $('spool-svg-wrap').innerHTML = buildSpoolSvg(g, state.spoolG, accent);
+    const pctSpool = (g / Math.max(1, state.spoolG)) * 100;
+    if (g <= state.spoolG) {
+      const pctTxt = pctSpool < 0.5 ? '<1%' : `${Math.round(pctSpool)}%`;
+      const leftG = Math.max(0, Math.round(state.spoolG - g));
+      const printsPerSpool = Math.max(1, Math.floor(state.spoolG / g));
+      $('spool-headline').textContent = `${pctTxt} of ${sizeLbl} spool`;
+      $('spool-sub').textContent = `${leftG.toLocaleString('en-US')} g left · ${printsPerSpool} ${printsPerSpool === 1 ? 'print' : 'prints'}`;
+    } else {
+      const mult = (g / state.spoolG).toFixed(1);
+      const count = Math.ceil(g / state.spoolG);
+      $('spool-headline').textContent = `${mult}× ${sizeLbl} spools`;
+      $('spool-sub').textContent = `Needs ${count} spools`;
+    }
+
+    renderPills();
+    const matBadge = $('imported-mat-badge');
+    if (state.presetId === null && state.material) {
+      matBadge.hidden = false;
+      matBadge.textContent = 'From file';
+      $('spool-price-label').textContent = `${state.material} spool`;
+    } else {
+      matBadge.hidden = true;
+      $('spool-price-label').textContent = `${state.material} spool`;
+    }
+
+    const durTxt = formatDuration(totalMins);
+    const timeReadout = $('time-readout');
+    const timeBtn = $('time-edit-btn');
+    if (state.timeSource === 'auto') {
+      timeReadout.textContent = `Est. ${durTxt}`;
+      timeReadout.classList.remove('is-sliced');
+      timeBtn.textContent = 'edit if sliced';
+    } else if (state.timeSource === 'sliced') {
+      timeReadout.textContent = `Sliced ${durTxt}`;
+      timeReadout.classList.add('is-sliced');
+      timeBtn.textContent = 'edit';
+    } else if (state.timeSource === 'stl-est') {
+      timeReadout.textContent = `Est. ${durTxt}`;
+      timeReadout.classList.remove('is-sliced');
+      timeBtn.textContent = 'edit if sliced';
+    } else {
+      timeReadout.textContent = durTxt;
+      timeReadout.classList.remove('is-sliced');
+      timeBtn.textContent = 'edit';
+    }
+
+    if (document.activeElement !== $('hours-input')) $('hours-input').value = state.hours;
+    if (document.activeElement !== $('mins-input')) $('mins-input').value = state.mins;
+
+    $('power-summary').textContent = `Power: ${state.watts} W · $${Number(state.electricRate).toFixed(2)}/kWh`;
+
+    const dropCard = $('drop-card');
+    if (state.loadedFile) {
+      const f = state.loadedFile;
+      dropCard.classList.add('has-file');
+      $('drop-idle').hidden = true;
+      $('drop-loaded').hidden = false;
+      $('topbar-file').hidden = false;
+      $('topbar-file-pill').textContent = f.filename;
+      $('loaded-badge').textContent = f.kind === 'stl-estimate'
+        ? 'STL VOLUME EST.'
+        : (f.plateCount > 1 ? `${f.plateCount} PLATES` : 'SLICED PLATE');
+      $('loaded-mat').innerHTML = `<span class="loaded-mat-dot" style="background:${f.color}"></span>${f.material}`;
+
+      const thumbWrap = $('loaded-thumb-wrap');
+      if (f.imgUrl) {
+        thumbWrap.hidden = false;
+        $('loaded-img').src = f.imgUrl;
+      } else {
+        thumbWrap.hidden = true;
+      }
+
+      const partTitle = f.parts && f.parts.length ? f.parts.join(', ') : f.filename;
+      $('loaded-name').textContent = partTitle;
+      $('loaded-stats').textContent = f.kind === 'stl-estimate'
+        ? `${fmtGramsInput(f.weight)} g est. · ${f.dims || '3D mesh'}`
+        : `${fmtGramsInput(f.weight)} g · ${formatDuration(f.hours * 60 + f.mins)} · offline`;
+    } else {
+      dropCard.classList.remove('has-file');
+      $('drop-idle').hidden = false;
+      $('drop-loaded').hidden = true;
+      $('topbar-file').hidden = true;
+    }
+
+    requestAnimationFrame(updatePlumbPosition);
+  }
+
+  function setWeightFromClientX(clientX) {
+    const rail = $('ruler-track').querySelector('.ruler-rail');
+    const rect = rail.getBoundingClientRect();
+    const f = (clientX - rect.left) / Math.max(1, rect.width);
+    const nextG = fracToGrams(f);
+    if (nextG !== state.grams) {
+      state.grams = nextG;
+      if (state.timeSource !== 'manual') state.timeSource = 'auto';
+      render();
+    }
+  }
+
+  let dragging = false;
+  const track = $('ruler-track');
+
+  track.addEventListener('pointerdown', e => {
+    dragging = true;
+    track.setPointerCapture(e.pointerId);
+    setWeightFromClientX(e.clientX);
+  });
+  track.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    setWeightFromClientX(e.clientX);
+  });
+  track.addEventListener('pointerup', e => {
+    if (!dragging) return;
+    dragging = false;
+    try { track.releasePointerCapture(e.pointerId); } catch (_) {}
+  });
+  track.addEventListener('pointercancel', () => { dragging = false; });
+
+  track.addEventListener('keydown', e => {
+    const step = state.grams < 50 ? 5 : state.grams < 200 ? 10 : 25;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      state.grams = Math.min(1000, Math.round(state.grams + step));
+      if (state.timeSource !== 'manual') state.timeSource = 'auto';
+      render();
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      state.grams = Math.max(10, Math.round(state.grams - step));
+      if (state.timeSource !== 'manual') state.timeSource = 'auto';
+      render();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      state.grams = 10;
+      if (state.timeSource !== 'manual') state.timeSource = 'auto';
+      render();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      state.grams = 1000;
+      if (state.timeSource !== 'manual') state.timeSource = 'auto';
+      render();
+    }
+  });
+
+  document.querySelectorAll('.landmark-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.grams = Number(btn.dataset.grams);
+      if (state.timeSource !== 'manual') state.timeSource = 'auto';
+      render();
+    });
+  });
+
+  $('grams-input').addEventListener('input', e => {
+    const val = parseFloat(e.target.value);
+    if (Number.isFinite(val) && val > 0) {
+      state.grams = val;
+      if (state.timeSource !== 'manual') state.timeSource = 'auto';
+      render();
+    }
+  });
+  $('grams-input').addEventListener('blur', () => {
+    if (!(state.grams > 0)) state.grams = 45;
+    render();
+  });
+
+  function setGuideOpen(open) {
+    $('slicer-guide').hidden = !open;
+    $('guide-toggle').setAttribute('aria-expanded', String(open));
+    requestAnimationFrame(updatePlumbPosition);
+  }
+  $('guide-toggle').addEventListener('click', () => setGuideOpen($('slicer-guide').hidden));
+  $('guide-close').addEventListener('click', () => setGuideOpen(false));
+
+  $('spool-price-input').addEventListener('input', e => {
+    const v = parseFloat(e.target.value);
+    if (Number.isFinite(v) && v >= 0) {
+      state.spoolPrice = v;
+      render();
+    }
+  });
+  $('spool-size-select').addEventListener('change', e => {
+    state.spoolG = Number(e.target.value) || 1000;
+    render();
+  });
+
+  function toggleTimeEditor(open) {
+    $('time-editor').hidden = !open;
+    $('time-edit-btn').setAttribute('aria-expanded', String(open));
+    if (open) $('hours-input').focus();
+  }
+  $('time-edit-btn').addEventListener('click', () => toggleTimeEditor($('time-editor').hidden));
+  $('time-done-btn').addEventListener('click', () => toggleTimeEditor(false));
+  $('time-auto-btn').addEventListener('click', () => {
+    state.timeSource = 'auto';
+    toggleTimeEditor(false);
+    render();
+  });
+  function onTimeInput() {
+    const h = Math.max(0, Math.floor(Number($('hours-input').value) || 0));
+    const m = Math.max(0, Math.min(59, Math.floor(Number($('mins-input').value) || 0)));
+    state.hours = h;
+    state.mins = m;
+    state.timeSource = 'manual';
+    render();
+  }
+  $('hours-input').addEventListener('input', onTimeInput);
+  $('mins-input').addEventListener('input', onTimeInput);
+
+  function togglePowerEditor(open) {
+    $('power-editor').hidden = !open;
+    $('power-edit-btn').setAttribute('aria-expanded', String(open));
+    if (open) $('watts-input').focus();
+  }
+  $('power-edit-btn').addEventListener('click', () => togglePowerEditor($('power-editor').hidden));
+  $('power-done-btn').addEventListener('click', () => togglePowerEditor(false));
+  $('watts-input').addEventListener('input', e => {
+    const v = parseFloat(e.target.value);
+    if (Number.isFinite(v) && v >= 0) { state.watts = v; render(); }
+  });
+  $('rate-input').addEventListener('input', e => {
+    const v = parseFloat(e.target.value);
+    if (Number.isFinite(v) && v >= 0) { state.electricRate = v; render(); }
+  });
+
+  async function handleFile(file) {
+    if (!file) return;
+    $('drop-error').hidden = true;
+    try {
+      const parsed = await window.PrintFileParser.parseFile(file);
+      if (state.loadedFile && state.loadedFile.imgUrl) {
+        try { URL.revokeObjectURL(state.loadedFile.imgUrl); } catch (_) {}
+      }
+      state.loadedFile = parsed;
+      state.grams = parsed.weight;
+      state.hours = parsed.hours;
+      state.mins = parsed.mins;
+      state.timeSource = parsed.kind === 'stl-estimate' ? 'stl-est' : 'sliced';
+
+      const preset = FILAMENTS.find(f => f.id === parsed.material);
+      if (preset) {
+        state.presetId = preset.id;
+        state.material = preset.label;
+        state.spoolPrice = preset.price;
+        state.spoolG = preset.spoolG;
+        state.color = parsed.color || preset.color;
+      } else {
+        state.presetId = null;
+        state.material = parsed.material || 'PLA';
+        state.spoolPrice = parsed.suggestedPrice || 35;
+        state.spoolG = parsed.suggestedSpoolG || 1000;
+        state.color = parsed.color || '#2B3036';
+      }
+      $('spool-price-input').value = state.spoolPrice;
+      $('spool-size-select').value = String(state.spoolG);
+      render();
+    } catch (err) {
+      $('drop-error').hidden = false;
+      $('drop-error').textContent = err && err.message ? err.message : 'Could not read that file.';
+    }
+  }
+
+  function clearFile() {
+    if (state.loadedFile && state.loadedFile.imgUrl) {
+      try { URL.revokeObjectURL(state.loadedFile.imgUrl); } catch (_) {}
+    }
+    state.loadedFile = null;
+    state.grams = 45;
+    state.timeSource = 'auto';
+    state.presetId = 'PLA';
+    state.material = 'PLA';
+    state.spoolPrice = 20;
+    state.spoolG = 1000;
+    state.color = '#D9481E';
+    $('spool-price-input').value = 20;
+    $('spool-size-select').value = '1000';
+    $('file-input').value = '';
+    $('drop-error').hidden = true;
+    render();
+  }
+
+  const dropCard = $('drop-card');
+  const fileInput = $('file-input');
+
+  $('choose-file-btn').addEventListener('click', e => {
+    e.stopPropagation();
+    fileInput.click();
+  });
+  $('replace-file-btn').addEventListener('click', e => {
+    e.stopPropagation();
+    fileInput.click();
+  });
+  $('clear-file-btn').addEventListener('click', e => {
+    e.stopPropagation();
+    clearFile();
+  });
+  $('topbar-clear-btn').addEventListener('click', clearFile);
+
+  dropCard.addEventListener('click', () => {
+    if (!state.loadedFile) fileInput.click();
+  });
+  dropCard.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && !state.loadedFile) {
+      e.preventDefault();
+      fileInput.click();
+    }
+  });
+  fileInput.addEventListener('change', e => {
+    if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+  });
+
+  dropCard.addEventListener('dragover', e => {
+    e.preventDefault();
+    dropCard.classList.add('is-dragover');
+  });
+  dropCard.addEventListener('dragleave', () => {
+    dropCard.classList.remove('is-dragover');
+  });
+  dropCard.addEventListener('drop', e => {
+    e.preventDefault();
+    dropCard.classList.remove('is-dragover');
+    $('drop-overlay').hidden = true;
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  let dragDepth = 0;
+  window.addEventListener('dragenter', e => {
+    if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) return;
+    dragDepth++;
+    $('drop-overlay').hidden = false;
+  });
+  window.addEventListener('dragover', e => e.preventDefault());
+  window.addEventListener('dragleave', () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) $('drop-overlay').hidden = true;
+  });
+  window.addEventListener('drop', e => {
+    e.preventDefault();
+    dragDepth = 0;
+    $('drop-overlay').hidden = true;
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  window.addEventListener('resize', updatePlumbPosition);
+
+  buildRulerChrome();
+  render();
+})();
+</script>
+</body>
+</html>

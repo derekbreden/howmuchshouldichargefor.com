@@ -1,0 +1,2425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>3D Printing Cost Calculator — Step 1: Your Print → Step 2: What It Costs</title>
+<style>
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --paper: #FBF9F4;
+  --surface: #FFFFFF;
+  --tray: #EFE9DB;
+  --tray-border: #D4CBB7;
+  --tray-inner: #E6DFCE;
+  --ink: #111315;
+  --ink-soft: #434B52;
+  --ink-muted: #6C665B;
+  --rule: #DED6C6;
+  --rule-strong: #C2B8A4;
+
+  --vermilion: #D9481E;
+  --vermilion-dark: #B03612;
+  --vermilion-tint: #FCECE7;
+  --vermilion-ring: rgba(217, 72, 30, 0.16);
+
+  --slate: #52616B;
+  --teal: #0E5A52;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.45 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  min-height: 100%;
+}
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--vermilion);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Whole-window drag overlay */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(251, 249, 244, 0.94);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.drop-frame {
+  width: min(500px, 100%);
+  border: 3px dashed var(--vermilion);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: 40px 28px;
+  text-align: center;
+  box-shadow: 0 12px 32px rgba(17, 19, 21, 0.12);
+}
+
+.drop-frame-title {
+  margin: 14px 0 6px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.drop-frame-sub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+/* Quiet top bar */
+.topbar {
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.topbar-inner {
+  width: min(100%, 1180px);
+  margin: 0 auto;
+  padding: 0 24px;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-name {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.topbar-reset {
+  border: 1.5px solid var(--rule-strong);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--radius-pill);
+  padding: 5px 13px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.topbar-reset:hover {
+  border-color: var(--ink);
+  background: var(--tray);
+}
+
+/* Main two-step split stage */
+.stage {
+  width: min(100%, 1180px);
+  margin: 0 auto;
+  padding: 16px 24px 20px;
+}
+
+.flow-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.26fr) 56px minmax(0, 0.88fr);
+  align-items: stretch;
+  gap: 0;
+}
+
+/* Shared step headers */
+.step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+
+.step-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.step-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 850;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.step-badge-input {
+  background: var(--vermilion);
+  color: #FFFFFF;
+}
+
+.step-badge-output {
+  background: #D5CCB8;
+  color: var(--ink-soft);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.step-output.is-live .step-badge-output {
+  background: var(--ink);
+  color: #FFFFFF;
+}
+
+.step-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 850;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.step-output:not(.is-live) .step-title {
+  color: var(--ink-soft);
+}
+
+/* STEP 1 — Elevated crisp white input instrument card */
+.step-input {
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px 18px;
+  box-shadow: 0 5px 0 rgba(17, 19, 21, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Way 1: Tactile file drop well */
+.drop-well {
+  position: relative;
+  border: 2px dashed var(--ink);
+  border-radius: var(--radius-md);
+  background: #FAF8F2;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 120ms ease;
+}
+
+.drop-well:hover,
+.drop-well.is-drag {
+  border-color: var(--vermilion);
+  background: var(--vermilion-tint);
+}
+
+.drop-well-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.drop-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--vermilion);
+}
+
+.drop-well-copy {
+  min-width: 0;
+}
+
+.drop-well-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.drop-well-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.3;
+}
+
+.drop-browse-btn {
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--radius-sm);
+  padding: 7px 13px;
+  font-size: 13.5px;
+  font-weight: 750;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.drop-well:hover .drop-browse-btn {
+  background: var(--ink);
+  color: #FFFFFF;
+}
+
+/* Loaded file plate card (replaces empty well) */
+.loaded-file-card {
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+  background: #FAF8F2;
+  padding: 11px 13px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.loaded-thumb {
+  width: 58px;
+  height: 58px;
+  border-radius: 9px;
+  border: 1.5px solid var(--rule-strong);
+  background: var(--surface);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.loaded-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.loaded-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.loaded-top-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.loaded-kind-tag {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--ink);
+  color: #FFFFFF;
+}
+
+.loaded-kind-tag.is-estimate {
+  background: var(--vermilion-tint);
+  color: var(--vermilion-dark);
+  border: 1px solid rgba(217, 72, 30, 0.35);
+}
+
+.loaded-mat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--ink);
+}
+
+.mat-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(17, 19, 21, 0.25);
+  flex-shrink: 0;
+}
+
+.loaded-name {
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.loaded-sub {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-top: 1px;
+}
+
+.loaded-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.mini-action-btn {
+  border: 1.5px solid var(--rule-strong);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mini-action-btn:hover {
+  border-color: var(--ink);
+}
+
+.file-error {
+  border: 1.5px solid var(--vermilion);
+  background: var(--vermilion-tint);
+  color: var(--vermilion-dark);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 13.5px;
+  font-weight: 650;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.file-error-close {
+  border: none;
+  background: transparent;
+  color: var(--vermilion-dark);
+  font-size: 16px;
+  font-weight: 800;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+/* Crisp OR divider */
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: -1px 0;
+}
+
+.or-divider::before,
+.or-divider::after {
+  content: "";
+  flex: 1;
+  height: 1.5px;
+  background: var(--rule);
+}
+
+.or-pill {
+  font-size: 13px;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-pill);
+  padding: 1px 11px;
+}
+
+/* Way 2: Slicer numbers */
+.slicer-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.inputs-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: end;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.field-label-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.primary-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vermilion);
+  flex-shrink: 0;
+}
+
+.field-optional {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.unit-box {
+  display: flex;
+  align-items: center;
+  height: 50px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--rule-strong);
+  background: var(--surface);
+  padding: 0 12px;
+  gap: 6px;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.unit-box.is-primary {
+  border-color: var(--vermilion);
+  box-shadow: 0 0 0 3px var(--vermilion-ring);
+}
+
+.unit-box.is-primary.is-filled {
+  border-color: var(--ink);
+  box-shadow: none;
+}
+
+.unit-box:focus-within {
+  border-color: var(--vermilion);
+  box-shadow: 0 0 0 4px var(--vermilion-ring);
+}
+
+.unit-box input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  padding: 0;
+  outline: none;
+}
+
+.unit-box input::placeholder {
+  color: #ACA495;
+  font-weight: 600;
+}
+
+/* Remove number spinners for crisp instrument look */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.unit-suffix {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.time-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.time-pair .unit-box {
+  padding: 0 10px;
+}
+
+.time-pair .unit-box input {
+  font-size: 21px;
+}
+
+/* Helper 1: Slicer Corner Mirror toggle & SVG */
+.helper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.slicer-help-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1.5px solid rgba(217, 72, 30, 0.38);
+  background: var(--vermilion-tint);
+  color: var(--vermilion-dark);
+  border-radius: var(--radius-pill);
+  padding: 5px 13px;
+  font-size: 13.5px;
+  font-weight: 800;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.slicer-help-btn:hover,
+.slicer-help-btn[aria-expanded="true"] {
+  border-color: var(--vermilion);
+  background: #F9DFD6;
+}
+
+.slicer-help-chev {
+  display: inline-block;
+  transition: transform 160ms ease;
+  font-size: 13px;
+}
+
+.slicer-help-btn[aria-expanded="true"] .slicer-help-chev {
+  transform: rotate(180deg);
+}
+
+.time-auto-hint {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+
+.slicer-guide {
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-md);
+  background: #171B20;
+  color: #F4F1EA;
+  padding: 9px 11px 8px;
+}
+
+.slicer-guide-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.slicer-guide-caption {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.3;
+  color: #D5D9DF;
+}
+
+.slicer-guide-caption strong {
+  color: #FFFFFF;
+}
+
+/* Helper 2: Quick Size Chips */
+.size-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.size-label {
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--ink-soft);
+}
+
+.size-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.size-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 35px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, transform 100ms ease;
+}
+
+.size-chip strong {
+  font-weight: 850;
+}
+
+.size-chip:hover {
+  border-color: var(--ink);
+  background: var(--tray);
+}
+
+.size-chip[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #FFFFFF;
+}
+
+/* Bottom of Step 1: Filament selector + editable spool price */
+.filament-block {
+  border-top: 1.5px solid var(--rule);
+  padding-top: 10px;
+  margin-top: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filament-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filament-label {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.spool-price-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mini-price-box {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  padding: 0 9px;
+  gap: 3px;
+}
+
+.mini-price-box:focus-within {
+  border-color: var(--vermilion);
+  box-shadow: 0 0 0 3px var(--vermilion-ring);
+}
+
+.mini-price-prefix {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.mini-price-box input {
+  width: 48px;
+  border: none;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+  outline: none;
+  padding: 0;
+}
+
+.spool-size-select {
+  height: 36px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0 10px;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.spool-size-select:hover {
+  border-color: var(--ink);
+}
+
+.swatch-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.swatch-row.has-imported {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.swatch-btn {
+  min-height: 37px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 5px 8px;
+  font-size: 13px;
+  font-weight: 750;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.swatch-btn:hover {
+  border-color: var(--ink);
+}
+
+.swatch-btn[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #FFFFFF;
+}
+
+.swatch-btn[aria-pressed="true"] .mat-dot {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+/* BOLD DIRECTIONAL CONNECTOR */
+.connector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.connector-track {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  position: relative;
+}
+
+.connector-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2.5px;
+  background: var(--rule-strong);
+  transform: translateY(-50%);
+  transition: background-color 220ms ease;
+}
+
+.connector.is-live .connector-track::before {
+  background: var(--vermilion);
+}
+
+.connector-badge {
+  position: relative;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 0 rgba(17, 19, 21, 0.12);
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, transform 220ms ease;
+}
+
+.connector.is-live .connector-badge {
+  background: var(--vermilion);
+  border-color: var(--vermilion);
+  color: #FFFFFF;
+  transform: translateX(2px);
+}
+
+.arrow-phone {
+  display: none;
+}
+
+/* STEP 2 — Calm warm-linen recessed read-only output tray */
+.step-output {
+  background: var(--tray);
+  border: 1.5px solid var(--tray-border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+.step-output.is-live {
+  border-color: #C3B8A0;
+}
+
+.source-tag {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--tray-border);
+  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Empty waiting state in Step 2 */
+.output-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+.empty-top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.empty-spool-ghost {
+  width: 86px;
+  height: 86px;
+  flex-shrink: 0;
+}
+
+.empty-figure {
+  font-size: clamp(44px, 5vw, 58px);
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: #AEA38E;
+}
+
+.empty-prompt-title {
+  margin: 6px 0 2px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.empty-prompt-sub {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+.dir-phone {
+  display: none;
+}
+
+.empty-bar-preview {
+  border-top: 1px solid var(--tray-border);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.empty-bar-track {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--tray-inner);
+  border: 1px dashed #C0B59E;
+}
+
+.empty-bar-labels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.empty-bar-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch-ghost {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  opacity: 0.45;
+}
+
+/* Live calculated state in Step 2 */
+.output-live {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hero-block {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.hero-amount {
+  font-size: clamp(50px, 5.8vw, 68px);
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  color: var(--ink);
+}
+
+.hero-unit {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+/* Cost bar & labeled breakdown */
+.cost-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cost-bar {
+  height: 16px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+  background: var(--tray-inner);
+  padding: 2px;
+  border: 1px solid #CCC2AC;
+}
+
+.cost-seg {
+  height: 100%;
+  border-radius: 5px;
+  transition: width 180ms ease;
+}
+
+.seg-plastic {
+  background: var(--vermilion);
+}
+
+.seg-power {
+  background: var(--slate);
+}
+
+.cost-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cost-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14.5px;
+}
+
+.cost-row-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cost-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.cost-row-name {
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.cost-row-detail {
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.cost-row-right {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.cost-row-val {
+  font-size: 16px;
+  font-weight: 850;
+  color: var(--ink);
+}
+
+.cost-row-pct {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--ink-muted);
+  min-width: 34px;
+  text-align: right;
+}
+
+.power-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-left: 19px;
+  margin-top: -3px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.inline-edit-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--vermilion-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.power-editor {
+  margin-top: 2px;
+  background: var(--surface);
+  border: 1.5px solid var(--tray-border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.power-mini-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--ink-soft);
+}
+
+.power-mini-input {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 6px;
+  background: var(--paper);
+  padding: 0 8px;
+  gap: 3px;
+}
+
+.power-mini-input input {
+  width: 56px;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  outline: none;
+}
+
+.power-done-btn {
+  height: 34px;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: #FFFFFF;
+  border-radius: 6px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+/* Tactile Spool Ring panel inside Step 2 */
+.spool-panel {
+  border-top: 1px solid var(--tray-border);
+  padding-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.spool-ring-wrap {
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+}
+
+.spool-ring-wrap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.spool-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.spool-headline {
+  font-size: 17px;
+  font-weight: 850;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.spool-line {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+
+/* Clean progressive link at bottom of Step 2 */
+.next-studio-link {
+  border-top: 1px solid var(--tray-border);
+  padding-top: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 750;
+  transition: color 140ms ease;
+}
+
+.next-studio-link:hover {
+  color: var(--vermilion-dark);
+}
+
+.next-studio-arrow {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--vermilion);
+  flex-shrink: 0;
+  transition: transform 140ms ease;
+}
+
+.next-studio-link:hover .next-studio-arrow {
+  transform: translateX(3px);
+}
+
+/* Responsive phone & narrow tablet layout */
+@media (max-width: 880px) {
+  .topbar-inner {
+    padding: 0 14px;
+    min-height: 44px;
+  }
+
+  .stage {
+    padding: 10px 12px 24px;
+  }
+
+  .flow-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .step-input {
+    padding: 14px 14px 14px;
+    gap: 9px;
+  }
+
+  .step-head {
+    margin-bottom: 8px;
+  }
+
+  .step-title {
+    font-size: 13px;
+    letter-spacing: 0.05em;
+  }
+
+  .drop-well {
+    padding: 9px 11px;
+    gap: 10px;
+  }
+
+  .drop-icon-box {
+    width: 34px;
+    height: 34px;
+  }
+
+  .drop-well-title {
+    font-size: 13.5px;
+  }
+
+  .drop-well-sub {
+    font-size: 13px;
+  }
+
+  .drop-browse-btn {
+    display: none;
+  }
+
+  .inputs-row {
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+    gap: 9px;
+  }
+
+  .field-label {
+    font-size: 13.5px;
+  }
+
+  .unit-box {
+    height: 46px;
+    padding: 0 10px;
+  }
+
+  .unit-box input {
+    font-size: 20px;
+  }
+
+  .time-pair {
+    gap: 6px;
+  }
+
+  .time-pair .unit-box {
+    padding: 0 8px;
+  }
+
+  .time-pair .unit-box input {
+    font-size: 19px;
+  }
+
+  .unit-suffix {
+    font-size: 14.5px;
+  }
+
+  .size-chips {
+    gap: 6px;
+  }
+
+  .size-chip {
+    min-height: 34px;
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+
+  .swatch-row,
+  .swatch-row.has-imported {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .swatch-btn {
+    min-height: 35px;
+    font-size: 13px;
+  }
+
+  /* Vertical downward connector on phone */
+  .connector {
+    height: 36px;
+  }
+
+  .connector-track {
+    height: 100%;
+    width: auto;
+  }
+
+  .connector-track::before {
+    left: 50%;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 2.5px;
+    height: 100%;
+    transform: translateX(-50%);
+  }
+
+  .connector-badge {
+    width: 34px;
+    height: 34px;
+  }
+
+  .connector.is-live .connector-badge {
+    transform: translateY(2px);
+  }
+
+  .arrow-desktop {
+    display: none;
+  }
+
+  .arrow-phone {
+    display: block;
+  }
+
+  .step-output {
+    padding: 14px 14px 16px;
+    gap: 12px;
+  }
+
+  .output-empty {
+    gap: 12px;
+    padding: 2px 0;
+  }
+
+  .empty-top {
+    gap: 12px;
+  }
+
+  .empty-spool-ghost {
+    width: 64px;
+    height: 64px;
+  }
+
+  .empty-figure {
+    font-size: 38px;
+  }
+
+  .empty-prompt-title {
+    font-size: 15px;
+    margin-top: 2px;
+  }
+
+  .empty-prompt-sub {
+    font-size: 13.5px;
+  }
+
+  .dir-desktop {
+    display: none;
+  }
+
+  .dir-phone {
+    display: inline;
+  }
+
+  .hero-amount {
+    font-size: 52px;
+  }
+
+  .spool-ring-wrap {
+    width: 84px;
+    height: 84px;
+  }
+
+  .spool-headline {
+    font-size: 16px;
+  }
+
+  .loaded-file-card {
+    flex-wrap: wrap;
+  }
+
+  .loaded-actions {
+    flex-direction: row;
+    width: 100%;
+  }
+
+  .loaded-actions .mini-action-btn {
+    flex: 1;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="drop-overlay" class="drop-overlay" hidden aria-hidden="true">
+  <div class="drop-frame">
+    <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+      <rect x="6" y="29" width="32" height="8" rx="2" stroke="#111315" stroke-width="2.5"/>
+      <path d="M22 25V9M22 9L15 16M22 9L29 16" stroke="#D9481E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <p class="drop-frame-title">Drop your .gcode.3mf, .gcode, or .stl file</p>
+    <p class="drop-frame-sub">Reads filament weight, print time, and material offline in your browser.</p>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-group">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="2" y="13.5" width="16" height="3.5" rx="1" fill="#111315"/>
+          <path d="M5.5 12V6.5L10 3.2L14.5 6.5V12" stroke="#D9481E" stroke-width="2.3" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="brand-name">3D PRINTING COST</span>
+    </div>
+    <button type="button" id="reset-all-btn" class="topbar-reset" hidden>Start over</button>
+  </div>
+</header>
+
+<main class="stage">
+  <div class="flow-grid">
+
+    <!-- STEP 1: START WITH YOUR PRINT (Crisp white elevated interactive card) -->
+    <section class="step-input" aria-labelledby="step1-heading">
+      <div class="step-head">
+        <div class="step-head-left">
+          <span class="step-badge step-badge-input" aria-hidden="true">1</span>
+          <h1 id="step1-heading" class="step-title">Step 1 · Start with your print</h1>
+        </div>
+      </div>
+
+      <!-- WAY 1: File drop well -->
+      <input type="file" id="file-input" accept=".3mf,.gcode,.stl" hidden>
+
+      <div id="drop-well" class="drop-well" role="button" tabindex="0" aria-label="Drop a .gcode.3mf, .gcode, or .stl file or press Enter to browse">
+        <div class="drop-well-left">
+          <span class="drop-icon-box" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M12 15V4m0 0L8 8m4-4l4 4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M4 16v2.5A1.5 1.5 0 005.5 20h13a1.5 1.5 0 001.5-1.5V16" stroke="#111315" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <div class="drop-well-copy">
+            <p class="drop-well-title">Drop a .gcode.3mf, .gcode, or .stl file</p>
+            <p class="drop-well-sub">Reads weight, time, and material offline</p>
+          </div>
+        </div>
+        <span class="drop-browse-btn" aria-hidden="true">Browse</span>
+      </div>
+
+      <!-- Loaded file preview card (replaces drop well when a file is loaded) -->
+      <div id="loaded-file-card" class="loaded-file-card" hidden>
+        <div id="loaded-thumb" class="loaded-thumb"></div>
+        <div class="loaded-meta">
+          <div class="loaded-top-line">
+            <span id="loaded-kind-tag" class="loaded-kind-tag">SLICED PLATE</span>
+            <span id="loaded-mat-chip" class="loaded-mat-chip"></span>
+          </div>
+          <div id="loaded-name" class="loaded-name"></div>
+          <div id="loaded-sub" class="loaded-sub"></div>
+        </div>
+        <div class="loaded-actions">
+          <button type="button" id="replace-file-btn" class="mini-action-btn">Replace</button>
+          <button type="button" id="clear-file-btn" class="mini-action-btn">Clear</button>
+        </div>
+      </div>
+
+      <div id="file-error" class="file-error" role="alert" hidden>
+        <span id="file-error-msg"></span>
+        <button type="button" id="file-error-close" class="file-error-close" aria-label="Dismiss message">×</button>
+      </div>
+
+      <!-- Crisp OR separator -->
+      <div class="or-divider" aria-hidden="true">
+        <span class="or-pill">OR</span>
+      </div>
+
+      <!-- WAY 2: Copy two numbers from your slicer -->
+      <div class="slicer-block">
+        <div class="inputs-row">
+          <div class="field-group">
+            <label class="field-label" for="grams-input">
+              <span class="field-label-primary">
+                <span class="primary-dot" aria-hidden="true"></span>
+                Filament weight
+              </span>
+            </label>
+            <div id="grams-box" class="unit-box is-primary">
+              <input type="number" id="grams-input" min="0.1" max="50000" step="any" inputmode="decimal" placeholder="e.g. 45" autocomplete="off">
+              <span class="unit-suffix">g</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">
+              <span>Print time</span>
+              <span class="field-optional">optional</span>
+            </div>
+            <div class="time-pair">
+              <div class="unit-box">
+                <input type="number" id="hours-input" min="0" max="500" step="1" inputmode="numeric" placeholder="—" aria-label="Print hours" autocomplete="off">
+                <span class="unit-suffix">h</span>
+              </div>
+              <div class="unit-box">
+                <input type="number" id="mins-input" min="0" max="59" step="1" inputmode="numeric" placeholder="—" aria-label="Print minutes" autocomplete="off">
+                <span class="unit-suffix">m</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Helper 1: Slicer Corner Mirror toggle -->
+        <div class="helper-row">
+          <button type="button" id="slicer-help-btn" class="slicer-help-btn" aria-expanded="false" aria-controls="slicer-guide">
+            <svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="7.5" stroke="currentColor" stroke-width="1.9"/>
+              <path d="M7.2 7.1a1.9 1.9 0 013.6.7c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="9" cy="13.2" r="1" fill="currentColor"/>
+            </svg>
+            <span>Where do I find grams?</span>
+            <span class="slicer-help-chev" aria-hidden="true">▾</span>
+          </button>
+          <span id="time-auto-hint" class="time-auto-hint" hidden></span>
+        </div>
+
+        <!-- Expandable Slicer Corner Mirror SVG -->
+        <div id="slicer-guide" class="slicer-guide" hidden>
+          <svg class="slicer-guide-svg" viewBox="0 0 490 120" role="img" aria-label="Slicer bottom-right preview panel diagram showing red circles around Total filament 127 g and Time 5h 20m">
+            <!-- Slicer window viewport backdrop -->
+            <rect x="0" y="0" width="490" height="120" rx="6" fill="#20252C"/>
+
+            <!-- Subtle build plate isometric grid on left background -->
+            <g stroke="#2F3742" stroke-width="1">
+              <line x1="8" y1="88" x2="112" y2="54"/>
+              <line x1="26" y1="106" x2="140" y2="68"/>
+              <line x1="56" y1="116" x2="164" y2="80"/>
+              <line x1="22" y1="70" x2="118" y2="116"/>
+              <line x1="66" y1="56" x2="162" y2="104"/>
+            </g>
+
+            <!-- Mini Preview tab pill top-left -->
+            <rect x="10" y="9" width="84" height="22" rx="5" fill="#173832" stroke="#2D6E62" stroke-width="1"/>
+            <circle cx="22" cy="20" r="3.5" fill="#3ED6B6"/>
+            <text x="32" y="25" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#B9F5E8">Preview</text>
+
+            <!-- Small clean 3D part icon cleanly beside Preview pill (zero overlap!) -->
+            <g transform="translate(114, 7) scale(0.72)">
+              <path d="M18 4 L34 11 L34 23 L18 16 Z" fill="#D9481E"/>
+              <path d="M2 11 L18 4 L18 16 L2 23 Z" fill="#F2724B"/>
+              <path d="M2 11 L18 4 L34 11 L18 18 Z" fill="#FA9E7E"/>
+            </g>
+
+            <!-- Left callout pills + crisp arrows pointing straight into the red circles -->
+            <rect x="10" y="42" width="150" height="26" rx="13" fill="#D9481E"/>
+            <text x="85" y="60" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">1. Filament weight</text>
+            <path d="M163 55 L192 55" stroke="#F0562B" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M186 50 L193 55 L186 60" fill="none" stroke="#F0562B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <rect x="10" y="80" width="150" height="26" rx="13" fill="#2C343F" stroke="#F0562B" stroke-width="1.6"/>
+            <text x="85" y="98" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">2. Time (optional)</text>
+            <path d="M163 93 L192 93" stroke="#F0562B" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M186 88 L193 93 L186 98" fill="none" stroke="#F0562B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <!-- Bottom-right Slicer Summary Panel -->
+            <rect x="198" y="8" width="282" height="104" rx="8" fill="#13171C" stroke="#47515F" stroke-width="1.4"/>
+            <rect x="198" y="8" width="282" height="24" rx="8" fill="#1C222A"/>
+            <rect x="198" y="24" width="282" height="8" fill="#1C222A"/>
+            <text x="210" y="25" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="800" fill="#A5B0BE">Slice Summary · bottom-right</text>
+
+            <!-- Row 1: Total filament: 127 g -->
+            <text x="210" y="60" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="600" fill="#CFD7E0">Total filament:</text>
+            <text x="415" y="61" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="800" fill="#FFFFFF">127 g</text>
+            <ellipse cx="415" cy="55" rx="40" ry="15" fill="none" stroke="#F0562B" stroke-width="2.8"/>
+
+            <!-- Divider inside summary card -->
+            <line x1="210" y1="74" x2="468" y2="74" stroke="#28303B" stroke-width="1"/>
+
+            <!-- Row 2: Time: 5h 20m -->
+            <text x="210" y="97" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="600" fill="#CFD7E0">Time:</text>
+            <text x="415" y="98" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="800" fill="#FFFFFF">5h 20m</text>
+            <ellipse cx="415" cy="92" rx="48" ry="15" fill="none" stroke="#F0562B" stroke-width="2.8"/>
+          </svg>
+          <p class="slicer-guide-caption">
+            <strong>Bambu Studio · Orca · PrusaSlicer · Cura:</strong> click Slice, then check the bottom-right corner.
+          </p>
+        </div>
+
+        <!-- Helper 2: Quick size chips -->
+        <div class="size-block">
+          <div class="size-label">Don't have a slicer? Pick a size:</div>
+          <div class="size-chips" id="size-chips" role="group" aria-label="Common print sizes">
+            <button type="button" class="size-chip" data-size="keychain" aria-pressed="false"><strong>15g</strong> Keychain</button>
+            <button type="button" class="size-chip" data-size="stand" aria-pressed="false"><strong>45g</strong> Stand</button>
+            <button type="button" class="size-chip" data-size="planter" aria-pressed="false"><strong>125g</strong> Planter</button>
+            <button type="button" class="size-chip" data-size="bin" aria-pressed="false"><strong>280g</strong> Bin</button>
+            <button type="button" class="size-chip" data-size="helmet" aria-pressed="false"><strong>750g</strong> Helmet</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filament selector + editable spool price at bottom of Step 1 -->
+      <div class="filament-block">
+        <div class="filament-head">
+          <label class="filament-label" for="spool-price-input" id="filament-price-label">PLA spool</label>
+          <div class="spool-price-ctrl">
+            <div class="mini-price-box">
+              <span class="mini-price-prefix">$</span>
+              <input type="number" id="spool-price-input" min="0" max="1000" step="0.5" value="20" inputmode="decimal" aria-label="Spool price in dollars">
+            </div>
+            <select id="spool-size-select" class="spool-size-select" aria-label="Spool weight">
+              <option value="1000" selected>/ 1 kg</option>
+              <option value="500">/ 0.5 kg</option>
+              <option value="250">/ 250 g</option>
+            </select>
+          </div>
+        </div>
+        <div id="swatch-row" class="swatch-row" role="group" aria-label="Filament presets"></div>
+      </div>
+    </section>
+
+    <!-- BOLD DIRECTIONAL CONNECTOR -->
+    <div id="connector" class="connector" aria-hidden="true">
+      <div class="connector-track">
+        <div class="connector-badge">
+          <svg class="arrow-desktop" width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12h14m0 0l-5.5-5.5M19 12l-5.5 5.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="arrow-phone" width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 5v14m0 0l-5.5-5.5M12 19l5.5-5.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: YOUR PRINT COST (Calm warm-linen read-only output tray) -->
+    <section id="step-output" class="step-output" aria-labelledby="step2-heading" aria-live="polite">
+      <div>
+        <div class="step-head">
+          <div class="step-head-left">
+            <span class="step-badge step-badge-output" aria-hidden="true">2</span>
+            <h2 id="step2-heading" class="step-title">Step 2 · Your print cost</h2>
+          </div>
+          <span id="source-tag" class="source-tag" hidden></span>
+        </div>
+
+        <!-- Calm empty state before any input -->
+        <div id="output-empty" class="output-empty">
+          <div class="empty-top">
+            <div class="empty-spool-ghost" aria-hidden="true">
+              <svg viewBox="0 0 112 112">
+                <circle cx="56" cy="56" r="51" fill="#E7E0CF" stroke="#BEB49E" stroke-width="2" stroke-dasharray="5 4"/>
+                <circle cx="56" cy="56" r="35" fill="none" stroke="#D9D0BC" stroke-width="16"/>
+                <circle cx="56" cy="56" r="22" fill="#EFE9DB" stroke="#BEB49E" stroke-width="1.8"/>
+                <text x="56" y="61" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="800" fill="#9A8F7A">—%</text>
+              </svg>
+            </div>
+            <div>
+              <div class="empty-figure">$—.—</div>
+              <p class="empty-prompt-title">Waiting for your print</p>
+              <p class="empty-prompt-sub">
+                Enter grams, pick a size, or drop a file
+                <span class="dir-desktop">on the left.</span>
+                <span class="dir-phone">above.</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="empty-bar-preview" aria-hidden="true">
+            <div class="empty-bar-track"></div>
+            <div class="empty-bar-labels">
+              <span class="empty-bar-key"><span class="swatch-ghost seg-plastic"></span>Plastic</span>
+              <span class="empty-bar-key"><span class="swatch-ghost seg-power"></span>Electricity</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live calculated result -->
+        <div id="output-live" class="output-live" hidden>
+          <div class="hero-block">
+            <span id="hero-amount" class="hero-amount">$0.93</span>
+            <span id="hero-unit" class="hero-unit">for this print</span>
+          </div>
+
+          <div class="cost-section">
+            <div id="cost-bar" class="cost-bar" role="img" aria-label="Plastic and electricity cost bar"></div>
+            <div class="cost-rows">
+              <div class="cost-row">
+                <div class="cost-row-left">
+                  <span class="cost-swatch seg-plastic" aria-hidden="true"></span>
+                  <span class="cost-row-name">Plastic</span>
+                  <span id="plastic-detail" class="cost-row-detail"></span>
+                </div>
+                <div class="cost-row-right">
+                  <span id="plastic-val" class="cost-row-val">$0.90</span>
+                  <span id="plastic-pct" class="cost-row-pct">97%</span>
+                </div>
+              </div>
+
+              <div class="cost-row">
+                <div class="cost-row-left">
+                  <span class="cost-swatch seg-power" aria-hidden="true"></span>
+                  <span class="cost-row-name">Electricity</span>
+                </div>
+                <div class="cost-row-right">
+                  <span id="power-val" class="cost-row-val">$0.03</span>
+                  <span id="power-pct" class="cost-row-pct">3%</span>
+                </div>
+              </div>
+
+              <div class="power-meta-row">
+                <span id="power-detail">2 h 0 m · 100 W · $0.15/kWh</span>
+                <button type="button" id="power-edit-btn" class="inline-edit-btn" aria-expanded="false">edit</button>
+              </div>
+
+              <div id="power-editor" class="power-editor" hidden>
+                <label class="power-mini-field">
+                  <span>Printer draw</span>
+                  <div class="power-mini-input">
+                    <input type="number" id="watts-input" min="0" max="3000" step="10" value="100">
+                    <span>W</span>
+                  </div>
+                </label>
+                <label class="power-mini-field">
+                  <span>Power rate</span>
+                  <div class="power-mini-input">
+                    <span>$</span>
+                    <input type="number" id="electric-input" min="0" max="2" step="0.01" value="0.15">
+                    <span>/kWh</span>
+                  </div>
+                </label>
+                <button type="button" id="power-done-btn" class="power-done-btn">Done</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="spool-panel">
+            <div id="spool-ring-wrap" class="spool-ring-wrap" aria-hidden="true"></div>
+            <div class="spool-facts">
+              <div id="spool-headline" class="spool-headline">45 g PLA</div>
+              <div id="spool-line-1" class="spool-line">955 g left on a 1 kg spool</div>
+              <div id="spool-line-2" class="spool-line">~22 prints from one spool</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <a class="next-studio-link" href="../landing.html">
+        <span>Need batch plates, a buyer quote, or printer payback?</span>
+        <span class="next-studio-arrow" aria-hidden="true">→</span>
+      </a>
+    </section>
+
+  </div>
+</main>
+
+<script src="parser.js"></script>
+<script>
+'use strict';
+
+(() => {
+  const PRESET_SIZES = {
+    keychain: { label: '15g Keychain', grams: 15, hours: 0, mins: 40 },
+    stand:    { label: '45g Stand',    grams: 45, hours: 2, mins: 0 },
+    planter:  { label: '125g Planter', grams: 125, hours: 5, mins: 20 },
+    bin:      { label: '280g Bin',     grams: 280, hours: 11, mins: 30 },
+    helmet:   { label: '750g Helmet',  grams: 750, hours: 28, mins: 0 }
+  };
+
+  const SWATCHES = [
+    { id: 'PLA',  label: 'PLA',  price: 20, spoolG: 1000, color: '#D9481E' },
+    { id: 'PETG', label: 'PETG', price: 24, spoolG: 1000, color: '#0E5A52' },
+    { id: 'ABS',  label: 'ABS',  price: 26, spoolG: 1000, color: '#234E82' },
+    { id: 'TPU',  label: 'TPU',  price: 32, spoolG: 1000, color: '#6E4B9E' }
+  ];
+
+  const state = {
+    gramsRaw: '',
+    hoursRaw: '',
+    minsRaw: '',
+    activeSizeId: null,
+    loadedFile: null,
+    material: 'PLA',
+    color: '#D9481E',
+    spoolPrice: 20,
+    spoolG: 1000,
+    importedMat: null, // { id, label, price, spoolG, color } when a specialty file material is loaded
+    watts: 100,
+    electric: 0.15
+  };
+
+  const $ = id => document.getElementById(id);
+  const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
+  function money(n) {
+    const v = Math.abs(n) < 0.00001 ? 0 : n;
+    return usd.format(v);
+  }
+
+  function rc(v) {
+    return Math.round(v * 100) / 100;
+  }
+
+  function fmtGrams(g) {
+    if (g >= 100 || Math.abs(g - Math.round(g)) < 0.05) {
+      return Math.round(g).toLocaleString('en-US');
+    }
+    return Number(g.toFixed(2)).toLocaleString('en-US');
+  }
+
+  function fmtDur(totalMins) {
+    const m = Math.max(0, Math.round(totalMins));
+    const h = Math.floor(m / 60);
+    const rem = m % 60;
+    if (h === 0) return rem + ' m';
+    if (rem === 0) return h.toLocaleString('en-US') + ' h';
+    return h.toLocaleString('en-US') + ' h ' + rem + ' m';
+  }
+
+  function spoolSizeLabel(g) {
+    if (g === 1000) return '1 kg';
+    if (g === 500) return '0.5 kg';
+    if (g === 250) return '250 g';
+    return g >= 1000 ? (g / 1000) + ' kg' : g + ' g';
+  }
+
+  function estimateMinsFromGrams(grams) {
+    return Math.max(10, Math.round((grams / 22) * 60));
+  }
+
+  function buildSpoolSvg(usedGrams, spoolG, color) {
+    const pct = (usedGrams / Math.max(1, spoolG)) * 100;
+    const clamped = Math.min(100, Math.max(0, pct));
+    const r = 36;
+    const circ = 2 * Math.PI * r;
+    const dash = (clamped / 100) * circ;
+    const centerText = pct >= 100
+      ? (usedGrams / spoolG).toFixed(1) + '×'
+      : (pct < 1 ? '<1%' : Math.round(pct) + '%');
+
+    return `<svg viewBox="0 0 112 112">
+      <circle cx="56" cy="56" r="52" fill="#E6DEC9" stroke="#111315" stroke-width="2.2"/>
+      <circle cx="56" cy="56" r="36" fill="none" stroke="#D3C9B4" stroke-width="18"/>
+      <circle cx="56" cy="56" r="36" fill="none" stroke="${color}" stroke-width="18"
+        stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}"
+        transform="rotate(-90 56 56)"/>
+      <circle cx="56" cy="56" r="45" fill="none" stroke="#111315" stroke-width="1.3" opacity="0.22"/>
+      <circle cx="56" cy="56" r="27" fill="none" stroke="#111315" stroke-width="1.3" opacity="0.22"/>
+      <circle cx="56" cy="56" r="23" fill="#FBF9F4" stroke="#111315" stroke-width="2"/>
+      <text x="56" y="61" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="800" fill="#111315">${centerText}</text>
+    </svg>`;
+  }
+
+  function buildFileIconSvg(kind) {
+    if (kind === 'stl-estimate') {
+      return `<svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M18 5L30 11.5V24.5L18 31L6 24.5V11.5L18 5Z" stroke="#111315" stroke-width="2.2" stroke-linejoin="round" fill="#FCECE7"/>
+        <path d="M18 18L30 11.5M18 18L6 11.5M18 18V31" stroke="#D9481E" stroke-width="2"/>
+      </svg>`;
+    }
+    return `<svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <rect x="6" y="7" width="24" height="22" rx="3" stroke="#111315" stroke-width="2.2" fill="#EFE9DB"/>
+      <path d="M11 14h14M11 19h10M11 24h7" stroke="#D9481E" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+  }
+
+  function showFileError(msg) {
+    const el = $('file-error');
+    if (!msg) {
+      el.hidden = true;
+      $('file-error-msg').textContent = '';
+      return;
+    }
+    $('file-error-msg').textContent = msg;
+    el.hidden = false;
+  }
+
+  function renderSwatches() {
+    const list = [...SWATCHES];
+    if (state.importedMat && !list.some(sw => sw.id === state.importedMat.id)) {
+      list.unshift(state.importedMat);
+    }
+
+    const row = $('swatch-row');
+    row.classList.toggle('has-imported', list.length > 4);
+    row.innerHTML = list.map(sw => {
+      const active = state.material === sw.id;
+      return `<button type="button" class="swatch-btn" data-mat="${escapeHtml(sw.id)}" aria-pressed="${active}">
+        <span class="mat-dot" style="background:${sw.color}"></span>
+        <span>${escapeHtml(sw.label)} $${sw.price}</span>
+      </button>`;
+    }).join('');
+
+    row.querySelectorAll('.swatch-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.mat;
+        const found = list.find(sw => sw.id === id);
+        if (!found) return;
+        state.material = found.id;
+        state.color = found.color;
+        state.spoolPrice = found.price;
+        state.spoolG = found.spoolG;
+        $('spool-price-input').value = String(found.price);
+        $('spool-size-select').value = String(found.spoolG);
+        render();
+      });
+    });
+  }
+
+  function renderLoadedFile() {
+    const f = state.loadedFile;
+    if (!f) {
+      $('drop-well').hidden = false;
+      $('loaded-file-card').hidden = true;
+      return;
+    }
+    $('drop-well').hidden = true;
+    $('loaded-file-card').hidden = false;
+
+    const thumb = $('loaded-thumb');
+    if (f.imgUrl) {
+      thumb.innerHTML = `<img src="${f.imgUrl}" alt="Sliced build plate preview">`;
+    } else {
+      thumb.innerHTML = buildFileIconSvg(f.kind);
+    }
+
+    const tag = $('loaded-kind-tag');
+    if (f.kind === 'stl-estimate') {
+      tag.textContent = '3D MODEL ESTIMATE';
+      tag.classList.add('is-estimate');
+    } else {
+      tag.textContent = f.plateCount > 1 ? `${f.plateCount} SLICED PLATES` : 'SLICED PLATE';
+      tag.classList.remove('is-estimate');
+    }
+
+    $('loaded-mat-chip').innerHTML = `<span class="mat-dot" style="background:${f.color}"></span>${escapeHtml(f.material)}`;
+
+    const partText = f.parts && f.parts.length > 1
+      ? `${f.parts.length} objects: ${f.parts.join(', ')}`
+      : (f.parts && f.parts[0]) || f.filename;
+    $('loaded-name').textContent = partText;
+
+    if (f.kind === 'stl-estimate') {
+      $('loaded-sub').textContent = `${f.dims ? f.dims + ' · ' : ''}est. 15% infill · ${fmtGrams(f.weight)} g`;
+    } else {
+      $('loaded-sub').textContent = `${fmtGrams(f.weight)} g · ${fmtDur(f.hours * 60 + f.mins)} · read offline`;
+    }
+  }
+
+  function render() {
+    const grams = parseFloat(state.gramsRaw);
+    const hasPrint = Number.isFinite(grams) && grams > 0;
+
+    // Input highlight state
+    $('grams-box').classList.toggle('is-filled', hasPrint);
+    $('reset-all-btn').hidden = !hasPrint && !state.loadedFile;
+
+    // Sync size chip active states
+    document.querySelectorAll('.size-chip').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.size === state.activeSizeId));
+    });
+
+    // Filament price label & swatches
+    $('filament-price-label').textContent = `${state.material} spool`;
+    renderSwatches();
+    renderLoadedFile();
+
+    // Handle optional auto-estimated print time
+    const timeBlank = state.hoursRaw.trim() === '' && state.minsRaw.trim() === '';
+    let totalMins = 0;
+    let timeEstimated = false;
+
+    if (hasPrint) {
+      if (timeBlank) {
+        totalMins = estimateMinsFromGrams(grams);
+        timeEstimated = true;
+        const estH = Math.floor(totalMins / 60);
+        const estM = totalMins % 60;
+        $('hours-input').placeholder = String(estH);
+        $('mins-input').placeholder = String(estM);
+        $('time-auto-hint').textContent = `Time est. ${fmtDur(totalMins)}`;
+        $('time-auto-hint').hidden = false;
+      } else {
+        const h = Math.max(0, parseInt(state.hoursRaw, 10) || 0);
+        const m = Math.max(0, parseInt(state.minsRaw, 10) || 0);
+        totalMins = h * 60 + m;
+        $('hours-input').placeholder = '—';
+        $('mins-input').placeholder = '—';
+        $('time-auto-hint').hidden = true;
+      }
+    } else {
+      $('hours-input').placeholder = '—';
+      $('mins-input').placeholder = '—';
+      $('time-auto-hint').hidden = true;
+    }
+
+    // Connector & Step 2 live transition
+    $('connector').classList.toggle('is-live', hasPrint);
+    $('step-output').classList.toggle('is-live', hasPrint);
+    $('output-empty').hidden = hasPrint;
+    $('output-live').hidden = !hasPrint;
+
+    if (!hasPrint) {
+      $('source-tag').hidden = true;
+      return;
+    }
+
+    // Compute exact plastic + electricity cost
+    const spoolPrice = Math.max(0, Number(state.spoolPrice) || 0);
+    const spoolG = Math.max(1, Number(state.spoolG) || 1000);
+    const watts = Math.max(0, Number(state.watts) || 0);
+    const electric = Math.max(0, Number(state.electric) || 0);
+
+    const plastic = rc(grams * (spoolPrice / spoolG));
+    const power = rc((totalMins / 60) * (watts / 1000) * electric);
+    const total = rc(plastic + power);
+
+    // Source badge in Step 2 header
+    const srcTag = $('source-tag');
+    srcTag.hidden = false;
+    if (state.loadedFile) {
+      srcTag.textContent = state.loadedFile.kind === 'stl-estimate'
+        ? 'STL estimate'
+        : `${fmtGrams(grams)} g · ${state.material}`;
+    } else if (state.activeSizeId && PRESET_SIZES[state.activeSizeId]) {
+      srcTag.textContent = PRESET_SIZES[state.activeSizeId].label;
+    } else {
+      srcTag.textContent = 'Your numbers';
+    }
+
+    // Hero figure & unit
+    $('hero-amount').textContent = money(total);
+    if (state.loadedFile && state.loadedFile.parts && state.loadedFile.parts.length > 1) {
+      $('hero-unit').textContent = `for this plate (${state.loadedFile.parts.length} parts)`;
+    } else {
+      $('hero-unit').textContent = 'for this print';
+    }
+
+    // Cost bar segments
+    const plasticPctRaw = total > 0 ? (plastic / total) * 100 : 100;
+    const powerPctRaw = total > 0 ? (power / total) * 100 : 0;
+
+    const segs = [];
+    if (plastic > 0 || total === 0) {
+      const w = power > 0 ? Math.max(plasticPctRaw, 3) : 100;
+      segs.push(`<div class="cost-seg seg-plastic" style="width:${w.toFixed(2)}%"></div>`);
+    }
+    if (power > 0) {
+      const w = plastic > 0 ? Math.max(powerPctRaw, 3) : 100;
+      segs.push(`<div class="cost-seg seg-power" style="width:${w.toFixed(2)}%"></div>`);
+    }
+    $('cost-bar').innerHTML = segs.join('');
+
+    const plasticPct = total > 0 ? Math.round(plasticPctRaw) : 100;
+    const powerPct = total > 0 ? Math.max(power > 0 ? 1 : 0, 100 - plasticPct) : 0;
+    const adjPlasticPct = power > 0 && plasticPct === 100 ? 99 : plasticPct;
+
+    $('plastic-val').textContent = money(plastic);
+    $('plastic-pct').textContent = adjPlasticPct + '%';
+    $('plastic-detail').textContent = `(${fmtGrams(grams)} g · $${spoolPrice}/${spoolSizeLabel(spoolG)})`;
+
+    $('power-val').textContent = money(power);
+    $('power-pct').textContent = power === 0 ? '0%' : (powerPctRaw < 1 ? '<1%' : powerPct + '%');
+
+    const durPrefix = timeEstimated ? 'est. ' : '';
+    $('power-detail').textContent = `${durPrefix}${fmtDur(totalMins)} · ${watts} W · $${electric.toFixed(2)}/kWh`;
+
+    // Spool Ring & physical facts
+    $('spool-ring-wrap').innerHTML = buildSpoolSvg(grams, spoolG, state.color);
+    $('spool-headline').textContent = `${fmtGrams(grams)} g ${state.material}`;
+
+    const sizeLbl = spoolSizeLabel(spoolG);
+    if (grams <= spoolG) {
+      const left = Math.max(0, Math.round(spoolG - grams));
+      const printsPerSpool = Math.floor(spoolG / grams);
+      $('spool-line-1').textContent = `${left.toLocaleString('en-US')} g left on a ${sizeLbl} spool`;
+      $('spool-line-2').textContent = printsPerSpool >= 2
+        ? `~${printsPerSpool.toLocaleString('en-US')} prints from one spool`
+        : `Uses nearly a full ${sizeLbl} spool`;
+    } else {
+      const spoolsNeeded = (grams / spoolG).toFixed(2);
+      $('spool-line-1').textContent = `${spoolsNeeded} × ${sizeLbl} spools needed`;
+      $('spool-line-2').textContent = `More than one ${sizeLbl} spool`;
+    }
+  }
+
+  async function handleFile(file) {
+    if (!file) return;
+    showFileError('');
+    try {
+      const parsed = await window.PrintFileParser.parseFile(file);
+      if (state.loadedFile && state.loadedFile.imgUrl) {
+        URL.revokeObjectURL(state.loadedFile.imgUrl);
+      }
+      state.loadedFile = parsed;
+      state.activeSizeId = null;
+      state.gramsRaw = String(parsed.weight);
+      state.hoursRaw = String(parsed.hours);
+      state.minsRaw = String(parsed.mins);
+
+      $('grams-input').value = state.gramsRaw;
+      $('hours-input').value = state.hoursRaw;
+      $('mins-input').value = state.minsRaw;
+
+      const matKey = parsed.material || 'PLA';
+      const preset = SWATCHES.find(sw => sw.id === matKey);
+      const defaults = (window.PrintFileParser.MATERIAL_DEFAULTS && window.PrintFileParser.MATERIAL_DEFAULTS[matKey]) || null;
+
+      if (preset) {
+        state.material = preset.id;
+        state.color = parsed.color || preset.color;
+        state.spoolPrice = preset.price;
+        state.spoolG = preset.spoolG;
+        state.importedMat = null;
+      } else {
+        const price = parsed.suggestedPrice || (defaults && defaults.price) || 35;
+        const spoolG = parsed.suggestedSpoolG || (defaults && defaults.spoolG) || 1000;
+        const color = parsed.color || (defaults && defaults.color) || '#2B3036';
+        state.material = matKey;
+        state.color = color;
+        state.spoolPrice = price;
+        state.spoolG = spoolG;
+        state.importedMat = { id: matKey, label: matKey, price, spoolG, color };
+      }
+
+      $('spool-price-input').value = String(state.spoolPrice);
+      $('spool-size-select').value = String(state.spoolG);
+      render();
+    } catch (err) {
+      showFileError(err && err.message ? err.message : 'Could not read this file.');
+    }
+  }
+
+  function clearFileOnly() {
+    if (state.loadedFile && state.loadedFile.imgUrl) {
+      URL.revokeObjectURL(state.loadedFile.imgUrl);
+    }
+    state.loadedFile = null;
+    state.importedMat = null;
+    state.gramsRaw = '';
+    state.hoursRaw = '';
+    state.minsRaw = '';
+    state.activeSizeId = null;
+    state.material = 'PLA';
+    state.color = '#D9481E';
+    state.spoolPrice = 20;
+    state.spoolG = 1000;
+    $('file-input').value = '';
+    $('grams-input').value = '';
+    $('hours-input').value = '';
+    $('mins-input').value = '';
+    $('spool-price-input').value = '20';
+    $('spool-size-select').value = '1000';
+    showFileError('');
+    render();
+  }
+
+  // Event wiring
+  const dropWell = $('drop-well');
+  const fileInput = $('file-input');
+
+  dropWell.addEventListener('click', () => fileInput.click());
+  dropWell.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      fileInput.click();
+    }
+  });
+
+  $('replace-file-btn').addEventListener('click', () => fileInput.click());
+  $('clear-file-btn').addEventListener('click', clearFileOnly);
+  $('reset-all-btn').addEventListener('click', clearFileOnly);
+  $('file-error-close').addEventListener('click', () => showFileError(''));
+
+  fileInput.addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (file) handleFile(file);
+  });
+
+  // Drag & drop on drop well + whole page
+  let dragDepth = 0;
+  window.addEventListener('dragenter', e => {
+    e.preventDefault();
+    dragDepth++;
+    $('drop-overlay').hidden = false;
+  });
+  window.addEventListener('dragover', e => {
+    e.preventDefault();
+  });
+  window.addEventListener('dragleave', () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) $('drop-overlay').hidden = true;
+  });
+  window.addEventListener('drop', e => {
+    e.preventDefault();
+    dragDepth = 0;
+    $('drop-overlay').hidden = true;
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+
+  // Number inputs
+  $('grams-input').addEventListener('input', e => {
+    state.gramsRaw = e.target.value;
+    state.activeSizeId = null;
+    render();
+  });
+
+  $('hours-input').addEventListener('input', e => {
+    state.hoursRaw = e.target.value;
+    state.activeSizeId = null;
+    render();
+  });
+
+  $('mins-input').addEventListener('input', e => {
+    state.minsRaw = e.target.value;
+    state.activeSizeId = null;
+    render();
+  });
+
+  // Size chips
+  document.querySelectorAll('.size-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.size;
+      const preset = PRESET_SIZES[id];
+      if (!preset) return;
+      if (state.loadedFile) {
+        if (state.loadedFile.imgUrl) URL.revokeObjectURL(state.loadedFile.imgUrl);
+        state.loadedFile = null;
+        $('file-input').value = '';
+      }
+      state.activeSizeId = id;
+      state.gramsRaw = String(preset.grams);
+      state.hoursRaw = String(preset.hours);
+      state.minsRaw = String(preset.mins);
+      $('grams-input').value = state.gramsRaw;
+      $('hours-input').value = state.hoursRaw;
+      $('mins-input').value = state.minsRaw;
+      showFileError('');
+      render();
+    });
+  });
+
+  // Slicer Corner Mirror toggle
+  const helpBtn = $('slicer-help-btn');
+  const guideEl = $('slicer-guide');
+  helpBtn.addEventListener('click', () => {
+    const open = guideEl.hidden;
+    guideEl.hidden = !open;
+    helpBtn.setAttribute('aria-expanded', String(open));
+  });
+
+  // Spool price & size
+  $('spool-price-input').addEventListener('input', e => {
+    const v = parseFloat(e.target.value);
+    state.spoolPrice = Number.isFinite(v) && v >= 0 ? v : 0;
+    render();
+  });
+
+  $('spool-size-select').addEventListener('change', e => {
+    state.spoolG = Number(e.target.value) || 1000;
+    render();
+  });
+
+  // Power assumptions inline editor
+  const powerBtn = $('power-edit-btn');
+  const powerEditor = $('power-editor');
+  powerBtn.addEventListener('click', () => {
+    const open = powerEditor.hidden;
+    powerEditor.hidden = !open;
+    powerBtn.setAttribute('aria-expanded', String(open));
+  });
+  $('power-done-btn').addEventListener('click', () => {
+    powerEditor.hidden = true;
+    powerBtn.setAttribute('aria-expanded', 'false');
+  });
+  $('watts-input').addEventListener('input', e => {
+    const v = parseFloat(e.target.value);
+    state.watts = Number.isFinite(v) && v >= 0 ? v : 0;
+    render();
+  });
+  $('electric-input').addEventListener('input', e => {
+    const v = parseFloat(e.target.value);
+    state.electric = Number.isFinite(v) && v >= 0 ? v : 0;
+    render();
+  });
+
+  // Initial render
+  render();
+})();
+</script>
+</body>
+</html>
