@@ -8,7 +8,6 @@
   "paths": [
     "live"
   ],
-  "revision": "332c8e9580b217d94da0b45538feb8fd9b2ec7ed",
   "studies": [
     "research/print-studio/index.html",
     "research/print-studio/alternative.html"
@@ -22,7 +21,7 @@
       "kind": "search",
       "ad": [
         "3D Printing Cost Calculator",
-        "Use slicer grams and time. Compare spools and see how printer payback changes your cost.",
+        "Drop a .gcode.3mf or .stl file, type slicer grams and time, or pick an everyday size to see print cost.",
         "3d-printing/cost"
       ],
       "challenge": "A borrowed printer and a new machine use the same spool. How much would each print cost?",
