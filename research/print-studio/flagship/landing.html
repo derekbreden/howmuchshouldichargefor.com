@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>3D Printing Cost Calculator — Spool, Printer &amp; Your Time</title>
+<title>3D Printing Cost Calculator — Filament, Power &amp; Fair Quotes</title>
 <link rel="stylesheet" href="flagship.css">
 <script defer src="flagship.js"></script>
 </head>
@@ -21,6 +21,7 @@
   </div>
 </div>
 
+<!-- ELEMENT 1: QUIET TOP BAR -->
 <header class="topbar">
   <div class="wrap topbar-inner">
     <div class="brand-group">
@@ -31,8 +32,9 @@
         </svg>
       </span>
       <span class="brand-name">3D PRINTING COST</span>
-      <span id="source-pill" class="source-pill">Example: 8 planters (3/plate)</span>
-      <button type="button" id="reset-example" class="link-reset" hidden>Reset example</button>
+      <span id="example-note" class="example-note"><span class="ex-desktop">· Example numbers</span><span class="ex-mobile">· Example</span></span>
+      <span id="file-pill" class="source-pill loaded" hidden></span>
+      <button type="button" id="clear-file-btn" class="link-reset" hidden>Clear file</button>
     </div>
     <div class="topbar-actions">
       <input type="file" id="file-input" accept=".3mf,.gcode" hidden>
@@ -40,8 +42,8 @@
         <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
           <path d="M10 13V4m0 0L6.5 7.5M10 4l3.5 3.5M3.5 14v1.5A1.5 1.5 0 005 17h10a1.5 1.5 0 001.5-1.5V14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span class="label-desktop">Drop .gcode.3mf</span>
-        <span class="label-mobile">Import .3mf</span>
+        <span class="label-desktop">Import .gcode.3mf</span>
+        <span class="label-mobile">.gcode.3mf</span>
       </button>
     </div>
   </div>
@@ -49,107 +51,37 @@
 </header>
 
 <main class="wrap bench">
-  <!-- HERO ANSWER + LABELED COST RULER -->
-  <section class="hero" aria-label="Cost summary">
-    <p id="hero-context" class="hero-context"></p>
+  <!-- ELEMENT 2: THE GIANT ANSWER + HONEST MINIMAL COST RULER -->
+  <section class="hero" aria-label="Print cost summary">
+    <div id="active-layers-bar" class="active-layers-bar" hidden></div>
 
     <div class="hero-row">
       <div class="hero-figure-wrap">
         <div class="hero-num-line">
-          <span id="hero-amount" class="hero-amount">$2.04</span>
-          <span id="hero-unit" class="hero-unit">/ piece</span>
+          <span id="hero-amount" class="hero-amount">$2.62</span>
+          <span id="hero-unit" class="hero-unit">for this print</span>
         </div>
-        <div id="hero-pair" class="hero-pair"></div>
+        <div id="hero-pair" class="hero-pair" hidden></div>
       </div>
 
-      <div class="scope-switch" role="group" aria-label="Cost view">
+      <!-- Hidden on Screen 1; appears ONLY when Batch Qty > 1 -->
+      <div id="scope-switch" class="scope-switch" role="group" aria-label="Cost view" hidden>
         <button type="button" data-scope="piece" aria-pressed="true" id="scope-piece-btn">Per piece</button>
-        <button type="button" data-scope="plate" aria-pressed="false" id="scope-plate-btn">Per plate (3)</button>
-        <button type="button" data-scope="order" aria-pressed="false" id="scope-order-btn">8-piece order</button>
+        <button type="button" data-scope="plate" aria-pressed="false" id="scope-plate-btn">Per plate (1)</button>
+        <button type="button" data-scope="order" aria-pressed="false" id="scope-order-btn">Order total</button>
       </div>
     </div>
 
-    <!-- High-Contrast Labeled Cost Ruler -->
     <div class="ruler-block">
       <div id="cost-bar" class="cost-bar" role="img" aria-label="Cost breakdown bar"></div>
       <div id="cost-legend" class="cost-legend"></div>
     </div>
-
-    <!-- Two Tactile One-Tap Switches + Inline Hands-On Breakdown -->
-    <div class="quick-switches">
-      <div class="switch-group">
-        <span class="switch-label">Pay myself</span>
-        <div class="seg-toggle" role="group" aria-label="Include pay for your hands-on time">
-          <button type="button" id="labor-on" aria-pressed="true">ON · $18/h</button>
-          <button type="button" id="labor-off" aria-pressed="false">OFF · $0</button>
-        </div>
-        <button type="button" id="hands-chip" class="hands-chip" aria-expanded="false">22 m hands-on · edit</button>
-      </div>
-
-      <div class="switch-group">
-        <span class="switch-label">Printer</span>
-        <div class="seg-toggle" role="group" aria-label="Include printer payoff">
-          <button type="button" id="printer-payoff" aria-pressed="true">Pay off $400 (20 h/wk)</button>
-          <button type="button" id="printer-paid" aria-pressed="false">Paid off ($0)</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Inline Editable Hands-On Time Bar (expands when tapping "22 m hands-on · edit") -->
-    <div id="hands-editor" class="hands-editor" hidden>
-      <label class="inline-mini-field">
-        <span>Bed swap / plate</span>
-        <div class="unit-input mini">
-          <input type="number" id="inline-setup-input" min="0" max="240" step="1" value="2">
-          <span class="unit-suffix">m</span>
-        </div>
-      </label>
-      <label class="inline-mini-field">
-        <span>Finish / piece</span>
-        <div class="unit-input mini">
-          <input type="number" id="inline-finish-input" min="0" max="240" step="1" value="2">
-          <span class="unit-suffix">m</span>
-        </div>
-      </label>
-      <label class="inline-mini-field">
-        <span>Hourly pay</span>
-        <div class="unit-input mini">
-          <span class="unit-prefix">$</span>
-          <input type="number" id="inline-wage-input" min="0" max="500" step="1" value="18">
-          <span class="unit-suffix">/h</span>
-        </div>
-      </label>
-      <button type="button" id="hands-done" class="btn-tiny">Done</button>
-    </div>
   </section>
 
-  <!-- PHYSICAL BENCH WORKSPACE: BUILD PLATE STRIP + FILAMENT SPOOL -->
-  <section class="workspace" id="plates" aria-label="Build plates and filament">
-    <!-- Left: Build Plate Strip -->
-    <div class="instrument plate-instrument">
-      <div class="inst-header">
-        <h2 class="inst-title">Build plates</h2>
-        <div class="steppers">
-          <div class="stepper">
-            <span class="stepper-label">Order</span>
-            <div class="stepper-ctrl">
-              <button type="button" id="qty-minus" aria-label="Decrease order quantity">−</button>
-              <input type="number" id="qty-input" min="1" max="500" step="1" value="8" aria-label="Pieces ordered">
-              <button type="button" id="qty-plus" aria-label="Increase order quantity">+</button>
-            </div>
-          </div>
-          <div class="stepper">
-            <span class="stepper-label">Per plate</span>
-            <div class="stepper-ctrl">
-              <button type="button" id="pieces-minus" aria-label="Decrease pieces per plate">−</button>
-              <input type="number" id="pieces-input" min="1" max="64" step="1" value="3" aria-label="Pieces per plate">
-              <button type="button" id="pieces-plus" aria-label="Increase pieces per plate">+</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Real .gcode.3mf extracted plate preview (hidden until file dropped) -->
+  <!-- ELEMENT 3: THE SPOOL & SLICE BENCH (3 UNMISTAKABLE INPUTS + VISUAL SPOOL) -->
+  <section class="spool-bench" aria-label="Slicer weight, print time, and filament">
+    <div class="bench-visual">
+      <!-- Real .gcode.3mf preview thumbnail (hidden until dropped) -->
       <div id="slicer-card" class="slicer-card" hidden>
         <div class="slicer-thumb-wrap" id="slicer-thumb-wrap">
           <img id="slicer-img" alt="Sliced build plate preview">
@@ -164,271 +96,428 @@
         </div>
       </div>
 
-      <!-- High-Contrast SVG Build Plate Strip -->
-      <div id="plate-strip" class="plate-strip" aria-live="polite"></div>
-
-      <!-- 1-Tap Partial vs Full Last Plate Toggle (shown whenever last plate has open slots) -->
-      <div id="partial-toggle-row" class="partial-toggle-row" hidden>
-        <div class="seg-toggle compact" role="group" aria-label="How the last partial plate is printed">
-          <button type="button" id="last-plate-partial" aria-pressed="true">Partial last plate (prorated)</button>
-          <button type="button" id="last-plate-full" aria-pressed="false">Full plate (prints 1 extra)</button>
+      <div class="spool-visual-row">
+        <div id="spool-svg-wrap" class="spool-svg-wrap" aria-hidden="true"></div>
+        <div class="spool-visual-meta">
+          <div id="spool-headline" class="spool-headline">127 g PLA</div>
+          <div id="spool-readout" class="spool-readout">873 g left on a 1 kg spool</div>
         </div>
       </div>
-
-      <p id="plate-note" class="plate-note"></p>
-      <p id="reslice-note" class="reslice-note" hidden></p>
     </div>
 
-    <!-- Right: Filament Spool & Slicer Inputs -->
-    <div class="instrument spool-instrument">
-      <div class="inst-header">
-        <h2 class="inst-title">Spool &amp; slice</h2>
-        <span id="spool-cost-tag" class="spool-cost-tag"></span>
-      </div>
+    <div class="bench-inputs">
+      <!-- Inputs 1 & 2: Filament weight + Print time -->
+      <div class="slice-inputs">
+        <label class="big-field">
+          <span id="grams-label">Filament weight</span>
+          <div class="unit-input">
+            <input type="number" id="grams-input" min="0.1" max="20000" step="any" value="127">
+            <span class="unit-suffix">g</span>
+          </div>
+        </label>
 
-      <div class="spool-stage">
-        <div id="spool-svg-wrap" class="spool-svg-wrap" aria-hidden="true"></div>
-        <div class="spool-right">
-          <div id="spool-readout" class="spool-readout"></div>
-          <div class="slice-inputs">
-            <label class="big-field">
-              <span>Grams / plate</span>
-              <div class="unit-input">
-                <input type="number" id="grams-input" min="0.1" max="20000" step="any" value="127">
-                <span class="unit-suffix">g</span>
-              </div>
-            </label>
-            <div class="big-field">
-              <span>Time / plate</span>
-              <div class="time-pair">
-                <div class="unit-input">
-                  <input type="number" id="hours-input" min="0" max="500" step="1" value="5" aria-label="Print hours per plate">
-                  <span class="unit-suffix">h</span>
-                </div>
-                <div class="unit-input">
-                  <input type="number" id="mins-input" min="0" max="59" step="1" value="20" aria-label="Print minutes per plate">
-                  <span class="unit-suffix">m</span>
-                </div>
-              </div>
+        <div class="big-field">
+          <span id="time-label">Print time</span>
+          <div class="time-pair">
+            <div class="unit-input">
+              <input type="number" id="hours-input" min="0" max="500" step="1" value="5" aria-label="Print hours">
+              <span class="unit-suffix">h</span>
+            </div>
+            <div class="unit-input">
+              <input type="number" id="mins-input" min="0" max="59" step="1" value="20" aria-label="Print minutes">
+              <span class="unit-suffix">m</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="swatch-section">
+      <!-- Subtle inline electricity disclosure -->
+      <div class="power-line">
+        <span id="power-summary">Electricity: $0.08 (100 W · $0.15/kWh)</span>
+        <button type="button" id="power-edit-btn" class="inline-link" aria-expanded="false">edit</button>
+      </div>
+      <div id="power-editor" class="power-editor" hidden>
+        <label class="mini-field">
+          <span>Printer draw</span>
+          <div class="unit-input mini">
+            <input type="number" id="watts-input" min="0" max="3000" step="10" value="100">
+            <span class="unit-suffix">W</span>
+          </div>
+        </label>
+        <label class="mini-field">
+          <span>Power rate</span>
+          <div class="unit-input mini">
+            <span class="unit-prefix">$</span>
+            <input type="number" id="electric-input" min="0" max="2" step="0.01" value="0.15">
+            <span class="unit-suffix">/kWh</span>
+          </div>
+        </label>
+        <button type="button" id="power-done-btn" class="btn-tiny">Done</button>
+      </div>
+
+      <!-- Input 3: Material presets + editable spool price & spool size -->
+      <div class="material-block">
         <div class="swatch-row" id="swatch-row" role="group" aria-label="Filament presets"></div>
 
-        <div class="spool-bottom-controls">
-          <div class="custom-spool-row">
-            <label class="custom-spool-label" for="perkg-input">
-              <span id="custom-mat-badge" class="imported-mat-badge" hidden></span>
-              <span id="custom-mat-label">PLA spool price</span>
-            </label>
-            <div class="unit-input compact">
+        <div class="custom-spool-row">
+          <label class="custom-spool-label" for="spool-price-input">
+            <span id="imported-mat-tag" class="imported-mat-tag" hidden></span>
+            <span id="custom-mat-label">PLA spool price</span>
+          </label>
+          <div class="spool-price-pair">
+            <div class="unit-input compact-price">
               <span class="unit-prefix">$</span>
-              <input type="number" id="perkg-input" min="0" max="1000" step="0.5" value="20">
-              <span class="unit-suffix">/kg</span>
+              <input type="number" id="spool-price-input" min="0" max="1000" step="0.5" value="20">
+            </div>
+            <select id="spool-size-select" class="spool-size-select" aria-label="Spool weight">
+              <option value="1000" selected>/ 1 kg</option>
+              <option value="500">/ 0.5 kg</option>
+              <option value="250">/ 250 g</option>
+            </select>
+          </div>
+        </div>
+        <p id="spool-est-note" class="spool-est-note" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ELEMENT 4: PROGRESSIVE DISCLOSURE DOORS -->
+  <section class="doors-section" aria-labelledby="doors-heading">
+    <div class="doors-head">
+      <h2 id="doors-heading" class="doors-heading">Need more? Open only what applies</h2>
+    </div>
+
+    <div class="doors-stack">
+      <!-- DOOR 1: MAKING MORE THAN ONE? -->
+      <details class="door" id="batch">
+        <summary class="door-summary">
+          <div class="door-summary-text">
+            <span class="door-title">Making more than one?</span>
+            <span class="door-sub">Plan multiple plates, see open bed slots, and compare 1 vs. 2 printers.</span>
+          </div>
+          <div class="door-summary-right">
+            <span id="door-batch-badge" class="door-badge" hidden></span>
+            <span class="door-chev" aria-hidden="true">▾</span>
+          </div>
+        </summary>
+
+        <div class="door-body">
+          <div class="batch-top-row">
+            <div class="steppers">
+              <div class="stepper">
+                <span class="stepper-label">Order</span>
+                <div class="stepper-ctrl">
+                  <button type="button" id="qty-minus" aria-label="Decrease order quantity">−</button>
+                  <input type="number" id="qty-input" min="1" max="500" step="1" value="1" aria-label="Pieces ordered">
+                  <button type="button" id="qty-plus" aria-label="Increase order quantity">+</button>
+                </div>
+              </div>
+              <div class="stepper">
+                <span class="stepper-label">Per plate</span>
+                <div class="stepper-ctrl">
+                  <button type="button" id="pieces-minus" aria-label="Decrease pieces per plate">−</button>
+                  <input type="number" id="pieces-input" min="1" max="64" step="1" value="1" aria-label="Pieces per plate">
+                  <button type="button" id="pieces-plus" aria-label="Increase pieces per plate">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="batch-quick-actions">
+              <button type="button" id="try-batch-btn" class="chip-btn">Try 8 ordered, 3/plate</button>
+              <button type="button" id="reset-single-btn" class="chip-btn muted-chip" hidden>Reset to 1 print</button>
             </div>
           </div>
-          <p id="spool-est-note" class="spool-est-note" hidden></p>
 
-          <div class="failure-quick-row">
-            <span class="failure-quick-label">Failure buffer</span>
-            <div class="seg-toggle compact" role="group" aria-label="Quick failure rate buffer">
-              <button type="button" data-fail="0" aria-pressed="true">0%</button>
-              <button type="button" data-fail="5" aria-pressed="false">5%</button>
-              <button type="button" data-fail="10" aria-pressed="false">10%</button>
+          <!-- Eliminates the silent 3x batch trap: explicit toggle whenever Per plate > 1 -->
+          <div id="basis-row" class="basis-row" hidden>
+            <span class="basis-label">Top weight &amp; time are for:</span>
+            <div class="seg-toggle compact" role="group" aria-label="Whether top weight and time are for 1 piece or 1 full plate">
+              <button type="button" id="basis-piece" aria-pressed="true">1 piece</button>
+              <button type="button" id="basis-plate" aria-pressed="false">1 full plate</button>
+            </div>
+          </div>
+
+          <div id="plate-strip" class="plate-strip"></div>
+
+          <div id="partial-toggle-row" class="partial-toggle-row" hidden>
+            <div class="seg-toggle compact" role="group" aria-label="How the last partial plate is printed">
+              <button type="button" id="last-plate-partial" aria-pressed="true">Partial last plate (prorated)</button>
+              <button type="button" id="last-plate-full" aria-pressed="false">Full plate (prints 1 extra)</button>
+            </div>
+          </div>
+
+          <p id="plate-note" class="plate-note"></p>
+          <p id="reslice-note" class="reslice-note" hidden></p>
+
+          <!-- Finish Clock (1 vs 2 Printers) -->
+          <div class="clock-subpanel">
+            <div class="subpanel-head">
+              <h3 class="subpanel-title">1 printer vs. 2 printers</h3>
+              <div class="seg-toggle compact" role="group" aria-label="Active printer count">
+                <button type="button" id="machines-1" aria-pressed="true">1 printer</button>
+                <button type="button" id="machines-2" aria-pressed="false">2 printers</button>
+              </div>
+            </div>
+            <div id="clock-stats" class="clock-stats"></div>
+            <div id="clock-diagram" class="clock-diagram"></div>
+            <p id="clock-caption" class="panel-note"></p>
+          </div>
+        </div>
+      </details>
+
+      <!-- DOOR 2: CHARGING SOMEONE FOR THIS? -->
+      <details class="door" id="quote">
+        <summary class="door-summary">
+          <div class="door-summary-text">
+            <span class="door-title">Charging someone for this?</span>
+            <span class="door-sub">Add machine wear, hands-on time, failure rate, and copy a clean buyer quote.</span>
+          </div>
+          <div class="door-summary-right">
+            <span id="door-quote-badge" class="door-badge" hidden></span>
+            <span class="door-chev" aria-hidden="true">▾</span>
+          </div>
+        </summary>
+
+        <div class="door-body quote-door-grid">
+          <!-- Left column: Selling Costs Opt-Ins -->
+          <div class="quote-costs-col">
+            <!-- Opt-in 1: Machine wear & upkeep -->
+            <div class="opt-box">
+              <div class="opt-head">
+                <div>
+                  <div class="opt-title">Machine wear &amp; upkeep</div>
+                  <div id="wear-preview-sub" class="opt-sub">Covers nozzles, belts, and build plates per print hour.</div>
+                </div>
+                <div class="seg-toggle compact" role="group" aria-label="Include machine wear and upkeep">
+                  <button type="button" id="wear-off" aria-pressed="true">OFF</button>
+                  <button type="button" id="wear-on" aria-pressed="false">ON</button>
+                </div>
+              </div>
+
+              <div id="wear-fields" class="opt-fields single-field" hidden>
+                <label class="mini-field">
+                  <span>Wear &amp; upkeep rate</span>
+                  <div class="unit-input mini">
+                    <span class="unit-prefix">$</span>
+                    <input type="number" id="wear-rate-input" min="0" max="50" step="0.05" value="0.30">
+                    <span class="unit-suffix">/h</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Opt-in 2: Hands-on time -->
+            <div class="opt-box">
+              <div class="opt-head">
+                <div>
+                  <div class="opt-title">Include my hands-on time</div>
+                  <div id="labor-preview-sub" class="opt-sub">Adds bed swap &amp; finishing minutes to the top cost.</div>
+                </div>
+                <div class="seg-toggle compact" role="group" aria-label="Include hands-on time">
+                  <button type="button" id="labor-off" aria-pressed="true">OFF</button>
+                  <button type="button" id="labor-on" aria-pressed="false">ON</button>
+                </div>
+              </div>
+
+              <div id="labor-fields" class="opt-fields" hidden>
+                <label class="mini-field">
+                  <span>Bed swap / plate</span>
+                  <div class="unit-input mini">
+                    <input type="number" id="setup-input" min="0" max="240" step="1" value="2">
+                    <span class="unit-suffix">m</span>
+                  </div>
+                </label>
+                <label class="mini-field">
+                  <span>Finish / piece</span>
+                  <div class="unit-input mini">
+                    <input type="number" id="finish-input" min="0" max="240" step="1" value="2">
+                    <span class="unit-suffix">m</span>
+                  </div>
+                </label>
+                <label class="mini-field">
+                  <span>Hourly pay</span>
+                  <div class="unit-input mini">
+                    <span class="unit-prefix">$</span>
+                    <input type="number" id="wage-input" min="0" max="500" step="1" value="18">
+                    <span class="unit-suffix">/h</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Failure rate + Extras -->
+            <div class="opt-row-split">
+              <div class="failure-block">
+                <span class="opt-small-label">Failure buffer</span>
+                <div class="failure-controls">
+                  <div class="seg-toggle compact" role="group" aria-label="Preset failure rate">
+                    <button type="button" data-fail="0" aria-pressed="true">0%</button>
+                    <button type="button" data-fail="5" aria-pressed="false">5%</button>
+                    <button type="button" data-fail="10" aria-pressed="false">10%</button>
+                    <button type="button" data-fail="15" aria-pressed="false">15%</button>
+                  </div>
+                  <div class="unit-input mini fail-custom-input">
+                    <input type="number" id="failure-input" min="0" max="60" step="1" value="0" aria-label="Custom failure buffer percent">
+                    <span class="unit-suffix">%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="extras-block">
+                <div class="extras-head">
+                  <label class="opt-small-label" for="other-input">Extras (hardware / box)</label>
+                  <div class="seg-toggle compact" role="group" aria-label="Extras apply per order or per piece">
+                    <button type="button" id="extras-order" aria-pressed="true">per order</button>
+                    <button type="button" id="extras-piece" aria-pressed="false">per piece</button>
+                  </div>
+                </div>
+                <div class="unit-input mini full-w">
+                  <span class="unit-prefix">$</span>
+                  <input type="number" id="other-input" min="0" max="5000" step="0.25" value="0">
+                  <span id="extras-unit-suffix" class="unit-suffix">/ order</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right column: Customer Quote (No Costs Shown) -->
+          <div class="quote-reply-col">
+            <div class="reply-controls">
+              <label class="reply-field">
+                <span>Item name (optional)</span>
+                <input type="text" id="item-name-input" maxlength="50" value="" placeholder="e.g. bracket, planter">
+              </label>
+              <label class="reply-field">
+                <span id="quote-price-label">Your price</span>
+                <div class="unit-input">
+                  <span class="unit-prefix">$</span>
+                  <input type="number" id="quote-price-input" min="0" max="10000" step="0.01" placeholder="Pick price">
+                </div>
+              </label>
+            </div>
+
+            <!-- Private check strictly OUTSIDE the bordered customer quote box -->
+            <p id="private-margin-line" class="private-margin-line"></p>
+            <div class="price-chips" id="price-chips"></div>
+            <div id="quote-guard" class="quote-guard" role="status" hidden></div>
+
+            <div class="reply-slip" id="reply-slip">
+              <div class="slip-header">CUSTOMER QUOTE · NO COSTS SHOWN</div>
+              <p id="slip-text" class="slip-text"></p>
+            </div>
+
+            <div class="slip-actions-outside">
+              <button type="button" id="copy-reply-btn" class="btn-primary">Copy reply</button>
+              <button type="button" id="save-quote-btn" class="btn-quiet-lock">Lock quote</button>
+            </div>
+            <p class="lock-hint">Locking protects this reply if you change the order quantity later.</p>
+
+            <div id="saved-quote-box" class="saved-quote-box" hidden>
+              <div class="saved-quote-head">
+                <span id="saved-quote-label" class="saved-quote-label"></span>
+                <div class="saved-quote-btns">
+                  <button type="button" id="copy-saved-btn" class="btn-tiny">Copy locked</button>
+                  <button type="button" id="clear-saved-btn" class="btn-tiny muted">Unlock</button>
+                </div>
+              </div>
+              <p id="saved-quote-text" class="saved-quote-text"></p>
             </div>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
+      </details>
 
-  <!-- BELOW THE FOLD: PLAY WITH NUMBERS -->
-  <section class="section-band payoff-section" id="payoff" aria-labelledby="payoff-heading">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">PLAY WITH NUMBERS</p>
-        <h2 id="payoff-heading" class="section-title">Could this pay for a $400 printer?</h2>
-      </div>
-      <div id="payoff-head-action"></div>
-    </div>
+      <!-- DOOR 3: COULD THIS PAY FOR A PRINTER? -->
+      <details class="door" id="payoff">
+        <summary class="door-summary">
+          <div class="door-summary-text">
+            <span class="door-title">Could this pay for a printer?</span>
+            <span class="door-sub">See how many orders a month pay off a machine.</span>
+          </div>
+          <div class="door-summary-right">
+            <span id="door-payoff-badge" class="door-badge" hidden></span>
+            <span class="door-chev" aria-hidden="true">▾</span>
+          </div>
+        </summary>
 
-    <div id="payoff-verdict" class="verdict-card" aria-live="polite">
-      <p id="verdict-main" class="verdict-main"></p>
-      <div class="verdict-bottom">
-        <p id="verdict-sub" class="verdict-sub"></p>
-        <button type="button" id="use-payoff-price" class="btn-inline">Use in buyer reply →</button>
-      </div>
-    </div>
+        <div class="door-body">
+          <div class="opt-box printer-opt-box">
+            <div class="opt-head">
+              <div>
+                <div class="opt-title">Include printer payoff in the print total</div>
+                <div id="printer-rate-explain" class="opt-sub"></div>
+              </div>
+              <div class="seg-toggle compact" role="group" aria-label="Include printer payoff in the print total">
+                <button type="button" id="printer-off" aria-pressed="true">OFF</button>
+                <button type="button" id="printer-on" aria-pressed="false">ON</button>
+              </div>
+            </div>
 
-    <div class="matrix-shell">
-      <div class="matrix-axis-row">
-        <span class="axis-tag">↓ Orders / month</span>
-        <span class="axis-tag">Sell price / piece →</span>
-      </div>
-      <div id="payoff-grid" class="payoff-grid" role="grid" aria-label="24-month printer payoff by sell price and monthly orders"></div>
-      <div id="payoff-key" class="matrix-key"></div>
-    </div>
-  </section>
+            <div class="printer-settings-grid">
+              <label class="mini-field">
+                <span>Printer price</span>
+                <div class="unit-input mini full-w">
+                  <span class="unit-prefix">$</span>
+                  <input type="number" id="printer-input" min="50" max="50000" step="10" value="400">
+                </div>
+              </label>
+              <label class="mini-field">
+                <span>Payoff window</span>
+                <div class="unit-input mini full-w">
+                  <input type="number" id="months-input" min="1" max="120" step="1" value="24">
+                  <span class="unit-suffix">mo</span>
+                </div>
+              </label>
+              <label class="mini-field">
+                <span>Weekly print hours</span>
+                <div class="unit-input mini full-w">
+                  <input type="number" id="weekly-input" min="1" max="168" step="1" value="20">
+                  <span class="unit-suffix">h/wk</span>
+                </div>
+              </label>
+            </div>
+          </div>
 
-  <!-- COMPACT TUNE DRAWER (COLLAPSED BY DEFAULT) -->
-  <section class="tune-section" id="tune-section" aria-label="Shop assumptions">
-    <details id="tune-drawer" class="tune-drawer">
-      <summary class="tune-summary">
-        <span class="tune-summary-left">
-          <span class="tune-title">Tune shop numbers</span>
-          <span id="tune-preview" class="tune-preview"></span>
-        </span>
-        <span class="tune-chevron" aria-hidden="true">▾</span>
-      </summary>
-      <div class="tune-body">
-        <div class="tune-group">
-          <h3>Printer &amp; utilization</h3>
-          <div class="tune-grid three-col">
-            <label>Printer price ($)
-              <input type="number" id="printer-input" min="0" max="50000" step="10" value="400">
-            </label>
-            <label>Payoff window (months)
-              <input type="number" id="months-input" min="1" max="120" step="1" value="24">
-            </label>
-            <label>Weekly print hours
-              <input type="number" id="weekly-input" min="1" max="168" step="1" value="20">
-            </label>
+          <div id="payoff-verdict" class="verdict-card" aria-live="polite">
+            <p id="verdict-main" class="verdict-main"></p>
+            <div class="verdict-bottom">
+              <p id="verdict-sub" class="verdict-sub"></p>
+              <button type="button" id="use-payoff-price" class="btn-inline">Use in quote →</button>
+            </div>
+          </div>
+
+          <div class="matrix-shell">
+            <div class="matrix-axis-row">
+              <span class="axis-tag">↓ Orders / month</span>
+              <span id="matrix-col-axis" class="axis-tag">Sell price →</span>
+            </div>
+            <div id="payoff-grid" class="payoff-grid" role="grid" aria-label="Printer payoff by sell price and monthly orders"></div>
+            <div id="payoff-key" class="matrix-key"></div>
           </div>
         </div>
+      </details>
 
-        <div class="tune-group">
-          <h3>Your hands-on time</h3>
-          <div class="tune-grid">
-            <label>Hourly rate ($/h)
-              <input type="number" id="wage-input" min="0" max="500" step="1" value="18">
-            </label>
-            <label>Bed swap (min/plate)
-              <input type="number" id="setup-input" min="0" max="240" step="1" value="2">
-            </label>
-            <label>Finish each ordered piece (min)
-              <input type="number" id="finish-input" min="0" max="240" step="1" value="2">
-            </label>
-            <label>One-time prep / slice (min)
-              <input type="number" id="design-input" min="0" max="600" step="5" value="0">
-            </label>
+      <!-- DOOR 4: COMPARE TWO SETUPS -->
+      <details class="door" id="compare">
+        <summary class="door-summary">
+          <div class="door-summary-text">
+            <span class="door-title">Compare two setups</span>
+            <span class="door-sub">Pin this setup and compare another filament or batch side by side.</span>
           </div>
-        </div>
-
-        <div class="tune-group">
-          <h3>Failure buffer, power &amp; extras</h3>
-          <div class="tune-grid">
-            <label class="slider-field">
-              <span class="slider-head">Failure rate <strong id="failure-val">0%</strong></span>
-              <input type="range" id="failure-input" min="0" max="40" step="5" value="0">
-            </label>
-            <label>Printer draw (watts)
-              <input type="number" id="watts-input" min="0" max="3000" step="10" value="100">
-            </label>
-            <label>Electricity ($/kWh)
-              <input type="number" id="electric-input" min="0" max="2" step="0.01" value="0.15">
-            </label>
-            <label>Extras per order ($ hardware/box)
-              <input type="number" id="other-input" min="0" max="5000" step="0.25" value="0">
-            </label>
+          <div class="door-summary-right">
+            <span id="door-compare-badge" class="door-badge" hidden></span>
+            <span class="door-chev" aria-hidden="true">▾</span>
           </div>
-        </div>
-      </div>
-    </details>
-  </section>
+        </summary>
 
-  <!-- TWO CONCRETE OUTPUTS: FINISH CLOCK + BUYER REPLY SLIP -->
-  <section class="outputs-grid" aria-label="Schedule and buyer reply">
-    <!-- Output 1: Finish Clock (1 vs 2 Printers) -->
-    <div class="output-panel schedule-panel" id="schedule">
-      <div class="panel-head">
-        <div>
-          <p class="eyebrow">FINISH CLOCK</p>
-          <h2 class="panel-title">1 printer vs. 2 printers</h2>
+        <div class="door-body">
+          <div class="compare-save-bar">
+            <input type="text" id="setup-name-input" maxlength="48" placeholder="Label (optional)" aria-label="Pinned setup label">
+            <button type="button" id="save-setup-btn" class="btn-primary">Pin current setup</button>
+          </div>
+          <div id="saved-setups-grid" class="setups-grid"></div>
         </div>
-        <div class="seg-toggle compact" role="group" aria-label="Active printer count">
-          <button type="button" id="machines-1" aria-pressed="true">1 printer</button>
-          <button type="button" id="machines-2" aria-pressed="false">2 printers</button>
-        </div>
-      </div>
-
-      <div id="clock-stats" class="clock-stats"></div>
-      <div id="clock-diagram" class="clock-diagram"></div>
-      <p id="clock-caption" class="panel-note"></p>
+      </details>
     </div>
-
-    <!-- Output 2: Buyer Reply Slip (Screenshot-Safe!) -->
-    <div class="output-panel reply-panel" id="reply">
-      <div class="panel-head">
-        <div>
-          <p class="eyebrow">BUYER REPLY SLIP</p>
-          <h2 class="panel-title">Customer-safe quote</h2>
-        </div>
-      </div>
-
-      <div class="reply-controls">
-        <label class="reply-field">
-          <span>Item name</span>
-          <input type="text" id="item-name-input" maxlength="50" value="Planter">
-        </label>
-        <label class="reply-field">
-          <span id="quote-price-label">Your price / piece</span>
-          <div class="unit-input">
-            <span class="unit-prefix">$</span>
-            <input type="number" id="quote-price-input" min="0" max="10000" step="0.01" placeholder="Pick price">
-          </div>
-        </label>
-      </div>
-
-      <!-- Private Margin Readout (strictly OUTSIDE the screenshot-safe reply card!) -->
-      <p id="private-margin-line" class="private-margin-line"></p>
-
-      <div class="price-chips" id="price-chips"></div>
-
-      <!-- Scope Protection Alert (when order changes after locking a quote) -->
-      <div id="quote-guard" class="quote-guard" role="status" hidden></div>
-
-      <!-- Screenshot-Safe Customer-Facing Slip: ZERO costs, margins, wages, or buttons inside! -->
-      <div class="reply-slip" id="reply-slip">
-        <div class="slip-header">READY TO SEND · SCREENSHOT-SAFE</div>
-        <p id="slip-text" class="slip-text"></p>
-      </div>
-
-      <div class="slip-actions-outside">
-        <button type="button" id="copy-reply-btn" class="btn-primary">Copy reply</button>
-        <button type="button" id="save-quote-btn" class="btn-secondary">Lock 8-piece quote</button>
-      </div>
-      <p class="lock-hint">Locking protects this reply if you change the order quantity later.</p>
-
-      <!-- Protected Locked Quote Card -->
-      <div id="saved-quote-box" class="saved-quote-box" hidden>
-        <div class="saved-quote-head">
-          <span id="saved-quote-label" class="saved-quote-label"></span>
-          <div class="saved-quote-btns">
-            <button type="button" id="copy-saved-btn" class="btn-tiny">Copy locked</button>
-            <button type="button" id="clear-saved-btn" class="btn-tiny muted">Unlock</button>
-          </div>
-        </div>
-        <p id="saved-quote-text" class="saved-quote-text"></p>
-      </div>
-    </div>
-  </section>
-
-  <!-- BOOKMARK & COMPARE SETUPS -->
-  <section class="section-band compare-section" id="compare" aria-labelledby="compare-heading">
-    <div class="compare-head">
-      <div>
-        <p class="eyebrow">COMPARE SETUPS</p>
-        <h2 id="compare-heading" class="panel-title">Bookmark &amp; compare side by side</h2>
-      </div>
-      <div class="compare-save-bar">
-        <input type="text" id="setup-name-input" maxlength="48" placeholder="Label (optional)" aria-label="Bookmark label">
-        <button type="button" id="save-setup-btn" class="btn-primary">Bookmark setup</button>
-      </div>
-    </div>
-    <div id="saved-setups-grid" class="setups-grid"></div>
   </section>
 </main>
 

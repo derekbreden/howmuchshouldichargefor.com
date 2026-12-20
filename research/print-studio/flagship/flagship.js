@@ -2,66 +2,71 @@
 
 (() => {
   const SWATCHES = [
-    { id: 'PLA', label: 'PLA', perKg: 20, color: '#D9481E' },
-    { id: 'PETG', label: 'PETG', perKg: 24, color: '#0E5A52' },
-    { id: 'ABS', label: 'ABS', perKg: 26, color: '#234E82' },
-    { id: 'PET-GF', label: 'PET-GF', perKg: 45, color: '#2B3036' }
+    { id: 'PLA', label: 'PLA', price: 20, spoolGrams: 1000, color: '#D9481E' },
+    { id: 'PETG', label: 'PETG', price: 24, spoolGrams: 1000, color: '#0E5A52' },
+    { id: 'ABS', label: 'ABS', price: 26, spoolGrams: 1000, color: '#234E82' },
+    { id: 'TPU', label: 'TPU', price: 32, spoolGrams: 1000, color: '#6E4B9E' }
   ];
 
-  const MATERIAL_DEFAULT_PRICE = {
-    PLA: 20,
-    'PLA+': 22,
-    'PLA-CF': 38,
-    PETG: 24,
-    'PETG-CF': 40,
-    ABS: 26,
-    ASA: 30,
-    TPU: 32,
-    'PET-GF': 45,
-    'PET-CF': 95,
-    'PA-CF': 85,
-    PA6: 75,
-    PC: 50
+  const MATERIAL_DEFAULT_SPOOL = {
+    PLA: { price: 20, grams: 1000 },
+    'PLA+': { price: 22, grams: 1000 },
+    'PLA-CF': { price: 38, grams: 1000 },
+    PETG: { price: 24, grams: 1000 },
+    'PETG-CF': { price: 40, grams: 1000 },
+    ABS: { price: 26, grams: 1000 },
+    ASA: { price: 30, grams: 1000 },
+    TPU: { price: 32, grams: 1000 },
+    'PET-GF': { price: 45, grams: 1000 },
+    'PET-CF': { price: 48, grams: 500 },
+    'PA-CF': { price: 45, grams: 500 },
+    PA6: { price: 40, grams: 500 },
+    PC: { price: 50, grams: 1000 }
   };
 
   const STARTER = Object.freeze({
-    name: 'Planter',
-    qty: 8,
-    pieces: 3,
+    name: '',
+    qty: 1,
+    pieces: 1,
+    inputBasis: 'piece', // 'piece' | 'plate'
     grams: 127,
     hours: 5,
     mins: 20,
     material: 'PLA',
     swatchId: 'PLA',
-    perKg: 20,
+    spoolPrice: 20,
+    spoolGrams: 1000,
     color: '#D9481E',
     isEstimatedPrice: false,
     fullLastPlate: false,
-    printer: 400,
-    lastPrinter: 400,
-    months: 24,
-    weekly: 20,
-    machines: 1,
+    watts: 100,
+    electric: 0.15,
+    // Progressive layers — ALL OFF on Screen 1 arrival!
+    includeWear: false,
+    wearRate: 0.30,
+    includeLabor: false,
     wage: 18,
     setup: 2,
     finish: 2,
-    design: 0,
-    labor: true,
     failure: 0,
-    watts: 100,
-    electric: 0.15,
     other: 0,
+    extrasBasis: 'order', // 'order' | 'piece'
+    includePrinter: false,
+    printer: 400,
+    months: 24,
+    weekly: 20,
+    machines: 1,
     scope: 'piece',
     quotePrice: null,
     quoteAuto: true
   });
 
-  const STORAGE_KEY = 'flagship.printbench.setups.v2';
+  const STORAGE_KEY = 'flagship.printbench.setups.v4';
 
   const state = {
     ...STARTER,
     isExample: true,
-    loadedFile: null, // { filename, parts[], uniqueParts[], plateCount, weight, hours, mins, material, color, imgUrl }
+    loadedFile: null,
     hasDistinctParts: false,
     plateEvent: null,
     perPlateResliceHint: false,
@@ -72,7 +77,6 @@
 
   const $ = id => document.getElementById(id);
 
-  // Formatting helpers
   const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
   const usdWhole = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
@@ -101,8 +105,16 @@
     return Number(g.toFixed(2)).toLocaleString('en-US');
   }
 
+  function spoolSizeLabel(g) {
+    if (g === 1000) return '1 kg';
+    if (g === 500) return '0.5 kg';
+    if (g === 250) return '250 g';
+    return g >= 1000 ? (g / 1000) + ' kg' : g + ' g';
+  }
+
   function pluralize(name, n) {
-    const clean = (name || 'part').trim();
+    const clean = (name || '').trim();
+    if (!clean) return n === 1 ? 'piece' : 'pieces';
     if (n === 1) return clean;
     if (/[sxz]$|ch$|sh$/i.test(clean)) return clean + 'es';
     return clean + 's';
@@ -117,23 +129,32 @@
     return (0.299 * r + 0.587 * g + 0.114 * b) < 75;
   }
 
-  function snapPrice(raw, minFloor) {
-    let step = raw < 10 ? 0.5 : raw < 40 ? 1 : 5;
-    let val = Math.ceil(raw / step) * step;
-    if (val <= minFloor + 0.01) val = Math.ceil((minFloor + step * 0.5) / step) * step;
-    return Number(val.toFixed(2));
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
   }
 
-  function realDaysNote(elapsedMins, swaps) {
-    const swapWord = swaps === 1 ? '1 bed swap' : swaps + ' bed swaps';
-    if (elapsedMins <= 480) {
-      return swaps > 0 ? `Same day · incl. ${swapWord}` : 'Same day · single run';
+  function clockTurnaroundNote(elapsedMins, swaps, setupMins, plates) {
+    const swapTotal = swaps * setupMins;
+    const swapTxt = swapTotal > 0 ? `Includes ${fmtDur(swapTotal)} bed swaps` : 'Single run';
+    let dayTxt;
+    if (elapsedMins <= 480) dayTxt = 'same day';
+    else if (elapsedMins <= 960) dayTxt = `~1 day (${plates} ${plates === 1 ? 'plate' : 'plates'})`;
+    else {
+      const days = Math.max(2, Math.ceil(elapsedMins / 960));
+      dayTxt = `~${days} days (${plates} plates)`;
     }
-    if (elapsedMins <= 960) {
-      return `~2 days with normal swaps`;
-    }
-    const days = Math.max(2, Math.ceil(elapsedMins / 480));
-    return `~${days} days with normal swaps`;
+    return `${swapTxt} · ${dayTxt}`;
+  }
+
+  function isBatchMode(s, r) {
+    if (s.hasDistinctParts && r.plates === 1 && r.qty === r.pieces) return false;
+    return r.qty > 1 || r.pieces > 1;
+  }
+
+  function isSingleMultiPartPlate(s, r) {
+    return Boolean(s.hasDistinctParts && r.plates === 1 && r.qty === r.pieces);
   }
 
   // Core print cost & schedule engine
@@ -146,54 +167,70 @@
     const lastPlateRatio = (surplus > 0 && !s.fullLastPlate) ? (lastPlateFilled / pieces) : 1;
     const effectivePlates = (plates - 1) + lastPlateRatio;
 
-    const plateMins = Math.max(1, Math.round(s.hours) * 60 + Math.round(s.mins));
+    const inputMins = Math.max(1, Math.round(s.hours) * 60 + Math.round(s.mins));
+    const fullPlateGrams = s.inputBasis === 'plate' ? s.grams : s.grams * pieces;
+    const fullPlateMins = s.inputBasis === 'plate' ? inputMins : inputMins * pieces;
+
     const plateDurs = Array.from({ length: plates }, (_, i) =>
-      i === plates - 1 ? plateMins * lastPlateRatio : plateMins
+      i === plates - 1 ? fullPlateMins * lastPlateRatio : fullPlateMins
     );
 
-    const totalGrams = effectivePlates * s.grams;
-    const totalPrintMins = effectivePlates * plateMins;
+    const totalGrams = effectivePlates * fullPlateGrams;
+    const totalPrintMins = effectivePlates * fullPlateMins;
 
-    const plastic = (totalGrams * s.perKg) / 1000;
-    const power = (totalPrintMins / 60) * (s.watts / 1000) * s.electric;
-    const hourlyMachine = s.printer > 0 ? (s.printer * 12) / (s.weekly * 52 * s.months) : 0;
-    const printerCost = (totalPrintMins / 60) * hourlyMachine;
+    const rc = v => Math.round(v * 100) / 100;
+    const pricePerGram = s.spoolGrams > 0 ? (s.spoolPrice / s.spoolGrams) : 0;
+    const plastic = rc(totalGrams * pricePerGram);
+    const power = rc((totalPrintMins / 60) * (s.watts / 1000) * s.electric);
 
-    const handsMins = s.design + s.setup * plates + s.finish * qty;
-    const laborCost = s.labor ? (handsMins / 60) * s.wage : 0;
+    const wearCostIfOn = rc((totalPrintMins / 60) * s.wearRate);
+    const wearCost = s.includeWear ? wearCostIfOn : 0;
+
+    const hourlyMachineRate = s.printer > 0 ? (s.printer * 12) / (s.weekly * 52 * s.months) : 0;
+    const printerCostIfOn = rc((totalPrintMins / 60) * hourlyMachineRate);
+    const printerCost = s.includePrinter ? printerCostIfOn : 0;
+
+    const handsMins = s.setup * plates + s.finish * qty;
+    const laborCostIfOn = rc((handsMins / 60) * s.wage);
+    const laborCost = s.includeLabor ? laborCostIfOn : 0;
 
     const failRate = Math.min(90, Math.max(0, s.failure));
     const failFactor = failRate > 0 ? (failRate / (100 - failRate)) : 0;
     const failedEffective = failFactor * effectivePlates;
     const failedPhysical = failFactor * plates;
 
-    const repeatPlastic = (s.grams * s.perKg) / 1000;
-    const repeatPower = (plateMins / 60) * (s.watts / 1000) * s.electric;
-    const repeatMachine = (plateMins / 60) * hourlyMachine;
-    const repeatSetup = s.labor ? (s.setup / 60) * s.wage : 0;
+    const repeatPlastic = fullPlateGrams * pricePerGram;
+    const repeatPower = (fullPlateMins / 60) * (s.watts / 1000) * s.electric;
+    const repeatWear = s.includeWear ? (fullPlateMins / 60) * s.wearRate : 0;
+    const repeatMachine = s.includePrinter ? (fullPlateMins / 60) * hourlyMachineRate : 0;
+    const repeatSetup = s.includeLabor ? (s.setup / 60) * s.wage : 0;
 
-    const failureCost = failedEffective * (repeatPlastic + repeatPower + repeatMachine) + failedPhysical * repeatSetup;
-    const wasteExtras = failureCost + s.other;
+    const failureCost = rc(failedEffective * (repeatPlastic + repeatPower + repeatWear + repeatMachine) + failedPhysical * repeatSetup);
+    const extrasOrder = rc(s.extrasBasis === 'piece' ? s.other * qty : s.other);
+    const wasteExtras = rc(failureCost + extrasOrder);
 
-    const orderTotal = plastic + printerCost + power + laborCost + wasteExtras;
+    const orderTotal = rc(plastic + power + wearCost + laborCost + printerCost + wasteExtras);
     const unitCost = orderTotal / qty;
-    const materialsOrder = plastic + power + s.other + failedEffective * (repeatPlastic + repeatPower);
+    const materialsOrder = plastic + power + extrasOrder + failedEffective * (repeatPlastic + repeatPower);
     const materialsUnit = materialsOrder / qty;
 
-    // Operating cost excludes printer recovery so payoff matrix never double-counts the machine
-    const operatingOrder = plastic + power + laborCost + s.other + failedEffective * (repeatPlastic + repeatPower) + failedPhysical * repeatSetup;
+    // Operating cost includes wear/labor/extras/failures, excludes printer purchase payoff
+    const operatingOrder = plastic + power + wearCost + laborCost + extrasOrder
+      + failedEffective * (repeatPlastic + repeatPower + repeatWear) + failedPhysical * repeatSetup;
     const operatingUnit = operatingOrder / qty;
 
     // 1 full plate (filled to `pieces`)
-    const platePlastic = (s.grams * s.perKg) / 1000;
-    const platePower = (plateMins / 60) * (s.watts / 1000) * s.electric;
-    const platePrinter = (plateMins / 60) * hourlyMachine;
+    const platePlastic = fullPlateGrams * pricePerGram;
+    const platePower = (fullPlateMins / 60) * (s.watts / 1000) * s.electric;
+    const plateWear = s.includeWear ? (fullPlateMins / 60) * s.wearRate : 0;
+    const platePrinter = s.includePrinter ? (fullPlateMins / 60) * hourlyMachineRate : 0;
     const plateHands = s.setup + s.finish * pieces;
-    const plateLabor = s.labor ? (plateHands / 60) * s.wage : 0;
-    const plateWaste = failFactor * (repeatPlastic + repeatPower + repeatMachine + repeatSetup) + (s.other / plates);
-    const plateTotal = platePlastic + platePower + platePrinter + plateLabor + plateWaste;
+    const plateLabor = s.includeLabor ? (plateHands / 60) * s.wage : 0;
+    const plateExtras = s.extrasBasis === 'piece' ? s.other * pieces : (s.other / plates);
+    const plateWaste = failFactor * (repeatPlastic + repeatPower + repeatWear + repeatMachine + repeatSetup) + plateExtras;
+    const plateTotal = platePlastic + platePower + plateWear + platePrinter + plateLabor + plateWaste;
 
-    // Exact non-stop elapsed clock times for 1 vs 2 printers using consolidated bed swap `s.setup`
+    // Non-stop elapsed clock times for 1 vs 2 printers
     const swaps1 = Math.max(0, plates - 1);
     const elapsed1 = plateDurs.reduce((a, b) => a + b, 0) + swaps1 * s.setup;
 
@@ -210,22 +247,22 @@
     const activeElapsed = s.machines >= 2 ? elapsed2 : elapsed1;
     const activeSwaps = s.machines >= 2 ? swaps2 : swaps1;
 
-    // Extra cost of full last plate vs prorated
-    const extraGramsIfFull = surplus > 0 ? (surplus / pieces) * s.grams : 0;
-    const extraMinsIfFull = surplus > 0 ? (surplus / pieces) * plateMins : 0;
+    const extraGramsIfFull = surplus > 0 ? (surplus / pieces) * fullPlateGrams : 0;
+    const extraMinsIfFull = surplus > 0 ? (surplus / pieces) * fullPlateMins : 0;
 
     return {
       qty, pieces, plates, surplus, lastPlateFilled, lastPlateRatio, effectivePlates,
-      plateMins, plateDurs, totalGrams, totalPrintMins,
-      plastic, power, printerCost, handsMins, laborCost, failureCost, wasteExtras,
+      fullPlateGrams, fullPlateMins, plateDurs, totalGrams, totalPrintMins,
+      plastic, power, wearCost, wearCostIfOn, hourlyMachineRate, printerCost, printerCostIfOn,
+      handsMins, laborCost, laborCostIfOn, failureCost, extrasOrder, wasteExtras,
       orderTotal, unitCost, materialsOrder, materialsUnit, operatingOrder, operatingUnit,
-      platePlastic, platePower, platePrinter, plateLabor, plateWaste, plateTotal,
+      platePlastic, platePower, plateWear, platePrinter, plateLabor, plateWaste, plateTotal,
       elapsed1, elapsed2, activeElapsed, swaps1, swaps2, activeSwaps, laneA, laneB,
-      extraGramsIfFull, extraMinsIfFull, hourlyMachine
+      extraGramsIfFull, extraMinsIfFull
     };
   }
 
-  // Dynamic Payoff Matrix axes — all 4 rows cleanly reachable whenever maxOrders >= 4!
+  // Payoff Matrix Axes
   function computeMatrixAxes(s, r) {
     const monthlyHoursCap = s.machines * s.weekly * 52 / 12;
     const hoursPerOrder = r.totalPrintMins / 60;
@@ -238,58 +275,63 @@
       rows = [1, 2, 3, 5];
     } else if (maxOrders === 6) {
       rows = [1, 2, 4, 6];
-    } else if (maxOrders <= 12) {
-      rows = [1, Math.round(maxOrders * 0.3), Math.round(maxOrders * 0.65), maxOrders];
+    } else if (maxOrders <= 16) {
+      rows = [
+        Math.max(1, Math.round(maxOrders * 0.2)),
+        Math.max(2, Math.round(maxOrders * 0.45)),
+        Math.max(3, Math.round(maxOrders * 0.72)),
+        maxOrders
+      ];
     } else {
       const r1 = Math.max(2, Math.round(maxOrders * 0.15));
-      const r2 = Math.max(r1 + 1, Math.round(maxOrders * 0.35));
-      const r3 = Math.max(r2 + 1, Math.round(maxOrders * 0.65));
+      const r2 = Math.max(r1 + 2, Math.round(maxOrders * 0.35));
+      const r3 = Math.max(r2 + 2, Math.round(maxOrders * 0.65));
       rows = [r1, r2, r3, maxOrders];
     }
-    // Strictly ascending unique ints
     for (let i = 1; i < 4; i++) {
       if (rows[i] <= rows[i - 1]) rows[i] = rows[i - 1] + 1;
     }
 
+    const platePriceMode = isSingleMultiPartPlate(s, r);
+    const unitsPerOrder = platePriceMode ? 1 : r.qty;
+    const opPerUnit = r.operatingOrder / unitsPerOrder;
     const refOrders = rows[1];
-    const machineInvestment = (s.printer > 0 ? s.printer : (s.lastPrinter || 400)) * s.machines;
-    const needPerPiece = r.operatingUnit + machineInvestment / (s.months * refOrders * r.qty);
+    const machineTarget = Math.max(50, s.printer) * s.machines;
+    const needPerUnit = opPerUnit + machineTarget / (s.months * refOrders * unitsPerOrder);
 
     let step;
-    if (needPerPiece < 4) step = 0.5;
-    else if (needPerPiece < 12) step = 1;
-    else if (needPerPiece < 30) step = 2;
+    if (needPerUnit < 15) step = 1;
+    else if (needPerUnit < 35) step = 2;
     else step = 5;
 
     const snap = v => Math.max(step, Math.round(v / step) * step);
-    let c1 = snap(needPerPiece);
+    let c1 = snap(needPerUnit);
     let c0 = Math.max(step, Number((c1 - step).toFixed(2)));
-    if (c0 <= r.operatingUnit && c1 - r.operatingUnit > step * 0.6) {
-      c0 = snap(r.operatingUnit + step * 0.35);
+    if (c0 <= opPerUnit && c1 - opPerUnit > step * 0.6) {
+      c0 = snap(opPerUnit + step * 0.4);
     }
     if (c0 >= c1) c1 = Number((c0 + step).toFixed(2));
-    const c2 = Number((c1 + (step < 1 ? 1 : step)).toFixed(2));
-    const c3 = Number((c2 + (step < 1 ? 1 : step * 2)).toFixed(2));
-    const cols = [c0, c1, c2, c3];
+    const c2 = Number((c1 + step).toFixed(2));
+    const c3 = Number((c2 + step * 2).toFixed(2));
 
-    return { rows, cols, monthlyHoursCap, hoursPerOrder, maxOrders };
+    return { rows, cols: [c0, c1, c2, c3], monthlyHoursCap, hoursPerOrder, maxOrders, platePriceMode, unitsPerOrder };
   }
 
-  function evalPayoffCell(s, r, priceEach, ordersPerMonth, monthlyHoursCap, hoursPerOrder) {
-    const neededHours = ordersPerMonth * hoursPerOrder;
-    const overCap = neededHours > monthlyHoursCap + 1e-6;
-    const revenueOrder = Math.round(priceEach * 100) * r.qty / 100;
+  function evalPayoffCell(s, r, priceUnit, ordersPerMonth, axes) {
+    const neededHours = ordersPerMonth * axes.hoursPerOrder;
+    const overCap = neededHours > axes.monthlyHoursCap + 1e-6;
+    const revenueOrder = Math.round(priceUnit * 100) * axes.unitsPerOrder / 100;
     const marginCents = Math.round(revenueOrder * 100) - Math.round(r.operatingOrder * 100);
     const marginOrder = marginCents / 100;
     const totalProceeds = marginOrder * ordersPerMonth * s.months;
-    const machineTarget = s.printer * s.machines;
+    const machineTarget = Math.max(0, s.printer) * s.machines;
     const balance = totalProceeds - machineTarget;
     const payoffMonths = (machineTarget > 0 && marginCents > 0)
       ? Math.ceil(Math.round(machineTarget * 100) / (marginCents * ordersPerMonth))
       : null;
 
     return {
-      priceEach, ordersPerMonth, neededHours, overCap,
+      priceUnit, ordersPerMonth, neededHours, overCap,
       revenueOrder, marginOrder, totalProceeds, machineTarget, balance, payoffMonths
     };
   }
@@ -530,8 +572,10 @@
     state.mins = info.mins;
     state.pieces = Math.max(1, info.parts.length);
     state.qty = state.pieces;
+    // Slicer weight & time always represent the full sliced plate!
+    state.inputBasis = state.pieces > 1 ? 'plate' : 'piece';
     state.hasDistinctParts = info.uniqueParts.length > 1;
-    state.name = state.hasDistinctParts ? 'part' : info.uniqueParts[0];
+    state.name = state.hasDistinctParts ? '' : info.uniqueParts[0];
     state.scope = state.hasDistinctParts ? 'plate' : 'piece';
     state.material = info.material;
     state.color = info.color;
@@ -539,11 +583,14 @@
     const exactSwatch = SWATCHES.find(sw => sw.id.toUpperCase() === info.material.toUpperCase());
     if (exactSwatch) {
       state.swatchId = exactSwatch.id;
-      state.perKg = exactSwatch.perKg;
+      state.spoolPrice = exactSwatch.price;
+      state.spoolGrams = exactSwatch.spoolGrams;
       state.isEstimatedPrice = false;
     } else {
       state.swatchId = null;
-      state.perKg = MATERIAL_DEFAULT_PRICE[info.material.toUpperCase()] || 45;
+      const guess = MATERIAL_DEFAULT_SPOOL[info.material.toUpperCase()] || { price: 45, grams: 1000 };
+      state.spoolPrice = guess.price;
+      state.spoolGrams = guess.grams;
       state.isEstimatedPrice = true;
     }
 
@@ -558,7 +605,7 @@
     render();
   }
 
-  function resetExample() {
+  function clearFileToStarter() {
     if (state.loadedFile && state.loadedFile.imgUrl) {
       URL.revokeObjectURL(state.loadedFile.imgUrl);
     }
@@ -582,7 +629,7 @@
     if (state.isExample) state.isExample = false;
   }
 
-  // Order quantity step with Plate Jump detection + Quote Scope Protection
+  // Batch Stepper Helpers
   function setQty(nextQty) {
     const clamped = Math.max(1, Math.min(500, Math.round(nextQty)));
     if (clamped === state.qty) return;
@@ -591,24 +638,25 @@
     const oldQty = state.qty;
     const oldPlates = Math.ceil(oldQty / state.pieces);
     const newPlates = Math.ceil(clamped / state.pieces);
-    const plateMins = Math.max(1, state.hours * 60 + state.mins);
+    const inputMins = Math.max(1, state.hours * 60 + state.mins);
+    const fullPlateGrams = state.inputBasis === 'plate' ? state.grams : state.grams * state.pieces;
+    const fullPlateMins = state.inputBasis === 'plate' ? inputMins : inputMins * state.pieces;
 
     if (newPlates > oldPlates) {
       const ratio = state.fullLastPlate ? 1 : (1 / state.pieces);
       state.plateEvent = {
         type: 'jump',
         plateNum: newPlates,
-        deltaGrams: state.grams * ratio,
-        deltaMins: plateMins * ratio
+        deltaGrams: fullPlateGrams * ratio,
+        deltaMins: fullPlateMins * ratio
       };
     } else if (newPlates === oldPlates && clamped > oldQty) {
       const addedPieces = clamped - oldQty;
       state.plateEvent = {
         type: 'filled',
         plateNum: newPlates,
-        deltaGrams: state.fullLastPlate ? 0 : (addedPieces / state.pieces) * state.grams,
-        deltaMins: state.fullLastPlate ? 0 : (addedPieces / state.pieces) * plateMins,
-        deltaFinish: addedPieces * state.finish
+        deltaGrams: state.fullLastPlate ? 0 : (addedPieces / state.pieces) * fullPlateGrams,
+        deltaMins: state.fullLastPlate ? 0 : (addedPieces / state.pieces) * fullPlateMins
       };
     } else {
       state.plateEvent = null;
@@ -616,7 +664,6 @@
 
     state.qty = clamped;
 
-    // Locked quote scope protection
     if (state.savedQuote && state.savedQuote.qty !== clamped) {
       state.quotePrice = null;
       state.quoteAuto = false;
@@ -633,12 +680,55 @@
     markEdited();
     state.pieces = clamped;
     state.plateEvent = null;
-    state.perPlateResliceHint = true;
+    // Only show reslice hint when top inputs represent a full sliced plate
+    state.perPlateResliceHint = state.inputBasis === 'plate';
     $('pieces-input').value = String(clamped);
     render();
   }
 
+  function resetToSinglePrint() {
+    state.qty = 1;
+    state.pieces = 1;
+    state.inputBasis = 'piece';
+    state.fullLastPlate = false;
+    state.machines = 1;
+    state.plateEvent = null;
+    state.perPlateResliceHint = false;
+    state.scope = 'piece';
+    if (state.savedQuote && state.savedQuote.qty !== 1) {
+      state.quotePrice = null;
+      state.quoteAuto = false;
+      state.needsNewPrice = true;
+    }
+    $('qty-input').value = '1';
+    $('pieces-input').value = '1';
+    render();
+  }
+
   // SVG Builders
+  function buildSpoolSvg(totalGrams, spoolGrams, color) {
+    const pct = (totalGrams / Math.max(1, spoolGrams)) * 100;
+    const clamped = Math.min(100, Math.max(0, pct));
+    const r = 36;
+    const circ = 2 * Math.PI * r;
+    const dash = (clamped / 100) * circ;
+    const centerText = pct >= 100
+      ? (totalGrams / spoolGrams).toFixed(1) + '×'
+      : Math.max(1, Math.round(pct)) + '%';
+
+    return `<svg viewBox="0 0 112 112">
+      <circle cx="56" cy="56" r="52" fill="#EFE8D8" stroke="#111315" stroke-width="2.2"/>
+      <circle cx="56" cy="56" r="36" fill="none" stroke="#DCD4C2" stroke-width="18"/>
+      <circle cx="56" cy="56" r="36" fill="none" stroke="${color}" stroke-width="18"
+        stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}"
+        transform="rotate(-90 56 56)"/>
+      <circle cx="56" cy="56" r="45" fill="none" stroke="#111315" stroke-width="1.4" opacity="0.25"/>
+      <circle cx="56" cy="56" r="27" fill="none" stroke="#111315" stroke-width="1.4" opacity="0.25"/>
+      <circle cx="56" cy="56" r="23" fill="#FBF9F4" stroke="#111315" stroke-width="2"/>
+      <text x="56" y="61" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="800" fill="#111315">${centerText}</text>
+    </svg>`;
+  }
+
   function buildPlateSvg(filledCount, totalSlots, color, isPlanter, fullLastPlate) {
     const darkFill = isDarkHex(color);
     const innerStroke = darkFill ? '#E9E4D8' : 'rgba(255,255,255,0.45)';
@@ -672,7 +762,6 @@
 
       if (isUnordered) {
         if (fullLastPlate) {
-          // Locked full plate: extra piece is physically printed (muted hatched)
           if (isPlanter) {
             shapes += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="url(#${uid})" stroke="#6B6252" stroke-width="1.6" stroke-dasharray="3.5 2.5"/>`;
           } else {
@@ -680,7 +769,6 @@
             shapes += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${(cy - bh / 2).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3.5" fill="url(#${uid})" stroke="#6B6252" stroke-width="1.6" stroke-dasharray="3.5 2.5"/>`;
           }
         } else {
-          // Default prorated partial plate: clean OPEN EMPTY BED SLOT (zero plastic!)
           if (isPlanter) {
             shapes += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="#9B8F78" stroke-width="1.5" stroke-dasharray="3.5 3"/>`;
           } else {
@@ -719,167 +807,145 @@
     </svg>`;
   }
 
-  function buildSpoolSvg(totalGrams, color) {
-    const pct = (totalGrams / 1000) * 100;
-    const clamped = Math.min(100, Math.max(0, pct));
-    const r = 36;
-    const circ = 2 * Math.PI * r;
-    const dash = (clamped / 100) * circ;
-    const centerText = pct > 999 ? (totalGrams / 1000).toFixed(0) + 'kg'
-      : pct >= 100 ? (totalGrams / 1000).toFixed(1) + '×'
-      : Math.max(1, Math.round(pct)) + '%';
-
-    return `<svg viewBox="0 0 112 112">
-      <circle cx="56" cy="56" r="52" fill="#EFE8D8" stroke="#111315" stroke-width="2.2"/>
-      <circle cx="56" cy="56" r="36" fill="none" stroke="#DCD4C2" stroke-width="18"/>
-      <circle cx="56" cy="56" r="36" fill="none" stroke="${color}" stroke-width="18"
-        stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}"
-        transform="rotate(-90 56 56)"/>
-      <circle cx="56" cy="56" r="45" fill="none" stroke="#111315" stroke-width="1.4" opacity="0.25"/>
-      <circle cx="56" cy="56" r="27" fill="none" stroke="#111315" stroke-width="1.4" opacity="0.25"/>
-      <circle cx="56" cy="56" r="23" fill="#FBF9F4" stroke="#111315" stroke-width="2"/>
-      <text x="56" y="61" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="800" fill="#111315">${centerText}</text>
-    </svg>`;
-  }
-
   // Renderers
   function renderTopBar() {
-    const pill = $('source-pill');
-    const resetBtn = $('reset-example');
+    const exNote = $('example-note');
+    const filePill = $('file-pill');
+    const clearBtn = $('clear-file-btn');
+
     if (state.loadedFile) {
-      pill.textContent = '✓ ' + state.loadedFile.filename;
-      pill.title = state.loadedFile.filename;
-      pill.classList.add('loaded');
-      resetBtn.textContent = 'Clear file';
-      resetBtn.hidden = false;
+      exNote.hidden = true;
+      filePill.hidden = false;
+      filePill.textContent = '✓ ' + state.loadedFile.filename;
+      filePill.title = state.loadedFile.filename;
+      clearBtn.hidden = false;
     } else if (state.isExample) {
-      pill.textContent = 'Example: 8 planters (3/plate)';
-      pill.title = '';
-      pill.classList.remove('loaded');
-      resetBtn.hidden = true;
+      exNote.hidden = false;
+      filePill.hidden = true;
+      clearBtn.hidden = true;
     } else {
-      pill.textContent = 'Custom bench';
-      pill.title = '';
-      pill.classList.remove('loaded');
-      resetBtn.textContent = 'Reset example';
-      resetBtn.hidden = false;
+      exNote.hidden = true;
+      filePill.hidden = true;
+      clearBtn.hidden = true;
     }
   }
 
   function renderHero(r) {
-    const plateSummary = r.surplus > 0
-      ? (state.fullLastPlate
-        ? `${r.plates} full plates (${r.surplus} extra)`
-        : `${r.plates - 1 > 0 ? (r.plates - 1) + ' full + ' : ''}1 partial plate (${r.lastPlateFilled}/${r.pieces})`)
-      : `${r.plates} full ${r.plates === 1 ? 'plate' : 'plates'}`;
+    const batch = isBatchMode(state, r);
+    const multiPartSingle = isSingleMultiPartPlate(state, r);
 
-    const handsTxt = state.labor ? ` · ${fmtDur(r.handsMins)} hands-on` : ' · hands-on off';
-    $('hero-context').textContent =
-      `${plateSummary} · ${fmtGrams(r.totalGrams)} g ${state.material} · ${fmtDur(r.totalPrintMins)} print${handsTxt}`;
+    const layerPills = [];
+    if (batch) {
+      layerPills.push(`<span class="active-pill is-teal">Batch: ${r.qty} ${pluralize(state.name, r.qty)} (${r.plates} ${r.plates === 1 ? 'plate' : 'plates'}) <button type="button" class="active-pill-action" id="hero-reset-single">Reset to 1</button></span>`);
+    }
+    if (state.includeWear) {
+      layerPills.push(`<span class="active-pill">Includes wear ($${state.wearRate.toFixed(2)}/h)</span>`);
+    }
+    if (state.includeLabor) {
+      layerPills.push(`<span class="active-pill">Includes your time (${fmtDur(r.handsMins)})</span>`);
+    }
+    if (state.includePrinter) {
+      layerPills.push(`<span class="active-pill">Includes $${state.printer} printer</span>`);
+    }
+    if (state.failure > 0) {
+      layerPills.push(`<span class="active-pill">+${state.failure}% failure buffer</span>`);
+    }
 
-    // Scope switch labels
-    $('scope-piece-btn').textContent = state.hasDistinctParts ? 'Per part avg' : 'Per piece';
-    $('scope-plate-btn').textContent = state.hasDistinctParts ? `Per plate (${r.pieces} parts)` : `Per plate (${r.pieces})`;
-    $('scope-order-btn').textContent = state.hasDistinctParts && r.plates === 1
-      ? 'Full job'
-      : `${r.qty}-${state.hasDistinctParts ? 'part' : 'piece'} order`;
+    const activeBar = $('active-layers-bar');
+    if (layerPills.length) {
+      activeBar.hidden = false;
+      activeBar.innerHTML = layerPills.join('');
+      const resetSingle = $('hero-reset-single');
+      if (resetSingle) resetSingle.onclick = resetToSinglePrint;
+    } else {
+      activeBar.hidden = true;
+      activeBar.innerHTML = '';
+    }
 
-    document.querySelectorAll('.scope-switch button').forEach(btn => {
-      btn.setAttribute('aria-pressed', String(btn.dataset.scope === state.scope));
-    });
+    const scopeEl = $('scope-switch');
+    scopeEl.hidden = !batch;
+    if (batch) {
+      $('scope-piece-btn').textContent = 'Per piece';
+      $('scope-plate-btn').textContent = `Per plate (${r.pieces})`;
+      $('scope-order-btn').textContent = `${r.qty}-piece order`;
+      scopeEl.querySelectorAll('button').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.scope === state.scope));
+      });
+    }
+
+    let total, unitLabel, pairHtml, slices;
+    const makeSlices = (pl, pw, wr, lb, pr, ws) => {
+      const list = [
+        { key: 'plastic', label: 'Plastic', val: pl },
+        { key: 'power', label: 'Electricity', val: pw }
+      ];
+      if (state.includeWear) list.push({ key: 'wear', label: 'Wear', val: wr });
+      if (state.includeLabor) list.push({ key: 'labor', label: 'Your work', val: lb });
+      if (state.includePrinter) list.push({ key: 'printer', label: 'Printer', val: pr });
+      if (ws > 0.001) list.push({ key: 'waste', label: 'Failures & extras', val: ws });
+      return list;
+    };
 
     const itemPlural = pluralize(state.name, r.qty);
-    let total, unitLabel, pairHtml, parts;
-
-    if (state.scope === 'piece') {
+    if (!batch) {
+      total = r.orderTotal;
+      unitLabel = multiPartSingle ? `for this plate (${r.pieces} parts)` : 'for this print';
+      pairHtml = '';
+      slices = makeSlices(r.plastic, r.power, r.wearCost, r.laborCost, r.printerCost, r.wasteExtras);
+    } else if (state.scope === 'piece') {
       total = r.unitCost;
-      unitLabel = state.hasDistinctParts ? '/ part avg' : '/ piece';
+      unitLabel = '/ piece';
       pairHtml = `<strong>${money(r.orderTotal)}</strong> total for ${r.qty} ${itemPlural} (${r.plates} ${r.plates === 1 ? 'plate' : 'plates'})`;
-      parts = [
-        { key: 'plastic', label: 'Plastic', val: r.plastic / r.qty, off: false },
-        { key: 'printer', label: 'Printer', val: r.printerCost / r.qty, off: state.printer === 0, offText: 'paid off' },
-        { key: 'power', label: 'Power', val: r.power / r.qty, off: false },
-        { key: 'labor', label: 'Your work', val: r.laborCost / r.qty, off: !state.labor, offText: 'off' }
-      ];
-      if (r.wasteExtras > 0.001) {
-        parts.push({ key: 'waste', label: 'Failures & extras', val: r.wasteExtras / r.qty, off: false });
-      }
+      slices = makeSlices(r.plastic / r.qty, r.power / r.qty, r.wearCost / r.qty, r.laborCost / r.qty, r.printerCost / r.qty, r.wasteExtras / r.qty);
     } else if (state.scope === 'plate') {
       total = r.plateTotal;
-      unitLabel = state.hasDistinctParts ? `/ plate (${r.pieces} parts)` : `/ full plate (${r.pieces})`;
-      pairHtml = state.hasDistinctParts && r.plates === 1
-        ? `<strong>${money(r.orderTotal)}</strong> total for this ${r.pieces}-part plate · ${fmtGrams(r.totalGrams)} g ${state.material}`
-        : `<strong>${money(r.orderTotal)}</strong> total for ${r.qty} ${itemPlural} (${r.plates} ${r.plates === 1 ? 'plate' : 'plates'})`;
-      parts = [
-        { key: 'plastic', label: 'Plastic', val: r.platePlastic, off: false },
-        { key: 'printer', label: 'Printer', val: r.platePrinter, off: state.printer === 0, offText: 'paid off' },
-        { key: 'power', label: 'Power', val: r.platePower, off: false },
-        { key: 'labor', label: 'Your work', val: r.plateLabor, off: !state.labor, offText: 'off' }
-      ];
-      if (r.plateWaste > 0.001) {
-        parts.push({ key: 'waste', label: 'Failures & extras', val: r.plateWaste, off: false });
-      }
+      unitLabel = `/ full plate (${r.pieces})`;
+      pairHtml = `<strong>${money(r.orderTotal)}</strong> total for ${r.qty} ${itemPlural} (${r.plates} ${r.plates === 1 ? 'plate' : 'plates'})`;
+      slices = makeSlices(r.platePlastic, r.platePower, r.plateWear, r.plateLabor, r.platePrinter, r.plateWaste);
     } else {
       total = r.orderTotal;
       unitLabel = `for ${r.qty} ${itemPlural}`;
-      pairHtml = state.hasDistinctParts
-        ? `<strong>${money(r.plateTotal)}</strong> per plate · ${r.plates} ${r.plates === 1 ? 'plate' : 'plates'}`
-        : `<strong>${money(r.unitCost)}</strong> / piece across ${r.plates} ${r.plates === 1 ? 'plate' : 'plates'}`;
-      parts = [
-        { key: 'plastic', label: 'Plastic', val: r.plastic, off: false },
-        { key: 'printer', label: 'Printer', val: r.printerCost, off: state.printer === 0, offText: 'paid off' },
-        { key: 'power', label: 'Power', val: r.power, off: false },
-        { key: 'labor', label: 'Your work', val: r.laborCost, off: !state.labor, offText: 'off' }
-      ];
-      if (r.wasteExtras > 0.001) {
-        parts.push({ key: 'waste', label: 'Failures & extras', val: r.wasteExtras, off: false });
-      }
+      pairHtml = `<strong>${money(r.unitCost)}</strong> / piece across ${r.plates} ${r.plates === 1 ? 'plate' : 'plates'}`;
+      slices = makeSlices(r.plastic, r.power, r.wearCost, r.laborCost, r.printerCost, r.wasteExtras);
     }
 
     $('hero-amount').textContent = money(total);
     $('hero-unit').textContent = unitLabel;
-    $('hero-pair').innerHTML = pairHtml;
+    const pairEl = $('hero-pair');
+    if (pairHtml) {
+      pairEl.hidden = false;
+      pairEl.innerHTML = pairHtml;
+    } else {
+      pairEl.hidden = true;
+    }
 
-    // Proportional Cost Ruler
-    $('cost-bar').innerHTML = parts
-      .filter(p => p.val > 0.0001)
-      .map(p => {
-        const pct = total > 0 ? (p.val / total) * 100 : 0;
-        const visualPct = Math.max(pct, 1.5);
-        return `<div class="cost-seg seg-${p.key}" style="width:${visualPct.toFixed(2)}%" title="${p.label}: ${money(p.val)} (${Math.round(pct)}%)"></div>`;
+    $('cost-bar').innerHTML = slices
+      .filter(s => s.val > 0.0001)
+      .map(s => {
+        const pct = total > 0 ? (s.val / total) * 100 : 0;
+        const visualPct = Math.max(pct, 1.8);
+        return `<div class="cost-seg seg-${s.key}" style="width:${visualPct.toFixed(2)}%" title="${s.label}: ${money(s.val)} (${Math.round(pct)}%)"></div>`;
       })
       .join('');
 
-    $('cost-legend').innerHTML = parts.map(p => {
-      const pct = total > 0 ? Math.round((p.val / total) * 100) : 0;
-      const pctStr = p.off ? p.offText : (pct === 0 && p.val > 0 ? '<1%' : pct + '%');
-      return `<div class="legend-item${p.off ? ' is-off' : ''}">
-        <span class="legend-swatch seg-${p.key}"></span>
+    $('cost-legend').innerHTML = slices.map(s => {
+      const pct = total > 0 ? Math.round((s.val / total) * 100) : 0;
+      const pctStr = pct === 0 && s.val > 0 ? '<1%' : pct + '%';
+      return `<div class="legend-item">
+        <span class="legend-swatch seg-${s.key}"></span>
         <div class="legend-text">
-          <span class="legend-name">${p.label}</span>
-          <span class="legend-val">${money(p.val)}</span>
+          <span class="legend-name">${s.label}</span>
+          <span class="legend-val">${money(s.val)}</span>
           <span class="legend-pct">${pctStr}</span>
         </div>
       </div>`;
     }).join('');
-
-    // Switches + visible hands-on chip + printer utilization basis
-    $('labor-on').textContent = `ON · $${state.wage}/h`;
-    $('labor-on').setAttribute('aria-pressed', String(state.labor));
-    $('labor-off').setAttribute('aria-pressed', String(!state.labor));
-
-    $('hands-chip').textContent = state.labor
-      ? `${fmtDur(r.handsMins)} hands-on · edit`
-      : `${fmtDur(r.handsMins)} hands-on (off)`;
-
-    const targetPrinter = state.printer > 0 ? state.printer : state.lastPrinter;
-    $('printer-payoff').textContent = `Pay off $${targetPrinter.toLocaleString('en-US')} (${state.weekly} h/wk)`;
-    $('printer-payoff').setAttribute('aria-pressed', String(state.printer > 0));
-    $('printer-paid').setAttribute('aria-pressed', String(state.printer === 0));
   }
 
-  function renderBuildPlates(r) {
-    // Slicer .gcode.3mf real plate preview card
+  function renderSpoolBench(r) {
+    const batch = isBatchMode(state, r);
+
+    // Real .gcode.3mf thumbnail card
     const card = $('slicer-card');
     if (state.loadedFile) {
       card.hidden = false;
@@ -893,7 +959,6 @@
       $('slicer-badge').textContent = state.loadedFile.plateCount > 1
         ? `PLATE 1 OF ${state.loadedFile.plateCount} (ALL ${state.loadedFile.plateCount} TOTALED)`
         : 'SLICED PLATE 1';
-      // Clean material pill: swatch dot + material name only (no raw hex!)
       $('slicer-mat-pill').innerHTML = `<span class="slicer-dot" style="background:${state.loadedFile.color}"></span>${escapeHtml(state.loadedFile.material)}`;
       $('slicer-parts').textContent = `${state.loadedFile.parts.length} ${state.loadedFile.parts.length === 1 ? 'object' : 'objects'}: ${state.loadedFile.parts.join(', ')}`;
       $('slicer-stats').textContent = `${fmtGrams(state.loadedFile.weight)} g · ${fmtDur(state.loadedFile.hours * 60 + state.loadedFile.mins)} · read offline`;
@@ -901,58 +966,155 @@
       card.hidden = true;
     }
 
-    // Hide redundant abstract PLATE 1 square when a single-plate .gcode.3mf preview is already shown
-    const strip = $('plate-strip');
-    const hideRedundantSinglePlate = Boolean(state.loadedFile && state.loadedFile.imgUrl && r.plates === 1 && r.surplus === 0);
+    // Visual Spool Ring scaled to active spool size (1 kg / 0.5 kg / 250 g)
+    const sizeLbl = spoolSizeLabel(state.spoolGrams);
+    $('spool-svg-wrap').innerHTML = buildSpoolSvg(r.totalGrams, state.spoolGrams, state.color);
+    $('spool-headline').textContent = batch
+      ? `${fmtGrams(r.totalGrams)} g ${state.material} · ${r.qty}-piece total`
+      : `${fmtGrams(r.totalGrams)} g ${state.material}`;
 
-    if (hideRedundantSinglePlate) {
-      strip.hidden = true;
+    const leftGrams = Math.max(0, Math.round(state.spoolGrams - r.totalGrams));
+    if (r.totalGrams <= state.spoolGrams) {
+      $('spool-readout').textContent = `${leftGrams.toLocaleString('en-US')} g left on a ${sizeLbl} spool`;
     } else {
-      strip.hidden = false;
-      strip.classList.toggle('is-few', r.plates <= 2);
-      const isPlanter = /planter|pot|cup|vase/i.test(state.name) && !state.loadedFile;
-      const maxDraw = 6;
-      const showPlates = Math.min(r.plates, maxDraw);
-      let html = '';
-
-      for (let i = 1; i <= showPlates; i++) {
-        const startPiece = (i - 1) * r.pieces;
-        const filled = Math.max(0, Math.min(r.pieces, r.qty - startPiece));
-        const openOnThis = r.pieces - filled;
-        const isJumpNew = state.plateEvent && state.plateEvent.type === 'jump' && i === r.plates;
-        const isFilledNow = state.plateEvent && state.plateEvent.type === 'filled' && i === r.plates;
-
-        let tagHtml = '';
-        if (isJumpNew) {
-          tagHtml = `<span class="plate-tag warn">+NEW</span>`;
-        } else if (openOnThis > 0) {
-          tagHtml = state.fullLastPlate
-            ? `<span class="plate-tag warn">${openOnThis} extra</span>`
-            : `<span class="plate-tag">${openOnThis} open ${openOnThis === 1 ? 'slot' : 'slots'}</span>`;
-        } else {
-          tagHtml = `<span class="plate-tag ok">Full</span>`;
-        }
-
-        html += `<div class="plate-card${isJumpNew ? ' is-new' : ''}${isFilledNow ? ' is-filled' : ''}">
-          <div class="plate-card-top">
-            <span class="plate-num">PLATE ${i}</span>
-            ${tagHtml}
-          </div>
-          ${buildPlateSvg(filled, r.pieces, state.color, isPlanter, state.fullLastPlate)}
-        </div>`;
-      }
-
-      if (r.plates > maxDraw) {
-        const hiddenPlates = r.plates - maxDraw;
-        html += `<div class="plate-overflow-card">
-          <div class="plate-overflow-num">+${hiddenPlates} more</div>
-          <div class="plate-overflow-sub">${r.plates} total plates · ${r.qty} ${pluralize(state.name, r.qty)}</div>
-        </div>`;
-      }
-      strip.innerHTML = html;
+      $('spool-readout').textContent = `${(r.totalGrams / state.spoolGrams).toFixed(2)} × ${sizeLbl} spools needed`;
     }
 
-    // 1-tap Partial vs Full Last Plate toggle (only when a partial plate exists)
+    // Explicit input labels (zero silent 3x ambiguity!)
+    if (!batch) {
+      $('grams-label').textContent = 'Filament weight';
+      $('time-label').textContent = 'Print time';
+    } else if (state.inputBasis === 'plate') {
+      $('grams-label').textContent = 'Grams / plate';
+      $('time-label').textContent = 'Time / plate';
+    } else {
+      $('grams-label').textContent = 'Grams / piece';
+      $('time-label').textContent = 'Time / piece';
+    }
+
+    // Explicit electricity scope
+    $('power-summary').textContent = batch
+      ? `Electricity: ${money(r.power)} total (${state.watts} W · $${state.electric}/kWh)`
+      : `Electricity: ${money(r.power)} (${state.watts} W · $${state.electric}/kWh)`;
+
+    // 4 mainstream preset swatches (PLA, PETG, ABS, TPU)
+    const row = $('swatch-row');
+    row.innerHTML = SWATCHES.map(sw => {
+      const pressed = state.swatchId === sw.id;
+      return `<button type="button" class="swatch-btn" data-swatch="${sw.id}" aria-pressed="${pressed}">
+        <span class="swatch-dot" style="background:${sw.color}"></span>
+        <span>${sw.label} $${sw.price}</span>
+      </button>`;
+    }).join('');
+
+    row.querySelectorAll('.swatch-btn').forEach(btn => {
+      btn.onclick = () => {
+        const sw = SWATCHES.find(x => x.id === btn.dataset.swatch);
+        if (!sw) return;
+        markEdited();
+        state.swatchId = sw.id;
+        state.material = sw.label;
+        state.spoolPrice = sw.price;
+        state.spoolGrams = sw.spoolGrams;
+        state.color = sw.color;
+        state.isEstimatedPrice = false;
+        $('spool-price-input').value = String(sw.price);
+        $('spool-size-select').value = String(sw.spoolGrams);
+        render();
+      };
+    });
+
+    // Static non-button tag when an exotic material (e.g. PET-CF) is loaded
+    const matTag = $('imported-mat-tag');
+    const isPreset = SWATCHES.some(sw => sw.id.toUpperCase() === state.material.toUpperCase());
+    if (!isPreset) {
+      matTag.hidden = false;
+      matTag.innerHTML = `<span class="slicer-dot" style="background:${state.color}"></span>${escapeHtml(state.material)}`;
+      $('custom-mat-label').textContent = 'spool price';
+    } else {
+      matTag.hidden = true;
+      $('custom-mat-label').textContent = `${state.material} spool price`;
+    }
+
+    const estNote = $('spool-est-note');
+    if (state.isEstimatedPrice) {
+      estNote.hidden = false;
+      estNote.textContent = `Est. $${state.spoolPrice} / ${sizeLbl} for ${state.material} — check your spool`;
+    } else {
+      estNote.hidden = true;
+    }
+  }
+
+  function renderBatchDoor(r) {
+    const batch = isBatchMode(state, r);
+
+    const badge = $('door-batch-badge');
+    if (batch || state.machines > 1) {
+      badge.hidden = false;
+      const parts = [];
+      if (batch) parts.push(`${r.qty} pcs · ${r.plates} ${r.plates === 1 ? 'plate' : 'plates'}`);
+      if (state.machines > 1) parts.push(`${state.machines} printers`);
+      badge.textContent = parts.join(' · ');
+    } else {
+      badge.hidden = true;
+    }
+
+    $('try-batch-btn').hidden = batch || Boolean(state.loadedFile);
+    $('reset-single-btn').hidden = !batch;
+
+    // Show explicit 1-piece vs 1-full-plate basis toggle whenever Per plate > 1
+    const basisRow = $('basis-row');
+    if (r.pieces > 1 && !isSingleMultiPartPlate(state, r)) {
+      basisRow.hidden = false;
+      $('basis-piece').setAttribute('aria-pressed', String(state.inputBasis === 'piece'));
+      $('basis-plate').setAttribute('aria-pressed', String(state.inputBasis === 'plate'));
+    } else {
+      basisRow.hidden = true;
+    }
+
+    // Build Plate Strip SVG
+    const strip = $('plate-strip');
+    strip.classList.toggle('is-few', r.plates <= 2);
+    const isPlanter = /planter|pot|cup|vase/i.test(state.name) && !state.loadedFile;
+    const maxDraw = 6;
+    const showPlates = Math.min(r.plates, maxDraw);
+    let html = '';
+
+    for (let i = 1; i <= showPlates; i++) {
+      const startPiece = (i - 1) * r.pieces;
+      const filled = Math.max(0, Math.min(r.pieces, r.qty - startPiece));
+      const openOnThis = r.pieces - filled;
+      const isJumpNew = state.plateEvent && state.plateEvent.type === 'jump' && i === r.plates;
+      const isFilledNow = state.plateEvent && state.plateEvent.type === 'filled' && i === r.plates;
+
+      let tagHtml = '';
+      if (isJumpNew) tagHtml = `<span class="plate-tag warn">+NEW</span>`;
+      else if (openOnThis > 0) {
+        tagHtml = state.fullLastPlate
+          ? `<span class="plate-tag warn">${openOnThis} extra</span>`
+          : `<span class="plate-tag">${openOnThis} open ${openOnThis === 1 ? 'slot' : 'slots'}</span>`;
+      } else {
+        tagHtml = `<span class="plate-tag ok">Full</span>`;
+      }
+
+      html += `<div class="plate-card${isJumpNew ? ' is-new' : ''}${isFilledNow ? ' is-filled' : ''}">
+        <div class="plate-card-top">
+          <span class="plate-num">PLATE ${i}</span>
+          ${tagHtml}
+        </div>
+        ${buildPlateSvg(filled, r.pieces, state.color, isPlanter, state.fullLastPlate)}
+      </div>`;
+    }
+
+    if (r.plates > maxDraw) {
+      const hiddenPlates = r.plates - maxDraw;
+      html += `<div class="plate-overflow-card">
+        <div class="plate-overflow-num">+${hiddenPlates} more</div>
+        <div class="plate-overflow-sub">${r.plates} total plates · ${r.qty} ${pluralize(state.name, r.qty)}</div>
+      </div>`;
+    }
+    strip.innerHTML = html;
+
     const partialRow = $('partial-toggle-row');
     if (r.surplus > 0) {
       partialRow.hidden = false;
@@ -963,7 +1125,6 @@
       partialRow.hidden = true;
     }
 
-    // Clear bench explanation
     const note = $('plate-note');
     note.className = 'plate-note';
     if (state.plateEvent && state.plateEvent.type === 'jump') {
@@ -976,243 +1137,39 @@
       note.classList.add('is-free');
       const ev = state.plateEvent;
       note.textContent = state.fullLastPlate
-        ? `Filled extra slot on Plate ${ev.plateNum}: +0 g plastic · +0 m print time` + (state.labor ? ` · +${ev.deltaFinish} m finishing.` : '.')
+        ? `Filled extra slot on Plate ${ev.plateNum}: +0 g plastic · +0 m print time.`
         : `Added to Plate ${ev.plateNum} (${r.lastPlateFilled}/${r.pieces}): +${fmtGrams(ev.deltaGrams)} g plastic · +${fmtDur(ev.deltaMins)} print time.`;
     } else if (r.surplus > 0) {
-      if (state.fullLastPlate) {
-        note.textContent = `Locked full plates make ${r.plates * r.pieces} ${pluralize(state.name, r.plates * r.pieces)} — ${r.surplus} extra burns ${fmtGrams(r.extraGramsIfFull)} g & ${fmtDur(r.extraMinsIfFull)} unfinished.`;
-      } else {
-        note.textContent = `Plate ${r.plates} prints ${r.lastPlateFilled} of ${r.pieces} (${r.surplus} open ${r.surplus === 1 ? 'slot' : 'slots'}) — billed for ${fmtGrams(r.totalGrams)} g & ${fmtDur(r.totalPrintMins)} total.`;
-      }
+      note.textContent = state.fullLastPlate
+        ? `Locked full plates make ${r.plates * r.pieces} ${pluralize(state.name, r.plates * r.pieces)} — ${r.surplus} extra burns ${fmtGrams(r.extraGramsIfFull)} g & ${fmtDur(r.extraMinsIfFull)} unfinished.`
+        : `Plate ${r.plates} prints ${r.lastPlateFilled} of ${r.pieces} (${r.surplus} open ${r.surplus === 1 ? 'slot' : 'slots'}) — billed for ${fmtGrams(r.totalGrams)} g & ${fmtDur(r.totalPrintMins)} total.`;
     } else {
-      note.textContent = state.loadedFile && r.plates === 1
-        ? `1 full plate from slicer — increase Order above to quote multiple plates.`
-        : `${r.plates} full ${r.plates === 1 ? 'plate' : 'plates'} — every slot on the bed is ordered.`;
+      note.textContent = `${r.plates} full ${r.plates === 1 ? 'plate' : 'plates'} — every slot on the bed is ordered (${fmtGrams(r.fullPlateGrams)} g · ${fmtDur(r.fullPlateMins)} per full plate).`;
     }
 
-    // Gentle reslice reminder when user manually changes Per plate
     const reslice = $('reslice-note');
-    if (state.perPlateResliceHint) {
+    if (state.perPlateResliceHint && state.inputBasis === 'plate') {
       reslice.hidden = false;
-      reslice.textContent = `Plate grams & time stay at ${fmtGrams(state.grams)} g / ${fmtDur(r.plateMins)} — update if you resliced.`;
+      reslice.textContent = `Full-plate weight & time stay at ${fmtGrams(r.fullPlateGrams)} g / ${fmtDur(r.fullPlateMins)} — update if you resliced.`;
     } else {
       reslice.hidden = true;
     }
-  }
 
-  function renderSpool(r) {
-    $('spool-svg-wrap').innerHTML = buildSpoolSvg(r.totalGrams, state.color);
-    $('spool-cost-tag').textContent = `${money(r.plastic)} total plastic`;
-
-    const spoolsUsed = r.totalGrams / 1000;
-    const leftGrams = Math.max(0, Math.round(1000 - r.totalGrams));
-    const plateWord = r.plates === 1 ? 'plate' : 'plates';
-    if (r.totalGrams <= 1000) {
-      $('spool-readout').innerHTML = `<strong>${fmtGrams(r.totalGrams)} g</strong> across ${r.plates} ${plateWord} · ${leftGrams.toLocaleString('en-US')} g left on 1 kg spool`;
-    } else {
-      $('spool-readout').innerHTML = `<strong>${fmtGrams(r.totalGrams)} g</strong> (${spoolsUsed.toFixed(2)} × 1 kg spools) across ${r.plates} ${plateWord}`;
-    }
-
-    // 4 clean preset swatches (NO orphan Custom pill!)
-    const row = $('swatch-row');
-    row.innerHTML = SWATCHES.map(sw => {
-      const pressed = state.swatchId === sw.id;
-      return `<button type="button" class="swatch-btn" data-swatch="${sw.id}" aria-pressed="${pressed}">
-        <span class="swatch-dot" style="background:${sw.color}"></span>
-        <span>${sw.label} $${sw.perKg}</span>
-      </button>`;
-    }).join('');
-
-    row.querySelectorAll('.swatch-btn').forEach(btn => {
-      btn.onclick = () => {
-        const sw = SWATCHES.find(x => x.id === btn.dataset.swatch);
-        if (!sw) return;
-        markEdited();
-        state.swatchId = sw.id;
-        state.material = sw.label;
-        state.perKg = sw.perKg;
-        state.color = sw.color;
-        state.isEstimatedPrice = false;
-        $('perkg-input').value = String(sw.perKg);
-        render();
-      };
-    });
-
-    // Show active exotic material badge only when non-preset material is loaded (e.g. PET-CF)
-    const matBadge = $('custom-mat-badge');
-    const isPreset = SWATCHES.some(sw => sw.id.toUpperCase() === state.material.toUpperCase());
-    if (!isPreset) {
-      matBadge.hidden = false;
-      matBadge.innerHTML = `<span class="slicer-dot" style="background:${state.color};border-color:rgba(255,255,255,0.65)"></span>${escapeHtml(state.material)}`;
-      $('custom-mat-label').textContent = 'spool price';
-    } else {
-      matBadge.hidden = true;
-      $('custom-mat-label').textContent = `${state.material} spool price`;
-    }
-
-    // Honest estimate note for guessed .3mf filament price
-    const estNote = $('spool-est-note');
-    if (state.isEstimatedPrice) {
-      estNote.hidden = false;
-      estNote.textContent = `Est. $${state.perKg}/kg for ${state.material} — check your spool`;
-    } else {
-      estNote.hidden = true;
-    }
-
-    // Failure buffer quick pills
-    document.querySelectorAll('[data-fail]').forEach(btn => {
-      btn.setAttribute('aria-pressed', String(Number(btn.dataset.fail) === state.failure));
-    });
-  }
-
-  function renderPayoff(r) {
-    const axes = computeMatrixAxes(state, r);
-    const { rows, cols, monthlyHoursCap, hoursPerOrder } = axes;
-
-    const headAction = $('payoff-head-action');
-    const totalMachineCost = state.printer * state.machines;
-    if (state.printer > 0) {
-      $('payoff-heading').textContent = state.machines === 2
-        ? `Could this pay for two $${state.printer.toLocaleString('en-US')} printers ($${totalMachineCost.toLocaleString('en-US')})?`
-        : `Could this pay for a $${state.printer.toLocaleString('en-US')} printer?`;
-      headAction.innerHTML = '';
-    } else {
-      $('payoff-heading').textContent = `${state.months}-month net profit (printer already paid off)`;
-      headAction.innerHTML = `<button type="button" id="try-new-printer-btn" class="btn-inline">Test a $${state.lastPrinter} printer</button>`;
-      $('try-new-printer-btn').onclick = () => {
-        state.printer = state.lastPrinter || 400;
-        $('printer-input').value = String(state.printer);
-        render();
-      };
-    }
-
-    const rowIdx = Math.min(3, Math.max(0, state.matrixSel.rowIdx));
-    const colIdx = Math.min(3, Math.max(0, state.matrixSel.colIdx));
-    state.matrixSel = { rowIdx, colIdx };
-
-    const grid = $('payoff-grid');
-    let html = `<div class="m-corner"></div>`;
-    cols.forEach(p => {
-      const pTxt = Number.isInteger(p) ? `$${p}` : money(p);
-      html += `<div class="m-colhead">${pTxt}</div>`;
-    });
-
-    let activeEval = null;
-    rows.forEach((ordersMo, rIdx) => {
-      html += `<div class="m-rowhead">${ordersMo}/mo</div>`;
-      cols.forEach((priceEach, cIdx) => {
-        const ev = evalPayoffCell(state, r, priceEach, ordersMo, monthlyHoursCap, hoursPerOrder);
-        const isSelected = rIdx === rowIdx && cIdx === colIdx;
-        if (isSelected) activeEval = ev;
-
-        let cls = 'm-cell ';
-        let valTxt = '';
-        let subTxt = '';
-
-        if (ev.overCap) {
-          cls += 'is-over';
-          valTxt = '—';
-          subTxt = 'over cap';
-        } else if (ev.balance >= 0) {
-          cls += 'is-good';
-          valTxt = signedDollars(ev.balance);
-          subTxt = totalMachineCost > 0
-            ? (ev.payoffMonths ? `${ev.payoffMonths} mo` : 'paid')
-            : 'net';
-        } else {
-          cls += 'is-short';
-          valTxt = signedDollars(ev.balance);
-          subTxt = 'short';
-        }
-
-        const aria = `${ordersMo} orders a month at ${money(priceEach)} each: ${ev.overCap ? 'over printer hour limit' : valTxt + ' ' + subTxt}`;
-        html += `<button type="button" class="${cls}" data-r="${rIdx}" data-c="${cIdx}" aria-pressed="${isSelected}" aria-label="${aria}">
-          <span class="m-val">${valTxt}</span>
-          <span class="m-sub">${subTxt}</span>
-        </button>`;
-      });
-    });
-
-    grid.innerHTML = html;
-    grid.querySelectorAll('.m-cell').forEach(btn => {
-      btn.onclick = () => {
-        state.matrixSel = { rowIdx: Number(btn.dataset.r), colIdx: Number(btn.dataset.c) };
-        render();
-      };
-    });
-
-    // Plain-English verdict
-    const vCard = $('payoff-verdict');
-    const vMain = $('verdict-main');
-    const vSub = $('verdict-sub');
-    const useBtn = $('use-payoff-price');
-    const afterWords = state.labor ? 'after plastic, power, and your time' : 'after plastic and power (your time not counted)';
-    const printerLabel = state.machines === 2
-      ? `$${totalMachineCost.toLocaleString('en-US')} for 2 printers`
-      : `$${totalMachineCost.toLocaleString('en-US')} printer`;
-
-    vCard.className = 'verdict-card';
-    const priceLabel = Number.isInteger(activeEval.priceEach) ? `$${activeEval.priceEach}` : money(activeEval.priceEach);
-
-    if (activeEval.overCap) {
-      vCard.classList.add('is-over');
-      vMain.textContent = `${activeEval.ordersPerMonth} orders/mo needs ${Math.round(activeEval.neededHours)} printer hours/mo — past your ${Math.round(monthlyHoursCap)} h/mo limit.`;
-      vSub.textContent = `At ${state.weekly} h/wk on ${state.machines} ${state.machines === 1 ? 'printer' : 'printers'}, up to ${axes.maxOrders} orders/mo fit (${fmtDur(r.totalPrintMins)} per order).`;
-    } else if (totalMachineCost === 0) {
-      if (activeEval.balance < 0) vCard.classList.add('is-short');
-      vMain.textContent = `At ${priceLabel} each and ${activeEval.ordersPerMonth} orders/mo, you net ${signedDollars(activeEval.balance)} over ${state.months} months ${afterWords}.`;
-      vSub.textContent = `${activeEval.ordersPerMonth * state.months} orders (${money(activeEval.marginOrder)} net per ${r.qty}-piece order) · ${Math.round(activeEval.neededHours)} of ${Math.round(monthlyHoursCap)} h/mo used.`;
-    } else if (activeEval.balance >= 0) {
-      vMain.textContent = `At ${priceLabel} each and ${activeEval.ordersPerMonth} orders/mo, the ${printerLabel} pays off in ${activeEval.payoffMonths} ${activeEval.payoffMonths === 1 ? 'month' : 'months'} — leaving ${signedDollars(activeEval.balance)} ${afterWords}.`;
-      vSub.textContent = `${activeEval.ordersPerMonth * state.months} orders in ${state.months} mo · ${money(activeEval.marginOrder)} toward printer per ${r.qty}-piece order · ${Math.round(activeEval.neededHours)} of ${Math.round(monthlyHoursCap)} h/mo used.`;
-    } else {
-      vCard.classList.add('is-short');
-      const neededEach = r.operatingUnit + totalMachineCost / (state.months * activeEval.ordersPerMonth * r.qty);
-      vMain.textContent = `At ${priceLabel} each and ${activeEval.ordersPerMonth} orders/mo, you finish ${signedDollars(activeEval.balance)} short of the ${printerLabel} after ${state.months} months.`;
-      vSub.textContent = `Charge at least ${money(neededEach)} each at ${activeEval.ordersPerMonth} orders/mo to pay off in ${state.months} months · ${Math.round(activeEval.neededHours)} of ${Math.round(monthlyHoursCap)} h/mo used.`;
-    }
-
-    useBtn.textContent = `Use ${priceLabel} in buyer reply →`;
-    useBtn.onclick = () => {
-      state.quotePrice = activeEval.priceEach;
-      state.quoteAuto = false;
-      state.needsNewPrice = false;
-      $('quote-price-input').value = activeEval.priceEach.toFixed(2);
-      render();
-      $('reply').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    };
-
-    $('payoff-key').textContent = totalMachineCost > 0
-      ? `Green = pays off $${totalMachineCost.toLocaleString('en-US')} within ${state.months} mo (+ surplus) · Red = falls short · Based on ${state.weekly} h/wk × ${state.machines} ${state.machines === 1 ? 'printer' : 'printers'} (${Math.round(monthlyHoursCap)} h/mo cap).`
-      : `Green = positive ${state.months}-month net · Red = under cost · Based on ${state.weekly} h/wk (${Math.round(monthlyHoursCap)} h/mo cap).`;
-
-    return activeEval;
-  }
-
-  function renderTunePreview() {
-    const pTxt = state.printer > 0 ? `$${state.printer} printer` : 'Paid-off printer';
-    const failTxt = state.failure > 0 ? `${state.failure}% fail buffer` : '0% failure';
-    $('tune-preview').textContent = `${pTxt} · ${state.weekly} h/wk · ${state.months} mo · ${failTxt} · ${state.setup}m swap / ${state.finish}m finish · $${state.wage}/h`;
-    $('failure-val').textContent = `${state.failure}%`;
-  }
-
-  function renderFinishClock(r) {
+    // Finish Clock (1 vs 2 printers) — lane A on 1 printer, A/B on 2 printers!
     $('machines-1').setAttribute('aria-pressed', String(state.machines === 1));
     $('machines-2').setAttribute('aria-pressed', String(state.machines === 2));
 
     const savedMins = r.elapsed1 - r.elapsed2;
-    const daysLine = realDaysNote(r.activeElapsed, r.activeSwaps);
-
     $('clock-stats').innerHTML = `
       <div class="clock-stat is-active">
         <div class="clock-stat-k">Non-stop print time (${state.machines} ${state.machines === 1 ? 'printer' : 'printers'})</div>
         <div class="clock-stat-v">${fmtDur(r.activeElapsed)}</div>
-        <div class="clock-stat-s">${daysLine}</div>
+        <div class="clock-stat-s">${clockTurnaroundNote(r.activeElapsed, r.activeSwaps, state.setup, r.plates)}</div>
       </div>
       <div class="clock-stat">
         <div class="clock-stat-k">Total machine hours</div>
         <div class="clock-stat-v">${fmtDur(r.totalPrintMins)}</div>
-        <div class="clock-stat-s">${r.plates} ${r.plates === 1 ? 'plate' : 'plates'}${r.surplus > 0 && !state.fullLastPlate ? ' (last prorated)' : ''} · ${fmtDur(r.plateMins)}/full plate</div>
+        <div class="clock-stat-s">${r.plates} ${r.plates === 1 ? 'plate' : 'plates'}${r.surplus > 0 && !state.fullLastPlate ? ' (last prorated)' : ''} · ${fmtDur(r.fullPlateMins)}/full plate</div>
       </div>
     `;
 
@@ -1222,7 +1179,7 @@
       items.forEach((item, i) => {
         if (i > 0 && state.setup > 0) {
           const gw = (state.setup / maxScale) * 100;
-          inner += `<div class="tl-gap" style="width:${Math.max(gw, 0.7).toFixed(2)}%" title="${state.setup}m bed swap"></div>`;
+          inner += `<div class="tl-gap" style="width:${Math.max(gw, 0.8).toFixed(2)}%" title="${state.setup}m bed swap"></div>`;
         }
         const pw = (item.dur / maxScale) * 100;
         const isNew = state.plateEvent && state.plateEvent.type === 'jump' && item.plateNum === r.plates;
@@ -1230,9 +1187,9 @@
         inner += `<div class="tl-block${isNew ? ' is-new-plate' : ''}" style="width:${pw.toFixed(2)}%" title="Plate ${item.plateNum}: ${fmtDur(item.dur)}">${lbl}</div>`;
       });
       if (hasFreeSlot) {
-        const fw = (r.plateMins / maxScale) * 100;
+        const fw = (r.fullPlateMins / maxScale) * 100;
         if (items.length > 0 && state.setup > 0) {
-          inner += `<div class="tl-gap" style="width:0.7%;opacity:0.25"></div>`;
+          inner += `<div class="tl-gap" style="width:0.8%;opacity:0.25"></div>`;
         }
         inner += `<div class="tl-free" style="max-width:${fw.toFixed(2)}%">Free slot</div>`;
       }
@@ -1253,7 +1210,7 @@
           <span class="tl-total">${fmtDur(r.elapsed1)}</span>
         </div>
         <div class="tl-lane">
-          <span class="tl-lane-lbl">P1</span>
+          <span class="tl-lane-lbl">A</span>
           <div class="tl-track">${drawLane(allPlates, false)}</div>
         </div>
       </div>
@@ -1275,43 +1232,81 @@
     `;
 
     const partialNote = r.lastPlateRatio < 0.999 ? ' (*partial plate)' : '';
-    if (r.plates >= 2) {
-      $('clock-caption').textContent = `2 printers cut non-stop run time by ${fmtDur(savedMins)}${partialNote}, while total machine hours stay ${fmtDur(r.totalPrintMins)}.`;
-    } else {
-      $('clock-caption').textContent = `1 plate runs in ${fmtDur(r.elapsed1)} non-stop (${realDaysNote(r.elapsed1, 0).toLowerCase()}).`;
-    }
-  }
-
-  function isPlateQuoteMode(r) {
-    return Boolean(state.hasDistinctParts && r.plates === 1 && state.loadedFile);
+    $('clock-caption').textContent = r.plates >= 2
+      ? `2 printers cut non-stop run time by ${fmtDur(savedMins)}${partialNote}, while total machine hours stay ${fmtDur(r.totalPrintMins)}.`
+      : `1 plate runs in ${fmtDur(r.elapsed1)} non-stop.`;
   }
 
   function buildCustomerMessage(r, chosenPrice) {
-    if (isPlateQuoteMode(r)) {
+    if (isSingleMultiPartPlate(state, r) && state.loadedFile) {
       const partList = state.loadedFile.uniqueParts.join(' + ');
       return `Hi — I can print the ${r.pieces}-part plate (${partList}) for ${money(chosenPrice)}. Let me know if you'd like me to get it started!`;
     }
+    const cleanName = state.name.trim();
     const total = Math.round(chosenPrice * 100) * r.qty / 100;
-    const item = pluralize(state.name, r.qty);
     if (r.qty === 1) {
-      return `Hi — I can print 1 ${item} for ${money(total)}. Let me know if you'd like me to get it started!`;
+      const subject = cleanName ? `1 ${cleanName}` : 'this';
+      return `Hi — I can print ${subject} for ${money(total)}. Let me know if you'd like me to get it started!`;
     }
+    const item = pluralize(cleanName, r.qty);
     return `Hi — I can print ${r.qty} ${item} for ${money(total)} total (${money(chosenPrice)} each). Let me know if you'd like me to get them started!`;
   }
 
-  function renderReplySlip(r) {
-    const plateMode = isPlateQuoteMode(r);
-    $('quote-price-label').textContent = plateMode ? 'Your price / plate' : 'Your price / piece';
+  function renderQuoteDoor(r) {
+    const badge = $('door-quote-badge');
+    const tags = [];
+    if (state.includeWear) tags.push(`+${money(r.wearCost)} wear`);
+    if (state.includeLabor) tags.push(`+${money(r.laborCost)} time`);
+    if (state.failure > 0) tags.push(`+${state.failure}% fail`);
+    if (state.savedQuote) tags.push('Quote locked');
+    if (tags.length) {
+      badge.hidden = false;
+      badge.textContent = tags.join(' · ');
+    } else {
+      badge.hidden = true;
+    }
+
+    // Opt-in 1: Machine wear & upkeep
+    $('wear-off').setAttribute('aria-pressed', String(!state.includeWear));
+    $('wear-on').setAttribute('aria-pressed', String(state.includeWear));
+    $('wear-fields').hidden = !state.includeWear;
+    $('wear-preview-sub').textContent = state.includeWear
+      ? `${fmtDur(r.totalPrintMins)} print × $${state.wearRate.toFixed(2)}/h = ${money(r.wearCost)} (nozzles, belts & plates)`
+      : `Off · Would add ${money(r.wearCostIfOn)} at $${state.wearRate.toFixed(2)}/h for nozzles & plates.`;
+
+    // Opt-in 2: Hands-on time
+    $('labor-off').setAttribute('aria-pressed', String(!state.includeLabor));
+    $('labor-on').setAttribute('aria-pressed', String(state.includeLabor));
+    $('labor-fields').hidden = !state.includeLabor;
+    $('labor-preview-sub').textContent = state.includeLabor
+      ? `${fmtDur(r.handsMins)} hands-on (${state.setup}m/plate + ${state.finish}m/pc) @ $${state.wage}/h = ${money(r.laborCost)}`
+      : `Off · Would add ${fmtDur(r.handsMins)} (${money(r.laborCostIfOn)} at $${state.wage}/h) to the top total.`;
+
+    // Failure presets + custom input
+    document.querySelectorAll('[data-fail]').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.fail) === state.failure));
+    });
+    if (document.activeElement !== $('failure-input')) {
+      $('failure-input').value = String(state.failure);
+    }
+
+    // Extras scope (per order vs per piece)
+    $('extras-order').setAttribute('aria-pressed', String(state.extrasBasis === 'order'));
+    $('extras-piece').setAttribute('aria-pressed', String(state.extrasBasis === 'piece'));
+    $('extras-unit-suffix').textContent = state.extrasBasis === 'piece' ? '/ piece' : '/ order';
+
+    // Customer Quote controls & transparent math presets
+    const plateMode = isSingleMultiPartPlate(state, r);
+    $('quote-price-label').textContent = plateMode ? 'Your price / plate' : (r.qty === 1 ? 'Your price' : 'Your price / piece');
 
     const baseCostUnit = plateMode ? r.orderTotal : r.unitCost;
     const matUnit = plateMode ? r.materialsOrder : r.materialsUnit;
 
     const materialsVal = Math.ceil(matUnit * 100) / 100;
     const coverVal = Math.ceil(baseCostUnit * 100) / 100;
-    const friendVal = snapPrice(coverVal * 1.35, coverVal);
-    const shopVal = snapPrice(Math.max(coverVal * 2.2, friendVal + 1), friendVal);
+    const margin25Val = Math.ceil(baseCostUnit * 1.25 * 100) / 100;
+    const doubleVal = Math.ceil(baseCostUnit * 2 * 100) / 100;
 
-    // Default initial price cleanly matches Cover cost (never a mysterious silent jump!)
     if (state.quoteAuto && !state.needsNewPrice) {
       state.quotePrice = coverVal;
     }
@@ -1323,7 +1318,6 @@
         : '';
     }
 
-    // Deduplicated calm human pricing presets
     const rawChips = [];
     const addChip = (label, val) => {
       if (!rawChips.some(c => Math.abs(c.val - val) < 0.005)) {
@@ -1338,8 +1332,8 @@
       addChip(`Materials only (${money(materialsVal)})`, materialsVal);
     }
     addChip(`Cover cost (${money(coverVal)})`, coverVal);
-    addChip(`Friend / Coworker (${money(friendVal)})`, friendVal);
-    addChip(`Shop rate (${money(shopVal)})`, shopVal);
+    addChip(`+25% margin (${money(margin25Val)})`, margin25Val);
+    addChip(`2× cost (${money(doubleVal)})`, doubleVal);
 
     const chipBox = $('price-chips');
     chipBox.innerHTML = rawChips.map((c, idx) => {
@@ -1357,7 +1351,6 @@
       };
     });
 
-    // Private margin readout strictly OUTSIDE the bordered READY TO SEND card!
     const hasPrice = state.quotePrice !== null && Number.isFinite(state.quotePrice) && state.quotePrice >= 0;
     const marginEl = $('private-margin-line');
     const slipText = $('slip-text');
@@ -1375,7 +1368,7 @@
       slipText.classList.remove('is-empty');
       slipText.textContent = buildCustomerMessage(r, state.quotePrice);
       saveBtn.disabled = false;
-      saveBtn.textContent = plateMode ? 'Lock plate quote' : `Lock ${r.qty}-piece quote`;
+      saveBtn.textContent = plateMode ? 'Lock plate quote' : (r.qty === 1 ? 'Lock quote' : `Lock ${r.qty}-piece quote`);
       copyBtn.disabled = false;
     } else {
       marginEl.className = 'private-margin-line';
@@ -1387,16 +1380,14 @@
       copyBtn.disabled = true;
     }
 
-    // Scope protection banner
     const guard = $('quote-guard');
     if (state.needsNewPrice && state.savedQuote) {
       guard.hidden = false;
-      guard.textContent = `Order changed from ${state.savedQuote.qty} to ${r.qty} pieces (new cost floor ${money(coverVal)}/ea). Pick a new price for ${r.qty} pieces — your locked ${state.savedQuote.qty}-piece quote (${money(state.savedQuote.total)}) stays untouched below.`;
+      guard.textContent = `Order changed from ${state.savedQuote.qty} to ${r.qty} ${pluralize('piece', r.qty)} (new cost floor ${money(coverVal)}/ea). Pick a new price — your locked ${state.savedQuote.qty}-piece quote (${money(state.savedQuote.total)}) stays untouched below.`;
     } else {
       guard.hidden = true;
     }
 
-    // Protected Locked Quote Card
     const savedBox = $('saved-quote-box');
     if (state.savedQuote) {
       savedBox.hidden = false;
@@ -1410,7 +1401,132 @@
     }
   }
 
-  // Bookmark & Compare Setups (localStorage)
+  function renderPayoffDoor(r) {
+    const badge = $('door-payoff-badge');
+    if (state.includePrinter) {
+      badge.hidden = false;
+      badge.textContent = `+${money(r.printerCost)} in total`;
+    } else {
+      badge.hidden = true;
+    }
+
+    $('printer-off').setAttribute('aria-pressed', String(!state.includePrinter));
+    $('printer-on').setAttribute('aria-pressed', String(state.includePrinter));
+
+    $('printer-rate-explain').textContent =
+      `At ${state.weekly} h/wk over ${state.months} mo, a $${state.printer.toLocaleString('en-US')} printer is ${money(r.hourlyMachineRate)}/print-hr (${money(r.printerCostIfOn)} for this run).`;
+
+    const axes = computeMatrixAxes(state, r);
+    const { rows, cols, monthlyHoursCap } = axes;
+
+    $('matrix-col-axis').textContent = axes.platePriceMode
+      ? 'Sell price / plate →'
+      : (r.qty === 1 ? 'Sell price / print →' : 'Sell price / piece →');
+
+    const rowIdx = Math.min(3, Math.max(0, state.matrixSel.rowIdx));
+    const colIdx = Math.min(3, Math.max(0, state.matrixSel.colIdx));
+    state.matrixSel = { rowIdx, colIdx };
+
+    const grid = $('payoff-grid');
+    let html = `<div class="m-corner"></div>`;
+    cols.forEach(p => {
+      const pTxt = Number.isInteger(p) ? `$${p}` : money(p);
+      html += `<div class="m-colhead">${pTxt}</div>`;
+    });
+
+    let activeEval = null;
+    rows.forEach((ordersMo, rIdx) => {
+      html += `<div class="m-rowhead">${ordersMo}/mo</div>`;
+      cols.forEach((priceUnit, cIdx) => {
+        const ev = evalPayoffCell(state, r, priceUnit, ordersMo, axes);
+        const isSelected = rIdx === rowIdx && cIdx === colIdx;
+        if (isSelected) activeEval = ev;
+
+        let cls = 'm-cell ';
+        let valTxt = '';
+        let subTxt = '';
+
+        if (ev.overCap) {
+          cls += 'is-over';
+          valTxt = '—';
+          subTxt = 'over cap';
+        } else if (ev.balance >= 0) {
+          cls += 'is-good';
+          valTxt = signedDollars(ev.balance);
+          subTxt = ev.payoffMonths ? `${ev.payoffMonths} mo` : 'paid';
+        } else {
+          cls += 'is-short';
+          valTxt = signedDollars(ev.balance);
+          subTxt = 'short';
+        }
+
+        const aria = `${ordersMo} orders a month at ${money(priceUnit)}: ${ev.overCap ? 'over printer hour limit' : valTxt + ' ' + subTxt}`;
+        html += `<button type="button" class="${cls}" data-r="${rIdx}" data-c="${cIdx}" aria-pressed="${isSelected}" aria-label="${aria}">
+          <span class="m-val">${valTxt}</span>
+          <span class="m-sub">${subTxt}</span>
+        </button>`;
+      });
+    });
+
+    grid.innerHTML = html;
+    grid.querySelectorAll('.m-cell').forEach(btn => {
+      btn.onclick = () => {
+        state.matrixSel = { rowIdx: Number(btn.dataset.r), colIdx: Number(btn.dataset.c) };
+        render();
+      };
+    });
+
+    const vCard = $('payoff-verdict');
+    const vMain = $('verdict-main');
+    const vSub = $('verdict-sub');
+    const useBtn = $('use-payoff-price');
+    const totalMachineCost = state.printer * state.machines;
+    const printerLabel = state.machines === 2
+      ? `$${totalMachineCost.toLocaleString('en-US')} for 2 printers`
+      : `$${totalMachineCost.toLocaleString('en-US')} printer`;
+
+    const counted = ['plastic', 'electricity'];
+    if (state.includeWear) counted.push('wear');
+    if (state.includeLabor) counted.push('your time');
+    const afterWords = counted.length > 2
+      ? `after ${counted.slice(0, -1).join(', ')}, and ${counted[counted.length - 1]}`
+      : `after ${counted.join(' and ')}`;
+
+    const priceLabel = Number.isInteger(activeEval.priceUnit) ? `$${activeEval.priceUnit}` : money(activeEval.priceUnit);
+    const unitWord = axes.platePriceMode ? 'per plate' : (r.qty === 1 ? 'per print' : 'each');
+
+    vCard.className = 'verdict-card';
+    if (activeEval.overCap) {
+      vCard.classList.add('is-over');
+      vMain.textContent = `${activeEval.ordersPerMonth} orders/mo needs ${Math.round(activeEval.neededHours)} printer hours/mo — past your ${Math.round(monthlyHoursCap)} h/mo limit.`;
+      vSub.textContent = `At ${state.weekly} h/wk on ${state.machines} ${state.machines === 1 ? 'printer' : 'printers'}, up to ${axes.maxOrders} orders/mo fit (${fmtDur(r.totalPrintMins)} per order).`;
+    } else if (activeEval.balance >= 0) {
+      vMain.textContent = `At ${priceLabel} ${unitWord} and ${activeEval.ordersPerMonth} orders/mo, the ${printerLabel} pays off in ${activeEval.payoffMonths} ${activeEval.payoffMonths === 1 ? 'month' : 'months'} — leaving ${signedDollars(activeEval.balance)} ${afterWords}.`;
+      vSub.textContent = `${activeEval.ordersPerMonth * state.months} orders in ${state.months} mo · ${money(activeEval.marginOrder)} toward printer per order · ${Math.round(activeEval.neededHours)} of ${Math.round(monthlyHoursCap)} h/mo used.`;
+    } else {
+      vCard.classList.add('is-short');
+      const neededUnit = (r.operatingOrder / axes.unitsPerOrder) + totalMachineCost / (state.months * activeEval.ordersPerMonth * axes.unitsPerOrder);
+      vMain.textContent = `At ${priceLabel} ${unitWord} and ${activeEval.ordersPerMonth} orders/mo, you finish ${signedDollars(activeEval.balance)} short of the ${printerLabel} after ${state.months} months.`;
+      vSub.textContent = `Charge at least ${money(neededUnit)} ${unitWord} at ${activeEval.ordersPerMonth} orders/mo to pay off in ${state.months} months · ${Math.round(activeEval.neededHours)} of ${Math.round(monthlyHoursCap)} h/mo used.`;
+    }
+
+    useBtn.textContent = `Use ${priceLabel} in quote →`;
+    useBtn.onclick = () => {
+      state.quotePrice = activeEval.priceUnit;
+      state.quoteAuto = false;
+      state.needsNewPrice = false;
+      $('quote-price-input').value = activeEval.priceUnit.toFixed(2);
+      const qDoor = $('quote');
+      qDoor.open = true;
+      render();
+      qDoor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    $('payoff-key').textContent =
+      `Green = pays off $${totalMachineCost.toLocaleString('en-US')} within ${state.months} mo (+ surplus) · Red = falls short · Based on ${state.weekly} h/wk × ${state.machines} ${state.machines === 1 ? 'printer' : 'printers'} (${Math.round(monthlyHoursCap)} h/mo cap).`;
+  }
+
+  // Pin & Compare Setups (localStorage)
   function readSetups() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -1427,35 +1543,49 @@
     } catch {}
   }
 
-  function renderSetups(r) {
+  function renderCompareDoor(r) {
     const grid = $('saved-setups-grid');
     const list = readSetups();
+    const badge = $('door-compare-badge');
+    if (list.length) {
+      badge.hidden = false;
+      badge.textContent = `${list.length} pinned`;
+    } else {
+      badge.hidden = true;
+    }
+
     if (!list.length) {
-      grid.innerHTML = `<p class="setups-empty">Bookmark this setup, then flip filament or printer payoff to compare them side by side.</p>`;
+      grid.innerHTML = `<p class="setups-empty">Pin this setup, then change filament, spool size, or batch size to compare them side by side.</p>`;
       return;
     }
 
     grid.innerHTML = list.map((item, idx) => {
       const sr = calc(item.snapshot);
-      const diffUnit = sr.unitCost - r.unitCost;
+      const diff = sr.orderTotal - r.orderTotal;
       let deltaCls = 'same';
       let deltaTxt = 'Same';
-      if (diffUnit < -0.005) {
+      if (diff < -0.005) {
         deltaCls = 'cheaper';
-        deltaTxt = `−${money(Math.abs(diffUnit))}/ea`;
-      } else if (diffUnit > 0.005) {
+        deltaTxt = `−${money(Math.abs(diff))}`;
+      } else if (diff > 0.005) {
         deltaCls = 'pricier';
-        deltaTxt = `+${money(diffUnit)}/ea`;
+        deltaTxt = `+${money(diff)}`;
       }
-      const pTxt = item.snapshot.printer > 0 ? `$${item.snapshot.printer} printer` : 'Paid off';
-      const lTxt = item.snapshot.labor ? `$${item.snapshot.wage}/h time` : 'Time off';
+      const extras = [
+        `${sr.qty} ${pluralize(item.snapshot.name, sr.qty)}`,
+        `${escapeHtml(item.snapshot.material)} $${item.snapshot.spoolPrice}/${spoolSizeLabel(item.snapshot.spoolGrams)}`,
+        `${fmtGrams(sr.totalGrams)} g`
+      ];
+      if (item.snapshot.includeWear) extras.push(`$${item.snapshot.wearRate.toFixed(2)}/h wear`);
+      if (item.snapshot.includeLabor) extras.push(`$${item.snapshot.wage}/h time`);
+      if (item.snapshot.includePrinter) extras.push(`$${item.snapshot.printer} printer`);
       return `<div class="setup-card">
         <div class="setup-card-top">
           <div class="setup-name">${escapeHtml(item.label)}</div>
           <span class="setup-delta ${deltaCls}">${deltaTxt}</span>
         </div>
-        <div class="setup-nums">${money(sr.unitCost)} <span>/ ea · ${money(sr.orderTotal)} order</span></div>
-        <div class="setup-meta">${sr.qty} × ${escapeHtml(item.snapshot.name)} · ${escapeHtml(item.snapshot.material)} $${item.snapshot.perKg}/kg · ${pTxt} · ${lTxt} · ${fmtDur(sr.activeElapsed)}</div>
+        <div class="setup-nums">${money(sr.orderTotal)} <span>${sr.qty > 1 ? `(${money(sr.unitCost)}/ea)` : 'total'}</span></div>
+        <div class="setup-meta">${extras.join(' · ')}</div>
         <div class="setup-actions">
           <button type="button" class="btn-tiny" data-load-setup="${idx}">Load</button>
           <button type="button" class="btn-tiny muted" data-del-setup="${idx}">Remove</button>
@@ -1486,12 +1616,6 @@
     });
   }
 
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, ch => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[ch]));
-  }
-
   async function copyText(text, btn) {
     const orig = btn.textContent;
     try {
@@ -1511,26 +1635,24 @@
   }
 
   function syncInputsFromState() {
-    $('qty-input').value = String(state.qty);
-    $('pieces-input').value = String(state.pieces);
     $('grams-input').value = String(state.grams);
     $('hours-input').value = String(state.hours);
     $('mins-input').value = String(state.mins);
-    $('perkg-input').value = String(state.perKg);
+    $('spool-price-input').value = String(state.spoolPrice);
+    $('spool-size-select').value = String(state.spoolGrams);
+    $('watts-input').value = String(state.watts);
+    $('electric-input').value = String(state.electric);
+    $('qty-input').value = String(state.qty);
+    $('pieces-input').value = String(state.pieces);
+    $('wear-rate-input').value = state.wearRate.toFixed(2);
+    $('setup-input').value = String(state.setup);
+    $('finish-input').value = String(state.finish);
+    $('wage-input').value = String(state.wage);
+    $('failure-input').value = String(state.failure);
+    $('other-input').value = String(state.other);
     $('printer-input').value = String(state.printer);
     $('months-input').value = String(state.months);
     $('weekly-input').value = String(state.weekly);
-    $('wage-input').value = String(state.wage);
-    $('setup-input').value = String(state.setup);
-    $('finish-input').value = String(state.finish);
-    $('design-input').value = String(state.design);
-    $('inline-setup-input').value = String(state.setup);
-    $('inline-finish-input').value = String(state.finish);
-    $('inline-wage-input').value = String(state.wage);
-    $('failure-input').value = String(state.failure);
-    $('watts-input').value = String(state.watts);
-    $('electric-input').value = String(state.electric);
-    $('other-input').value = String(state.other);
     $('item-name-input').value = state.name;
   }
 
@@ -1538,105 +1660,30 @@
     const r = calc(state);
     renderTopBar();
     renderHero(r);
-    renderBuildPlates(r);
-    renderSpool(r);
-    renderPayoff(r);
-    renderTunePreview();
-    renderFinishClock(r);
-    renderReplySlip(r);
-    renderSetups(r);
+    renderSpoolBench(r);
+    renderBatchDoor(r);
+    renderQuoteDoor(r);
+    renderPayoffDoor(r);
+    renderCompareDoor(r);
+  }
+
+  function handleHashDoor() {
+    const id = (location.hash || '').replace(/^#/, '');
+    if (['batch', 'quote', 'payoff', 'compare'].includes(id)) {
+      const door = $(id);
+      if (door && door.tagName === 'DETAILS') {
+        door.open = true;
+        setTimeout(() => door.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
+      }
+    }
   }
 
   function bindEvents() {
-    // Scope switch
-    document.querySelectorAll('.scope-switch button').forEach(btn => {
-      btn.onclick = () => {
-        state.scope = btn.dataset.scope;
-        render();
-      };
+    document.querySelectorAll('#scope-switch button').forEach(btn => {
+      btn.onclick = () => { state.scope = btn.dataset.scope; render(); };
     });
 
-    // Quick switches
-    $('labor-on').onclick = () => { state.labor = true; render(); };
-    $('labor-off').onclick = () => { state.labor = false; render(); };
-
-    $('hands-chip').onclick = () => {
-      const editor = $('hands-editor');
-      const open = editor.hidden;
-      editor.hidden = !open;
-      $('hands-chip').setAttribute('aria-expanded', String(open));
-      if (open) {
-        if (!state.labor) {
-          state.labor = true;
-          render();
-        }
-        $('inline-setup-input').focus();
-      }
-    };
-    $('hands-done').onclick = () => {
-      $('hands-editor').hidden = true;
-      $('hands-chip').setAttribute('aria-expanded', 'false');
-    };
-
-    // Two-way inline hands-on inputs
-    const bindInlinePair = (inlineId, tuneId, key, min, max) => {
-      const update = v => {
-        if (Number.isFinite(v) && v >= min && v <= max) {
-          state[key] = v;
-          $(inlineId).value = String(v);
-          $(tuneId).value = String(v);
-          render();
-        }
-      };
-      $(inlineId).addEventListener('input', e => update(parseFloat(e.target.value)));
-      $(tuneId).addEventListener('input', e => update(parseFloat(e.target.value)));
-    };
-    bindInlinePair('inline-setup-input', 'setup-input', 'setup', 0, 240);
-    bindInlinePair('inline-finish-input', 'finish-input', 'finish', 0, 240);
-    bindInlinePair('inline-wage-input', 'wage-input', 'wage', 0, 500);
-
-    $('printer-payoff').onclick = () => {
-      if (state.printer === 0) state.printer = state.lastPrinter || 400;
-      $('printer-input').value = String(state.printer);
-      render();
-    };
-    $('printer-paid').onclick = () => {
-      if (state.printer > 0) state.lastPrinter = state.printer;
-      state.printer = 0;
-      $('printer-input').value = '0';
-      render();
-    };
-
-    // Steppers
-    $('qty-minus').onclick = () => setQty(state.qty - 1);
-    $('qty-plus').onclick = () => setQty(state.qty + 1);
-    $('qty-input').addEventListener('change', e => {
-      const v = parseInt(e.target.value, 10);
-      if (Number.isFinite(v) && v >= 1) setQty(v);
-      else e.target.value = String(state.qty);
-    });
-
-    $('pieces-minus').onclick = () => setPieces(state.pieces - 1);
-    $('pieces-plus').onclick = () => setPieces(state.pieces + 1);
-    $('pieces-input').addEventListener('change', e => {
-      const v = parseInt(e.target.value, 10);
-      if (Number.isFinite(v) && v >= 1) setPieces(v);
-      else e.target.value = String(state.pieces);
-    });
-
-    // Partial vs full last plate toggle
-    $('last-plate-partial').onclick = () => {
-      state.fullLastPlate = false;
-      state.plateEvent = null;
-      render();
-    };
-    $('last-plate-full').onclick = () => {
-      state.fullLastPlate = true;
-      state.plateEvent = null;
-      render();
-    };
-
-    // Slicer inputs
+    // Core 3 inputs
     $('grams-input').addEventListener('input', e => {
       const v = parseFloat(e.target.value);
       if (Number.isFinite(v) && v > 0) {
@@ -1672,21 +1719,107 @@
         render();
       }
     });
-
-    // Editable spool price
-    $('perkg-input').addEventListener('input', e => {
+    $('spool-price-input').addEventListener('input', e => {
       const v = parseFloat(e.target.value);
       if (Number.isFinite(v) && v >= 0) {
         markEdited();
-        state.perKg = v;
+        state.spoolPrice = v;
         state.isEstimatedPrice = false;
-        const matched = SWATCHES.find(sw => sw.id === state.swatchId && sw.perKg === v);
+        const matched = SWATCHES.find(sw => sw.id === state.swatchId && sw.price === v && sw.spoolGrams === state.spoolGrams);
+        if (!matched) state.swatchId = null;
+        render();
+      }
+    });
+    $('spool-size-select').addEventListener('change', e => {
+      const g = parseInt(e.target.value, 10);
+      if (Number.isFinite(g) && g > 0) {
+        markEdited();
+        state.spoolGrams = g;
+        state.isEstimatedPrice = false;
+        const matched = SWATCHES.find(sw => sw.id === state.swatchId && sw.price === state.spoolPrice && sw.spoolGrams === g);
         if (!matched) state.swatchId = null;
         render();
       }
     });
 
-    // Failure quick pills
+    // Inline electricity disclosure
+    $('power-edit-btn').onclick = () => {
+      const ed = $('power-editor');
+      const open = ed.hidden;
+      ed.hidden = !open;
+      $('power-edit-btn').setAttribute('aria-expanded', String(open));
+      if (open) $('watts-input').focus();
+    };
+    $('power-done-btn').onclick = () => {
+      $('power-editor').hidden = true;
+      $('power-edit-btn').setAttribute('aria-expanded', 'false');
+    };
+
+    const bindNum = (id, key, min, max) => {
+      $(id).addEventListener('input', e => {
+        const v = parseFloat(e.target.value);
+        if (Number.isFinite(v) && v >= min && v <= max) {
+          state[key] = v;
+          render();
+        }
+      });
+    };
+    bindNum('watts-input', 'watts', 0, 5000);
+    bindNum('electric-input', 'electric', 0, 5);
+    bindNum('wear-rate-input', 'wearRate', 0, 50);
+    bindNum('setup-input', 'setup', 0, 240);
+    bindNum('finish-input', 'finish', 0, 240);
+    bindNum('wage-input', 'wage', 0, 500);
+    bindNum('failure-input', 'failure', 0, 60);
+    bindNum('other-input', 'other', 0, 5000);
+    bindNum('printer-input', 'printer', 50, 50000);
+    bindNum('months-input', 'months', 1, 120);
+    bindNum('weekly-input', 'weekly', 1, 168);
+
+    // Door 1: Batch steppers, input basis & partial plate
+    $('qty-minus').onclick = () => setQty(state.qty - 1);
+    $('qty-plus').onclick = () => setQty(state.qty + 1);
+    $('qty-input').addEventListener('change', e => {
+      const v = parseInt(e.target.value, 10);
+      if (Number.isFinite(v) && v >= 1) setQty(v);
+      else e.target.value = String(state.qty);
+    });
+    $('pieces-minus').onclick = () => setPieces(state.pieces - 1);
+    $('pieces-plus').onclick = () => setPieces(state.pieces + 1);
+    $('pieces-input').addEventListener('change', e => {
+      const v = parseInt(e.target.value, 10);
+      if (Number.isFinite(v) && v >= 1) setPieces(v);
+      else e.target.value = String(state.pieces);
+    });
+
+    $('basis-piece').onclick = () => { state.inputBasis = 'piece'; state.perPlateResliceHint = false; state.plateEvent = null; render(); };
+    $('basis-plate').onclick = () => { state.inputBasis = 'plate'; state.plateEvent = null; render(); };
+
+    $('try-batch-btn').onclick = () => {
+      markEdited();
+      state.qty = 8;
+      state.pieces = 3;
+      state.inputBasis = 'plate'; // 127 g / 5h 20m is for the 3-piece plate in this preset
+      state.plateEvent = null;
+      state.perPlateResliceHint = false;
+      $('qty-input').value = '8';
+      $('pieces-input').value = '3';
+      render();
+    };
+    $('reset-single-btn').onclick = resetToSinglePrint;
+
+    $('last-plate-partial').onclick = () => { state.fullLastPlate = false; state.plateEvent = null; render(); };
+    $('last-plate-full').onclick = () => { state.fullLastPlate = true; state.plateEvent = null; render(); };
+
+    $('machines-1').onclick = () => { state.machines = 1; render(); };
+    $('machines-2').onclick = () => { state.machines = 2; render(); };
+
+    // Door 2: Charging someone
+    $('wear-off').onclick = () => { state.includeWear = false; render(); };
+    $('wear-on').onclick = () => { state.includeWear = true; render(); };
+    $('labor-off').onclick = () => { state.includeLabor = false; render(); };
+    $('labor-on').onclick = () => { state.includeLabor = true; render(); };
+
     document.querySelectorAll('[data-fail]').forEach(btn => {
       btn.onclick = () => {
         state.failure = Number(btn.dataset.fail);
@@ -1695,34 +1828,12 @@
       };
     });
 
-    // Tune drawer fields
-    const bindNum = (id, key, min, max, onExtra) => {
-      $(id).addEventListener('input', e => {
-        const v = parseFloat(e.target.value);
-        if (Number.isFinite(v) && v >= min && v <= max) {
-          state[key] = v;
-          if (onExtra) onExtra(v);
-          render();
-        }
-      });
-    };
-    bindNum('printer-input', 'printer', 0, 50000, v => { if (v > 0) state.lastPrinter = v; });
-    bindNum('months-input', 'months', 1, 120);
-    bindNum('weekly-input', 'weekly', 1, 168);
-    bindNum('design-input', 'design', 0, 600);
-    bindNum('failure-input', 'failure', 0, 90);
-    bindNum('watts-input', 'watts', 0, 5000);
-    bindNum('electric-input', 'electric', 0, 5);
-    bindNum('other-input', 'other', 0, 5000);
+    $('extras-order').onclick = () => { state.extrasBasis = 'order'; render(); };
+    $('extras-piece').onclick = () => { state.extrasBasis = 'piece'; render(); };
 
-    // Machines toggle
-    $('machines-1').onclick = () => { state.machines = 1; render(); };
-    $('machines-2').onclick = () => { state.machines = 2; render(); };
-
-    // Reply slip controls
     $('item-name-input').addEventListener('input', e => {
       markEdited();
-      state.name = e.target.value || 'Part';
+      state.name = e.target.value;
       render();
     });
     $('quote-price-input').addEventListener('input', e => {
@@ -1743,7 +1854,7 @@
     $('save-quote-btn').onclick = () => {
       if (state.quotePrice === null || !Number.isFinite(state.quotePrice)) return;
       const r = calc(state);
-      const plateMode = isPlateQuoteMode(r);
+      const plateMode = isSingleMultiPartPlate(state, r);
       const total = plateMode ? state.quotePrice : (Math.round(state.quotePrice * 100) * r.qty / 100);
       state.savedQuote = {
         qty: r.qty,
@@ -1755,34 +1866,37 @@
       state.needsNewPrice = false;
       render();
     };
-
     $('copy-reply-btn').onclick = () => {
       if (state.quotePrice === null) return;
       copyText(buildCustomerMessage(calc(state), state.quotePrice), $('copy-reply-btn'));
     };
-
     $('copy-saved-btn').onclick = () => {
       if (state.savedQuote) copyText(state.savedQuote.text, $('copy-saved-btn'));
     };
-
     $('clear-saved-btn').onclick = () => {
       state.savedQuote = null;
       state.needsNewPrice = false;
       render();
     };
 
-    // Bookmark setup to localStorage
+    // Door 3: Printer payoff
+    $('printer-off').onclick = () => { state.includePrinter = false; render(); };
+    $('printer-on').onclick = () => { state.includePrinter = true; render(); };
+
+    // Door 4: Pin current setup
     $('save-setup-btn').onclick = () => {
       const customLabel = $('setup-name-input').value.trim();
-      const autoLabel = `${state.material} · ${state.printer > 0 ? '$' + state.printer + ' printer' : 'Paid off'} · ${state.qty} pcs`;
+      const autoLabel = `${state.material} · ${fmtGrams(state.grams)} g${state.qty > 1 ? ` · ${state.qty} pcs` : ''}`;
       const snapshot = {
-        name: state.name, qty: state.qty, pieces: state.pieces, grams: state.grams,
-        hours: state.hours, mins: state.mins, material: state.material, swatchId: state.swatchId,
-        perKg: state.perKg, color: state.color, isEstimatedPrice: state.isEstimatedPrice,
-        fullLastPlate: state.fullLastPlate, printer: state.printer, lastPrinter: state.lastPrinter,
-        months: state.months, weekly: state.weekly, machines: state.machines,
-        wage: state.wage, setup: state.setup, finish: state.finish, design: state.design,
-        labor: state.labor, failure: state.failure, watts: state.watts, electric: state.electric, other: state.other
+        name: state.name, qty: state.qty, pieces: state.pieces, inputBasis: state.inputBasis,
+        grams: state.grams, hours: state.hours, mins: state.mins, material: state.material,
+        swatchId: state.swatchId, spoolPrice: state.spoolPrice, spoolGrams: state.spoolGrams,
+        color: state.color, isEstimatedPrice: state.isEstimatedPrice, fullLastPlate: state.fullLastPlate,
+        watts: state.watts, electric: state.electric, includeWear: state.includeWear, wearRate: state.wearRate,
+        includeLabor: state.includeLabor, wage: state.wage, setup: state.setup, finish: state.finish,
+        failure: state.failure, other: state.other, extrasBasis: state.extrasBasis,
+        includePrinter: state.includePrinter, printer: state.printer, months: state.months,
+        weekly: state.weekly, machines: state.machines
       };
       const list = readSetups();
       list.unshift({ label: customLabel || autoLabel, snapshot });
@@ -1791,9 +1905,7 @@
       render();
     };
 
-    $('reset-example').onclick = resetExample;
-
-    // File upload & page-wide drag and drop
+    $('clear-file-btn').onclick = clearFileToStarter;
     const fileInput = $('file-input');
     $('drop-btn').onclick = () => fileInput.click();
 
@@ -1822,9 +1934,7 @@
       }
     });
     window.addEventListener('dragover', e => {
-      if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) {
-        e.preventDefault();
-      }
+      if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault();
     });
     window.addEventListener('dragleave', () => {
       dragDepth = Math.max(0, dragDepth - 1);
@@ -1836,9 +1946,12 @@
       overlay.hidden = true;
       handleFiles(e.dataTransfer && e.dataTransfer.files);
     });
+
+    window.addEventListener('hashchange', handleHashDoor);
   }
 
   bindEvents();
   syncInputsFromState();
   render();
+  handleHashDoor();
 })();
