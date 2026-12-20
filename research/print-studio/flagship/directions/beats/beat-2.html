@@ -1,0 +1,3123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>3D Printing Cost Calculator — What Do You Have? (Beat Study 2)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 20%27 fill=%27none%27%3E%3Crect x=%272%27 y=%2713.5%27 width=%2716%27 height=%273.5%27 rx=%271%27 fill=%27%23111315%27/%3E%3Cpath d=%27M5.5 12V6.5L10 3.2L14.5 6.5V12%27 stroke=%27%23D9481E%27 stroke-width=%272.2%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<style>
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --paper: #FBF9F4;
+  --linen: #F2EDE1;
+  --linen-deep: #E7DFCE;
+  --surface: #FFFFFF;
+  --ink: #111315;
+  --ink-soft: #434B52;
+  --rule: #DAD2C2;
+  --rule-strong: #BFB5A2;
+
+  --vermilion: #D9481E;
+  --vermilion-dark: #A63110;
+  --vermilion-tint: #FCECE7;
+
+  --teal: #0E5A52;
+  --teal-dark: #09413B;
+  --teal-tint: #E2F2EE;
+
+  --slate: #52616B;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.45 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--vermilion);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.wrap {
+  width: min(100%, 1020px);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Global drag-drop overlay */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(251, 249, 244, 0.94);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.drop-frame {
+  width: min(520px, 100%);
+  border: 3px dashed var(--ink);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 44px 32px;
+  text-align: center;
+}
+
+.drop-title {
+  margin: 14px 0 6px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.drop-sub {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+/* Top bar */
+.topbar {
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.topbar-inner {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  text-align: left;
+}
+
+.brand-btn[disabled] {
+  cursor: default;
+}
+
+.back-start-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--linen);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-pill);
+  padding: 5px 11px;
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.back-start-btn:hover {
+  background: var(--linen-deep);
+  border-color: var(--ink);
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.brand-name {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.mode-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--linen);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-pill);
+  padding: 3px;
+}
+
+.mode-pill {
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.mode-pill:hover {
+  color: var(--ink);
+}
+
+.mode-pill[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* =========================================================
+   STATE 1: OPENING ("WHAT DO YOU HAVE FOR YOUR PRINT?")
+   2-Beat Study 2: Bold Input Emblem + Interactive Schematic Flow Strip
+   ========================================================= */
+.start-stage {
+  padding: 40px 0 54px;
+}
+
+.start-head {
+  max-width: 100%;
+}
+
+.start-title {
+  margin: 0;
+  font-size: clamp(30px, 4.4vw, 48px);
+  font-weight: 850;
+  letter-spacing: -0.034em;
+  line-height: 1.08;
+  color: var(--ink);
+}
+
+.start-sub {
+  margin: 12px 0 0;
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  font-weight: 450;
+}
+
+.doors-grid {
+  margin-top: 30px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.start-door {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 3px 0 var(--ink);
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.start-door:hover,
+.start-door:focus-visible {
+  background: #FFFDF9;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.start-door:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.start-door.is-dragover {
+  background: var(--vermilion-tint);
+  border-color: var(--vermilion);
+  box-shadow: 0 4px 0 var(--vermilion);
+}
+
+/* BEAT 1: Spacious, high-contrast single-subject input emblem */
+.door-emblem {
+  width: 100%;
+  min-height: 148px;
+  padding: 22px 20px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+.door-emblem svg {
+  width: 100%;
+  max-width: 264px;
+  height: auto;
+  display: block;
+}
+
+.emblem-drop-arrow {
+  transition: transform 180ms ease;
+}
+
+.start-door:hover .emblem-drop-arrow,
+.start-door:focus-visible .emblem-drop-arrow {
+  transform: translateY(2.5px);
+}
+
+/* MIDDLE: Title + 1 crisp sentence + action line */
+.door-copy {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  padding: 6px 22px 18px;
+}
+
+.door-name {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.022em;
+  line-height: 1.18;
+  color: var(--ink);
+}
+
+.door-desc {
+  margin-top: 7px;
+  font-size: 15px;
+  line-height: 1.44;
+  color: var(--ink-soft);
+}
+
+.ext {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--linen);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.door-go {
+  margin-top: auto;
+  padding-top: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--vermilion-dark);
+  transition: color 140ms ease;
+}
+
+.start-door:hover .door-go,
+.start-door:focus-visible .door-go {
+  color: var(--vermilion);
+}
+
+.door-go-arrow {
+  display: inline-block;
+  transition: transform 150ms ease;
+}
+
+.start-door:hover .door-go-arrow,
+.start-door:focus-visible .door-go-arrow {
+  transform: translateX(3px);
+}
+
+/* BEAT 2: Whisper-quiet architectural schematic flow strip (illuminates on hover/focus) */
+.door-flow-strip {
+  width: 100%;
+  height: 58px;
+  background: #F5F0E4;
+  border-top: 1px solid #DFD7C6;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 160ms ease, border-top-color 160ms ease;
+}
+
+.door-flow-strip svg {
+  width: 100%;
+  max-width: 280px;
+  height: 100%;
+  display: block;
+}
+
+.sch-box {
+  fill: #F9F5EC;
+  transition: fill 160ms ease, stroke 160ms ease;
+}
+
+.sch-ink {
+  stroke: #6F685D;
+  transition: stroke 160ms ease;
+}
+
+.sch-ink-fill {
+  fill: #6F685D;
+  transition: fill 160ms ease;
+}
+
+.sch-divider {
+  stroke: #C8C0AE;
+  transition: stroke 160ms ease;
+}
+
+.sch-track {
+  stroke: #DAD2C0;
+  transition: stroke 160ms ease;
+}
+
+.sch-power {
+  fill: #ABA394;
+  transition: fill 160ms ease;
+}
+
+.sch-focal-stroke {
+  stroke: #C4684B;
+  transition: stroke 160ms ease;
+}
+
+.sch-focal-fill {
+  fill: #C4684B;
+  transition: fill 160ms ease;
+}
+
+.sch-arrow {
+  stroke: #8A8275;
+  transition: stroke 160ms ease, transform 180ms ease;
+}
+
+.start-door:hover .door-flow-strip,
+.start-door:focus-visible .door-flow-strip {
+  background: #EFE8D6;
+  border-top-color: #C4BBA7;
+}
+
+.start-door:hover .sch-box,
+.start-door:focus-visible .sch-box {
+  fill: #FFFFFF;
+}
+
+.start-door:hover .sch-ink,
+.start-door:focus-visible .sch-ink {
+  stroke: #111315;
+}
+
+.start-door:hover .sch-ink-fill,
+.start-door:focus-visible .sch-ink-fill {
+  fill: #111315;
+}
+
+.start-door:hover .sch-divider,
+.start-door:focus-visible .sch-divider {
+  stroke: #A79E8D;
+}
+
+.start-door:hover .sch-track,
+.start-door:focus-visible .sch-track {
+  stroke: #CFC6B4;
+}
+
+.start-door:hover .sch-power,
+.start-door:focus-visible .sch-power {
+  fill: #52616B;
+}
+
+.start-door:hover .sch-focal-stroke,
+.start-door:focus-visible .sch-focal-stroke {
+  stroke: #D9481E;
+}
+
+.start-door:hover .sch-focal-fill,
+.start-door:focus-visible .sch-focal-fill {
+  fill: #D9481E;
+}
+
+.start-door:hover .sch-arrow,
+.start-door:focus-visible .sch-arrow {
+  stroke: #D9481E;
+  transform: translateX(3px);
+}
+
+/* =========================================================
+   STATE 2: ACTIVE WORKSPACE (INPUT LEFT + LIVE RECEIPT RIGHT)
+   ========================================================= */
+.active-stage {
+  padding: 26px 0 56px;
+  animation: stageIn 180ms ease-out;
+}
+
+@keyframes stageIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.bench-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(348px, 0.84fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.panel-heading {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 820;
+  letter-spacing: -0.028em;
+  line-height: 1.15;
+}
+
+.panel-sub {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+/* ----- MODE 1: A 3D FILE ----- */
+.file-dropzone {
+  margin-top: 18px;
+  background: var(--surface);
+  border: 2px dashed var(--ink);
+  border-radius: var(--radius-lg);
+  padding: 32px 24px 26px;
+  text-align: center;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.file-dropzone.is-dragover {
+  background: var(--vermilion-tint);
+  border-color: var(--vermilion);
+}
+
+.dropzone-icon {
+  width: 68px;
+  height: 56px;
+  margin: 0 auto 14px;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+  padding: 13px 22px;
+  font-size: 16px;
+  font-weight: 750;
+  transition: background-color 120ms ease, transform 100ms ease;
+}
+
+.btn-primary:hover {
+  background: #252A2F;
+}
+
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
+.dropzone-hint {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.sample-strip {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--linen);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  padding: 7px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background-color 120ms ease;
+}
+
+.btn-secondary:hover {
+  background: var(--linen-deep);
+}
+
+.file-error {
+  margin-top: 14px;
+  padding: 13px 16px;
+  background: var(--vermilion-tint);
+  border: 1.5px solid var(--vermilion);
+  border-radius: var(--radius-md);
+  color: var(--vermilion-dark);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.parsed-card {
+  margin-top: 18px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.parsed-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  background: var(--linen);
+  border-bottom: 1px solid var(--rule);
+}
+
+.parsed-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.status-badge.exact {
+  background: var(--teal-tint);
+  color: var(--teal-dark);
+  border: 1px solid var(--teal);
+}
+
+.status-badge.estimate {
+  background: var(--vermilion-tint);
+  color: var(--vermilion-dark);
+  border: 1px solid var(--vermilion);
+}
+
+.mat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.mat-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(17, 19, 21, 0.25);
+  flex-shrink: 0;
+}
+
+.parsed-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.link-btn:hover {
+  color: var(--vermilion-dark);
+}
+
+.link-btn.muted {
+  color: var(--ink-soft);
+}
+
+.parsed-body {
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.plate-thumb-box {
+  width: 124px;
+  height: 124px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--rule-strong);
+  background:
+    repeating-linear-gradient(45deg, rgba(17,19,21,0.03) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(-45deg, rgba(17,19,21,0.03) 0 1px, transparent 1px 14px),
+    var(--linen);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  flex-shrink: 0;
+}
+
+.plate-thumb-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.parsed-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.parsed-filename {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  word-break: break-word;
+}
+
+.parsed-parts {
+  margin-top: 3px;
+  font-size: 14px;
+  color: var(--ink-soft);
+  word-break: break-word;
+}
+
+.parsed-metrics {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.metric-chip {
+  background: var(--linen);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.parsed-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.stl-infill-bar {
+  padding: 14px 18px 16px;
+  border-top: 1px solid var(--rule);
+  background: #FCFBF8;
+}
+
+.stl-infill-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+}
+
+.infill-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.infill-pill {
+  border: 1.5px solid var(--rule-strong);
+  background: var(--surface);
+  border-radius: var(--radius-pill);
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.infill-pill[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.replace-drop-bar {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 1.5px dashed var(--rule-strong);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+/* ----- MODE 2: NUMBERS FROM MY SLICER ----- */
+.slicer-inputs-card {
+  margin-top: 18px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+.slice-inputs-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 16px;
+}
+
+.big-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.field-label {
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--ink);
+}
+
+.time-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.unit-input {
+  display: flex;
+  align-items: center;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+  padding: 0 12px;
+  min-height: 54px;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.unit-input:focus-within {
+  background: var(--surface);
+  border-color: var(--vermilion);
+}
+
+.unit-input input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  outline: none;
+  padding: 8px 0;
+}
+
+.unit-input input::placeholder {
+  color: #9A9386;
+  font-weight: 600;
+}
+
+.unit-input input::-webkit-outer-spin-button,
+.unit-input input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.unit-input input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.unit-prefix,
+.unit-suffix {
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--ink-soft);
+  flex-shrink: 0;
+}
+
+.unit-prefix {
+  margin-right: 4px;
+}
+
+.unit-suffix {
+  margin-left: 6px;
+}
+
+.slicer-helper-row {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.cheat-card {
+  margin-top: 16px;
+  background: var(--linen);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+}
+
+.cheat-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cheat-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.cheat-slicers {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.cheat-sub {
+  margin: 4px 0 12px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.cheat-svg-wrap {
+  background: var(--surface);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  padding: 10px;
+}
+
+.cheat-svg-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ----- MODE 3: JUST AN IDEA ----- */
+.size-grid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.size-card {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  background: var(--surface);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-lg);
+  padding: 14px 14px 13px;
+  transition: border-color 120ms ease, background-color 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+}
+
+.size-card.wide {
+  grid-column: span 3;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+}
+
+.size-card:hover {
+  border-color: var(--ink);
+  background: #FFFDF9;
+}
+
+.size-card[aria-pressed="true"] {
+  border: 2.5px solid var(--ink);
+  background: var(--vermilion-tint);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.size-svg {
+  width: 66px;
+  height: 52px;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+  transition: transform 160ms ease;
+}
+
+.size-card.wide .size-svg {
+  width: 72px;
+  height: 58px;
+  margin-bottom: 0;
+}
+
+.size-svg svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.size-card[aria-pressed="true"] .accent-stroke {
+  stroke: var(--vermilion);
+}
+
+.size-card[aria-pressed="true"] .accent-fill {
+  fill: #F9D2C4;
+}
+
+.size-meta {
+  min-width: 0;
+}
+
+.size-name {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.size-stats {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.size-card[aria-pressed="true"] .size-stats {
+  color: var(--vermilion-dark);
+}
+
+/* Fine-tune scale slider */
+.scale-box {
+  margin-top: 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  transition: opacity 160ms ease, border-color 160ms ease;
+}
+
+.scale-box.is-waiting {
+  opacity: 0.55;
+}
+
+.scale-box.is-live {
+  border-color: var(--ink);
+}
+
+.scale-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.scale-label {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.scale-readout {
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--vermilion-dark);
+}
+
+.scale-slider-wrap {
+  margin-top: 12px;
+  position: relative;
+}
+
+.scale-slider-wrap::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 2px;
+  height: 18px;
+  background: var(--rule-strong);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.scale-slider {
+  position: relative;
+  z-index: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--linen-deep);
+  border: 1.5px solid var(--ink);
+  outline: none;
+}
+
+.scale-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--vermilion);
+  border: 2.5px solid var(--ink);
+  cursor: pointer;
+}
+
+.scale-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--vermilion);
+  border: 2.5px solid var(--ink);
+  cursor: pointer;
+}
+
+.scale-ticks {
+  margin-top: 9px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+
+.tick-btn {
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.tick-btn:first-child {
+  justify-self: start;
+  text-align: left;
+}
+
+.tick-btn:nth-child(2) {
+  justify-self: center;
+  text-align: center;
+}
+
+.tick-btn:last-child {
+  justify-self: end;
+  text-align: right;
+}
+
+.tick-btn:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* =========================================================
+   RIGHT COLUMN: LIVE COST RECEIPT
+   ========================================================= */
+.receipt-col {
+  position: sticky;
+  top: 76px;
+}
+
+.receipt-waiting {
+  background: var(--paper);
+  border: 2px dashed var(--rule-strong);
+  border-radius: var(--radius-lg);
+  padding: 46px 24px;
+  text-align: center;
+}
+
+.waiting-dash {
+  font-size: 46px;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--rule-strong);
+}
+
+.waiting-title {
+  margin: 12px 0 6px;
+  font-size: 17px;
+  font-weight: 750;
+  color: var(--ink);
+}
+
+.waiting-sub {
+  margin: 0 auto;
+  max-width: 260px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.receipt-live {
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 0 var(--ink);
+  padding: 22px 22px 18px;
+  animation: receiptPop 180ms ease-out;
+}
+
+@keyframes receiptPop {
+  from { opacity: 0.4; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.receipt-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 750;
+  background: var(--linen);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  max-width: 100%;
+}
+
+.receipt-eyebrow.exact {
+  background: var(--teal-tint);
+  border-color: var(--teal);
+  color: var(--teal-dark);
+}
+
+.hero-num-line {
+  margin-top: 12px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.hero-amount {
+  font-size: clamp(46px, 5vw, 58px);
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.hero-unit {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.cost-bar {
+  margin-top: 16px;
+  height: 16px;
+  border-radius: 6px;
+  border: 1.5px solid var(--ink);
+  background: var(--linen);
+  display: flex;
+  overflow: hidden;
+  gap: 2px;
+}
+
+.cost-seg {
+  height: 100%;
+  transition: width 160ms ease;
+}
+
+.seg-plastic {
+  background: var(--vermilion);
+}
+
+.seg-power {
+  background: var(--slate);
+}
+
+.cost-legend {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+}
+
+.legend-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.legend-name {
+  color: var(--ink-soft);
+  font-weight: 550;
+}
+
+.legend-val {
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.legend-pct {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.power-line {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.inline-link {
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.power-editor {
+  margin-top: 10px;
+  padding: 12px;
+  background: var(--linen);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mini-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 104px;
+}
+
+.mini-field > span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.unit-input.mini {
+  min-height: 38px;
+  padding: 0 8px;
+  border-width: 1.5px;
+  background: var(--surface);
+}
+
+.unit-input.mini input {
+  font-size: 15px;
+  padding: 4px 0;
+}
+
+.unit-input.mini .unit-prefix,
+.unit-input.mini .unit-suffix {
+  font-size: 13px;
+}
+
+.btn-tiny {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.receipt-rule {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 14px 0;
+}
+
+/* Compact Spool Ring */
+.spool-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.spool-svg-wrap {
+  width: 78px;
+  height: 78px;
+  flex-shrink: 0;
+}
+
+.spool-svg-wrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.spool-headline {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.spool-readout {
+  margin-top: 3px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+/* Material swatches & spool price */
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.swatch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: var(--paper);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-pill);
+  padding: 8px 10px;
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--ink);
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.swatch-btn:hover {
+  border-color: var(--ink);
+}
+
+.swatch-btn[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.swatch-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.swatch-btn[aria-pressed="true"] .swatch-dot {
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.75);
+}
+
+.spool-price-row {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.spool-price-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.mat-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.spool-price-ctrl {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.price-field {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px 0 10px;
+  width: 78px;
+}
+
+.price-field input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 800;
+  outline: none;
+  padding: 7px 0;
+}
+
+.price-field input::-webkit-outer-spin-button,
+.price-field input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.spool-select {
+  border: 0;
+  border-left: 1.5px solid var(--rule-strong);
+  background: var(--linen);
+  padding: 7px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.spool-hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* Next-step link to full flagship studio */
+.studio-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--linen);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 750;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.studio-link:hover {
+  background: var(--linen-deep);
+  border-color: var(--ink);
+}
+
+.studio-link-arrow {
+  font-size: 16px;
+  color: var(--vermilion-dark);
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   RESPONSIVE: PHONE (375px) & TABLET
+   ========================================================= */
+@media (max-width: 860px) {
+  .bench-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .receipt-col {
+    position: static;
+  }
+}
+
+@media (max-width: 760px) {
+  .wrap {
+    padding: 0 16px;
+  }
+
+  .topbar-inner {
+    flex-wrap: wrap;
+    min-height: 52px;
+    gap: 8px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .topbar-left {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .mode-pills {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .mode-pill {
+    padding: 7px 6px;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .start-stage {
+    padding: 16px 0 34px;
+  }
+
+  .start-title {
+    font-size: 29px;
+    line-height: 1.1;
+  }
+
+  .start-sub {
+    margin-top: 6px;
+    font-size: 15px;
+  }
+
+  .doors-grid {
+    margin-top: 15px;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .start-door {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .door-emblem {
+    min-height: 104px;
+    padding: 13px 16px 4px;
+  }
+
+  .door-emblem svg {
+    max-width: 220px;
+  }
+
+  .door-copy {
+    padding: 4px 18px 13px;
+  }
+
+  .door-name {
+    font-size: 19.5px;
+  }
+
+  .door-desc {
+    margin-top: 4px;
+    font-size: 14.5px;
+  }
+
+  .door-go {
+    padding-top: 10px;
+    font-size: 14.5px;
+  }
+
+  .door-flow-strip {
+    height: 52px;
+    padding: 0 12px;
+  }
+
+  .door-flow-strip svg {
+    max-width: 266px;
+  }
+
+  .active-stage {
+    padding: 18px 0 40px;
+  }
+
+  .panel-heading {
+    font-size: 24px;
+  }
+
+  .slice-inputs-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .size-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .size-card {
+    grid-column: span 1;
+    padding: 12px;
+  }
+
+  .size-card.wide {
+    grid-column: span 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding: 12px;
+  }
+
+  .size-card.wide:last-child {
+    grid-column: span 2;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+  }
+
+  .size-card.wide .size-svg {
+    width: 62px;
+    height: 48px;
+    margin-bottom: 8px;
+  }
+
+  .size-card.wide:last-child .size-svg {
+    margin-bottom: 0;
+  }
+
+  .parsed-body {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .plate-thumb-box {
+    width: 108px;
+    height: 108px;
+  }
+
+  .receipt-live {
+    padding: 18px 16px 16px;
+  }
+
+  .hero-amount {
+    font-size: 46px;
+  }
+
+  .tick-long {
+    display: none;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Global drag-drop overlay -->
+<div id="drop-overlay" class="drop-overlay" hidden aria-hidden="true">
+  <div class="drop-frame">
+    <svg width="52" height="48" viewBox="0 0 52 48" fill="none" aria-hidden="true">
+      <path d="M6 34L26 42L46 34L26 26L6 34Z" fill="#F2EDE1" stroke="#111315" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M26 29V7M26 7L17 16M26 7L35 16" stroke="#D9481E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="rotate(180 26 18)"/>
+    </svg>
+    <p class="drop-title">Drop your 3D file anywhere</p>
+    <p class="drop-sub">Reads .gcode.3mf, .gcode, or estimates weight from an unsliced .stl offline.</p>
+  </div>
+</div>
+
+<input type="file" id="file-input" accept=".3mf,.gcode,.stl" hidden>
+
+<!-- Quiet Top Bar -->
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="topbar-left">
+      <button type="button" id="brand-btn" class="brand-btn" disabled title="Return to starting question">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <rect x="2" y="13.5" width="16" height="3.5" rx="1" fill="#111315"/>
+            <path d="M5.5 12V6.5L10 3.2L14.5 6.5V12" stroke="#D9481E" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">3D PRINTING COST</span>
+      </button>
+      <button type="button" id="back-start-btn" class="back-start-btn" hidden>← Start</button>
+    </div>
+
+    <nav id="mode-pills" class="mode-pills" aria-label="Starting input method" hidden>
+      <button type="button" class="mode-pill" data-mode="file" aria-pressed="false">File</button>
+      <button type="button" class="mode-pill" data-mode="slicer" aria-pressed="false">Slicer numbers</button>
+      <button type="button" class="mode-pill" data-mode="idea" aria-pressed="false">Rough size</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- =======================================================
+       STATE 1: ASK FIRST, ANSWER SECOND (ZERO PREMATURE $2.62)
+       2-Beat Study 2: Bold Input Emblem + Schematic Flow Strip
+       ======================================================= -->
+  <section id="view-start" class="start-stage" aria-labelledby="start-title">
+    <div class="start-head">
+      <h1 id="start-title" class="start-title">What do you have for your print?</h1>
+      <p class="start-sub">Start from what’s in front of you. Your print cost lights up once you pick.</p>
+    </div>
+
+    <div class="doors-grid">
+      <!-- Door 1: A 3D file -->
+      <button type="button" class="start-door" id="door-file" data-open-mode="file">
+        <!-- BEAT 1: Bold single-subject input visual -->
+        <span class="door-emblem" aria-hidden="true">
+          <svg viewBox="0 0 264 116" fill="none">
+            <!-- Crisp dashed drop frame matching optical width of sibling emblems -->
+            <rect x="20" y="6" width="224" height="104" rx="12" fill="#FAF7F0" stroke="#111315" stroke-width="2.1" stroke-dasharray="7 5" stroke-linecap="round"/>
+            <!-- Bold vermilion drop arrow -->
+            <g class="emblem-drop-arrow">
+              <path d="M132 17V41M132 41L122.5 31.5M132 41L141.5 31.5" stroke="#D9481E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <!-- Isometric build bed with clean bevel thickness -->
+            <path d="M70 77V82L132 103L194 82V77" fill="#DCD4C2" stroke="#111315" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M70 77L132 56L194 77L132 98L70 77Z" fill="#F2EDE1" stroke="#111315" stroke-width="2.1" stroke-linejoin="round"/>
+            <path d="M101 66.5L163 87.5M101 87.5L163 66.5" stroke="#CFC6B4" stroke-width="1"/>
+            <!-- Crisp 3D model sitting squarely on the build bed -->
+            <path d="M108 63.5V77L132 85.5V72L108 63.5Z" fill="#E7DFCE" stroke="#111315" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M156 63.5V77L132 85.5V72L156 63.5Z" fill="#D4CCB9" stroke="#111315" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M108 63.5L132 55L156 63.5L132 72L108 63.5Z" fill="#FFFFFF" stroke="#111315" stroke-width="2" stroke-linejoin="round"/>
+            <ellipse cx="132" cy="63.5" rx="9.5" ry="3.6" fill="#F2EDE1" stroke="#111315" stroke-width="1.6"/>
+          </svg>
+        </span>
+
+        <!-- MIDDLE: Title + 1 crisp sentence + action line -->
+        <span class="door-copy">
+          <span class="door-name">A 3D file</span>
+          <span class="door-desc">Drop <span class="ext">.gcode.3mf</span>, <span class="ext">.gcode</span>, or an unsliced <span class="ext">.stl</span></span>
+          <span class="door-go">Drop or browse <span class="door-go-arrow" aria-hidden="true">→</span></span>
+        </span>
+
+        <!-- BEAT 2: Ultra-low-density Schematic Flow Strip -->
+        <span class="door-flow-strip" aria-hidden="true">
+          <svg viewBox="0 0 280 58" fill="none" preserveAspectRatio="xMidYMid meet">
+            <!-- Left Input Gesture: [ dotted drop box + ↓ ] -->
+            <rect x="16" y="13" width="92" height="32" rx="6" class="sch-box sch-ink" stroke-width="1.5" stroke-dasharray="4.5 3.5" stroke-linecap="round"/>
+            <path d="M62 19V31.5M57.5 27.5L62 32L66.5 27.5" class="sch-focal-stroke" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="48" y1="37.5" x2="76" y2="37.5" class="sch-ink" stroke-width="1.7" stroke-linecap="round"/>
+
+            <!-- Center Flow Arrow: ──→ -->
+            <g class="sch-arrow">
+              <path d="M117 29H143M137.5 23.5L143.5 29L137.5 34.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+
+            <!-- Right Output Sheet: [ $  ▬▬  ◔ ] -->
+            <rect x="154" y="13" width="110" height="32" rx="6" class="sch-box sch-ink" stroke-width="1.5"/>
+            <text x="166" y="34.5" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16.5" font-weight="800" class="sch-ink-fill">$</text>
+            <rect x="184" y="25.5" width="30" height="7" rx="2.5" class="sch-focal-fill"/>
+            <rect x="216" y="25.5" width="11" height="7" rx="2.5" class="sch-power"/>
+            <circle cx="245" cy="29" r="8.2" fill="none" class="sch-track" stroke-width="3.6"/>
+            <circle cx="245" cy="29" r="8.2" fill="none" class="sch-focal-stroke" stroke-width="3.6" stroke-dasharray="15.5 52" transform="rotate(-90 245 29)"/>
+            <circle cx="245" cy="29" r="3.2" fill="none" class="sch-ink" stroke-width="1.3"/>
+          </svg>
+        </span>
+      </button>
+
+      <!-- Door 2: Numbers from my slicer -->
+      <button type="button" class="start-door" id="door-slicer" data-open-mode="slicer">
+        <!-- BEAT 1: Clean pair of bold input tokens (127 g + 5h 20m) -->
+        <span class="door-emblem" aria-hidden="true">
+          <svg viewBox="0 0 264 116" fill="none">
+            <!-- Token 1: 127 g (vermilion focus) -->
+            <rect x="10" y="24" width="106" height="72" rx="11" fill="#D9481E"/>
+            <rect x="10" y="20" width="106" height="72" rx="11" fill="#FFF7F4" stroke="#D9481E" stroke-width="2.4"/>
+            <text x="63" y="65.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" letter-spacing="-0.03em">
+              <tspan font-size="27.5" font-weight="850" fill="#111315">127</tspan><tspan font-size="20.5" font-weight="800" fill="#D9481E" dx="3.5">g</tspan>
+            </text>
+
+            <!-- Token 2: 5h 20m (crisp architectural ink) -->
+            <rect x="128" y="24" width="126" height="72" rx="11" fill="#111315"/>
+            <rect x="128" y="20" width="126" height="72" rx="11" fill="#FAF7F0" stroke="#111315" stroke-width="2.2"/>
+            <text x="191" y="65.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" letter-spacing="-0.03em">
+              <tspan font-size="27.5" font-weight="850" fill="#111315">5</tspan><tspan font-size="19.5" font-weight="750" fill="#434B52" dx="1.5">h</tspan><tspan font-size="27.5" font-weight="850" fill="#111315" dx="5.5">20</tspan><tspan font-size="19.5" font-weight="750" fill="#434B52" dx="1.5">m</tspan>
+            </text>
+          </svg>
+        </span>
+
+        <!-- MIDDLE: Title + 1 crisp sentence + action line -->
+        <span class="door-copy">
+          <span class="door-name">Numbers from my slicer</span>
+          <span class="door-desc">Type filament grams &amp; print time from Bambu, Orca, Prusa, or Cura</span>
+          <span class="door-go">Type grams &amp; time <span class="door-go-arrow" aria-hidden="true">→</span></span>
+        </span>
+
+        <!-- BEAT 2: Ultra-low-density Schematic Flow Strip -->
+        <span class="door-flow-strip" aria-hidden="true">
+          <svg viewBox="0 0 280 58" fill="none" preserveAspectRatio="xMidYMid meet">
+            <!-- Left Input Gesture: [ g | h ] -->
+            <rect x="16" y="13" width="92" height="32" rx="6" class="sch-box sch-ink" stroke-width="1.5"/>
+            <line x1="62" y1="19" x2="62" y2="39" class="sch-divider" stroke-width="1.4" stroke-linecap="round"/>
+            <text x="39" y="34" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="800" class="sch-focal-fill">g</text>
+            <text x="85" y="34" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="800" class="sch-ink-fill">h</text>
+
+            <!-- Center Flow Arrow: ──→ -->
+            <g class="sch-arrow">
+              <path d="M117 29H143M137.5 23.5L143.5 29L137.5 34.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+
+            <!-- Right Output Sheet: [ $  ▬▬  ◔ ] -->
+            <rect x="154" y="13" width="110" height="32" rx="6" class="sch-box sch-ink" stroke-width="1.5"/>
+            <text x="166" y="34.5" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16.5" font-weight="800" class="sch-ink-fill">$</text>
+            <rect x="184" y="25.5" width="30" height="7" rx="2.5" class="sch-focal-fill"/>
+            <rect x="216" y="25.5" width="11" height="7" rx="2.5" class="sch-power"/>
+            <circle cx="245" cy="29" r="8.2" fill="none" class="sch-track" stroke-width="3.6"/>
+            <circle cx="245" cy="29" r="8.2" fill="none" class="sch-focal-stroke" stroke-width="3.6" stroke-dasharray="15.5 52" transform="rotate(-90 245 29)"/>
+            <circle cx="245" cy="29" r="3.2" fill="none" class="sch-ink" stroke-width="1.3"/>
+          </svg>
+        </span>
+      </button>
+
+      <!-- Door 3: Just an idea -->
+      <button type="button" class="start-door" id="door-idea" data-open-mode="idea">
+        <!-- BEAT 1: Bold trio of everyday object outlines on one clean baseline -->
+        <span class="door-emblem" aria-hidden="true">
+          <svg viewBox="0 0 264 116" fill="none">
+            <!-- Shared architectural baseline -->
+            <line x1="12" y1="98" x2="252" y2="98" stroke="#BFB5A2" stroke-width="2" stroke-linecap="round"/>
+
+            <!-- 1. Keychain (small) -->
+            <circle cx="33" cy="84" r="9.5" fill="none" stroke="#111315" stroke-width="2.3"/>
+            <circle cx="33" cy="84" r="5.8" fill="none" stroke="#6F685D" stroke-width="1.3" stroke-dasharray="11 5"/>
+            <rect x="41" y="72" width="35" height="25" rx="6" fill="#F2EDE1" stroke="#111315" stroke-width="2.3"/>
+            <circle cx="49" cy="84.5" r="2.8" fill="#FFFFFF" stroke="#111315" stroke-width="1.8"/>
+            <line x1="57" y1="81" x2="68" y2="81" stroke="#434B52" stroke-width="2" stroke-linecap="round"/>
+            <line x1="57" y1="88" x2="64" y2="88" stroke="#434B52" stroke-width="2" stroke-linecap="round"/>
+
+            <!-- 2. Vermilion Phone Stand + Phone silhouette (medium hero) -->
+            <!-- Slim phone resting snugly inside the angled cradle -->
+            <rect x="116" y="36" width="8.5" height="53" rx="3" transform="rotate(-24 120.25 62.5)" fill="#FFF8F5" stroke="#D9481E" stroke-width="2.2"/>
+            <!-- Sculpted 3D-printed phone stand cradle with rear heel & front catch lip -->
+            <path d="M97 97H144V79H137V89H126L108 48L101 51L116 85L97 91V97Z" fill="#F8CFC0" stroke="#D9481E" stroke-width="2.4" stroke-linejoin="round"/>
+
+            <!-- 3. Full Helmet (large) -->
+            <path d="M168 64C168 32 186 18 211 18C231 18 242 31 244 55L240 79L224 97H187L172 80L168 64Z" fill="#F2EDE1" stroke="#111315" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M205 46H243V64H205C199 64 195.5 60 195.5 55C195.5 50 199 46 205 46Z" fill="#111315"/>
+            <line x1="206" y1="52" x2="225" y2="52" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.42"/>
+            <path d="M183 37C192 27 206 24 224 27" stroke="#434B52" stroke-width="2" stroke-linecap="round"/>
+            <line x1="211" y1="80" x2="227" y2="80" stroke="#111315" stroke-width="2.3" stroke-linecap="round"/>
+          </svg>
+        </span>
+
+        <!-- MIDDLE: Title + 1 crisp sentence + action line -->
+        <span class="door-copy">
+          <span class="door-name">Just an idea</span>
+          <span class="door-desc">No file or slicer yet? Pick the closest size from everyday objects</span>
+          <span class="door-go">Pick a size <span class="door-go-arrow" aria-hidden="true">→</span></span>
+        </span>
+
+        <!-- BEAT 2: Ultra-low-density Schematic Flow Strip -->
+        <span class="door-flow-strip" aria-hidden="true">
+          <svg viewBox="0 0 280 58" fill="none" preserveAspectRatio="xMidYMid meet">
+            <!-- Left Input Gesture: [ ⊞  —●— ] -->
+            <rect x="16" y="13" width="92" height="32" rx="6" class="sch-box sch-ink" stroke-width="1.5"/>
+            <!-- Crisp 2x2 size grid ⊞ -->
+            <rect x="25" y="20.5" width="7.2" height="7.2" rx="1.4" fill="none" class="sch-ink" stroke-width="1.4"/>
+            <rect x="34.8" y="20.5" width="7.2" height="7.2" rx="1.4" class="sch-focal-fill sch-focal-stroke" stroke-width="1.2"/>
+            <rect x="25" y="30.3" width="7.2" height="7.2" rx="1.4" fill="none" class="sch-ink" stroke-width="1.4"/>
+            <rect x="34.8" y="30.3" width="7.2" height="7.2" rx="1.4" fill="none" class="sch-ink" stroke-width="1.4"/>
+            <!-- Crisp scale slider —●— -->
+            <line x1="53" y1="29" x2="98" y2="29" class="sch-ink" stroke-width="1.9" stroke-linecap="round"/>
+            <circle cx="75.5" cy="29" r="4.5" class="sch-focal-fill sch-ink" stroke-width="1.5"/>
+
+            <!-- Center Flow Arrow: ──→ -->
+            <g class="sch-arrow">
+              <path d="M117 29H143M137.5 23.5L143.5 29L137.5 34.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+
+            <!-- Right Output Sheet: [ $  ▬▬  ◔ ] -->
+            <rect x="154" y="13" width="110" height="32" rx="6" class="sch-box sch-ink" stroke-width="1.5"/>
+            <text x="166" y="34.5" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16.5" font-weight="800" class="sch-ink-fill">$</text>
+            <rect x="184" y="25.5" width="30" height="7" rx="2.5" class="sch-focal-fill"/>
+            <rect x="216" y="25.5" width="11" height="7" rx="2.5" class="sch-power"/>
+            <circle cx="245" cy="29" r="8.2" fill="none" class="sch-track" stroke-width="3.6"/>
+            <circle cx="245" cy="29" r="8.2" fill="none" class="sch-focal-stroke" stroke-width="3.6" stroke-dasharray="15.5 52" transform="rotate(-90 245 29)"/>
+            <circle cx="245" cy="29" r="3.2" fill="none" class="sch-ink" stroke-width="1.3"/>
+          </svg>
+        </span>
+      </button>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       STATE 2: ACTIVE WORKSPACE (LEFT INPUT + RIGHT RECEIPT)
+       ======================================================= -->
+  <section id="view-active" class="active-stage" hidden>
+    <div class="bench-grid">
+
+      <!-- LEFT COLUMN: ACTIVE INPUT DOOR -->
+      <div class="input-col">
+
+        <!-- PANEL 1: A 3D FILE -->
+        <div id="panel-file" hidden>
+          <h1 class="panel-heading">Drop your 3D file</h1>
+          <p class="panel-sub">Reads exact slicer weight &amp; time from <span class="ext">.gcode.3mf</span> or <span class="ext">.gcode</span>, or estimates from an unsliced <span class="ext">.stl</span>.</p>
+
+          <div id="file-empty-zone" class="file-dropzone">
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg viewBox="0 0 68 56" fill="none">
+                <path d="M8 40L34 50L60 40L34 30L8 40Z" fill="#F2EDE1" stroke="#111315" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M34 8V34M34 34L25 25M34 34L43 25" stroke="#D9481E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <button type="button" id="choose-file-btn" class="btn-primary">Choose a 3D file</button>
+            <p class="dropzone-hint">or drag &amp; drop <span class="ext">.gcode.3mf</span>, <span class="ext">.gcode</span>, or <span class="ext">.stl</span> anywhere on this page</p>
+
+            <div class="sample-strip">
+              <span>Want to see it work first?</span>
+              <button type="button" id="try-sample-btn" class="btn-secondary">Try sample .gcode.3mf</button>
+            </div>
+          </div>
+
+          <div id="file-error" class="file-error" role="alert" hidden></div>
+
+          <div id="parsed-card" class="parsed-card" hidden>
+            <div class="parsed-head">
+              <div class="parsed-badges">
+                <span id="parsed-badge" class="status-badge exact">SLICED PLATE 1</span>
+                <span id="parsed-mat-pill" class="mat-pill"></span>
+              </div>
+              <div class="parsed-actions">
+                <button type="button" id="replace-file-btn" class="link-btn">Replace file</button>
+                <button type="button" id="clear-file-btn" class="link-btn muted">Clear</button>
+              </div>
+            </div>
+
+            <div class="parsed-body">
+              <div id="plate-thumb-box" class="plate-thumb-box" hidden>
+                <img id="plate-thumb-img" alt="Sliced build plate preview">
+              </div>
+              <div class="parsed-info">
+                <div id="parsed-filename" class="parsed-filename"></div>
+                <div id="parsed-parts" class="parsed-parts"></div>
+                <div id="parsed-metrics" class="parsed-metrics"></div>
+                <p id="parsed-note" class="parsed-note"></p>
+              </div>
+            </div>
+
+            <!-- Shown ONLY for unsliced .stl mesh estimates -->
+            <div id="stl-infill-bar" class="stl-infill-bar" hidden>
+              <span class="stl-infill-label">Unsliced mesh strength (infill &amp; walls)</span>
+              <div class="infill-pills" id="infill-pills" role="group" aria-label="Infill density preset">
+                <button type="button" class="infill-pill" data-fill="0.28" aria-pressed="false">Light (10%)</button>
+                <button type="button" class="infill-pill" data-fill="0.35" aria-pressed="true">Standard (15%)</button>
+                <button type="button" class="infill-pill" data-fill="0.55" aria-pressed="false">Strong (40%)</button>
+                <button type="button" class="infill-pill" data-fill="1.00" aria-pressed="false">Solid (100%)</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="replace-drop-bar" class="replace-drop-bar" hidden>
+            <span>Drop another <span class="ext">.gcode.3mf</span>, <span class="ext">.gcode</span>, or <span class="ext">.stl</span> anywhere to compare.</span>
+            <button type="button" id="try-sample-btn-2" class="link-btn muted" hidden>Try sample</button>
+          </div>
+        </div>
+
+        <!-- PANEL 2: NUMBERS FROM MY SLICER -->
+        <div id="panel-slicer" hidden>
+          <h1 class="panel-heading">Numbers from your slicer</h1>
+          <p class="panel-sub">Type the filament weight and total time shown after you slice your model.</p>
+
+          <div class="slicer-inputs-card">
+            <div class="slice-inputs-grid">
+              <label class="big-field">
+                <span class="field-label">Filament weight</span>
+                <div class="unit-input">
+                  <input type="number" id="grams-input" min="0.1" max="20000" step="any" placeholder="127" inputmode="decimal">
+                  <span class="unit-suffix">g</span>
+                </div>
+              </label>
+
+              <div class="big-field">
+                <span class="field-label">Print time</span>
+                <div class="time-pair">
+                  <div class="unit-input">
+                    <input type="number" id="hours-input" min="0" max="500" step="1" placeholder="5" inputmode="numeric" aria-label="Print hours">
+                    <span class="unit-suffix">h</span>
+                  </div>
+                  <div class="unit-input">
+                    <input type="number" id="mins-input" min="0" max="59" step="1" placeholder="20" inputmode="numeric" aria-label="Print minutes">
+                    <span class="unit-suffix">m</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="slicer-helper-row" class="slicer-helper-row">
+              <span id="slicer-helper-copy">Just testing? Load a typical mid-size print:</span>
+              <button type="button" id="fill-slicer-example" class="btn-secondary">Fill 127 g · 5 h 20 m</button>
+              <button type="button" id="clear-slicer-btn" class="link-btn muted" hidden>Clear numbers</button>
+            </div>
+          </div>
+
+          <!-- Inline SVG visual cheat-sheet: "Where to find this" -->
+          <div class="cheat-card">
+            <div class="cheat-head">
+              <h2 class="cheat-title">Where to find this</h2>
+              <span class="cheat-slicers">Bambu Studio · OrcaSlicer · PrusaSlicer · Cura</span>
+            </div>
+            <p class="cheat-sub">Click <strong>Slice plate</strong>, then read the summary box in the bottom-right corner:</p>
+            <div class="cheat-svg-wrap">
+              <svg viewBox="0 0 460 168" fill="none" role="img" aria-label="Simplified slicer screenshot showing bottom-right summary box highlighting 127 g total filament and 5 h 20 m print time">
+                <!-- Left: simplified slicer window -->
+                <rect x="4" y="6" width="208" height="156" rx="8" fill="#FBF9F4" stroke="#111315" stroke-width="1.8"/>
+                <path d="M4 14C4 9.58 7.58 6 12 6H204C208.42 6 212 9.58 212 14V26H4V14Z" fill="#1F2428"/>
+                <circle cx="16" cy="16" r="3" fill="#D9481E"/>
+                <circle cx="26" cy="16" r="3" fill="#B87408"/>
+                <circle cx="36" cy="16" r="3" fill="#0E5A52"/>
+                <rect x="144" y="10" width="60" height="12" rx="6" fill="#0E5A52"/>
+                <text x="174" y="19" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="8.5" font-weight="700" fill="#FFFFFF">Slice plate</text>
+
+                <!-- Mini isometric build bed inside slicer -->
+                <path d="M32 96L104 124L176 96L104 68L32 96Z" fill="#F2EDE1" stroke="#BFB5A2" stroke-width="1.5"/>
+                <path d="M56 105L128 77M80 114L152 86M56 87L128 115M80 78L152 106" stroke="#DAD2C2" stroke-width="1"/>
+                <!-- Sliced object preview on bed -->
+                <path d="M84 89L104 81L124 89L104 97L84 89Z" fill="#D9481E" stroke="#111315" stroke-width="1.4" stroke-linejoin="round"/>
+                <path d="M84 89V100L104 108V97L84 89Z" fill="#A63110" stroke="#111315" stroke-width="1.4" stroke-linejoin="round"/>
+                <path d="M124 89V100L104 108V97L124 89Z" fill="#D9481E" stroke="#111315" stroke-width="1.4" stroke-linejoin="round"/>
+
+                <!-- Highlighted bottom-right corner callout in mini window -->
+                <rect x="134" y="114" width="70" height="40" rx="5" fill="#FCECE7" stroke="#D9481E" stroke-width="2" stroke-dasharray="4 2.5"/>
+                <rect x="142" y="123" width="38" height="6" rx="2" fill="#D9481E"/>
+                <rect x="142" y="135" width="48" height="6" rx="2" fill="#D9481E" opacity="0.65"/>
+
+                <!-- Connector arrow -->
+                <path d="M206 134H226V84H242" stroke="#D9481E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M237 78L244 84L237 90" stroke="#D9481E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <!-- Right: enlarged bottom-right summary readout box -->
+                <rect x="248" y="14" width="206" height="140" rx="10" fill="#FFFFFF" stroke="#111315" stroke-width="2.2"/>
+                <path d="M248 24C248 18.48 252.48 14 258 14H444C449.52 14 454 18.48 454 24V40H248V24Z" fill="#111315"/>
+                <text x="262" y="31" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="700" fill="#FBF9F4">Slicing result · Bottom right</text>
+
+                <!-- Highlighted row 1: 127 g -->
+                <rect x="260" y="52" width="182" height="38" rx="7" fill="#FCECE7" stroke="#D9481E" stroke-width="2"/>
+                <text x="272" y="75" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#434B52">Total filament</text>
+                <text x="430" y="76" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="800" fill="#A63110">127 g</text>
+
+                <!-- Highlighted row 2: 5 h 20 m -->
+                <rect x="260" y="102" width="182" height="38" rx="7" fill="#FCECE7" stroke="#D9481E" stroke-width="2"/>
+                <text x="272" y="125" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#434B52">Print time</text>
+                <text x="430" y="126" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="800" fill="#A63110">5 h 20 m</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 3: JUST AN IDEA -->
+        <div id="panel-idea" hidden>
+          <h1 class="panel-heading">Pick the closest size</h1>
+          <p class="panel-sub">Choose an everyday reference size, then nudge smaller or larger if needed.</p>
+
+          <div class="size-grid" id="size-grid" role="group" aria-label="Reference print sizes">
+            <!-- 1. Keychain -->
+            <button type="button" class="size-card" data-size="keychain" aria-pressed="false">
+              <span class="size-svg" aria-hidden="true">
+                <svg viewBox="0 0 72 58" fill="none">
+                  <line x1="6" y1="52" x2="66" y2="52" stroke="#DAD2C2" stroke-width="1.5" stroke-linecap="round"/>
+                  <!-- Split keyring -->
+                  <circle cx="19" cy="34" r="8" stroke="#111315" stroke-width="2"/>
+                  <circle cx="19" cy="34" r="5" stroke="#434B52" stroke-width="1.2" stroke-dasharray="8 4"/>
+                  <!-- Keychain fob -->
+                  <rect x="25" y="24" width="32" height="20" rx="5" class="accent-fill" fill="#F2EDE1" stroke="#111315" stroke-width="2"/>
+                  <circle cx="32" cy="34" r="2.6" fill="#FFFFFF" stroke="#111315" stroke-width="1.6"/>
+                  <line x1="39" y1="31" x2="50" y2="31" class="accent-stroke" stroke="#111315" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="39" y1="37" x2="46" y2="37" class="accent-stroke" stroke="#434B52" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="size-meta">
+                <span class="size-name">Keychain</span>
+                <span class="size-stats">~15 g · 40 m</span>
+              </span>
+            </button>
+
+            <!-- 2. Phone stand -->
+            <button type="button" class="size-card" data-size="phone-stand" aria-pressed="false">
+              <span class="size-svg" aria-hidden="true">
+                <svg viewBox="0 0 72 58" fill="none">
+                  <line x1="6" y1="52" x2="66" y2="52" stroke="#DAD2C2" stroke-width="1.5" stroke-linecap="round"/>
+                  <!-- Stand backrest & base -->
+                  <path d="M18 48H54V42H31L43 12L36 10L21 44L18 48Z" class="accent-fill" fill="#F2EDE1" stroke="#111315" stroke-width="2" stroke-linejoin="round"/>
+                  <!-- Front holding lip -->
+                  <path d="M47 42V33H53V48H47" class="accent-fill" fill="#FFFFFF" stroke="#111315" stroke-width="2" stroke-linejoin="round"/>
+                  <!-- Subtle phone angle line -->
+                  <line x1="39" y1="15" x2="50" y2="38" class="accent-stroke" stroke="#D9481E" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 3.5"/>
+                </svg>
+              </span>
+              <span class="size-meta">
+                <span class="size-name">Phone stand</span>
+                <span class="size-stats">~45 g · 2 h</span>
+              </span>
+            </button>
+
+            <!-- 3. Planter / mug -->
+            <button type="button" class="size-card" data-size="planter" aria-pressed="false">
+              <span class="size-svg" aria-hidden="true">
+                <svg viewBox="0 0 72 58" fill="none">
+                  <line x1="6" y1="52" x2="66" y2="52" stroke="#DAD2C2" stroke-width="1.5" stroke-linecap="round"/>
+                  <!-- Ribbed planter body -->
+                  <path d="M19 16H53L49 49H23L19 16Z" class="accent-fill" fill="#F2EDE1" stroke="#111315" stroke-width="2" stroke-linejoin="round"/>
+                  <!-- Rim ellipse -->
+                  <ellipse cx="36" cy="16" rx="17" ry="4.5" fill="#FFFFFF" stroke="#111315" stroke-width="2"/>
+                  <!-- Vertical architectural ribs -->
+                  <line x1="27" y1="22" x2="29" y2="47" class="accent-stroke" stroke="#434B52" stroke-width="1.7" stroke-linecap="round"/>
+                  <line x1="36" y1="22" x2="36" y2="47" class="accent-stroke" stroke="#434B52" stroke-width="1.7" stroke-linecap="round"/>
+                  <line x1="45" y1="22" x2="43" y2="47" class="accent-stroke" stroke="#434B52" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="size-meta">
+                <span class="size-name">Planter / mug</span>
+                <span class="size-stats">~125 g · 5 h</span>
+              </span>
+            </button>
+
+            <!-- 4. Desk bin -->
+            <button type="button" class="size-card wide" data-size="desk-bin" aria-pressed="false">
+              <span class="size-svg" aria-hidden="true">
+                <svg viewBox="0 0 72 58" fill="none">
+                  <line x1="4" y1="53" x2="68" y2="53" stroke="#DAD2C2" stroke-width="1.5" stroke-linecap="round"/>
+                  <!-- Isometric organizer tray -->
+                  <path d="M10 22L36 12L62 22L36 32L10 22Z" fill="#FFFFFF" stroke="#111315" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M10 22V41L36 51V32L10 22Z" class="accent-fill" fill="#F2EDE1" stroke="#111315" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M62 22V41L36 51V32L62 22Z" fill="#E7DFCE" stroke="#111315" stroke-width="2" stroke-linejoin="round"/>
+                  <!-- Inner tray divider -->
+                  <path d="M23 27L49 17" class="accent-stroke" stroke="#111315" stroke-width="1.8"/>
+                  <path d="M18 22L36 29L54 22" stroke="#434B52" stroke-width="1.3"/>
+                </svg>
+              </span>
+              <span class="size-meta">
+                <span class="size-name">Desk bin</span>
+                <span class="size-stats">~280 g · 11 h</span>
+              </span>
+            </button>
+
+            <!-- 5. Full helmet -->
+            <button type="button" class="size-card wide" data-size="helmet" aria-pressed="false">
+              <span class="size-svg" aria-hidden="true">
+                <svg viewBox="0 0 72 58" fill="none">
+                  <line x1="4" y1="53" x2="68" y2="53" stroke="#DAD2C2" stroke-width="1.5" stroke-linecap="round"/>
+                  <!-- Wearable helmet dome + chin -->
+                  <path d="M14 34C14 16 24 7 39 7C51 7 58 15 59 29L57 42L47 50H25L16 42L14 34Z" class="accent-fill" fill="#F2EDE1" stroke="#111315" stroke-width="2.2" stroke-linejoin="round"/>
+                  <!-- Visor opening -->
+                  <path d="M36 24H58.5V34H36C32.5 34 30.5 31.8 30.5 29C30.5 26.2 32.5 24 36 24Z" fill="#111315"/>
+                  <!-- Crown ridge detail -->
+                  <path d="M22 18C27 12 36 10 47 12" class="accent-stroke" stroke="#434B52" stroke-width="1.8" stroke-linecap="round"/>
+                  <!-- Cheek vent -->
+                  <line x1="40" y1="42" x2="50" y2="42" stroke="#111315" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="size-meta">
+                <span class="size-name">Full helmet</span>
+                <span class="size-stats">~750 g · 28 h</span>
+              </span>
+            </button>
+          </div>
+
+          <!-- Fine-tune size slider -->
+          <div id="scale-box" class="scale-box is-waiting">
+            <div class="scale-top">
+              <label class="scale-label" for="scale-slider">Fine-tune size</label>
+              <span id="scale-readout" class="scale-readout">Pick an object above</span>
+            </div>
+            <div class="scale-slider-wrap">
+              <input type="range" id="scale-slider" class="scale-slider" min="-100" max="100" step="5" value="0" disabled aria-label="Scale size from half as big to twice as big">
+            </div>
+            <div class="scale-ticks">
+              <button type="button" class="tick-btn" data-scale="0.5">Half as big<span class="tick-long"> (0.5×)</span></button>
+              <button type="button" class="tick-btn" data-scale="1.0"><span class="tick-long">Standard </span>1×</button>
+              <button type="button" class="tick-btn" data-scale="2.0">Twice as big<span class="tick-long"> (2×)</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: LIVE COST RECEIPT -->
+      <aside class="receipt-col" aria-label="Live print cost">
+        <!-- Waiting shell before choice/value is ready -->
+        <div id="receipt-waiting" class="receipt-waiting">
+          <div class="waiting-dash" aria-hidden="true">$—.—</div>
+          <p id="waiting-title" class="waiting-title">Your cost lights up here</p>
+          <p id="waiting-sub" class="waiting-sub">Pick a size on the left to see plastic, power, and spool usage.</p>
+        </div>
+
+        <!-- Live high-contrast cost receipt -->
+        <div id="receipt-live" class="receipt-live" hidden>
+          <div id="receipt-eyebrow" class="receipt-eyebrow">ESTIMATE · PHONE STAND</div>
+
+          <div class="hero-num-line">
+            <span id="hero-amount" class="hero-amount">$0.93</span>
+            <span class="hero-unit">for this print</span>
+          </div>
+
+          <div id="cost-bar" class="cost-bar" role="img" aria-label="Plastic and electricity cost breakdown"></div>
+          <div id="cost-legend" class="cost-legend"></div>
+
+          <div class="power-line">
+            <span id="power-summary">Power: 100 W · $0.15/kWh</span>
+            <button type="button" id="power-edit-btn" class="inline-link" aria-expanded="false">edit</button>
+          </div>
+          <div id="power-editor" class="power-editor" hidden>
+            <label class="mini-field">
+              <span>Printer draw</span>
+              <div class="unit-input mini">
+                <input type="number" id="watts-input" min="0" max="3000" step="10" value="100">
+                <span class="unit-suffix">W</span>
+              </div>
+            </label>
+            <label class="mini-field">
+              <span>Power rate</span>
+              <div class="unit-input mini">
+                <span class="unit-prefix">$</span>
+                <input type="number" id="electric-input" min="0" max="2" step="0.01" value="0.15">
+                <span class="unit-suffix">/kWh</span>
+              </div>
+            </label>
+            <button type="button" id="power-done-btn" class="btn-tiny">Done</button>
+          </div>
+
+          <hr class="receipt-rule">
+
+          <!-- Compact Spool Ring -->
+          <div class="spool-row">
+            <div id="spool-svg-wrap" class="spool-svg-wrap" aria-hidden="true"></div>
+            <div>
+              <div id="spool-headline" class="spool-headline">45 g PLA</div>
+              <div id="spool-readout" class="spool-readout">955 g left on a 1 kg spool</div>
+            </div>
+          </div>
+
+          <hr class="receipt-rule">
+
+          <!-- Material Swatches + Editable Spool Price & Size -->
+          <div id="swatch-grid" class="swatch-grid" role="group" aria-label="Material presets"></div>
+
+          <div class="spool-price-row">
+            <label class="spool-price-label" for="spool-price-input">
+              <span id="mat-tag" class="mat-tag" hidden></span>
+              <span id="spool-price-text">PLA spool</span>
+            </label>
+            <div class="spool-price-ctrl">
+              <span class="price-field">
+                <span class="unit-prefix">$</span>
+                <input type="number" id="spool-price-input" min="0" max="1000" step="0.5" value="20" aria-label="Spool price in dollars">
+              </span>
+              <select id="spool-size-select" class="spool-select" aria-label="Spool weight">
+                <option value="1000" selected>/ 1 kg</option>
+                <option value="500">/ 0.5 kg</option>
+                <option value="250">/ 250 g</option>
+              </select>
+            </div>
+          </div>
+          <p id="spool-hint" class="spool-hint" hidden></p>
+
+          <hr class="receipt-rule">
+
+          <a id="studio-link" href="../../landing.html" class="studio-link">
+            <span>Add batch plates, buyer quote, or printer payback</span>
+            <span class="studio-link-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </aside>
+
+    </div>
+  </section>
+
+</main>
+
+<script src="../parser.js"></script>
+<script>
+'use strict';
+
+(() => {
+  // Real mini .gcode.3mf (elbow-cradle-three-dot + funnel-frame-receiver, 39.32 g PET-CF, 1 h 22 m, real plate_1.png)
+  const SAMPLE_3MF_B64 = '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';
+
+  const SWATCHES = [
+    { id: 'PLA',  label: 'PLA',  price: 20, spoolG: 1000, density: 1.24, color: '#D9481E' },
+    { id: 'PETG', label: 'PETG', price: 24, spoolG: 1000, density: 1.27, color: '#0E5A52' },
+    { id: 'ABS',  label: 'ABS',  price: 26, spoolG: 1000, density: 1.04, color: '#234E82' },
+    { id: 'TPU',  label: 'TPU',  price: 32, spoolG: 1000, density: 1.21, color: '#6E4B9E' }
+  ];
+
+  const IDEA_PRESETS = {
+    'keychain':    { name: 'Keychain',      grams: 15,  mins: 40 },
+    'phone-stand': { name: 'Phone stand',   grams: 45,  mins: 120 },
+    'planter':     { name: 'Planter / mug', grams: 125, mins: 300 },
+    'desk-bin':    { name: 'Desk bin',      grams: 280, mins: 660 },
+    'helmet':      { name: 'Full helmet',   grams: 750, mins: 1680 }
+  };
+
+  const state = {
+    mode: null, // null (State 1 start) | 'file' | 'slicer' | 'idea'
+    // Shared filament & power settings
+    material: 'PLA',
+    swatchId: 'PLA',
+    spoolPrice: 20,
+    spoolG: 1000,
+    color: '#D9481E',
+    density: 1.24,
+    isSpecialtyPrice: false,
+    watts: 100,
+    electric: 0.15,
+    // Independent per-door inputs so switching modes preserves user work
+    fileInfo: null,
+    stlFill: 0.35,
+    slicerGrams: null,
+    slicerHours: 0,
+    slicerMins: 0,
+    slicerTimeTouched: false,
+    ideaId: null,
+    ideaScale: 1.0
+  };
+
+  const $ = id => document.getElementById(id);
+  const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
+  function money(n) {
+    const v = Math.abs(n) < 0.00001 ? 0 : n;
+    return usd.format(v);
+  }
+
+  function rc(v) {
+    return Math.round(v * 100) / 100;
+  }
+
+  function fmtGrams(g) {
+    if (g >= 100 || Math.abs(g - Math.round(g)) < 0.05) return Math.round(g).toLocaleString('en-US');
+    return Number(g.toFixed(2)).toLocaleString('en-US');
+  }
+
+  function fmtDur(totalMins) {
+    const m = Math.max(0, Math.round(totalMins));
+    const h = Math.floor(m / 60);
+    const rem = m % 60;
+    if (h === 0) return rem + ' m';
+    if (rem === 0) return h.toLocaleString('en-US') + ' h';
+    return h.toLocaleString('en-US') + ' h ' + rem + ' m';
+  }
+
+  function spoolSizeLabel(g) {
+    if (g === 1000) return '1 kg';
+    if (g === 500) return '0.5 kg';
+    if (g === 250) return '250 g';
+    return g >= 1000 ? (g / 1000) + ' kg' : g + ' g';
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+  }
+
+  function buildSpoolSvg(grams, spoolG, color) {
+    const pct = (grams / Math.max(1, spoolG)) * 100;
+    const clamped = Math.min(100, Math.max(0, pct));
+    const r = 36;
+    const circ = 2 * Math.PI * r;
+    const dash = (clamped / 100) * circ;
+    const centerText = pct >= 100
+      ? (grams / spoolG).toFixed(1) + '×'
+      : Math.max(1, Math.round(pct)) + '%';
+
+    return `<svg viewBox="0 0 112 112">
+      <circle cx="56" cy="56" r="52" fill="#EFE8D8" stroke="#111315" stroke-width="2.4"/>
+      <circle cx="56" cy="56" r="36" fill="none" stroke="#DCD4C2" stroke-width="18"/>
+      <circle cx="56" cy="56" r="36" fill="none" stroke="${color}" stroke-width="18"
+        stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}"
+        transform="rotate(-90 56 56)"/>
+      <circle cx="56" cy="56" r="45" fill="none" stroke="#111315" stroke-width="1.4" opacity="0.25"/>
+      <circle cx="56" cy="56" r="27" fill="none" stroke="#111315" stroke-width="1.4" opacity="0.25"/>
+      <circle cx="56" cy="56" r="23" fill="#FBF9F4" stroke="#111315" stroke-width="2.2"/>
+      <text x="56" y="61" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="800" fill="#111315">${centerText}</text>
+    </svg>`;
+  }
+
+  function getActivePrint() {
+    if (state.mode === 'file') {
+      const f = state.fileInfo;
+      if (!f) return null;
+      if (f.kind === 'stl-estimate') {
+        const estGrams = Math.max(1, Number((f.solidCm3 * state.stlFill * state.density).toFixed(1)));
+        const estMins = Math.max(10, Math.round((estGrams / 22) * 60));
+        return {
+          grams: estGrams,
+          mins: estMins,
+          exact: false,
+          eyebrow: `3D MESH ESTIMATE · ~${fmtGrams(estGrams)} g · ${fmtDur(estMins)}`
+        };
+      }
+      const mins = Math.max(1, f.hours * 60 + f.mins);
+      return {
+        grams: f.weight,
+        mins,
+        exact: true,
+        eyebrow: `SLICED FILE · ${fmtGrams(f.weight)} g · ${fmtDur(mins)}`
+      };
+    }
+
+    if (state.mode === 'slicer') {
+      if (!state.slicerGrams || state.slicerGrams <= 0) return null;
+      const mins = Math.max(0, state.slicerHours * 60 + state.slicerMins);
+      return {
+        grams: state.slicerGrams,
+        mins,
+        exact: true,
+        eyebrow: mins > 0
+          ? `SLICER NUMBERS · ${fmtGrams(state.slicerGrams)} g · ${fmtDur(mins)}`
+          : `SLICER NUMBERS · ${fmtGrams(state.slicerGrams)} g`
+      };
+    }
+
+    if (state.mode === 'idea') {
+      const preset = state.ideaId ? IDEA_PRESETS[state.ideaId] : null;
+      if (!preset) return null;
+      const grams = Math.max(1, Math.round(preset.grams * state.ideaScale));
+      const mins = Math.max(5, Math.round(preset.mins * state.ideaScale));
+      return {
+        grams,
+        mins,
+        exact: false,
+        eyebrow: `ROUGH SIZE · ${preset.name.toUpperCase()} (~${fmtGrams(grams)} g · ${fmtDur(mins)})`
+      };
+    }
+
+    return null;
+  }
+
+  function selectSwatch(id) {
+    const sw = SWATCHES.find(s => s.id === id);
+    if (!sw) return;
+    state.material = sw.id;
+    state.swatchId = sw.id;
+    state.spoolPrice = sw.price;
+    state.spoolG = sw.spoolG;
+    state.color = sw.color;
+    state.density = sw.density;
+    state.isSpecialtyPrice = false;
+    $('spool-price-input').value = String(sw.price);
+    $('spool-size-select').value = String(sw.spoolG);
+    render();
+  }
+
+  function setMode(nextMode) {
+    state.mode = nextMode;
+    render();
+    if (nextMode === 'slicer' && !state.slicerGrams) {
+      setTimeout(() => { $('grams-input').focus(); }, 30);
+    }
+  }
+
+  async function handleFileObject(file) {
+    if (!file) return;
+    if (state.mode !== 'file') state.mode = 'file';
+    $('file-error').hidden = true;
+    try {
+      const info = await window.PrintFileParser.parseFile(file);
+      if (state.fileInfo && state.fileInfo.imgUrl) {
+        URL.revokeObjectURL(state.fileInfo.imgUrl);
+      }
+      state.fileInfo = info;
+      state.stlFill = 0.35;
+
+      // Sync detected material on sliced files; reset auto-specialty back to PLA for unsliced .stl
+      if (info.kind === 'stl-estimate' && state.isSpecialtyPrice) {
+        selectSwatch('PLA');
+        return;
+      }
+      if (info.kind === 'sliced' && info.material) {
+        const upper = info.material.toUpperCase();
+        const sw = SWATCHES.find(s => s.id === upper);
+        if (sw) {
+          state.material = sw.id;
+          state.swatchId = sw.id;
+          state.spoolPrice = sw.price;
+          state.spoolG = sw.spoolG;
+          state.color = info.color || sw.color;
+          state.density = sw.density;
+          state.isSpecialtyPrice = false;
+        } else {
+          const def = (window.PrintFileParser.MATERIAL_DEFAULTS && window.PrintFileParser.MATERIAL_DEFAULTS[upper]) || { price: 45, spoolG: 1000, density: 1.24, color: '#2B3036' };
+          state.material = upper;
+          state.swatchId = null;
+          state.spoolPrice = info.suggestedPrice || def.price;
+          state.spoolG = info.suggestedSpoolG || def.spoolG;
+          state.color = info.color || def.color;
+          state.density = def.density || 1.24;
+          state.isSpecialtyPrice = true;
+        }
+        $('spool-price-input').value = String(state.spoolPrice);
+        $('spool-size-select').value = String(state.spoolG);
+      }
+      render();
+    } catch (err) {
+      $('file-error').textContent = err && err.message ? err.message : 'Could not read this file.';
+      $('file-error').hidden = false;
+      render();
+    }
+  }
+
+  async function loadEmbeddedSample3mf() {
+    const binStr = atob(SAMPLE_3MF_B64);
+    const bytes = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+    const file = new File([bytes], 'elbow-cradle-three-dot-mark2.gcode.3mf', { type: 'application/octet-stream' });
+    await handleFileObject(file);
+  }
+
+  function clearFile() {
+    if (state.fileInfo && state.fileInfo.imgUrl) {
+      URL.revokeObjectURL(state.fileInfo.imgUrl);
+    }
+    state.fileInfo = null;
+    $('file-input').value = '';
+    $('file-error').hidden = true;
+    // Return to default PLA if specialty material came only from the cleared file
+    if (state.isSpecialtyPrice) selectSwatch('PLA');
+    else render();
+  }
+
+  function renderSwatches() {
+    $('swatch-grid').innerHTML = SWATCHES.map(sw => {
+      const active = state.swatchId === sw.id;
+      return `<button type="button" class="swatch-btn" data-swatch="${sw.id}" aria-pressed="${active ? 'true' : 'false'}">
+        <span class="swatch-dot" style="background:${sw.color}"></span>
+        <span>${sw.label} $${sw.price}</span>
+      </button>`;
+    }).join('');
+  }
+
+  function renderFilePanel(activePrint) {
+    const f = state.fileInfo;
+    $('file-empty-zone').hidden = Boolean(f);
+    $('parsed-card').hidden = !f;
+    $('replace-drop-bar').hidden = !f;
+    if (!f) return;
+
+    const badge = $('parsed-badge');
+    if (f.kind === 'stl-estimate') {
+      badge.className = 'status-badge estimate';
+      badge.textContent = '3D MESH ESTIMATE';
+    } else if (f.plateCount && f.plateCount > 1) {
+      badge.className = 'status-badge exact';
+      badge.textContent = `${f.plateCount} SLICED PLATES`;
+    } else {
+      badge.className = 'status-badge exact';
+      badge.textContent = f.filename.toLowerCase().endsWith('.gcode') ? 'EXACT .GCODE' : 'SLICED PLATE 1';
+    }
+
+    const matDotColor = f.kind === 'stl-estimate' ? state.color : (f.color || state.color);
+    const matLabel = f.kind === 'stl-estimate' ? state.material : (f.material || state.material);
+    $('parsed-mat-pill').innerHTML = `<span class="mat-dot" style="background:${escapeHtml(matDotColor)}"></span>${escapeHtml(matLabel)}`;
+
+    if (f.imgUrl) {
+      $('plate-thumb-box').hidden = false;
+      $('plate-thumb-img').src = f.imgUrl;
+    } else {
+      $('plate-thumb-box').hidden = true;
+    }
+
+    $('parsed-filename').textContent = f.filename;
+    if (f.kind === 'stl-estimate') {
+      $('parsed-parts').textContent = `${f.dims ? f.dims + ' · ' : ''}${f.solidCm3} cm³ solid mesh`;
+    } else {
+      const uniq = f.parts || [];
+      $('parsed-parts').textContent = `${uniq.length} ${uniq.length === 1 ? 'object' : 'objects'}: ${uniq.join(', ')}`;
+    }
+
+    const displayGrams = activePrint ? activePrint.grams : f.weight;
+    const displayMins = activePrint ? activePrint.mins : (f.hours * 60 + f.mins);
+    const prefix = f.kind === 'stl-estimate' ? '~' : '';
+    $('parsed-metrics').innerHTML = `
+      <span class="metric-chip">${prefix}${fmtGrams(displayGrams)} g</span>
+      <span class="metric-chip">${prefix}${fmtDur(displayMins)}</span>
+    `;
+    if (f.kind === 'stl-estimate') {
+      const infillLabels = { 0.28: '10% infill', 0.35: '15% infill', 0.55: '40% infill', 1: '100% solid' };
+      const fillTxt = infillLabels[state.stlFill] || '15% infill';
+      $('parsed-note').textContent = `Estimated from 3D mesh (${fillTxt}) — drop a sliced .gcode.3mf for exact weight.`;
+    } else {
+      $('parsed-note').textContent = f.note || '';
+    }
+
+    const isStl = f.kind === 'stl-estimate';
+    $('stl-infill-bar').hidden = !isStl;
+    if (isStl) {
+      $('infill-pills').querySelectorAll('.infill-pill').forEach(btn => {
+        btn.setAttribute('aria-pressed', Number(btn.dataset.fill) === state.stlFill ? 'true' : 'false');
+      });
+    }
+  }
+
+  function sliderRawToScale(raw) {
+    const r = Math.max(-100, Math.min(100, Number(raw) || 0));
+    return r <= 0 ? (1 + (r / 100) * 0.5) : (1 + (r / 100) * 1.0);
+  }
+
+  function scaleToSliderRaw(scale) {
+    const s = Math.max(0.5, Math.min(2.0, Number(scale) || 1.0));
+    return s <= 1 ? Math.round(((s - 1) / 0.5) * 100) : Math.round((s - 1) * 100);
+  }
+
+  function renderIdeaPanel() {
+    $('size-grid').querySelectorAll('.size-card').forEach(btn => {
+      const selected = btn.dataset.size === state.ideaId;
+      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      const svgWrap = btn.querySelector('.size-svg');
+      if (svgWrap) {
+        if (selected) {
+          const visualScale = 0.88 + ((state.ideaScale - 0.5) / 1.5) * 0.24;
+          svgWrap.style.transform = `scale(${visualScale.toFixed(3)})`;
+        } else {
+          svgWrap.style.transform = '';
+        }
+      }
+    });
+
+    const box = $('scale-box');
+    const slider = $('scale-slider');
+    if (state.ideaId) {
+      const p = IDEA_PRESETS[state.ideaId];
+      const grams = Math.max(1, Math.round(p.grams * state.ideaScale));
+      const mins = Math.max(5, Math.round(p.mins * state.ideaScale));
+      box.classList.remove('is-waiting');
+      box.classList.add('is-live');
+      slider.disabled = false;
+      slider.value = String(scaleToSliderRaw(state.ideaScale));
+      const scaleTag = Math.abs(state.ideaScale - 1) < 0.01
+        ? 'Standard (1×)'
+        : state.ideaScale < 1
+          ? `${state.ideaScale.toFixed(2).replace(/\.?0+$/, '')}× smaller`
+          : `${state.ideaScale.toFixed(2).replace(/\.?0+$/, '')}× larger`;
+      $('scale-readout').textContent = `${scaleTag} · ~${fmtGrams(grams)} g · ${fmtDur(mins)}`;
+    } else {
+      box.classList.add('is-waiting');
+      box.classList.remove('is-live');
+      slider.disabled = true;
+      slider.value = '0';
+      $('scale-readout').textContent = 'Pick an object above';
+    }
+  }
+
+  function renderSlicerPanel() {
+    const hasVal = Boolean(state.slicerGrams && state.slicerGrams > 0);
+    $('slicer-helper-copy').textContent = hasVal
+      ? 'Numbers entered — edit above anytime.'
+      : 'Just testing? Load a typical mid-size print:';
+    $('fill-slicer-example').hidden = hasVal;
+    $('clear-slicer-btn').hidden = !hasVal;
+  }
+
+  function renderReceipt(activePrint) {
+    if (!activePrint) {
+      $('receipt-waiting').hidden = false;
+      $('receipt-live').hidden = true;
+      const prompts = {
+        file: ['Drop a 3D file to read its cost', 'Reads .gcode.3mf and .gcode exactly, or estimates weight from an .stl.'],
+        slicer: ['Type filament weight on the left', 'Your plastic, electricity, and spool usage update as you type.'],
+        idea: ['Pick the closest size on the left', 'Tap any everyday object to light up its estimated print cost.']
+      };
+      const [t, s] = prompts[state.mode] || prompts.idea;
+      $('waiting-title').textContent = t;
+      $('waiting-sub').textContent = s;
+      return;
+    }
+
+    $('receipt-waiting').hidden = true;
+    $('receipt-live').hidden = false;
+
+    const eyebrow = $('receipt-eyebrow');
+    eyebrow.textContent = activePrint.eyebrow;
+    eyebrow.className = 'receipt-eyebrow' + (activePrint.exact ? ' exact' : '');
+
+    const pricePerGram = state.spoolG > 0 ? (state.spoolPrice / state.spoolG) : 0;
+    const plastic = rc(activePrint.grams * pricePerGram);
+    const power = rc((activePrint.mins / 60) * (state.watts / 1000) * state.electric);
+    const total = rc(plastic + power);
+
+    $('hero-amount').textContent = money(total);
+
+    const plasticPct = total > 0 ? (plastic / total) * 100 : 100;
+    const powerPct = total > 0 ? (power / total) * 100 : 0;
+
+    let barHtml = '';
+    if (plastic > 0) {
+      const w = power > 0 ? Math.max(4, Math.min(96, plasticPct)) : 100;
+      barHtml += `<div class="cost-seg seg-plastic" style="width:${w.toFixed(1)}%" title="Plastic: ${money(plastic)}"></div>`;
+    }
+    if (power > 0) {
+      const w = plastic > 0 ? Math.max(4, 100 - Math.max(4, Math.min(96, plasticPct))) : 100;
+      barHtml += `<div class="cost-seg seg-power" style="width:${w.toFixed(1)}%" title="Electricity: ${money(power)}"></div>`;
+    }
+    $('cost-bar').innerHTML = barHtml;
+
+    const pPctLbl = total > 0 ? Math.round(plasticPct) + '%' : '0%';
+    const ePctNum = total > 0 ? Math.round(powerPct) : 0;
+    const ePctLbl = (ePctNum === 0 && power > 0) ? '<1%' : ePctNum + '%';
+
+    let legendHtml = `
+      <div class="legend-item">
+        <span class="legend-swatch seg-plastic"></span>
+        <span class="legend-name">Plastic</span>
+        <span class="legend-val">${money(plastic)}</span>
+        <span class="legend-pct">${pPctLbl}</span>
+      </div>
+    `;
+    if (activePrint.mins > 0) {
+      legendHtml += `
+        <div class="legend-item">
+          <span class="legend-swatch seg-power"></span>
+          <span class="legend-name">Electricity</span>
+          <span class="legend-val">${money(power)}</span>
+          <span class="legend-pct">${ePctLbl}</span>
+        </div>
+      `;
+    }
+    $('cost-legend').innerHTML = legendHtml;
+
+    $('power-summary').textContent = activePrint.mins > 0
+      ? `Power: ${state.watts} W · $${state.electric.toFixed(2)}/kWh`
+      : `Add print time to include power`;
+
+    // Compact Spool Ring
+    const sizeLbl = spoolSizeLabel(state.spoolG);
+    $('spool-svg-wrap').innerHTML = buildSpoolSvg(activePrint.grams, state.spoolG, state.color);
+    $('spool-headline').textContent = `${fmtGrams(activePrint.grams)} g ${state.material}`;
+    if (activePrint.grams <= state.spoolG) {
+      const left = Math.max(0, Math.round(state.spoolG - activePrint.grams));
+      $('spool-readout').textContent = `${left.toLocaleString('en-US')} g left on a ${sizeLbl} spool`;
+    } else {
+      $('spool-readout').textContent = `${(activePrint.grams / state.spoolG).toFixed(2)} × ${sizeLbl} spools needed`;
+    }
+
+    renderSwatches();
+
+    if (state.isSpecialtyPrice) {
+      $('mat-tag').hidden = false;
+      $('mat-tag').textContent = state.material;
+      $('spool-price-text').textContent = 'spool';
+      $('spool-hint').hidden = false;
+      $('spool-hint').textContent = `Typical ${state.material} price — edit if yours differs.`;
+    } else {
+      $('mat-tag').hidden = true;
+      $('spool-price-text').textContent = `${state.material} spool`;
+      $('spool-hint').hidden = true;
+    }
+
+    // Carry current numbers straight into full flagship studio
+    const params = new URLSearchParams();
+    params.set('g', String(Number(activePrint.grams.toFixed(2))));
+    params.set('h', String(Math.floor(activePrint.mins / 60)));
+    params.set('m', String(activePrint.mins % 60));
+    params.set('mat', state.material);
+    params.set('price', String(state.spoolPrice));
+    params.set('spool', String(state.spoolG));
+    if (state.watts !== 100) params.set('watts', String(state.watts));
+    if (Math.abs(state.electric - 0.15) > 0.0001) params.set('rate', String(state.electric));
+    $('studio-link').href = '../../landing.html?' + params.toString();
+  }
+
+  function render() {
+    const isStart = state.mode === null;
+    $('view-start').hidden = !isStart;
+    $('view-active').hidden = isStart;
+    $('mode-pills').hidden = isStart;
+    $('back-start-btn').hidden = isStart;
+    $('brand-btn').disabled = isStart;
+
+    if (isStart) return;
+
+    $('mode-pills').querySelectorAll('.mode-pill').forEach(btn => {
+      btn.setAttribute('aria-pressed', btn.dataset.mode === state.mode ? 'true' : 'false');
+    });
+
+    $('panel-file').hidden = state.mode !== 'file';
+    $('panel-slicer').hidden = state.mode !== 'slicer';
+    $('panel-idea').hidden = state.mode !== 'idea';
+
+    const activePrint = getActivePrint();
+    if (state.mode === 'file') renderFilePanel(activePrint);
+    if (state.mode === 'slicer') renderSlicerPanel();
+    if (state.mode === 'idea') renderIdeaPanel();
+    renderReceipt(activePrint);
+  }
+
+  // ===== Wire Events =====
+  document.querySelectorAll('[data-open-mode]').forEach(btn => {
+    btn.addEventListener('click', () => setMode(btn.dataset.openMode));
+  });
+
+  $('mode-pills').addEventListener('click', e => {
+    const btn = e.target.closest('.mode-pill');
+    if (btn) setMode(btn.dataset.mode);
+  });
+
+  $('brand-btn').addEventListener('click', () => {
+    if (state.mode !== null) setMode(null);
+  });
+
+  $('back-start-btn').addEventListener('click', () => {
+    setMode(null);
+  });
+
+  // File picker triggers
+  $('choose-file-btn').addEventListener('click', () => $('file-input').click());
+  $('replace-file-btn').addEventListener('click', () => $('file-input').click());
+  $('clear-file-btn').addEventListener('click', clearFile);
+  $('try-sample-btn').addEventListener('click', loadEmbeddedSample3mf);
+  $('try-sample-btn-2').addEventListener('click', loadEmbeddedSample3mf);
+
+  $('file-input').addEventListener('change', e => {
+    if (e.target.files && e.target.files[0]) handleFileObject(e.target.files[0]);
+  });
+
+  // STL infill pills
+  $('infill-pills').addEventListener('click', e => {
+    const btn = e.target.closest('.infill-pill');
+    if (!btn) return;
+    state.stlFill = Number(btn.dataset.fill) || 0.35;
+    render();
+  });
+
+  // Slicer numeric inputs
+  $('grams-input').addEventListener('input', e => {
+    const v = parseFloat(e.target.value);
+    state.slicerGrams = Number.isFinite(v) && v > 0 ? v : null;
+    render();
+  });
+
+  $('hours-input').addEventListener('input', e => {
+    const v = parseInt(e.target.value, 10);
+    state.slicerHours = Number.isFinite(v) && v >= 0 ? Math.min(500, v) : 0;
+    state.slicerTimeTouched = true;
+    render();
+  });
+
+  $('mins-input').addEventListener('input', e => {
+    const v = parseInt(e.target.value, 10);
+    state.slicerMins = Number.isFinite(v) && v >= 0 ? Math.min(59, v) : 0;
+    state.slicerTimeTouched = true;
+    render();
+  });
+
+  $('fill-slicer-example').addEventListener('click', () => {
+    state.slicerGrams = 127;
+    state.slicerHours = 5;
+    state.slicerMins = 20;
+    $('grams-input').value = '127';
+    $('hours-input').value = '5';
+    $('mins-input').value = '20';
+    render();
+  });
+
+  $('clear-slicer-btn').addEventListener('click', () => {
+    state.slicerGrams = null;
+    state.slicerHours = 0;
+    state.slicerMins = 0;
+    $('grams-input').value = '';
+    $('hours-input').value = '';
+    $('mins-input').value = '';
+    render();
+    $('grams-input').focus();
+  });
+
+  // Just an idea silhouettes & fine-tune scale slider
+  $('size-grid').addEventListener('click', e => {
+    const card = e.target.closest('.size-card');
+    if (!card) return;
+    const nextId = card.dataset.size;
+    if (state.ideaId !== nextId) {
+      state.ideaId = nextId;
+      state.ideaScale = 1.0;
+    }
+    render();
+  });
+
+  $('scale-slider').addEventListener('input', e => {
+    state.ideaScale = sliderRawToScale(e.target.value);
+    render();
+  });
+
+  document.querySelectorAll('.tick-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!state.ideaId) return;
+      state.ideaScale = parseFloat(btn.dataset.scale) || 1.0;
+      render();
+    });
+  });
+
+  // Material swatches & editable spool price / size
+  $('swatch-grid').addEventListener('click', e => {
+    const btn = e.target.closest('.swatch-btn');
+    if (btn) selectSwatch(btn.dataset.swatch);
+  });
+
+  $('spool-price-input').addEventListener('input', e => {
+    const v = parseFloat(e.target.value);
+    state.spoolPrice = Number.isFinite(v) && v >= 0 ? v : 0;
+    state.isSpecialtyPrice = false;
+    render();
+  });
+
+  $('spool-size-select').addEventListener('change', e => {
+    state.spoolG = Number(e.target.value) || 1000;
+    render();
+  });
+
+  // Inline power settings editor
+  $('power-edit-btn').addEventListener('click', () => {
+    const ed = $('power-editor');
+    const willOpen = ed.hidden;
+    ed.hidden = !willOpen;
+    $('power-edit-btn').setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    if (willOpen) $('watts-input').focus();
+  });
+
+  $('power-done-btn').addEventListener('click', () => {
+    $('power-editor').hidden = true;
+    $('power-edit-btn').setAttribute('aria-expanded', 'false');
+  });
+
+  $('watts-input').addEventListener('input', e => {
+    const v = parseFloat(e.target.value);
+    state.watts = Number.isFinite(v) && v >= 0 ? v : 0;
+    render();
+  });
+
+  $('electric-input').addEventListener('input', e => {
+    const v = parseFloat(e.target.value);
+    state.electric = Number.isFinite(v) && v >= 0 ? v : 0;
+    render();
+  });
+
+  // Global drag-and-drop (works from State 1 AND any active mode!)
+  let dragDepth = 0;
+  window.addEventListener('dragenter', e => {
+    if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) return;
+    e.preventDefault();
+    dragDepth++;
+    $('drop-overlay').hidden = false;
+  });
+
+  window.addEventListener('dragover', e => {
+    if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) return;
+    e.preventDefault();
+  });
+
+  window.addEventListener('dragleave', e => {
+    if (dragDepth <= 0) return;
+    dragDepth--;
+    if (dragDepth === 0) $('drop-overlay').hidden = true;
+  });
+
+  window.addEventListener('drop', e => {
+    e.preventDefault();
+    dragDepth = 0;
+    $('drop-overlay').hidden = true;
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) handleFileObject(file);
+  });
+
+  // Initial render: State 1 (Ask first, zero premature $2.62)
+  render();
+})();
+</script>
+</body>
+</html>
