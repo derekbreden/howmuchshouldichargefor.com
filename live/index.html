@@ -6,6 +6,7 @@
 <title>How much should I charge for…?</title>
 <meta name="description" content="Choose the job to price. Work out your time, see where the money goes and leave with a quote that fits.">
 <link rel="canonical" href="https://howmuchshouldichargefor.com/">
+<link rel="stylesheet" href="adapt/adapt.css">
 <style>
 *{box-sizing:border-box}body{margin:0;color:#192e2b;background:#fbfaf5;font:18px/1.4 system-ui}main{width:min(90%,860px);margin:clamp(26px,6vh,80px) auto}h1{font:normal clamp(40px,6.8vw,78px)/1.06 Georgia;letter-spacing:-.048em;text-wrap:balance;margin:0 0 .45em}a{color:inherit}nav a{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid #d3d8cf;text-decoration:none;font:italic clamp(22px,3.1vw,34px)/1.25 Georgia;padding:.31em 0}nav a:after{content:'↗';font:400 .68em/1.7 system-ui;color:#914528}a:is(:hover,:focus){color:#a23b12}input{font:inherit;border:0;border-bottom:2px solid #20312c;color:inherit;padding:12px 0;background:none;width:100%;outline-offset:4px}a[hidden]{display:none}p{font-size:16px;color:#565953}
 footer{margin-top:2em;font-size:14px;color:#565953}footer a{text-underline-offset:.2em;text-decoration-color:#908e80}
@@ -28,18 +29,34 @@ footer{margin-top:2em;font-size:14px;color:#565953}footer a{text-underline-offse
 <a href="/a-logo-as-a-beginner" data-words="design brand freelance beginner">a logo as a beginner?</a>
 <a href="/editing-a-video" data-words="video editing edit reels promotion youtube">editing a video?</a>
 </nav>
-<p hidden>No matching calculator yet. Clear the search to see every job.</p>
-<footer>Calculators by <a href="https://derekbreden.com/">Derek Bredensteiner</a></footer>
+<p id="noMatch" hidden>No matching calculator yet. Clear the search to see every job — or describe it below to build one for your case.</p>
+<div id="adapt-workbench-mount"
+  data-slug="index"
+  data-title="How much should I charge for…?"
+  data-stem="false"
+  data-placeholder="Don’t see your job? Describe it — e.g. “babysitting 3 kids overnight with driving”"
+  data-privacy="Optional — nothing is sent unless you submit this box."></div>
+<footer>Calculators by <a href="https://derekbreden.com/">Derek Bredensteiner</a> · <a href="/-/privacy">Privacy</a></footer>
 </main>
 <script>
-const jobs=Array.from(document.querySelectorAll('nav a[data-words]')), search=document.querySelector('input')
+const jobs=Array.from(document.querySelectorAll('nav a[data-words]')), search=document.querySelector('input'), noMatch=document.getElementById('noMatch')
 search.hidden=false
 search.oninput=()=>{
- const words=search.value.toLowerCase().replace(/how much should i charge for|[?]/g,'').trim().split(/\s+/)
- for(const job of jobs)job.hidden=!words.every(w=>(job.textContent+' '+job.dataset.words).includes(w))
- document.querySelector('p').hidden=jobs.some(a=>!a.hidden)
+ const words=search.value.toLowerCase().replace(/how much should i charge for|[?]/g,'').trim().split(/\s+/).filter(Boolean)
+ for(const job of jobs)job.hidden=words.length>0&&!words.every(w=>(job.textContent+' '+job.dataset.words).includes(w))
+ noMatch.hidden=jobs.some(a=>!a.hidden)
 }
-search.onkeydown=e=>{if(e.key==='Enter'&&jobs.filter(a=>!a.hidden).length===1)jobs.find(a=>!a.hidden).click()}
+search.onkeydown=e=>{
+ if(e.key!=='Enter')return
+ const vis=jobs.filter(a=>!a.hidden)
+ if(vis.length===1){vis[0].click();return}
+ if(vis.length===0&&search.value.trim().length>=2&&window.HowMuchAdapt){
+  e.preventDefault()
+  window.HowMuchAdapt.submit(search.value.trim(),'auto')
+ }
+}
 </script>
+<script src="adapt/expr.js"></script>
+<script src="adapt/adapt.js"></script>
 </body>
 </html>

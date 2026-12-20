@@ -1,0 +1,23 @@
+name = "howmuch-adapt"
+main = "src/index.mjs"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+routes = [
+  { pattern = "howmuch-adapt.derekbreden.com", custom_domain = true }
+]
+
+[vars]
+DAILY_BUDGET_USD = "3.00"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+CLAUDE_FAST_MODEL = "claude-haiku-5-5"
+CLAUDE_CUSTOM_MODEL = "claude-sonnet-5-5"
+
+[durable_objects]
+bindings = [
+  { name = "ADAPT_LEDGER", class_name = "AdaptLedger" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["AdaptLedger"]

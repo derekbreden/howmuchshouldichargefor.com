@@ -162,6 +162,43 @@
     pots()
     tracks()
     dates()
+    for (const fn of adaptSubs) { try { fn() } catch {} }
+  }
+
+  const adaptSubs = []
+  window.PricingAdaptHost = {
+    getSnapshot() {
+      if (!s || !r) return { visible: true, summary: '3D print time schedule', vars: {}, raw: {}, patchable_fields: [] }
+      const vars = {
+        qty: s.qty, pieces: s.pieces, machines: s.machines, extra: s.extra,
+        turnaround: s.turnaround, plateMins: r.minutes, elapsedMins: r.elapsed,
+        totalPrinterMins: r.totalMinutes, runs: r.runs, grams: s.grams
+      }
+      return {
+        visible: true,
+        summary: `${s.qty} pcs · ${dur(r.elapsed)} elapsed across ${Math.min(r.runs, s.machines)} printer(s)`,
+        vars,
+        raw: vars,
+        patchable_fields: [
+          { key: 'qty', type: 'number', desc: 'Copies needed' },
+          { key: 'pieces', type: 'number', desc: 'Copies per plate' },
+          { key: 'machines', type: 'number', desc: 'Identical parallel printers' },
+          { key: 'turnaround', type: 'number', desc: 'Minutes between plates' },
+          { key: 'extra', type: 'number', desc: 'Extra full plates' }
+        ]
+      }
+    },
+    applyPatch(patches) {
+      if (!change || !patches || typeof patches !== 'object') return false
+      const next = {}
+      for (const k of ['qty', 'pieces', 'machines', 'turnaround', 'extra']) {
+        if (patches[k] !== undefined) next[k] = patches[k]
+      }
+      if (!Object.keys(next).length) return false
+      change(next)
+      return true
+    },
+    subscribe(fn) { if (typeof fn === 'function') adaptSubs.push(fn) }
   }
 
   el('minus').onclick = () => change({machines:s.machines - 1})

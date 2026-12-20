@@ -7,6 +7,7 @@
 <meta name="description" content="Calculate 3D print cost from what you have: drop a .gcode.3mf, .gcode, or .stl file, type slicer grams and time, or pick a rough everyday size. Free, local, zero sign-up.">
 <link rel="canonical" href="https://howmuchshouldichargefor.com/3d-printing-cost-calculator">
 <link rel="stylesheet" href="3d-printing-cost-calculator/cost.css">
+<link rel="stylesheet" href="adapt/adapt.css">
 </head>
 <body>
 <noscript><p style="padding:16px;font:15px/1.5 system-ui;max-width:680px;margin:0 auto">Turn on JavaScript to use the interactive calculator. For filament cost alone, divide your print weight in grams by 1,000 and multiply by your spool price per kilogram.</p></noscript>
@@ -352,13 +353,16 @@
           </div>
 
           <!-- Inline SVG visual cheat-sheet: "Where to find this" -->
-          <div class="cheat-card">
-            <div class="cheat-head">
-              <h2 class="cheat-title">Where to find this</h2>
-              <span class="cheat-slicers">Bambu Studio · OrcaSlicer · PrusaSlicer · Cura</span>
-            </div>
-            <p class="cheat-sub">Click <strong>Slice plate</strong>, then read the summary box in the bottom-right corner:</p>
-            <div class="cheat-svg-wrap">
+          <details id="slicer-cheat" class="cheat-card" open>
+            <summary class="cheat-head">
+              <span class="cheat-head-text">
+                <span class="cheat-title">Where to find this</span>
+                <span class="cheat-slicers">Bambu · Orca · Prusa · Cura</span>
+              </span>
+            </summary>
+            <div class="cheat-body">
+              <p class="cheat-sub">Click <strong>Slice plate</strong>, then read the summary box in the bottom-right corner:</p>
+              <div class="cheat-svg-wrap">
               <svg viewBox="0 0 460 168" fill="none" role="img" aria-label="Simplified slicer screenshot showing bottom-right summary box highlighting 127 g total filament and 5 h 20 m print time">
                 <!-- Left: simplified slicer window -->
                 <rect x="4" y="6" width="208" height="156" rx="8" fill="#FBF9F4" stroke="#111315" stroke-width="1.8"/>
@@ -401,8 +405,9 @@
                 <text x="272" y="125" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#434B52">Print time</text>
                 <text x="430" y="126" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="800" fill="#A63110">5 h 20 m</text>
               </svg>
+              </div>
             </div>
-          </div>
+          </details>
         </div>
 
         <!-- PANEL 3: JUST AN IDEA -->
@@ -538,7 +543,7 @@
         <div id="receipt-waiting" class="receipt-waiting">
           <div class="waiting-dash" aria-hidden="true">$—.—</div>
           <p id="waiting-title" class="waiting-title">Your cost lights up here</p>
-          <p id="waiting-sub" class="waiting-sub">Pick a size on the left to see plastic, power, and spool usage.</p>
+          <p id="waiting-sub" class="waiting-sub">Pick a size to see plastic, power, and spool usage.</p>
         </div>
 
         <!-- Live high-contrast cost receipt -->
@@ -742,14 +747,20 @@
       </aside>
 
     </div>
+    <div id="adapt-workbench-mount"
+      data-slug="3d-printing-cost-calculator"
+      data-title="3D printing cost calculator"
+      data-placeholder="Different twist or extra cost? e.g. “add $1.50 magnets + Etsy 12% fee for 5 at $35”"
+      data-privacy="Optional — nothing is sent unless you submit this box."></div>
   </section>
 
   <footer class="site-footer">
-    <span>Offline 3D printing cost calculator · USD · files stay on your device.</span>
+    <span>3D printing cost calculator · USD · runs locally; uploaded files stay on your device.</span>
     <nav aria-label="Related pricing tools">
       <a id="footer-price" href="3d-prints.html">Selling price &amp; quote</a>
       <a id="footer-time" href="3d-print-time-calculator.html">Print time schedule</a>
       <a id="footer-home" href="index.html">More pricing tools</a>
+      <a href="/-/privacy">Privacy</a>
     </nav>
   </footer>
 </main>
@@ -757,5 +768,7 @@
 <script src="print/lab.js"></script>
 <script src="3d-printing-cost-calculator/parser.js"></script>
 <script src="3d-printing-cost-calculator/cost.js"></script>
+<script src="adapt/expr.js"></script>
+<script src="adapt/adapt.js"></script>
 </body>
 </html>

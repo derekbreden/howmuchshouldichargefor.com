@@ -432,6 +432,11 @@ h1 em {
   padding: 12px 0;
   border-top: 1px solid var(--line);
 }
+@media (min-width: 860px) {
+  .current {
+    display: none;
+  }
+}
 .current strong {
   font: 740 23px/1.2 var(--serif);
   letter-spacing: -0.04em;

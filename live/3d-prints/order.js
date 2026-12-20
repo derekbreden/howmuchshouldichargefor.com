@@ -61,6 +61,8 @@
   const text = (id, value) => { byId(id).textContent = value }
   const show = (id, visible) => { byId(id).hidden = !visible }
   let current
+  const adaptSubs = []
+  function notifyAdapt() { for (const fn of adaptSubs) { try { fn() } catch {} } }
   function render(s, r, change) {
     const ready=s.basis==='offer' || s.priceSet
     const trial=breakdown(s,r)
@@ -87,7 +89,8 @@
       '? What finish do you want, and when do you need it? I’ll check the print time before quoting.')
     text('spool', material(s) + ' · ' + money(s.perKg) + '/kg')
     text('count', count(s.qty, 'piece'))
-    text('kind', b.usingOffer ? 'Buyer’s offer' : s.priceSet ? 'Quote' : 'Rounded minimum')
+    const isRoundedUp = b.perPiece * s.qty > b.floor
+    text('kind', b.usingOffer ? 'Buyer’s offer' : s.priceSet ? 'Quote' : isRoundedUp ? 'Rounded minimum' : 'Minimum')
     text('total', dollars(b.price))
     byId('total').classList.toggle('long', dollars(b.price).length > 8)
     show('each', !b.usingOffer)
@@ -107,7 +110,8 @@
     byId('balance').classList.toggle('short', b.margin < 0)
     text('minimum', dollars(b.floor))
     text('reason', (s.labor ? 'Costs + ' + duration(r.hands) + ' at ' + money(s.wage) + '/h' : 'Costs only · your pay excluded') + (b.perPiece * s.qty > b.floor ? ' · Round up to sell by the piece' : ''))
-    show('match', b.perPiece <= 100000000)
+    const alreadyAtFloor = !b.usingOffer && (!s.priceSet || Math.round(s.price * 100) === b.perPiece)
+    show('match', b.perPiece <= 100000000 && !alreadyAtFloor)
     text('match', 'Use ' + dollars(b.perPiece) + (s.qty > 1 ? ' each' : ''))
     text('earning', b.available < 0 ? dollars(-b.available) + ' short of covering costs and allowances, even before paying yourself.' :
       r.hands ? (b.outlay > 0 ? 'After costs, that leaves ' : 'That pays ') + asRate(b.available, r.hands) + ' for your ' + duration(r.hands) + ' of work.' :
@@ -168,6 +172,50 @@
       text('difference',summary)
       text('revision',summary)
     }
+    notifyAdapt()
+  }
+
+  window.PricingAdaptHost = {
+    getSnapshot() {
+      if (!current) return { visible: true, summary: '3D prints order', vars: {}, raw: {}, patchable_fields: [] }
+      const { s, b } = current
+      const vars = {
+        qty: s.qty, pieces: s.pieces, grams: s.grams, mins: s.hours * 60 + s.mins,
+        perKg: s.perKg, extra: s.extra, wage: s.wage, other: s.other,
+        floor: b.floor / 100, price: b.price / 100, perPiece: b.perPiece / 100,
+        outlay: b.outlay / 100, target: b.target / 100, margin: b.margin / 100,
+        offer: b.offer !== null ? b.offer / 100 : 0
+      }
+      return {
+        visible: true,
+        summary: `${s.qty} × ${s.name || '3D print'} (${s.material}) · ${dollars(b.price)}`,
+        vars,
+        raw: vars,
+        patchable_fields: [
+          { key: 'qty', type: 'number', desc: 'Order quantity' },
+          { key: 'pieces', type: 'number', desc: 'Pieces per full plate' },
+          { key: 'extra', type: 'number', desc: 'Extra reprint plates' },
+          { key: 'wage', type: 'number', desc: 'Hourly pay ($/h)' },
+          { key: 'other', type: 'number', desc: 'Flat extra order costs ($)' },
+          { key: 'price', type: 'number', desc: 'Selling price per piece ($)' },
+          { key: 'offer', type: 'number', desc: 'Buyer whole-order offer ($)' },
+          { key: 'labor', type: 'boolean', desc: 'Include hands-on pay target' }
+        ]
+      }
+    },
+    applyPatch(patches) {
+      if (!current || !patches || typeof patches !== 'object') return false
+      const next = {}
+      for (const k of ['qty', 'pieces', 'extra', 'wage', 'other', 'price', 'offer', 'labor']) {
+        if (patches[k] !== undefined) next[k] = patches[k]
+      }
+      if (!Object.keys(next).length) return false
+      if (next.offer !== undefined) next.basis = 'offer'
+      else if (next.price !== undefined) next.basis = 'piece'
+      current.change(next)
+      return true
+    },
+    subscribe(fn) { if (typeof fn === 'function') adaptSubs.push(fn) }
   }
 
   lab.mount('price', render)

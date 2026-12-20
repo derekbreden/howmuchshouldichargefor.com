@@ -11,6 +11,7 @@ const {
   IDEA_PRESETS,
   sliderRawToScale,
   scaleToSliderRaw,
+  resolveDoorMaterial,
 } = require('../live/3d-printing-cost-calculator/cost.js');
 const {
   parseStl,
@@ -144,4 +145,42 @@ test('Live 3D printing cost HTML promotes Direction A cleanly with relative asse
   assert.ok(html.includes('src="3d-printing-cost-calculator/cost.js"'));
   assert.ok(html.includes('src="print/lab.js"'));
   assert.ok(html.includes('id="drawer-batch"') && html.includes('id="drawer-ownership"'));
+  assert.ok(html.includes('id="adapt-workbench-mount"') && html.includes('src="adapt/adapt.js"'));
+});
+
+test('Door material transition never leaks specialty file PET-CF onto Slicer or Rough size doors', () => {
+  const petcfSnap = {
+    material: 'PET-CF', swatchId: null, spoolPrice: 48, spoolG: 500,
+    color: '#2B3036', density: 1.24, isSpecialtyPrice: true
+  };
+  const state = {
+    mode: 'file',
+    ...petcfSnap,
+    fileInfo: { kind: 'sliced', material: 'PET-CF' },
+    fileMaterialSnapshot: petcfSnap
+  };
+  const basePla = {
+    material: 'PLA', swatchId: 'PLA', spoolPrice: 20, spoolG: 1000,
+    color: '#D9481E', density: 1.24, isSpecialtyPrice: false
+  };
+
+  for (const target of ['slicer', 'idea', null]) {
+    const next = resolveDoorMaterial(state, target, basePla);
+    assert.ok(next, `Leaving file door for ${target} must reset specialty material`);
+    assert.equal(next.material, 'PLA');
+    assert.equal(next.spoolPrice, 20);
+    assert.equal(next.spoolG, 1000);
+    assert.equal(next.isSpecialtyPrice, false);
+  }
+
+  // Returning to File door with the specialty file still loaded restores PET-CF cleanly
+  const backToFile = resolveDoorMaterial(
+    { ...state, ...basePla, mode: 'idea' },
+    'file',
+    basePla
+  );
+  assert.ok(backToFile);
+  assert.equal(backToFile.material, 'PET-CF');
+  assert.equal(backToFile.spoolPrice, 48);
+  assert.equal(backToFile.spoolG, 500);
 });

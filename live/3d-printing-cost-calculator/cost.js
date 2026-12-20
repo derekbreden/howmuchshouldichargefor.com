@@ -102,6 +102,38 @@ const PrintCostCore = (() => {
     };
   }
 
+  /**
+   * Resolves active material cleanly when switching doors so a specialty
+   * sliced file (e.g., PET-CF $48 / 0.5 kg) never silently leaks onto
+   * Slicer numbers or Rough size doors, and re-applies cleanly on return.
+   */
+  function resolveDoorMaterial(current, nextMode, fallbackMaterial) {
+    const fb = fallbackMaterial || {
+      material: 'PLA',
+      swatchId: 'PLA',
+      spoolPrice: 20,
+      spoolG: 1000,
+      color: '#D9481E',
+      density: 1.24,
+      isSpecialtyPrice: false
+    };
+    if (nextMode !== 'file' && current.isSpecialtyPrice) {
+      return {
+        material: fb.material,
+        swatchId: fb.swatchId,
+        spoolPrice: fb.spoolPrice,
+        spoolG: fb.spoolG,
+        color: fb.color,
+        density: fb.density,
+        isSpecialtyPrice: false
+      };
+    }
+    if (nextMode === 'file' && current.fileMaterialSnapshot && current.fileInfo && current.fileInfo.kind === 'sliced') {
+      return { ...current.fileMaterialSnapshot };
+    }
+    return null;
+  }
+
   return {
     SWATCHES,
     IDEA_PRESETS,
@@ -109,7 +141,8 @@ const PrintCostCore = (() => {
     rc,
     sliderRawToScale,
     scaleToSliderRaw,
-    calculatePrintCost
+    calculatePrintCost,
+    resolveDoorMaterial
   };
 })();
 
@@ -149,6 +182,16 @@ if (typeof document !== 'undefined') {
       color: '#D9481E',
       density: 1.24,
       isSpecialtyPrice: false,
+      fileMaterialSnapshot: null,
+      baseMaterial: {
+        material: 'PLA',
+        swatchId: 'PLA',
+        spoolPrice: 20,
+        spoolG: 1000,
+        color: '#D9481E',
+        density: 1.24,
+        isSpecialtyPrice: false
+      },
       watts: 100,
       electric: 0.15,
       // Independent per-door inputs so switching modes preserves user work
@@ -246,11 +289,23 @@ if (typeof document !== 'undefined') {
 
     function savePrefs() {
       try {
+        if (!state.isSpecialtyPrice) {
+          state.baseMaterial = {
+            material: state.material,
+            swatchId: state.swatchId,
+            spoolPrice: state.spoolPrice,
+            spoolG: state.spoolG,
+            color: state.color,
+            density: state.density,
+            isSpecialtyPrice: false
+          };
+        }
+        const m = state.baseMaterial;
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          material: state.material,
-          swatchId: state.swatchId,
-          spoolPrice: state.spoolPrice,
-          spoolG: state.spoolG,
+          material: m.material,
+          swatchId: m.swatchId,
+          spoolPrice: m.spoolPrice,
+          spoolG: m.spoolG,
           watts: state.watts,
           electric: state.electric
         }));
@@ -262,16 +317,31 @@ if (typeof document !== 'undefined') {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
         if (!raw || typeof raw !== 'object') return;
         if (typeof raw.material === 'string' && raw.material.trim()) state.material = raw.material.trim();
-        const sw = SWATCHES.find(s => s.id === raw.swatchId);
-        if (sw) {
-          state.swatchId = sw.id;
-          state.color = sw.color;
-          state.density = sw.density;
+        if (raw.swatchId === null) {
+          state.swatchId = null;
+        } else {
+          const sw = SWATCHES.find(s => s.id === raw.swatchId);
+          if (sw) {
+            state.swatchId = sw.id;
+            state.color = sw.color;
+            state.density = sw.density;
+          }
         }
         if (Number.isFinite(raw.spoolPrice) && raw.spoolPrice >= 0) state.spoolPrice = raw.spoolPrice;
         if ([250, 500, 1000].includes(raw.spoolG)) state.spoolG = raw.spoolG;
         if (Number.isFinite(raw.watts) && raw.watts >= 0) state.watts = raw.watts;
         if (Number.isFinite(raw.electric) && raw.electric >= 0) state.electric = raw.electric;
+        state.baseMaterial = {
+          material: state.material,
+          swatchId: state.swatchId,
+          spoolPrice: state.spoolPrice,
+          spoolG: state.spoolG,
+          color: state.color,
+          density: state.density,
+          isSpecialtyPrice: false
+        };
+        $('spool-price-input').value = String(state.spoolPrice);
+        $('spool-size-select').value = String(state.spoolG);
       } catch {}
     }
 
@@ -473,13 +543,29 @@ if (typeof document !== 'undefined') {
       state.color = sw.color;
       state.density = sw.density;
       state.isSpecialtyPrice = false;
+      if (state.mode === 'file') state.fileMaterialSnapshot = null;
       $('spool-price-input').value = String(sw.price);
       $('spool-size-select').value = String(sw.spoolG);
       savePrefs();
       render();
     }
 
+    function applyMaterialSlice(mat) {
+      if (!mat) return;
+      state.material = mat.material;
+      state.swatchId = mat.swatchId;
+      state.spoolPrice = mat.spoolPrice;
+      state.spoolG = mat.spoolG;
+      state.color = mat.color;
+      state.density = mat.density;
+      state.isSpecialtyPrice = Boolean(mat.isSpecialtyPrice);
+      $('spool-price-input').value = String(state.spoolPrice);
+      $('spool-size-select').value = String(state.spoolG);
+    }
+
     function setMode(nextMode) {
+      const matUpdate = PrintCostCore.resolveDoorMaterial(state, nextMode, state.baseMaterial);
+      if (matUpdate) applyMaterialSlice(matUpdate);
       state.mode = nextMode;
       render();
       if (nextMode === 'slicer' && !state.slicerGrams) {
@@ -524,7 +610,17 @@ if (typeof document !== 'undefined') {
             state.color = info.color || def.color;
             state.density = def.density || 1.24;
             state.isSpecialtyPrice = true;
+            state.fileMaterialSnapshot = {
+              material: state.material,
+              swatchId: null,
+              spoolPrice: state.spoolPrice,
+              spoolG: state.spoolG,
+              color: state.color,
+              density: state.density,
+              isSpecialtyPrice: true
+            };
           }
+          if (!state.isSpecialtyPrice) state.fileMaterialSnapshot = null;
           $('spool-price-input').value = String(state.spoolPrice);
           $('spool-size-select').value = String(state.spoolG);
         }
@@ -549,10 +645,15 @@ if (typeof document !== 'undefined') {
         URL.revokeObjectURL(state.fileInfo.imgUrl);
       }
       state.fileInfo = null;
+      state.fileMaterialSnapshot = null;
       $('file-input').value = '';
       $('file-error').hidden = true;
-      if (state.isSpecialtyPrice) selectSwatch('PLA');
-      else render();
+      if (state.isSpecialtyPrice) {
+        applyMaterialSlice(state.baseMaterial);
+        render();
+      } else {
+        render();
+      }
     }
 
     function renderSwatches() {
@@ -721,8 +822,8 @@ if (typeof document !== 'undefined') {
         $('receipt-live').hidden = true;
         const prompts = {
           file: ['Drop a 3D file to read its cost', 'Reads .gcode.3mf and .gcode exactly, or estimates weight from an .stl.'],
-          slicer: ['Type filament weight on the left', 'Your plastic, electricity, and spool usage update as you type.'],
-          idea: ['Pick the closest size on the left', 'Tap any everyday object to light up its estimated print cost.']
+          slicer: ['Type filament weight to see your cost', 'Your plastic, electricity, and spool usage update as you type.'],
+          idea: ['Pick the closest size to see your cost', 'Tap any everyday object to light up its estimated print cost.']
         };
         const [t, s] = prompts[state.mode] || prompts.idea;
         $('waiting-title').textContent = t;
@@ -870,6 +971,13 @@ if (typeof document !== 'undefined') {
       $('handoff-time').href = siblingHref(SLUGS.time);
     }
 
+    const adaptSubscribers = [];
+    function notifyAdapt() {
+      for (const fn of adaptSubscribers) {
+        try { fn(); } catch {}
+      }
+    }
+
     function render() {
       syncControlValues();
       const isStart = state.mode === null;
@@ -884,7 +992,10 @@ if (typeof document !== 'undefined') {
       $('footer-time').href = siblingHref(SLUGS.time);
       $('footer-home').href = siblingHref('');
 
-      if (isStart) return;
+      if (isStart) {
+        notifyAdapt();
+        return;
+      }
 
       $('mode-pills').querySelectorAll('.mode-pill').forEach(btn => {
         btn.setAttribute('aria-pressed', btn.dataset.mode === state.mode ? 'true' : 'false');
@@ -899,6 +1010,7 @@ if (typeof document !== 'undefined') {
       if (state.mode === 'slicer') renderSlicerPanel();
       if (state.mode === 'idea') renderIdeaPanel();
       renderReceipt(activePrint);
+      notifyAdapt();
     }
 
     // ===== Wire Events =====
@@ -1177,6 +1289,122 @@ if (typeof document !== 'undefined') {
       const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
       if (file) handleFileObject(file);
     });
+
+    window.PricingAdaptHost = {
+      getSnapshot() {
+        const activePrint = getActivePrint();
+        if (state.mode === null) {
+          return { visible: false, summary: '3D printing cost calculator', vars: {}, raw: { mode: null }, patchable_fields: [] };
+        }
+        const calc = activePrint ? calculatePrintCost({
+          grams: activePrint.grams, mins: activePrint.mins,
+          spoolPrice: state.spoolPrice, spoolG: state.spoolG,
+          watts: state.watts, electric: state.electric,
+          qty: state.qty, pieces: state.pieces, extra: state.extra,
+          includeLabor: state.includeLabor, designMins: state.designMins,
+          setupMins: state.setupMins, finishMins: state.finishMins, wage: state.wage,
+          printerPrice: state.printerPrice, weeklyHours: state.weeklyHours, months: state.months,
+          extras: state.extras
+        }) : null;
+        const summary = activePrint && calc
+          ? `${fmtGrams(activePrint.grams)} g ${state.material} · ${fmtDur(activePrint.mins)} · ${money(calc.total)}${calc.qty > 1 ? ` (${calc.qty} pcs)` : ''}`
+          : `${state.material} ($${state.spoolPrice}/${spoolSizeLabel(state.spoolG)}) · awaiting print input`;
+        const vars = activePrint && calc ? {
+          grams: activePrint.grams,
+          mins: activePrint.mins,
+          spoolPrice: state.spoolPrice,
+          spoolG: state.spoolG,
+          watts: state.watts,
+          electric: state.electric,
+          plastic: calc.plastic,
+          power: calc.power,
+          labor: calc.labor,
+          printer: calc.printer,
+          extras: calc.extras,
+          total: calc.total,
+          perPiece: calc.perPiece,
+          qty: calc.qty,
+          pieces: calc.pieces,
+          extra: calc.extra,
+          plates: calc.plates,
+          runs: calc.runs,
+          handsMins: calc.handsMins,
+          wage: state.wage,
+          printerPrice: state.printerPrice
+        } : { spoolPrice: state.spoolPrice, spoolG: state.spoolG, qty: state.qty, pieces: state.pieces, extra: state.extra };
+        return {
+          visible: true,
+          summary,
+          vars,
+          raw: { mode: state.mode, material: state.material, spoolPrice: state.spoolPrice, spoolG: state.spoolG, includeLabor: state.includeLabor, ...vars },
+          patchable_fields: [
+            { key: 'qty', type: 'number', desc: 'Order quantity' },
+            { key: 'pieces', type: 'number', desc: 'Pieces per full plate' },
+            { key: 'extra', type: 'number', desc: 'Extra reprint plates' },
+            { key: 'includeLabor', type: 'boolean', desc: 'Include hands-on labor' },
+            { key: 'wage', type: 'number', desc: 'Hourly pay ($/h)' },
+            { key: 'printerPrice', type: 'number', desc: 'Printer purchase price ($)' },
+            { key: 'extras', type: 'number', desc: 'Flat extra order costs ($)' },
+            { key: 'spoolPrice', type: 'number', desc: 'Spool price ($)' },
+            { key: 'material', type: 'string', desc: 'Material preset (PLA, PETG, ABS, TPU)' }
+          ]
+        };
+      },
+      applyPatch(patches, openDrawers) {
+        if (!patches || typeof patches !== 'object') return false;
+        let touched = false;
+        const num = (k, min, max, roundInt) => {
+          if (patches[k] === undefined) return;
+          const v = Number(patches[k]);
+          if (!Number.isFinite(v)) return;
+          const c = Math.max(min, Math.min(max, roundInt ? Math.round(v) : v));
+          state[k] = c;
+          touched = true;
+        };
+        num('qty', 1, 10000, true);
+        num('pieces', 1, 500, true);
+        num('extra', 0, 50, true);
+        num('wage', 0, 1000, false);
+        num('printerPrice', 0, 50000, false);
+        num('extras', 0, 100000, false);
+        num('spoolPrice', 0, 1000, false);
+        if (typeof patches.includeLabor === 'boolean') {
+          state.includeLabor = patches.includeLabor;
+          touched = true;
+        }
+        if (typeof patches.material === 'string') {
+          const sw = SWATCHES.find(s => s.id === patches.material.toUpperCase());
+          if (sw) { selectSwatch(sw.id); touched = true; }
+        }
+        if (Array.isArray(openDrawers)) {
+          if (openDrawers.includes('batch')) $('drawer-batch').open = true;
+          if (openDrawers.includes('ownership')) $('drawer-ownership').open = true;
+        }
+        if (touched) {
+          if (state.qty > 1 || state.pieces > 1 || state.extra > 0) $('drawer-batch').open = true;
+          if (state.includeLabor || state.printerPrice > 0 || state.extras > 0) $('drawer-ownership').open = true;
+          render();
+        }
+        return touched;
+      },
+      handoffSibling(slug) {
+        const map = { '3d-prints': 'price', '3d-print-time-calculator': 'time' };
+        const target = map[slug];
+        const activePrint = getActivePrint();
+        if (!target || !activePrint) return false;
+        const nextState = buildLabState(activePrint);
+        navigateHandoff(target, nextState, [...state.journeyStack, { page: 'cost', s: nextState }]);
+        return true;
+      },
+      subscribe(fn) {
+        if (typeof fn === 'function') adaptSubscribers.push(fn);
+      }
+    };
+
+    const cheatDetails = $('slicer-cheat');
+    if (cheatDetails && window.matchMedia && window.matchMedia('(max-width: 860px)').matches) {
+      cheatDetails.open = false;
+    }
 
     loadPrefs();
     tryRestoreIncomingHandoff();
