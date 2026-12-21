@@ -1,0 +1,27 @@
+{
+  "arrivals": [
+    {
+      "slug": "hmicf-3d-printing-search",
+      "title": "3D Printing Cost Calculator — Google Search → Sponsored Ad → Landing",
+      "channel": "google-search",
+      "trigger": "3d printing cost calculator",
+      "device": "phone",
+      "root": "research/print-studio/flagship",
+      "entry": "search.html",
+      "also": [
+        {
+          "label": "2-Beat Door-First Switcher",
+          "href": "directions/beats/index.html"
+        }
+      ],
+      "summary": "An offline Google Search SERP for '3d printing cost calculator' placing our Sponsored ad and sitelinks above Prusa, Omni Calculator, Formlabs, and Reddit, clicking straight into the working calculator (with real .gcode.3mf drop).",
+      "steps": [
+        "Google Search SERP",
+        "Sponsored Ad Click",
+        "Live Calculator Landing",
+        "Door-First Opening"
+      ],
+      "public_safe": true
+    }
+  ]
+}
