@@ -2,19 +2,19 @@
 // and server-side payload validation/sanitization.
 
 export const LIVE_CALCULATORS = [
-  { slug: "3d-printing-cost-calculator", title: "3D printing cost calculator", summary: "Filament, electricity, batch plates, labor, and printer payback for 3D prints (supports .gcode.3mf, .gcode, .stl, slicer numbers, or rough size)." },
-  { slug: "3d-prints", title: "How much should I charge for 3D prints?", summary: "Custom 3D print order pricing, hands-on vs machine time, buyer offer checking, and private-margin-safe buyer reply." },
-  { slug: "3d-print-time-calculator", title: "3D print time calculator", summary: "Plate-to-batch scheduling across parallel printers, G-code time parsing, changeovers, and deadline work-back." },
-  { slug: "family-photos", title: "How much should I charge for family photos?", summary: "Shoot + editing hours, travel deduction, 306 published US photographer packages by state, and family reply." },
-  { slug: "a-logo-as-a-beginner", title: "How much should I charge for a logo as a beginner?", summary: "Concepts, revisions, deliverables, rights/ownership, budget fit, and fixed-price client quote." },
-  { slug: "editing-a-video", title: "How much should I charge for editing a video?", summary: "Source footage to cut timeline, 9:16 vertical cuts, captions, revisions, fixed vs hourly pay." },
-  { slug: "pressure-washing-a-driveway", title: "How much should I charge for pressure washing a driveway?", summary: "Resizable driveway/walkway plan, extra stain passes, travel + setup, printable homeowner quote." },
-  { slug: "a-dozen-homemade-cookies", title: "How much should I charge for a dozen homemade cookies?", summary: "Batch yield vs boxed dozen + spare cookies split across a second pickup, baker prep list." },
-  { slug: "a-loaf-of-sourdough", title: "How much should I charge for a loaf of sourdough?", summary: "Oven-load sharing across plain and mix-in loaves, costs-only vs costs+time, pickup note." },
-  { slug: "brownies", title: "How much should I charge for brownies?", summary: "Cut/price pan by piece or whole pan, fundraiser profit goal solver, reserved orders, printable sign." },
-  { slug: "raking-leaves-as-a-kid", title: "How much should I charge for raking leaves as a kid?", summary: "Yard zones, leaf thickness, $15 offer fit, piles vs bagged curb pickup, neighborhood price card." },
-  { slug: "lawn-mowing", title: "How much should I charge for lawn mowing?", summary: "Front/back grass sizing, overgrown first cut vs weekly/biweekly season plan, skip policy, receipt mode." },
-  { slug: "shoveling-snow", title: "How much should I charge for shoveling snow?", summary: "Connected door-to-car-to-street snow route, parking spaces, depth, conditional plow-pile return." }
+  { slug: "3d-printing-cost-calculator", title: "3D printing cost calculator", url: "https://bomcad.com/3d-printing-cost-calculator/", summary: "Filament, electricity, batch plates, labor, and printer payback for 3D prints (.gcode.3mf, .gcode, .stl, slicer numbers, rough size, plus Bambu spools.json / multi-print fleet logs)." },
+  { slug: "3d-prints", title: "How much should I charge for 3D prints?", url: "https://howmuchshouldichargefor.com/3d-prints", summary: "Custom 3D print order pricing, hands-on vs machine time, buyer offer checking, and private-margin-safe buyer reply." },
+  { slug: "3d-print-time-calculator", title: "3D print time calculator", url: "https://howmuchshouldichargefor.com/3d-print-time-calculator", summary: "Plate-to-batch scheduling across parallel printers, G-code time parsing, changeovers, and deadline work-back." },
+  { slug: "family-photos", title: "How much should I charge for family photos?", url: "https://howmuchshouldichargefor.com/family-photos", summary: "Shoot + editing hours, travel deduction, 306 published US photographer packages by state, and family reply." },
+  { slug: "a-logo-as-a-beginner", title: "How much should I charge for a logo as a beginner?", url: "https://howmuchshouldichargefor.com/a-logo-as-a-beginner", summary: "Concepts, revisions, deliverables, rights/ownership, budget fit, and fixed-price client quote." },
+  { slug: "editing-a-video", title: "How much should I charge for editing a video?", url: "https://howmuchshouldichargefor.com/editing-a-video", summary: "Source footage to cut timeline, 9:16 vertical cuts, captions, revisions, fixed vs hourly pay." },
+  { slug: "pressure-washing-a-driveway", title: "How much should I charge for pressure washing a driveway?", url: "https://howmuchshouldichargefor.com/pressure-washing-a-driveway", summary: "Resizable driveway/walkway plan, extra stain passes, travel + setup, printable homeowner quote." },
+  { slug: "a-dozen-homemade-cookies", title: "How much should I charge for a dozen homemade cookies?", url: "https://howmuchshouldichargefor.com/a-dozen-homemade-cookies", summary: "Batch yield vs boxed dozen + spare cookies split across a second pickup, baker prep list." },
+  { slug: "a-loaf-of-sourdough", title: "How much should I charge for a loaf of sourdough?", url: "https://howmuchshouldichargefor.com/a-loaf-of-sourdough", summary: "Oven-load sharing across plain and mix-in loaves, costs-only vs costs+time, pickup note." },
+  { slug: "brownies", title: "How much should I charge for brownies?", url: "https://howmuchshouldichargefor.com/brownies", summary: "Cut/price pan by piece or whole pan, fundraiser profit goal solver, reserved orders, printable sign." },
+  { slug: "raking-leaves-as-a-kid", title: "How much should I charge for raking leaves as a kid?", url: "https://howmuchshouldichargefor.com/raking-leaves-as-a-kid", summary: "Yard zones, leaf thickness, $15 offer fit, piles vs bagged curb pickup, neighborhood price card." },
+  { slug: "lawn-mowing", title: "How much should I charge for lawn mowing?", url: "https://howmuchshouldichargefor.com/lawn-mowing", summary: "Front/back grass sizing, overgrown first cut vs weekly/biweekly season plan, skip policy, receipt mode." },
+  { slug: "shoveling-snow", title: "How much should I charge for shoveling snow?", url: "https://howmuchshouldichargefor.com/shoveling-snow", summary: "Connected door-to-car-to-street snow route, parking spaces, depth, conditional plow-pile return." }
 ];
 
 const LIVE_SLUGS = new Set(LIVE_CALCULATORS.map((c) => c.slug));
@@ -373,6 +373,7 @@ export function validateToolCall(toolName, rawArgs, patchableFields = []) {
       payload: {
         target_slug: match.slug,
         target_title: match.title,
+        target_url: match.url,
         reason: String(args.reason || match.summary).slice(0, 240),
         carry_lab_handoff: Boolean(args.carry_lab_handoff),
         can_escalate: true

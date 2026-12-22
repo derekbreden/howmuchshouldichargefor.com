@@ -98,4 +98,16 @@ test('Worker tool validation enforces private-margin isolation, patch allowlist,
   assert.equal(isCompleteCustomHtml(truncated), false);
   const fullDoc = `<!doctype html><html><head><style>${'body{margin:0}'.repeat(25)}</style></head><body><main>Calc</main><script>console.log(1)</script></body></html>`;
   assert.equal(isCompleteCustomHtml(hardenCustomHtml(fullDoc)), true);
+
+  // Sibling routing carries canonical target_url across origins
+  const toBomcad = validateToolCall('route_to_sibling', {
+    target_slug: '3d-printing-cost-calculator',
+    reason: 'Calculate single print cost or drop Bambu logs.'
+  });
+  assert.equal(toBomcad.payload.target_url, 'https://bomcad.com/3d-printing-cost-calculator/');
+  const toPrints = validateToolCall('route_to_sibling', {
+    target_slug: '3d-prints',
+    reason: 'Quote a buyer offer.'
+  });
+  assert.equal(toPrints.payload.target_url, 'https://howmuchshouldichargefor.com/3d-prints');
 });

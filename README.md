@@ -32,7 +32,7 @@ Run `python3 preview/pricing.py` to compare [the kitchen and yard tools](http://
 
 | Start with | Try this |
 | --- | --- |
-| [The cost of one print](https://howmuchshouldichargefor.com/3d-printing-cost-calculator) | Compare spools. Change printer usage and recovery time. See what three sales a month could buy, then try four. |
+| [The cost of one print](https://bomcad.com/3d-printing-cost-calculator/) | Compare spools, drop `.gcode.3mf`/`.stl`, or expand into Bambu print logs and filament spend. |
 | [A buyer’s offer](https://howmuchshouldichargefor.com/3d-prints) | Put three on a plate. Keep a $32 reply for eight. Change the order to ten and compare the new minimum with the earlier reply. |
 | [A finish time](https://howmuchshouldichargefor.com/3d-print-time-calculator) | Use one sliced plate or a time estimate in a text G-code file. Try a second printer and work back from a deadline. |
 

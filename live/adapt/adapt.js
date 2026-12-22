@@ -160,7 +160,8 @@
     });
 
     // Build DOM cleanly inside mount
-    const hasFooterPrivacy = Boolean(document.querySelector('footer a[href="/-/privacy"]'));
+    const privacyHref = mount.dataset.privacyHref || '/-/privacy';
+    const hasFooterPrivacy = Boolean(document.querySelector('footer a[href="/-/privacy"], footer a[href*="privacy"]'));
     mount.classList.add('hm-adapt-wrap');
     mount.innerHTML = `
       <div class="hm-adapt-stage" id="hm-adapt-stage" hidden></div>
@@ -179,7 +180,7 @@
       </div>
       <div class="hm-adapt-privacy-note">
         <span>${esc(cfg.privacyCopy)}</span>
-        ${hasFooterPrivacy ? '' : '<a href="/-/privacy">Privacy</a>'}
+        ${hasFooterPrivacy ? '' : `<a href="${esc(privacyHref)}">Privacy</a>`}
       </div>
     `;
 
@@ -445,7 +446,10 @@
       const p = res.payload || {};
       const slug = p.target_slug || '';
       const isHtml = location.pathname.endsWith('.html');
-      const href = isHtml ? `${slug}.html` : `/${slug}`;
+      const sameOrigin = p.target_url ? (new URL(p.target_url, location.href).origin === location.origin) : true;
+      const href = p.target_url && (!sameOrigin || !isHtml)
+        ? p.target_url
+        : (isHtml ? `${slug}.html` : `/${slug}`);
       activeGear1 = null;
       activeGear2Html = '';
       activeIframe = null;

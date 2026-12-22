@@ -153,6 +153,16 @@ const PrintLab = (() => {
       pending.keys().next().value.focus()
     },true)
     function goto(target, next, trail) {
+      if (target === 'cost') {
+        const dest = new URL('https://bomcad.com/3d-printing-cost-calculator/')
+        if (next.grams > 0) dest.searchParams.set('g', String(next.grams))
+        if (next.hours >= 0) dest.searchParams.set('h', String(next.hours))
+        if (next.mins >= 0) dest.searchParams.set('m', String(next.mins))
+        if (next.material) dest.searchParams.set('mat', String(next.material))
+        if (next.perKg >= 0) dest.searchParams.set('price', String(next.perKg))
+        location.assign(dest.toString())
+        return
+      }
       const path=(location.pathname.endsWith('/')?'../':'')+slugs[target]+(location.pathname.endsWith('.html')?'.html':'')
       const model={s:next,stack:trail}
       const id=direct ? JSON.stringify(model) : 'visit.'+crypto.getRandomValues(new Uint32Array(3)).join('-')

@@ -9,6 +9,8 @@ const ALLOWED_ORIGIN_PATTERNS = [
   /^https:\/\/howmuchshouldichargefor\.com$/,
   /^https:\/\/www\.howmuchshouldichargefor\.com$/,
   /^https:\/\/howmuchshouldichargefor\.derekbreden\.com$/,
+  /^https:\/\/bomcad\.com$/,
+  /^https:\/\/www\.bomcad\.com$/,
   /^http:\/\/localhost(?::\d+)?$/,
   /^http:\/\/127\.0\.0\.1(?::\d+)?$/
 ];
